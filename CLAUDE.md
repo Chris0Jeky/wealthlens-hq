@@ -1,7 +1,7 @@
 # CLAUDE.md — WealthLens HQ
 
 T3 workshop · authority `.agent-harness/tier.json` (push free / merge free on the T3 gate).
-Merge, review, worktree and question doctrine is the global twelve laws (`~/.claude/rules/laws.md`,
+Merge, review, worktree and question doctrine is the global laws (`~/.claude/rules/laws.md`,
 auto-injected) — this file never restates them. Repo rules: `AGENTS.md`, imported below ·
 seams: [AGENT_MAP.md](./AGENT_MAP.md).
 
