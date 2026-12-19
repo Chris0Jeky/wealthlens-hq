@@ -3,8 +3,15 @@
     {
       "rule": "merge-route",
       "path": ".github/workflows/dependabot-auto-merge.yml",
-      "match": "gh pr merge --auto",
-      "reason": "Bot route, not an agent route: the workflow enables GitHub auto-merge on Dependabot patch and minor bumps of development and transitive dependencies only. It runs on a GitHub Actions runner, where the estate merge tool does not exist. The owner authorized it on 2026-06-05 (tasks/ACTION-REQUIRED.md item 7, PR #350), and the repository settings it needs were applied and measured on 2026-09-03: main requires seven CI contexts, so auto-merge waits for green checks, and squash merge is off, so it lands a merge commit. Major and direct production bumps are left for manual review. The workflow skips, with a named cause, when auto-merge is off or main is unprotected.",
+      "match": "gh pr merge --auto --merge \"$PR_URL\"",
+      "reason": "Bot route, not an agent route: the workflow enables GitHub auto-merge on Dependabot patch and minor bumps of development and transitive dependencies only. It runs on a GitHub Actions runner, where the estate merge tool does not exist. The owner authorized it on 2026-06-05 as part of PR #350 (tasks/ACTION-REQUIRED.md item 7). The repository settings it needs were applied and measured on 2026-09-03 and measured again on 2026-12-19: main requires seven CI contexts, so auto-merge waits for green checks. The command passes --merge, and squash merge is disabled for the repository. These pull requests merge without a review, and main requires none. Major and direct production bumps are left for manual review. The workflow skips, with a named cause, when auto-merge is off or main is unprotected.",
+      "decided": "2026-12-19"
+    },
+    {
+      "rule": "merge-route",
+      "path": ".github/workflows/dependabot-auto-merge.yml",
+      "match": "or `gh pr merge --auto`",
+      "reason": "A comment that quotes the command while listing the repository settings the workflow needs; it is not a route.",
       "decided": "2026-12-19"
     }
   ]
