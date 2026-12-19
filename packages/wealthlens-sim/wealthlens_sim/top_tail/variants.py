@@ -152,7 +152,7 @@ def run_variant(
     # Coerce to float64 so integer wealth inputs (whole pounds) are not silently
     # truncated by the in-place scaling/division in the variant transforms.
     wealth = np.asarray(wealth, dtype=np.float64)
-    adjusted = wealth.copy()
+    adjusted: NDArray[np.floating] = wealth.copy()
 
     if config.variant == BaselineVariant.HIDDEN_WEALTH_SENSITIVITY:
         adjusted = _apply_hidden_wealth(
