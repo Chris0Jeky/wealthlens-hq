@@ -86,7 +86,7 @@ def build_context() -> str:
         "WealthLens HQ — multi-domain workspace (code, content, research, strategy, outreach).",
         _safe(tier_line, "Tier: unknown (tier.json missing/unreadable)."),
         "Rules digest: data cites source + URL + access date; charts WCAG AA; volunteers "
-        "read this code; merge doctrine is the global twelve laws, not a repo-local gate doc. "
+        "read this code; merge doctrine is the global laws, not a repo-local gate doc. "
         "Proving checks per seam + Windows pitfalls (make needs PYTHON=python): CLAUDE.md.",
     ]
     items = _safe(action_required_items, [])

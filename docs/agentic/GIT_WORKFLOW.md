@@ -26,5 +26,5 @@ Diverged branches, unresolvable conflicts, detached HEAD:
 
 ## Merging
 
-Merge doctrine has one home and it is not this repo: the global twelve laws
+Merge doctrine has one home and it is not this repo: the global laws
 (`~/.claude/rules/laws.md`). This repo's declared row is `.agent-harness/tier.json`.
