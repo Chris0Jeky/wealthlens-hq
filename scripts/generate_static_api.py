@@ -353,7 +353,7 @@ def _write_csv_mirror(out_dir: Path, slug: str, records: list[dict], data_type: 
 
     if slug in CSV_MIRROR_EXCLUDED or not records:
         return
-    columns = list(records[0].keys())
+    columns = list(dict.fromkeys(k for r in records for k in r))
     fieldnames = columns + (["data_type"] if data_type and "data_type" not in columns else [])
     csv_out = out_dir / f"{slug}.csv"
     with csv_out.open("w", encoding="utf-8", newline="") as fh:
