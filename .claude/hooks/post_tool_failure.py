@@ -40,6 +40,10 @@ _SENSITIVE_STEMS = (
     "authorization",
     "credential",
     "credentials",
+    # #632: short and header-style keys that carried secrets straight through.
+    "pwd",
+    "passphrase",
+    "cookie",
 )
 # Sensitive only when followed by "key", "_key" or "-key": "ssh_key", "accessKey".
 _KEYED_STEMS = (
@@ -61,6 +65,38 @@ _AUTH_SCHEMES = ("bearer", "basic", "digest", "token", "negotiate", "ntlm")
 _TOKEN_CHARS = frozenset("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789._~+/=-")
 _HOST_STOP = ",;\"'"
 _TRUNCATED = "... <truncated>"
+# Bare provider tokens that carry no key name ("invalid key sk-<secret>").
+# Matched case-sensitively at the start of an identifier run; see _token_prefix.
+_TOKEN_PREFIXES = (
+    "github_pat_",
+    "ghp_",
+    "gho_",
+    "ghu_",
+    "ghs_",
+    "ghr_",
+    "sk_live_",
+    "sk_test_",
+    "sk-",
+    "xoxa-",
+    "xoxb-",
+    "xoxe-",
+    "xoxp-",
+    "xoxr-",
+    "xoxs-",
+)
+# A prefix only counts when this much token follows it and the rest holds a
+# digit or a capital letter, so "sk-learn" or "ghp_docs" stay readable while
+# real (mixed-case, digit-bearing) tokens do not.
+_TOKEN_MIN_TAIL = 16
+# PEM armour: "-----BEGIN <LABEL>-----" ... "-----END <LABEL>-----".
+_PEM_BEGIN = "-----BEGIN"
+_PEM_END = "-----END"
+_PEM_DASHES = "-----"
+_PEM_LABEL_CHARS = frozenset("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 ")
+_PEM_LABEL_MAX = 64
+# Short CLI flags whose next argument is a password ("mysql -u root -p S").
+# Fail closed: "mkdir -p dir" loses the dir in the ledger, never a secret.
+_SECRET_SHORT_FLAGS = ("-p",)
 
 
 def _is_ident(c: str) -> bool:
@@ -73,15 +109,67 @@ def _mentions_key(text: str) -> bool:
     return "key" in t or "bearer" in t or any(stem in t for stem in _SENSITIVE_STEMS)
 
 
+def _fold(word: str) -> str:
+    """Case-fold for key matching. ``casefold`` maps the long s (U+017F) to
+    "s", and dropping U+0307 makes the dotted capital I fold to a plain "i":
+    the retired ``(?i)`` regex matched both, so "pa\u017f\u017fword" stays a key."""
+    return word.casefold().replace("\u0307", "")
+
+
 def _is_sensitive_key(word: str) -> bool:
-    w = word.lower()
+    w = _fold(word)
     if w.endswith(("_key", "-key")):
         base = w[:-4]
         if base.endswith(_SENSITIVE_STEMS) or base.endswith(_KEYED_STEMS):
             return True
-    if w.endswith("key") and w[:-3].endswith(_KEYED_STEMS):
+    if w.endswith("key") and (w[:-3].endswith(_KEYED_STEMS) or w[:-3].endswith(_SENSITIVE_STEMS)):
+        # camelCase: "accessKey", and "secretKey" / "tokenKey" too.
         return True
     return w.endswith(_SENSITIVE_STEMS)
+
+
+def _token_prefix(word: str) -> str | None:
+    """The provider prefix when ``word`` is a bare provider token, else None."""
+    for prefix in _TOKEN_PREFIXES:
+        if word.startswith(prefix):
+            tail = word[len(prefix) :]
+            if len(tail) >= _TOKEN_MIN_TAIL and any(c.isdigit() or c.isupper() for c in tail):
+                return prefix
+            return None
+    return None
+
+
+def _pem_label_end(s: str, k: int, n: int) -> int:
+    """Index just past a PEM label (``RSA PRIVATE KEY``) starting at ``k``.
+    Bounded by _PEM_LABEL_MAX, so each call is constant work."""
+    stop = min(n, k + _PEM_LABEL_MAX)
+    while k < stop and s[k] in _PEM_LABEL_CHARS:
+        k += 1
+    return k
+
+
+def _pem_header_end(s: str, k: int, n: int) -> int:
+    """Index past ``-----BEGIN <LABEL>-----`` at ``k``, or -1 when ``k`` does
+    not start a well-formed armour header ("-----BEGIN not a key" stays text)."""
+    if not s.startswith(_PEM_BEGIN + " ", k):
+        return -1
+    label_end = _pem_label_end(s, k + len(_PEM_BEGIN) + 1, n)
+    if label_end == k + len(_PEM_BEGIN) + 1 or not s.startswith(_PEM_DASHES, label_end):
+        return -1
+    return label_end + len(_PEM_DASHES)
+
+
+def _pem_block_end(s: str, header_end: int, n: int) -> int:
+    """Index past the ``-----END <LABEL>-----`` line closing a PEM block whose
+    header ends at ``header_end``; the end of the bounded input when none does
+    (truncated or unterminated keys mask through the end)."""
+    e = s.find(_PEM_END, header_end)
+    if e == -1:
+        return n
+    label_end = _pem_label_end(s, e + len(_PEM_END), n)
+    if s.startswith(_PEM_DASHES, label_end):
+        return label_end + len(_PEM_DASHES)
+    return label_end
 
 
 def _skip_space(s: str, k: int, n: int) -> int:
@@ -151,6 +239,14 @@ class _Masker:
         self._at = -1
         # First '@' after the password of the last parsed connection string.
         self.first_at = -1
+        # Line tracking for YAML block values: the text before _line_scanned
+        # has been searched for newlines and _line_start is the start of the
+        # line holding _line_scanned. Queries only move forward, so all the
+        # searching together reads the text at most once.
+        self._line_scanned = 0
+        self._line_start = 0
+        self._indent_line = -1
+        self._indent = 0
 
     def _find_at(self, k: int) -> int:
         if self._at_from != -1 and self._at_from <= k and (self._at == -1 or self._at >= k):
@@ -172,6 +268,19 @@ class _Masker:
             while j < n and _is_ident(s[j]):
                 j += 1
             word = s[i:j]
+            if word.startswith(_PEM_BEGIN):
+                header_end = _pem_header_end(s, i, n)
+                if header_end != -1:
+                    # A bare private key block: keep the armour header so the
+                    # ledger still says what failed, mask the body through END.
+                    out.append(f"{s[i:header_end]} {REDACTED}")
+                    i = _pem_block_end(s, header_end, n)
+                    continue
+            prefix = _token_prefix(word)
+            if prefix is not None:
+                out.append(prefix + REDACTED)
+                i = j
+                continue
             sensitive = _is_sensitive_key(word)
             if self.urls and s.startswith("://", j):
                 conn = self._connection_string(i, j)
@@ -185,8 +294,13 @@ class _Masker:
                     out.append(text)
                     i = end
                     continue
+            if (sensitive and word.startswith("-")) or word in _SECRET_SHORT_FLAGS:
+                done = self._flag_value(word, j, out)
+                if done is not None:
+                    i = done
+                    continue
             if sensitive:
-                done, stop = self._assignment(word, j, out)
+                done, stop = self._assignment(word, i, j, out)
                 if done is None:
                     # No separator. The looked-at gap holds only quotes,
                     # backslashes and whitespace, inert outside a value.
@@ -209,6 +323,9 @@ class _Masker:
         s, n = self.s, self.n
         while k < n and (s[k] in _QUOTES or s[k] == "\\" or s[k].isspace()):
             k += 1
+        if s.startswith(("%3D", "%3d"), k):
+            # URL-encoded '=' in a query string: "access_token%3D<secret>".
+            return True, k + 3
         if k >= n or s[k] not in ":=":
             return False, k
         k += 1
@@ -272,17 +389,106 @@ class _Masker:
             p = s.find("://", p + 3, end)
         return end
 
-    def _assignment(self, word: str, j: int, out: list[str]) -> tuple[int | None, int]:
-        """``key = value`` / ``"key": "value"`` / ``key:\\n  value``."""
+    def _assignment(self, word: str, i: int, j: int, out: list[str]) -> tuple[int | None, int]:
+        """``key = value`` / ``"key": "value"`` / ``key:\\n  value``.
+
+        Three value shapes run past the usual value grammar: a PEM block
+        (masked through its END line), a YAML list or block scalar (masked
+        through every line indented under the key) and an unquoted Cookie
+        header (masked to the end of the line, since its pairs are separated
+        by ``;``)."""
         s, n = self.s, self.n
         found, k = self._separator(j)
         if not found:
             return None, k
         k = _skip_space(s, k, n)
-        end = self._masked_through(k, _value_end(s, k, n))
+        token_end = _value_end(s, k, n)
+        header_end = _pem_header_end(s, k, n)
+        if header_end != -1:
+            end = _pem_block_end(s, header_end, n)
+        elif self._yaml_block_marker(s[k:token_end]):
+            end = self._yaml_block_end(self._line_indent(i), token_end, s[k:token_end] == "-")
+        elif _fold(word).endswith("cookie") and k < n and s[k] not in _QUOTES:
+            end = s.find("\n", k)
+            end = n if end == -1 else end
+        else:
+            end = self._masked_through(k, token_end)
         key = "authorization" if word.lower() == "authorization" else word
         out.append(f"{key}={REDACTED}")
         return end, end
+
+    def _flag_value(self, word: str, j: int, out: list[str]) -> int | None:
+        """``--password <value>`` / ``-p <value>``: a sensitive CLI flag whose
+        value is the next argument on the same line. Declines (None) when the
+        flag is joined by a separator (``--password=x`` is an assignment) or
+        ends the line."""
+        s, n = self.s, self.n
+        k = j
+        while k < n and s[k] in " \t":
+            k += 1
+        if k == j or k >= n or s[k] in "\r\n":
+            return None
+        end = self._masked_through(k, _value_end(s, k, n))
+        if end == k:
+            return None
+        out.append(f"{word} {REDACTED}")
+        return end
+
+    @staticmethod
+    def _yaml_block_marker(token: str) -> bool:
+        """``-`` (list item) or a block scalar indicator (``|``, ``>-``, ``|2``)."""
+        if token == "-":
+            return True
+        return (
+            0 < len(token) <= 3
+            and token[0] in "|>"
+            and all(c in "+-123456789" for c in token[1:])
+        )
+
+    def _line_indent(self, i: int) -> int:
+        """Leading-whitespace width of the line holding ``s[i]``; ``i`` never
+        decreases between calls, so the newline search stays linear."""
+        s = self.s
+        if i > self._line_scanned:
+            nl = s.rfind("\n", self._line_scanned, i)
+            if nl != -1:
+                self._line_start = nl + 1
+            self._line_scanned = i
+        if self._indent_line != self._line_start:
+            k = self._line_start
+            while k < i and s[k] in " \t":
+                k += 1
+            self._indent_line = self._line_start
+            self._indent = k - self._line_start
+        return self._indent
+
+    def _yaml_block_end(self, key_indent: int, k: int, is_list: bool) -> int:
+        """End of a YAML block value whose marker ends at ``k``: every following
+        line indented deeper than the key (blank lines included) and, for a
+        list, ``- item`` lines at the key's own indent. Stops at the newline
+        before the first line outside the block; the end of the bounded input
+        when the block runs off it. Each step starts past the previous line."""
+        s, n = self.s, self.n
+        pos = k
+        while True:
+            nl = s.find("\n", pos)
+            if nl == -1:
+                return n
+            ls = nl + 1
+            c = ls
+            while c < n and s[c] in " \t\r":
+                c += 1
+            if c >= n:
+                return n
+            indent = c - ls
+            inside = (
+                s[c] == "\n"
+                or indent > key_indent
+                or (is_list and indent == key_indent and s[c] == "-" and (c + 1 >= n or s[c + 1] in " \t\r\n"))
+            )
+            if not inside:
+                return nl
+            pos = c
 
     def _bearer(self, word: str, j: int, out: list[str]) -> int | None:
         """``Bearer <token>`` outside any key assignment."""
@@ -426,7 +632,9 @@ def main() -> int:
     }
 
     LEDGER.parent.mkdir(parents=True, exist_ok=True)
-    with LEDGER.open("a", encoding="utf-8") as fh:
+    # backslashreplace: a lone surrogate (JSON "\\ud800" in a payload) cannot be
+    # encoded as UTF-8 and used to crash the very hook that records failures.
+    with LEDGER.open("a", encoding="utf-8", errors="backslashreplace") as fh:
         fh.write(json.dumps(entry, ensure_ascii=False, sort_keys=True) + "\n")
     print(
         json.dumps(
