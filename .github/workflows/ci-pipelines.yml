@@ -21,6 +21,9 @@ on:
       - "projects/wealthlens-dashboard/**"
       - "pyproject.toml"
       - ".github/workflows/ci-pipelines.yml"
+      # tests/test_agent_hooks.py runs the deny-floor smoke matrix: a push that
+      # only touches the vendored hooks must still run it (#540).
+      - ".claude/hooks/**"
   pull_request:
     branches: [main]
   # Weekly catch-all: runs regardless of the path filters above, so a new test
