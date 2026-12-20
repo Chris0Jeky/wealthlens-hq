@@ -428,6 +428,14 @@ class _Masker:
             k += 1
         if k == j or k >= n or s[k] in "\r\n":
             return None
+        if s[k] in ":=" or s.startswith(("%3D", "%3d"), k):
+            # "--password = <value>": a spaced assignment, not an argument.
+            # Mask what follows the separator, as _assignment would, rather
+            # than taking the separator itself for the value.
+            _found, k = self._separator(j)
+            k = _skip_space(s, k, n)
+            out.append(f"{word}={REDACTED}")
+            return self._masked_through(k, _value_end(s, k, n))
         end = self._masked_through(k, _value_end(s, k, n))
         if end == k:
             return None
