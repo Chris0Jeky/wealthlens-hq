@@ -331,6 +331,12 @@ _ISSUE632_LEAKS = {
     "cli-long-flag": "mysql --password " + _SECRET + " -h db",
     "cli-long-flag-quoted": 'app --api-key "a b ' + _SECRET + '" --verbose',
     "cli-short-flag": "mysql -u root -p " + _SECRET + " -h db",
+    # PR #788 review: a spaced assignment after a flag key must mask the value,
+    # not the separator.
+    "cli-flag-spaced-equals": "app --password = " + _SECRET,
+    "cli-flag-spaced-colon": "app --token : " + _SECRET + " next",
+    "cli-flag-spaced-double-equals": "app --api-key == " + _SECRET,
+    "cli-short-flag-spaced-equals": "mysql -p = " + _SECRET,
     "pwd-key": "pwd=" + _SECRET + " next",
     "cookie-header": "Cookie: theme=dark; session=" + _SECRET,
     "set-cookie-header": "Set-Cookie: id=" + _SECRET + "; Path=/; HttpOnly",
