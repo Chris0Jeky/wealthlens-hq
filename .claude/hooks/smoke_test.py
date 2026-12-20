@@ -6679,10 +6679,20 @@ def run_smoke():
 
 
 def main():
+    # Subprocess cases already run under clean_dispatch_environment(), but many
+    # sections call dispatch.check() IN-PROCESS, and check() reads this process's
+    # own environment. A shell that exports GIT_CONFIG_* or GIT_EDITOR (Claude
+    # Code sessions, proxied CI runners) turned those into early denies and an
+    # IndexError in the resolver section (wealthlens-hq#542). Strip the same
+    # derived set here for the run and restore it afterwards.
+    inherited = {name: value for name, value in os.environ.items() if is_inherited_git_helper(name)}
+    for name in inherited:
+        os.environ.pop(name, None)
     try:
         run_smoke()
     finally:
         cleanup_fixture_root()
+        os.environ.update(inherited)
 
 
 if __name__ == "__main__":
