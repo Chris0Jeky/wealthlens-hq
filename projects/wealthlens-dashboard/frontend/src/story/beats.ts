@@ -307,7 +307,7 @@ export const BEATS: readonly Beat[] = [
     length: 1.2,
     title: () => "A survey can miss the very top.",
     body: () =>
-      `So here is a second count. The World Inequality Database estimates shares from published studies of top wealth and from national financial accounts. It counts adults, not households, and splits what a couple has between the two. In ${LAST_YEAR} its top one in a hundred holds ${adultsNow} of the 1,000 coins.`,
+      `So here is a second count. The World Inequality Database estimates shares from published studies of top wealth and of national financial accounts. It counts adults, not households, and splits what a couple has between the two. In ${LAST_YEAR} its top one in a hundred holds ${adultsNow} of the 1,000 coins.`,
     source: "wid",
     leavesOut:
       "The gap between the two counts is not what the survey missed: this one is people, another year and another method. It gives the shares of the top one and the top ten, so everyone else is drawn level, in one colour.",

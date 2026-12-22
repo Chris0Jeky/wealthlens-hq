@@ -128,7 +128,8 @@ describe("HundredHouseholdsView", () => {
     let at = 0
     /** Lay the steps out one under another and let the test scroll them. */
     function layOut(wrapper: Awaited<ReturnType<typeof mountStory>>) {
-      const half = window.innerHeight * 0.5
+      const half = 400
+      Object.defineProperty(wrapper.find(".stage").element, "clientHeight", { value: 800 })
       wrapper.findAll(".track > div").forEach((el, i) => {
         el.element.getBoundingClientRect = () =>
           ({
@@ -187,6 +188,33 @@ describe("HundredHouseholdsView", () => {
       wrapper.unmount()
     })
 
+    it("forgets a button's target when the scroll bar is let go short of it", async () => {
+      const wrapper = await mountStory()
+      layOut(wrapper)
+      const next = wrapper.findAll(".controls button")[1]
+      await goTo(yearAt(1950))
+      await next.trigger("click")
+      await goTo(yearAt(1970))
+      window.dispatchEvent(new Event("scrollend"))
+      await new Promise((done) => setTimeout(done, 150))
+      await next.trigger("click")
+      expect(pressed()).toBe(yearAt(1984))
+      wrapper.unmount()
+    })
+
+    it("stays on the same year when a phone's address bar slides away", async () => {
+      const wrapper = await mountStory()
+      layOut(wrapper)
+      await goTo(yearAt(1949))
+      const height = window.innerHeight
+      window.innerHeight = height + 80
+      window.dispatchEvent(new Event("resize"))
+      await flushPromises()
+      expect(wrapper.find(".year").text()).toBe("1949")
+      window.innerHeight = height
+      wrapper.unmount()
+    })
+
     it("keeps the step when a phone is turned", async () => {
       const wrapper = await mountStory()
       layOut(wrapper)
@@ -194,8 +222,9 @@ describe("HundredHouseholdsView", () => {
       const width = window.innerWidth
       window.innerWidth = width + 400
       window.dispatchEvent(new Event("resize"))
-      await flushPromises()
-      expect(pressed()).toBe(3 * STEP + 200)
+      await goTo(6 * STEP) // the browser keeps the old offset, now inside another step
+      expect(wrapper.find(".card.on h2").text()).toBe("Which one is yours?")
+      await vi.waitFor(() => expect(pressed()).toBe(3 * STEP + 200))
       window.innerWidth = width
       wrapper.unmount()
     })

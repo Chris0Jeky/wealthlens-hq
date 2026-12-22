@@ -111,7 +111,7 @@ export const chartConfigs: Record<string, ChartConfig> = {
     ],
     headline: "Who owns wealth in the UK?",
     headlineEmphasis: "The top tenth holds over half.",
-    lede: "In every year of this series, 1820 to 2025, the top 10% of adults held over <strong>half of net personal wealth</strong>. Their share was lowest in 1990 at 51.6% and was <strong>57.1%</strong> in 2025. In between it rose in some years and fell in others.",
+    lede: "In every year this series has data for, from 1820 to 2025, the top 10% of adults held over <strong>half of net personal wealth</strong>. Their share was lowest in 1990 and 1991, at 51.6%, and was <strong>57.1%</strong> in 2025. In between it rose in some years and fell in others.",
     meta: [
       { label: "Source", value: "WID.world", href: "https://wid.world" },
       { label: "Series", value: "UK · Net personal wealth, adults (WID shweal992j)" },
@@ -128,7 +128,7 @@ export const chartConfigs: Record<string, ChartConfig> = {
      * All four cards are grounded in the WID p90p100 / p99p100 series this page
      * actually plots (public/data/wealth-shares.json, values ×100). Verified
      * 2026-12-22: top 10% 2025 = 57.1%, top 1% 2025 = 21.2%, bottom 90% 2025 =
-     * 42.9% (= 100 − 57.1), all-time low = 51.6% in 1990. The previous "28%"
+     * 42.9% (= 100 − 57.1), all-time low = 51.6% in 1990 and 1991. The previous "28%"
      * top-1% and "1980 = 50%" cards were not supported by this series.
      */
     stats: [
@@ -152,7 +152,7 @@ export const chartConfigs: Record<string, ChartConfig> = {
         description: "The other 90% of adults held 42.9% (100 minus 57.1)",
       },
       {
-        label: "Lowest in series (1990)",
+        label: "Lowest in series (1990 and 1991)",
         value: "52",
         unit: "%",
         description: "The lowest top 10% share in the 1820 to 2025 series, and still over half",

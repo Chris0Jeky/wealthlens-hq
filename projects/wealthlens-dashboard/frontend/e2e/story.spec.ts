@@ -23,7 +23,10 @@ const withoutWebGL = (page: Page) =>
 
 for (const size of SIZES) {
   test.describe(`story on ${size.name}`, () => {
-    test.use({ viewport: { width: size.width, height: size.height }, reducedMotion: "reduce" })
+    test.use({
+      viewport: { width: size.width, height: size.height },
+      contextOptions: { reducedMotion: "reduce" },
+    })
 
     test("reads from the first step to the last with Next, and back", async ({ page }) => {
       await withoutWebGL(page)
@@ -83,6 +86,21 @@ for (const size of SIZES) {
         timeout: 90_000,
       })
       await expect(page.locator(".bars")).toHaveCount(0)
+      // And the picture is more than blank paper: hide the text and count its colours.
+      await page.addStyleTag({ content: ".stage > :not(canvas), .masthead { opacity: 0 }" })
+      const png = (await page.screenshot({ timeout: 60_000 })).toString("base64")
+      const colours = await page.evaluate(async (data) => {
+        const image = new Image()
+        image.src = `data:image/png;base64,${data}`
+        await image.decode()
+        const flat = new OffscreenCanvas(image.width, image.height).getContext("2d")!
+        flat.drawImage(image, 0, 0)
+        const pixels = new Uint32Array(
+          flat.getImageData(0, 0, image.width, image.height).data.buffer,
+        )
+        return new Set(pixels).size
+      }, png)
+      expect(colours).toBeGreaterThan(500)
     })
   })
 }

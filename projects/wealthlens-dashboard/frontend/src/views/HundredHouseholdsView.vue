@@ -112,7 +112,7 @@ function readAmount(text: string): number | null {
   const match = /^(-?)£?(-?\d*\.?\d+)(k|m)?$/i.exec(text.replace(/[,\s]/g, ""))
   if (!match) return null
   const scale = { k: 1e3, m: 1e6 }[match[3]?.toLowerCase() ?? ""] ?? 1
-  return (match[1] ? -1 : 1) * Number(match[2]) * scale
+  return (match[1] ? -1 : 1) * Math.round(Number(match[2]) * scale)
 }
 const unread = ref(false)
 
@@ -287,11 +287,16 @@ function drawTrail(s: StoryScene) {
 
 // --------------------------------------------------------------------- scrolling
 
+/** The reading line, half-way down the picture. An address bar that comes and goes does not move it. */
+const halfway = () => (stage.value?.clientHeight || window.innerHeight) * 0.5
+
 function onScroll() {
+  if (kept) return
+  if (!live.value) return onPlainScroll()
   const steps = marks()
   if (!steps.length) return
   checkHeading()
-  const line = window.innerHeight * 0.5
+  const line = halfway()
   let index = 0
   steps.forEach((el, i) => {
     if (el.getBoundingClientRect().top <= line) index = i
@@ -300,6 +305,20 @@ function onScroll() {
   passed = index === steps.length - 1 && box.bottom < line
   active.value = index
   progress.value = Math.min(1, Math.max(0, (line - box.top) / box.height))
+}
+
+/** On the plain page, remember which card is being read, for when the picture comes back. */
+function onPlainScroll() {
+  const line = headHeight() + 60
+  const cards = Array.from(cardList.value?.children ?? [])
+  let index = 0
+  cards.forEach((el, i) => {
+    if (el.getBoundingClientRect().top <= line) index = i
+  })
+  passed = (cards[cards.length - 1]?.getBoundingClientRect().bottom ?? line) < line
+  if (index === active.value) return
+  active.value = index
+  progress.value = 0
 }
 
 /** True once the reader has scrolled on to what follows the story. */
@@ -349,7 +368,7 @@ function scrollFor(beatIndex: number, at: number): number | null {
   if (!el) return null
   if (beatIndex === 0 && at === 0) return 0
   const box = el.getBoundingClientRect()
-  return box.top + window.scrollY - window.innerHeight * 0.5 + Math.max(24, at * box.height)
+  return box.top + window.scrollY - halfway() + Math.max(24, at * box.height)
 }
 
 const afterTitle = useTemplateRef<HTMLElement>("afterTitle")
@@ -363,7 +382,7 @@ function goToStop(index: number) {
     return
   }
   heading = index
-  headingUntil = performance.now() + (prefersReducedMotion.value ? 0 : 1200)
+  headingUntil = performance.now() + (prefersReducedMotion.value ? 100 : 1200)
   gap = Infinity
   window.scrollTo({ top, behavior: motion() })
 }
@@ -395,9 +414,26 @@ function press(by: 1 | -1) {
   // Back disappears on the first step: do not leave the keyboard on a hidden button.
   if (index === 0) nextButton.value?.focus()
 }
-/** The reader took over: forget where a button was heading. */
+/** Forget where a button was heading. */
 function letGo() {
   heading = null
+}
+/** The reader is scrolling: forget the button's target, and any place being held. */
+function takeOver() {
+  letGo()
+  kept = null
+}
+const SCROLL_KEYS = ["Home", "End", "PageUp", "PageDown", "ArrowUp", "ArrowDown"]
+function onKey(event: KeyboardEvent) {
+  if (SCROLL_KEYS.includes(event.key)) takeOver()
+}
+/** The page came to rest short of the button's target (a dragged scroll bar): start from here. */
+function onScrollEnd() {
+  const at = window.scrollY
+  // A second press replaces the first scroll and can end it too, so look again in a moment.
+  window.setTimeout(() => {
+    if (window.scrollY === at) letGo()
+  }, 100)
 }
 
 /** Links and inputs in cards that are not showing leave the tab order. */
@@ -408,29 +444,51 @@ const roomy = () =>
   window.matchMedia?.("(min-height: 440px), (min-width: 600px) and (min-height: 300px)").matches ??
   true
 let size = { width: 0, height: 0 }
+/** The place to return to while the page is being laid out for a new size. */
+let kept: { beat: number; at: number } | null = null
+let frame = 0
 async function onResize() {
   const before = size
   size = { width: window.innerWidth, height: window.innerHeight }
   // A phone's address bar sliding away also counts as a resize: leave the scroll alone then.
   const turned = size.width !== before.width || Math.abs(size.height - before.height) > 120
-  const stop = heading !== null && onTheWay() ? STOPS[heading] : null
-  const kept = stop ?? { beat: active.value, at: progress.value }
   const relaid = live.value !== roomy()
+  if (turned || relaid) {
+    // Past the story, or above its first step, the browser keeps the place well enough.
+    if (!kept && !passed && (active.value > 0 || progress.value > 0)) {
+      const stop = heading !== null && onTheWay() ? STOPS[heading] : null
+      kept = stop ?? { beat: active.value, at: progress.value }
+    }
+    letGo()
+    // The steps take their new height a few frames after this event, so hold for a moment.
+    cancelAnimationFrame(frame)
+    const until = performance.now() + 400
+    const hold = () => {
+      goBack()
+      if (kept && performance.now() < until) frame = requestAnimationFrame(hold)
+      else arrive()
+    }
+    frame = requestAnimationFrame(hold)
+  }
   if (relaid) {
     live.value = roomy()
     document.documentElement.classList.toggle("story-open", live.value)
     await nextTick()
   }
   settle()
-  // Past the story, or above its first step, the browser keeps the place well enough.
-  if ((turned || relaid) && !passed && (kept.beat > 0 || kept.at > 0)) {
-    letGo()
-    if (live.value) {
-      const top = scrollFor(kept.beat, kept.at)
-      if (top !== null) window.scrollTo({ top, behavior: "instant" })
-    } else cardAt(kept.beat)?.scrollIntoView({ behavior: "instant" })
-  }
   onScroll()
+}
+function goBack() {
+  if (!kept) return
+  if (!live.value) return cardAt(kept.beat)?.scrollIntoView({ behavior: "instant" })
+  const top = scrollFor(kept.beat, kept.at)
+  if (top !== null && Math.abs(top - window.scrollY) > 1)
+    window.scrollTo({ top, behavior: "instant" })
+}
+function arrive() {
+  kept = null
+  onScroll()
+  freeKeyboard()
 }
 
 /** Measure what sits above the story, so the scene can start at the top of the screen. */
@@ -459,8 +517,10 @@ onMounted(async () => {
   document.documentElement.classList.toggle("story-open", live.value)
   settle()
   window.addEventListener("resize", onResize)
-  window.addEventListener("wheel", letGo, { passive: true })
-  window.addEventListener("touchmove", letGo, { passive: true })
+  window.addEventListener("wheel", takeOver, { passive: true })
+  window.addEventListener("touchmove", takeOver, { passive: true })
+  window.addEventListener("keydown", onKey)
+  window.addEventListener("scrollend", onScrollEnd)
   window.addEventListener("scroll", onScroll, { passive: true })
   await nextTick()
   onScroll()
@@ -520,8 +580,11 @@ onBeforeUnmount(() => {
   document.documentElement.classList.remove("story-open")
   window.removeEventListener("scroll", onScroll)
   window.removeEventListener("resize", onResize)
-  window.removeEventListener("wheel", letGo)
-  window.removeEventListener("touchmove", letGo)
+  window.removeEventListener("wheel", takeOver)
+  window.removeEventListener("touchmove", takeOver)
+  window.removeEventListener("keydown", onKey)
+  window.removeEventListener("scrollend", onScrollEnd)
+  cancelAnimationFrame(frame)
   stopScene()
 })
 
@@ -531,15 +594,12 @@ watch([active, year, () => reader.household, () => reader.chosen], async () => {
   placeLabels()
 })
 // A card that leaves must not keep the keyboard: typing would still change the reader's place.
-watch(
-  active,
-  (index) => {
-    const held = document.activeElement
-    if (live.value && held && cardList.value?.contains(held) && !cardAt(index)?.contains(held))
-      nextButton.value?.focus({ preventScroll: true })
-  },
-  { flush: "post" },
-)
+function freeKeyboard() {
+  const held = document.activeElement
+  if (!live.value || !held || !cardList.value?.contains(held)) return
+  if (!cardAt(active.value)?.contains(held)) nextButton.value?.focus({ preventScroll: true })
+}
+watch(active, freeKeyboard, { flush: "post" })
 watch(prefersReducedMotion, (still) => {
   if (scene.value) scene.value.still = still
 })
@@ -824,6 +884,7 @@ const yearRows = [1900, 1925, 1950, 1975, 1984, 2000, LAST_YEAR].map((y) => {
   padding: 0 20px;
 }
 .card {
+  scroll-margin-top: calc(var(--story-head, 86px) + 12px);
   max-width: 34rem;
   margin: 0 auto 2.5rem;
 }
