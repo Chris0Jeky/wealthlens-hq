@@ -106,3 +106,39 @@ export function warnIfSignificantDataLoss(
     )
   }
 }
+
+/** Every calendar year from the first to the last year given (none if the list is empty). */
+export function calendarYears(years: number[]): number[] {
+  if (years.length === 0) return []
+  const { min, max } = safeMinMax(years)
+  const out: number[] = []
+  for (let y = Math.ceil(min); y <= Math.floor(max); y++) out.push(y)
+  return out
+}
+
+/** A plotted point that has no neighbour on either side: drawn as a small dot. */
+export interface IsolatedPoint {
+  value: number
+  symbol: "circle"
+  symbolSize: number
+}
+
+/**
+ * Line-series data on a calendar-year axis: the value for a year that has one,
+ * `null` for a year with none (so the line breaks instead of bridging the gap),
+ * and a small dot for a value whose previous and next years are both empty,
+ * since a line cannot draw a point alone.
+ */
+export function gapAwareSeries(
+  years: number[],
+  valueByYear: Map<number, number>,
+  dotSize = 5,
+): Array<number | null | IsolatedPoint> {
+  return years.map((year) => {
+    const value = valueByYear.get(year)
+    if (value === undefined || !Number.isFinite(value)) return null
+    const hasPrev = valueByYear.has(year - 1)
+    const hasNext = valueByYear.has(year + 1)
+    return hasPrev || hasNext ? value : { value, symbol: "circle" as const, symbolSize: dotSize }
+  })
+}

@@ -44,6 +44,26 @@ function clampFonts(v: unknown): unknown {
   return out
 }
 
+/** Canvas width available inside page gutters and card padding. */
+const canvasWidth = (viewport: number) => Math.max(160, viewport - 58)
+
+/** Break a long axis name at spaces so each line fits the canvas (12px text is about 6.6px a character). */
+export function wrapAxisName(name: string, viewport: number): string {
+  const maxChars = Math.max(12, Math.floor((canvasWidth(viewport) - 50) / 6.6))
+  const lines: string[] = []
+  let line = ""
+  for (const word of name.split(" ")) {
+    if (line && (line + " " + word).length > maxChars) {
+      lines.push(line)
+      line = word
+    } else {
+      line = line ? line + " " + word : word
+    }
+  }
+  if (line) lines.push(line)
+  return lines.join("\n")
+}
+
 function asList(v: unknown): Obj[] {
   if (Array.isArray(v)) return v.filter(isPlainObject)
   return isPlainObject(v) ? [v] : []
@@ -106,6 +126,7 @@ function applyAxisNames(out: Obj, src: Obj, ctx: AxisContext): void {
         if (!ctx.narrow) return a
         return {
           ...a,
+          name: wrapAxisName(String(a.name), ctx.width),
           nameLocation: "middle",
           nameGap: 28,
           nameTextStyle: {
@@ -173,6 +194,17 @@ function applyAxisNames(out: Obj, src: Obj, ctx: AxisContext): void {
 export function wideChartOption<T extends object>(option: T): T {
   const out: Obj = { ...(option as Obj) }
   applyAxisNames(out, option as Obj, { narrow: false, width: 1024, textWidth: 960 })
+  // Same legend keys as the narrow layout, so a breakpoint change is a plain merge
+  // for vue-echarts (a key that disappears makes it replace the legend, which
+  // forgets which series the visitor hid).
+  if (asList((option as Obj).legend).length > 0) {
+    out.legend = mapAxes(out.legend, (l) => ({
+      ...l,
+      itemGap: l.itemGap ?? 10,
+      itemWidth: l.itemWidth ?? 25,
+      ...(l.type === "scroll" ? {} : { width: l.width ?? "auto" }),
+    }))
+  }
   return out as T
 }
 
@@ -216,8 +248,13 @@ export function narrowChartOption<T extends object>(option: T, opts: NarrowOptio
   if (isPlainObject(src.grid)) {
     const legend = asList(src.legend)[0]
     const legendAtBottom = legend && legend.show !== false && legend.top === undefined
-    const xValueName = asList(src.xAxis).some(
-      (a) => a.name && (a.type === "value" || a.type === "log"),
+    const xValue = asList(src.xAxis).filter((a) => a.type === "value" || a.type === "log")
+    const xValueName = xValue.some((a) => a.name)
+    const xNameLines = Math.max(
+      1,
+      ...xValue
+        .filter((a) => a.name)
+        .map((a) => wrapAxisName(String(a.name), opts.width).split("\n").length),
     )
     const names = valueYNames(src.yAxis)
     const top =
@@ -225,8 +262,16 @@ export function narrowChartOption<T extends object>(option: T, opts: NarrowOptio
       (names > 0 ? 26 + (names > 1 ? 20 : 0) : 0) +
       (hasMarkLine(src.series) ? 16 : 0)
     const bottom =
-      (legendAtBottom ? 12 + legendRows(legend, src, opts.width) * 24 : 12) + (xValueName ? 52 : 0)
-    out.grid = { ...(out.grid as Obj), left: 4, right: 12, top, bottom, containLabel: true }
+      (legendAtBottom ? 12 + legendRows(legend, src, opts.width) * 24 : 12) +
+      (xValueName ? 36 + xNameLines * 16 : 0)
+    out.grid = {
+      ...(out.grid as Obj),
+      left: 4,
+      right: xValue.length > 0 ? 24 : 12,
+      top,
+      bottom,
+      containLabel: true,
+    }
   }
 
   // Legend: keep every entry on screen.
@@ -235,7 +280,7 @@ export function narrowChartOption<T extends object>(option: T, opts: NarrowOptio
       ...l,
       itemGap: 10,
       itemWidth: 18,
-      ...(l.type === "scroll" ? {} : { width: textWidth + 16 }),
+      ...(l.type === "scroll" ? {} : { width: Math.max(120, canvasWidth(opts.width) - 12) }),
     }))
   }
 

@@ -1,5 +1,9 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
 import { ref } from "vue"
+import { init, use } from "echarts/core"
+import { SVGRenderer } from "echarts/renderers"
+import { BarChart } from "echarts/charts"
+import { GridComponent, TitleComponent, LegendComponent } from "echarts/components"
 import {
   useChartExport,
   type ChartComponentRef,
@@ -404,6 +408,75 @@ describe("useChartExport", () => {
       ).graphic[0].style
       expect(wm.overflow).toBe("break")
       expect(wm.width as number).toBeLessThanOrEqual(332)
+    })
+  })
+
+  describe("restoring the live chart (real ECharts instance)", () => {
+    it("puts the title's font size, width and wrapping back, not just show:false", () => {
+      // The suite-wide createElement spy cannot build a real chart: undo it here.
+      vi.restoreAllMocks()
+      vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {})
+      use([SVGRenderer, BarChart, GridComponent, TitleComponent, LegendComponent])
+      const real = init(null, null, { renderer: "svg", ssr: true, width: 332, height: 480 })
+      real.setOption({
+        title: { show: false, text: "A long title for a phone", textStyle: { fontSize: 16 } },
+        grid: { top: "10px", bottom: 36 },
+        xAxis: { type: "category", data: ["a"] },
+        yAxis: { type: "value" },
+        series: [{ type: "bar", data: [1] }],
+      })
+      const during: Array<{ show: boolean; fontSize: number; width?: number }> = []
+      real.getDataURL = vi.fn(() => {
+        const t = (real.getOption().title as Array<Record<string, unknown>>)[0]
+        const ts = t.textStyle as Record<string, number>
+        during.push({ show: t.show as boolean, fontSize: ts.fontSize, width: ts.width })
+        return "data:image/png;base64,x"
+      })
+      const { exportPNG } = useChartExport(
+        ref<ChartComponentRef>({ chart: real as unknown as EChartsExportable }),
+      )
+      expect(exportPNG({ filename: "x" })).toBe(true)
+      expect(during[0]).toMatchObject({ show: true, fontSize: 14 })
+      expect(during[0].width).toBeGreaterThan(0)
+
+      const t = (real.getOption().title as Array<Record<string, unknown>>)[0]
+      const ts = t.textStyle as Record<string, unknown>
+      expect(t.show).toBe(false)
+      expect(ts.fontSize).toBe(16)
+      expect(ts.width).toBeUndefined()
+      expect(ts.overflow).toBeUndefined()
+      // "10px" offsets are read as pixels, so the grid still got its extra room.
+      const grid = (real.getOption().grid as Array<Record<string, unknown>>)[0]
+      expect(grid.top).toBe("10px")
+      real.dispose()
+    })
+  })
+
+  describe("SVG availability", () => {
+    it("refuses SVG for a canvas-backed chart and reports it cannot export SVG", () => {
+      const canvasChart = { ...mockChart, getZr: () => ({ painter: { type: "canvas" } }) }
+      const chartRef = ref<ChartComponentRef>({ chart: canvasChart })
+      const { exportSVG, canExport, canExportSvg } = useChartExport(chartRef)
+      vi.spyOn(console, "warn").mockImplementation(() => {})
+      expect(exportSVG({ filename: "x" })).toBe(false)
+      expect(canvasChart.getConnectedDataURL).not.toHaveBeenCalled()
+      expect(canExport()).toBe(true)
+      expect(canExportSvg()).toBe(false)
+    })
+
+    it("offers SVG for an SVG-backed chart and nothing when no chart is exposed", () => {
+      const svgChart = { ...mockChart, getZr: () => ({ painter: { type: "svg" } }) }
+      expect(useChartExport(ref<ChartComponentRef>({ chart: svgChart })).canExportSvg()).toBe(true)
+      const none = useChartExport(ref<ChartComponentRef>({ chart: null }))
+      expect(none.canExport()).toBe(false)
+      expect(none.canExportSvg()).toBe(false)
+    })
+  })
+
+  describe("graphic component registration", () => {
+    it("registers lazily, on the first export", () => {
+      const { exportPNG } = useChartExport(ref<ChartComponentRef>({ chart: mockChart }))
+      expect(exportPNG({ filename: "x" })).toBe(true)
     })
   })
 })

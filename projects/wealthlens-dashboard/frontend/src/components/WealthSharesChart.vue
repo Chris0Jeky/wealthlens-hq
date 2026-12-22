@@ -32,7 +32,14 @@ import AccessibleDataTable from "@/components/AccessibleDataTable.vue"
 import { useChartData } from "@/composables/useChartData"
 import type { DatasetRow } from "@/stores/data"
 import type { EChartsExportable } from "@/composables/useChartExport"
-import { escapeHtml, safeMinMax, toNumberOrNaN, warnIfSignificantDataLoss } from "@/utils/chart"
+import {
+  calendarYears,
+  escapeHtml,
+  gapAwareSeries,
+  safeMinMax,
+  toNumberOrNaN,
+  warnIfSignificantDataLoss,
+} from "@/utils/chart"
 import { COLOR_TOP_10, COLOR_TOP_1 } from "@/config/chartColors"
 
 const responsive = useResponsiveChartOption()
@@ -134,16 +141,17 @@ const option = computed(() => {
   const top1 = top1Data.value
   const top10 = top10Data.value
 
-  // Align both series to a shared, sorted union of years. ECharts category-axis
-  // series consume their data array BY INDEX, so if a year is missing from one
-  // series (e.g. a null value was dropped) every later point in that series would
-  // otherwise render under the wrong year. Mapping each series onto the shared
-  // year list (null for a missing year → a gap) keeps both lines on the right x.
-  const top1ByYear = new Map(top1.years.map((y, i) => [y, top1.values[i]]))
-  const top10ByYear = new Map(top10.years.map((y, i) => [y, top10.values[i]]))
-  const years = Array.from(new Set([...top10.years, ...top1.years])).sort((a, b) => a - b)
-  const top10Values = years.map((y) => top10ByYear.get(y) ?? null)
-  const top1Values = years.map((y) => top1ByYear.get(y) ?? null)
+  // Put every calendar year from the first to the last on the axis, with null for
+  // a year that has no data. ECharts category series read their data BY INDEX, so
+  // a year missing from one series must not shift every later point, and a gap
+  // (1915-1918, 1942-1945) must read as a gap, not as a line between neighbours.
+  // The first points (1820, 1850, 1880) are thirty years apart and now look it.
+  const years = calendarYears([...top10.years, ...top1.years])
+  const top10Values = gapAwareSeries(
+    years,
+    new Map(top10.years.map((y, i) => [y, top10.values[i]])),
+  )
+  const top1Values = gapAwareSeries(years, new Map(top1.years.map((y, i) => [y, top1.values[i]])))
 
   return {
     animation: !prefersReducedMotion,
@@ -160,14 +168,21 @@ const option = computed(() => {
     tooltip: {
       trigger: "axis" as const,
       axisPointer: { type: "cross" as const },
-      formatter: (params: Array<{ seriesName: string; value: number; axisValue: string }>) => {
+      formatter: (
+        params: Array<{ seriesName: string; value: number | null; axisValue: string }>,
+      ) => {
         if (!Array.isArray(params) || params.length === 0) return ""
         let html = `<strong>${escapeHtml(String(params[0].axisValue))}</strong><br/>`
+        let any = false
         for (const p of params) {
-          const pct = typeof p.value === "number" ? p.value.toFixed(1) : String(p.value)
-          html += `${escapeHtml(String(p.seriesName))}: ${escapeHtml(pct)}%<br/>`
+          // A year with no data has a null value (or a dot item holding the value).
+          const raw = p.value
+          const value = typeof raw === "number" ? raw : null
+          if (value === null) continue
+          any = true
+          html += `${escapeHtml(String(p.seriesName))}: ${escapeHtml(value.toFixed(1))}%<br/>`
         }
-        return html
+        return any ? html : `${html}No data for this year<br/>`
       },
     },
     legend: {
@@ -211,21 +226,22 @@ const option = computed(() => {
         name: "Top 10%",
         type: "line" as const,
         data: top10Values,
-        smooth: !prefersReducedMotion,
+        smooth: false,
+        connectNulls: false,
         lineStyle: { width: 2.5, color: markColor(COLOR_TOP_10) },
         itemStyle: { color: markColor(COLOR_TOP_10) },
-        symbol: "circle",
-        symbolSize: 4,
+        // Dots only for points with no neighbour (see gapAwareSeries).
+        symbol: "none",
       },
       {
         name: "Top 1%",
         type: "line" as const,
         data: top1Values,
-        smooth: !prefersReducedMotion,
+        smooth: false,
+        connectNulls: false,
         lineStyle: { width: 2.5, color: markColor(COLOR_TOP_1) },
         itemStyle: { color: markColor(COLOR_TOP_1) },
-        symbol: "circle",
-        symbolSize: 4,
+        symbol: "none",
       },
     ],
   }

@@ -12,7 +12,7 @@
  * a tooltip with the "last updated" detail plus what the state means for
  * this series. Includes a screen-reader-only description.
  */
-import { computed } from "vue"
+import { computed, nextTick, onBeforeUnmount, ref } from "vue"
 import type { DatasetFreshnessEntry } from "@/types/api"
 import { assessFreshness } from "@/utils/freshnessCadence"
 
@@ -22,6 +22,56 @@ const props = defineProps<{
   /** Freshness data for this dataset. */
   freshness: DatasetFreshnessEntry
 }>()
+
+const root = ref<HTMLElement | null>(null)
+const tip = ref<HTMLElement | null>(null)
+const open = ref(false)
+/** Horizontal shift (px) that keeps the tooltip inside the viewport. */
+const offset = ref(0)
+const VIEWPORT_MARGIN = 8
+
+function place() {
+  const badge = root.value
+  const box = tip.value
+  if (!badge || !box) return
+  const vw = document.documentElement.clientWidth
+  const left = badge.getBoundingClientRect().left
+  const width = box.getBoundingClientRect().width
+  // Start at the badge's left edge, then pull left if it would pass the right
+  // edge, then push right if that put it past the left edge.
+  const shift = Math.min(0, vw - VIEWPORT_MARGIN - width - left)
+  offset.value = Math.max(shift, VIEWPORT_MARGIN - left)
+}
+
+function onDocumentKeydown(event: KeyboardEvent) {
+  if (event.key === "Escape") hide()
+}
+
+function onDocumentPointerdown(event: Event) {
+  if (root.value && !root.value.contains(event.target as Node)) hide()
+}
+
+/** Open on hover, focus or tap; close on Escape, leaving, or a tap elsewhere. */
+function show() {
+  if (open.value) return
+  open.value = true
+  offset.value = 0
+  document.addEventListener("keydown", onDocumentKeydown)
+  document.addEventListener("pointerdown", onDocumentPointerdown, true)
+  nextTick(place)
+}
+
+function hide() {
+  open.value = false
+  document.removeEventListener("keydown", onDocumentKeydown)
+  document.removeEventListener("pointerdown", onDocumentPointerdown, true)
+}
+
+function onFocusout(event: FocusEvent) {
+  if (!root.value?.contains(event.relatedTarget as Node | null)) hide()
+}
+
+onBeforeUnmount(hide)
 
 const assessment = computed(() => assessFreshness(props.dataset, props.freshness.last_updated))
 
@@ -59,13 +109,16 @@ const tooltipText = computed(() => {
 
 <template>
   <span
+    ref="root"
     class="freshness-indicator relative inline-flex items-center gap-1.5"
-    @mouseenter="($event.currentTarget as HTMLElement).dataset.hover = 'true'"
-    @mouseleave="($event.currentTarget as HTMLElement).dataset.hover = 'false'"
-    @focusin="($event.currentTarget as HTMLElement).dataset.hover = 'true'"
-    @focusout="($event.currentTarget as HTMLElement).dataset.hover = 'false'"
+    :data-hover="open ? 'true' : 'false'"
     tabindex="0"
     :aria-label="`${label}: ${tooltipText}`"
+    @mouseenter="show"
+    @mouseleave="hide"
+    @focusin="show"
+    @focusout="onFocusout"
+    @click="show"
   >
     <span
       class="inline-block h-2 w-2 rounded-full"
@@ -76,12 +129,20 @@ const tooltipText = computed(() => {
     <span class="text-xs text-[var(--wl-ink-muted)]" data-testid="freshness-label">
       {{ label }}
     </span>
+    <!-- The wrapper's bottom padding bridges the gap to the badge, so the pointer can
+         travel onto the tooltip without it closing. -->
     <span
+      ref="tip"
       role="tooltip"
-      class="freshness-tooltip absolute left-0 bottom-full mb-2 z-40 rounded bg-gray-900 dark:bg-gray-100 px-2.5 py-1.5 text-xs font-medium text-white dark:text-gray-900 shadow-lg pointer-events-none opacity-0 transition-opacity"
+      class="freshness-tooltip absolute bottom-full z-40 pb-2"
+      :style="{ left: `${offset}px` }"
       data-testid="freshness-tooltip"
     >
-      {{ tooltipText }}
+      <span
+        class="block rounded bg-gray-900 dark:bg-gray-100 px-2.5 py-1.5 text-xs font-medium text-white dark:text-gray-900 shadow-lg"
+      >
+        {{ tooltipText }}
+      </span>
     </span>
     <span class="sr-only">{{ tooltipText }}</span>
   </span>
@@ -89,7 +150,6 @@ const tooltipText = computed(() => {
 
 <style scoped>
 .freshness-indicator[data-hover="true"] .freshness-tooltip {
-  opacity: 1;
   display: block;
 }
 
@@ -98,7 +158,7 @@ const tooltipText = computed(() => {
   /* Never wider than the screen, and display:none while hidden (even
      visibility:hidden or opacity:0 still count as scrollable overflow): a
      hidden 280px tooltip near the right edge made the home page scroll sideways. */
-  max-width: min(280px, calc(100vw - 48px));
+  max-width: min(280px, calc(100vw - 16px));
   white-space: normal;
   display: none;
 }

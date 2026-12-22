@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, nextTick } from "vue"
+import { ref, nextTick, onMounted, onBeforeUnmount } from "vue"
 import { RouterLink } from "vue-router"
 
 const mobileMenuOpen = ref(false)
@@ -24,6 +24,44 @@ function closeMenu(returnFocus = false) {
     nextTick(() => hamburgerBtn.value?.focus())
   }
 }
+
+/** Must match the CSS breakpoint where the menu replaces the desktop links. */
+const MENU_BREAKPOINT_QUERY = "(max-width: 1140px)"
+let menuQuery: MediaQueryList | null = null
+
+/**
+ * Crossing the breakpoint hides either the menu or the desktop links with CSS,
+ * which would strand keyboard focus on a hidden element. Close the menu and move
+ * focus to the visible counterpart of whatever had it.
+ */
+function onBreakpointChange(event: MediaQueryListEvent) {
+  const active = document.activeElement as HTMLElement | null
+  if (event.matches) {
+    // Now the compact menu: desktop links and buttons are hidden.
+    if (active?.closest(".nav-links, .nav-right")) hamburgerBtn.value?.focus()
+    return
+  }
+  const href = active?.closest("#mobile-menu") ? active.getAttribute("href") : null
+  const hadFocusInMenu =
+    !!active && (active === hamburgerBtn.value || !!mobileNav.value?.contains(active))
+  mobileMenuOpen.value = false
+  if (!hadFocusInMenu) return
+  nextTick(() => {
+    const links = document.querySelectorAll<HTMLElement>(".nav-links a, .nav-right a")
+    const match = href ? Array.from(links).find((a) => a.getAttribute("href") === href) : null
+    ;(match ?? links[0])?.focus()
+  })
+}
+
+onMounted(() => {
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") return
+  menuQuery = window.matchMedia(MENU_BREAKPOINT_QUERY)
+  menuQuery.addEventListener("change", onBreakpointChange)
+})
+
+onBeforeUnmount(() => {
+  menuQuery?.removeEventListener("change", onBreakpointChange)
+})
 
 function onMenuKeydown(event: KeyboardEvent) {
   if (event.key === "Escape") {

@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest"
-import { NARROW_MIN_FONT, narrowChartOption, wideChartOption } from "@/utils/chartNarrow"
+import { init, use } from "echarts/core"
+import { SVGRenderer } from "echarts/renderers"
+import { LineChart } from "echarts/charts"
+import { GridComponent, LegendComponent, TitleComponent } from "echarts/components"
+import {
+  NARROW_MIN_FONT,
+  narrowChartOption,
+  wideChartOption,
+  wrapAxisName,
+} from "@/utils/chartNarrow"
 
 const base = () => ({
   title: { text: "A very long chart title that does not fit a phone", left: "center" },
@@ -133,7 +142,8 @@ describe("wideChartOption", () => {
     }
     expect(out.title).toBe(o.title)
     expect(out.grid).toBe(o.grid)
-    expect(out.legend).toBe(o.legend)
+    expect((out.legend as { bottom: number; data: string[] }).data).toBe(o.legend.data)
+    expect((out.legend as { bottom: number }).bottom).toBe(0)
     expect(out.xAxis.name).toBeUndefined()
     expect(out.yAxis.nameLocation).toBe("end")
   })
@@ -143,5 +153,67 @@ describe("wideChartOption", () => {
     o.xAxis = { type: "value", name: "Rate (%)", nameGap: 30 }
     const out = wideChartOption(o) as unknown as { xAxis: unknown }
     expect(out.xAxis).toBe(o.xAxis)
+  })
+})
+
+describe("legend across the breakpoint", () => {
+  const legendOption = () => ({
+    legend: { bottom: 0, data: ["Top 10%", "Top 1%"] },
+    xAxis: { type: "category", data: ["a", "b"] },
+    yAxis: { type: "value" },
+    series: [
+      { type: "line", name: "Top 10%", data: [1, 2] },
+      { type: "line", name: "Top 1%", data: [2, 3] },
+    ],
+  })
+
+  it("narrow and wide layouts carry the same legend keys, so vue-echarts merges instead of replacing", () => {
+    const narrow = narrowChartOption(legendOption(), { width: 390 }).legend
+    const wide = wideChartOption(legendOption()).legend
+    expect(Object.keys(wide).sort()).toEqual(Object.keys(narrow).sort())
+  })
+
+  it("keeps a hidden series hidden when the layout switches (real ECharts instance)", () => {
+    use([SVGRenderer, LineChart, GridComponent, LegendComponent, TitleComponent])
+    const chart = init(null, null, { renderer: "svg", ssr: true, width: 390, height: 480 })
+    chart.setOption(narrowChartOption(legendOption(), { width: 390 }))
+    chart.dispatchAction({ type: "legendUnSelect", name: "Top 1%" })
+    // Same merge vue-echarts plans when the keys line up.
+    chart.setOption(wideChartOption(legendOption()), { notMerge: false })
+    const legend = (chart.getOption().legend as Array<{ selected: Record<string, boolean> }>)[0]
+    expect(legend.selected["Top 1%"]).toBe(false)
+    expect(legend.selected["Top 10%"]).not.toBe(false)
+    chart.dispose()
+  })
+})
+
+describe("wrapAxisName", () => {
+  const name = "Child poverty rate after housing costs (%)"
+  it("leaves a name that fits on one line", () => {
+    expect(wrapAxisName(name, 390)).toBe(name)
+  })
+
+  it("breaks a long name at spaces on a 320px phone and loses no words", () => {
+    const wrapped = wrapAxisName(name, 320)
+    expect(wrapped).toContain("\n")
+    expect(wrapped.replace(/\n/g, " ")).toBe(name)
+    for (const line of wrapped.split("\n")) expect(line.length).toBeLessThanOrEqual(32)
+  })
+
+  it("reserves a bottom margin for each extra line and a right margin for the end tick", () => {
+    const o = {
+      xAxis: { type: "value", name },
+      yAxis: { type: "category", data: ["A"] },
+      grid: { left: "3%" },
+      series: [],
+    }
+    const at390 = narrowChartOption(o, { width: 390 }) as unknown as {
+      grid: { bottom: number; right: number }
+    }
+    const at320 = narrowChartOption(o, { width: 320 }) as unknown as {
+      grid: { bottom: number; right: number }
+    }
+    expect(at320.grid.bottom).toBeGreaterThan(at390.grid.bottom)
+    expect(at390.grid.right).toBeGreaterThanOrEqual(24)
   })
 })

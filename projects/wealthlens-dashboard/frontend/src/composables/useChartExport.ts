@@ -14,6 +14,7 @@ export interface EChartsExportable {
   getWidth?(): number
   getHeight?(): number
   resize?(): void
+  getZr?(): { painter?: { type?: string } }
 }
 
 export type ChartComponentRef = { chart: EChartsExportable | null } | null
@@ -25,9 +26,18 @@ export interface ExportOptions {
   source?: string
 }
 
-// The export watermark is a `graphic` element; no chart registers that component,
-// so without this the watermark was silently never drawn.
-use([GraphicComponent])
+let graphicRegistered = false
+
+/**
+ * The export watermark is a `graphic` element and no chart registers that
+ * component, so the watermark was silently never drawn. Register it on first
+ * export, not at module load, so importing this file stays side-effect free.
+ */
+function ensureGraphicComponent(): void {
+  if (graphicRegistered) return
+  use([GraphicComponent])
+  graphicRegistered = true
+}
 
 type Obj = Record<string, unknown>
 
@@ -41,6 +51,16 @@ function resolveInstance(c: EChartsExportable): EChartsExportable {
   return inner && typeof inner.setOption === "function" && typeof inner.getOption === "function"
     ? inner
     : c
+}
+
+/**
+ * True unless the instance reports a non-SVG painter. These charts are drawn on a
+ * canvas, where `getConnectedDataURL({ type: 'svg' })` returns a PNG: wrapping it
+ * in an SVG file would be a lie, so SVG export is refused for them.
+ */
+function isSvgBacked(chart: EChartsExportable): boolean {
+  const type = chart.getZr?.()?.painter?.type
+  return type === undefined || type === "svg"
 }
 
 const WATERMARK_FONT_PX = 11
@@ -60,7 +80,12 @@ function wrappedLines(chars: number, charPx: number, width: number): number {
 /** A pixel or percentage offset as pixels, or null if it is not set. */
 function toPx(v: unknown, total: number): number | null {
   if (typeof v === "number") return v
-  if (typeof v === "string" && v.endsWith("%")) return (parseFloat(v) / 100) * total
+  if (typeof v === "string") {
+    const pct = v.trim().match(/^(-?\d+(?:\.\d+)?)%$/)
+    if (pct) return (parseFloat(pct[1]) / 100) * total
+    const px = v.trim().match(/^(-?\d+(?:\.\d+)?)(?:px)?$/)
+    if (px) return parseFloat(px[1])
+  }
   return null
 }
 
@@ -100,7 +125,26 @@ function applyExportLayout(chart: EChartsExportable, watermarkChars: number): ()
         subtextStyle: { fontSize: 12, width: textWidth, overflow: "break" },
       },
     ]
-    undo.title = [{ show: false, left: t.left, top: t.top }]
+    // ECharts merges nested styles, so every export-only field is written back
+    // explicitly (undefined clears it) or it would linger in the live option.
+    const style = (v: unknown) => (v && typeof v === "object" ? (v as Obj) : {})
+    undo.title = [
+      {
+        show: false,
+        left: t.left,
+        top: t.top,
+        textStyle: {
+          fontSize: style(t.textStyle).fontSize,
+          width: style(t.textStyle).width,
+          overflow: style(t.textStyle).overflow,
+        },
+        subtextStyle: {
+          fontSize: style(t.subtextStyle).fontSize,
+          width: style(t.subtextStyle).width,
+          overflow: style(t.subtextStyle).overflow,
+        },
+      },
+    ]
   }
 
   const wmLines = wrappedLines(watermarkChars, WATERMARK_CHAR_PX, width - WATERMARK_MARGIN)
@@ -198,6 +242,7 @@ export function useChartExport(chartRef: Ref<ChartComponentRef>) {
   }
 
   function addWatermark(chart: EChartsExportable, source?: string): unknown[] {
+    ensureGraphicComponent()
     const currentOption = chart.getOption()
     if (!currentOption) return []
     const previousGraphic = (currentOption.graphic as unknown[]) || []
@@ -306,6 +351,10 @@ export function useChartExport(chartRef: Ref<ChartComponentRef>) {
     if (!options.filename) return false
 
     const chart = resolveInstance(instance.chart)
+    if (!isSvgBacked(chart)) {
+      console.warn("[useChartExport] exportSVG: chart is canvas-backed, SVG export unavailable")
+      return false
+    }
     const { filename, source } = options
     const safeName = sanitizeFilename(filename)
 
@@ -352,5 +401,17 @@ export function useChartExport(chartRef: Ref<ChartComponentRef>) {
     }
   }
 
-  return { exportPNG, exportSVG }
+  /** True once a chart instance is exposed, so the Export control has something to export. */
+  function canExport(): boolean {
+    const instance = chartRef.value?.chart
+    return !!instance && typeof resolveInstance(instance).getDataURL === "function"
+  }
+
+  /** True only when the exposed chart can produce a real SVG. */
+  function canExportSvg(): boolean {
+    const instance = chartRef.value?.chart
+    return !!instance && isSvgBacked(resolveInstance(instance))
+  }
+
+  return { exportPNG, exportSVG, canExport, canExportSvg }
 }
