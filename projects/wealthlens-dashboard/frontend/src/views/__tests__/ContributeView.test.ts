@@ -61,7 +61,7 @@ describe("ContributeView", () => {
     const text = wrapper.text()
     expect(text).toContain("Fork the repository")
     expect(text).toContain("Read CONTRIBUTING.md")
-    expect(text).toContain("Pick a good first issue")
+    expect(text).toContain("Pick something to work on")
     expect(text).toContain("Open a pull request")
   })
 

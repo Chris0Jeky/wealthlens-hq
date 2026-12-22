@@ -217,7 +217,8 @@ export const chartConfigs: Record<string, ChartConfig> = {
       {
         domain: "Wealth · UK",
         title: "Total household wealth by decile",
-        finding: "The richest decile holds <b>£5.5tn</b> — the poorest just £13.9bn.",
+        finding:
+          "The wealthiest tenth of households held <b>£5.5tn</b> and the least wealthy tenth £13.9bn.",
         to: "/charts/wealth-by-decile",
         sparkType: "bar",
       },
@@ -366,7 +367,7 @@ export const chartConfigs: Record<string, ChartConfig> = {
       },
       {
         domain: "Tax · UK",
-        title: "UK tax revenue — work vs wealth",
+        title: "Receipts from five UK taxes",
         finding:
           "In 2025-26, Income Tax and NICs were <b>91.7%</b> of receipts from five selected taxes.",
         to: "/charts/tax-composition",
@@ -498,7 +499,7 @@ export const chartConfigs: Record<string, ChartConfig> = {
     related: [
       {
         domain: "Work & Pay · UK",
-        title: "Productivity vs pay — the growing divergence",
+        title: "Output per hour and real pay since 2000",
         finding:
           "In 2025, real earnings were <b>10.6 index points</b> below output per hour (2000 = 100).",
         to: "/charts/productivity-pay",
@@ -795,7 +796,7 @@ export const chartConfigs: Record<string, ChartConfig> = {
       },
       {
         domain: "Work & Pay · UK",
-        title: "Productivity vs pay — the growing divergence",
+        title: "Output per hour and real pay since 2000",
         finding: "Real average weekly earnings in 2018 were <b>2.6%</b> below 2008.",
         to: "/charts/productivity-pay",
         sparkType: "line",
@@ -1043,7 +1044,7 @@ export const chartConfigs: Record<string, ChartConfig> = {
       },
       {
         domain: "Tax · UK",
-        title: "UK tax revenue — work vs wealth",
+        title: "Receipts from five UK taxes",
         finding:
           "In 2025-26, Income Tax and NICs were <b>91.7%</b> of receipts from five selected taxes.",
         to: "/charts/tax-composition",
