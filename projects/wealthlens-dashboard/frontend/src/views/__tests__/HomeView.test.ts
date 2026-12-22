@@ -71,7 +71,7 @@ describe("HomeView", () => {
       const wrapper = mount(HomeView, createMountOptions())
       const source = wrapper.find(".lead-source")
       expect(source.text()).toContain("World Inequality Database")
-      expect(source.text()).toContain("accessed 14 May 2026")
+      expect(source.text()).toContain("accessed 22 December 2026")
       expect(source.text()).toContain("CC-BY 4.0")
     })
 
@@ -132,7 +132,7 @@ describe("HomeView", () => {
 
     it("derives chart titles from the article config (no drifting copy)", () => {
       const wrapper = mount(HomeView, createMountOptions())
-      expect(wrapper.text()).toContain("Who owns wealth in the UK? Same lot, mostly.")
+      expect(wrapper.text()).toContain("Who owns wealth in the UK? The top tenth holds over half.")
       expect(wrapper.text()).toContain("Real Wage Stagnation")
     })
   })
@@ -142,7 +142,7 @@ describe("HomeView", () => {
       const wrapper = mount(HomeView, createMountOptions())
       const caption = wrapper.find(".featured-caption")
       expect(caption.text()).toContain("World Inequality Database")
-      expect(caption.text()).toContain("1820–2024")
+      expect(caption.text()).toContain("1820–2025")
     })
   })
 

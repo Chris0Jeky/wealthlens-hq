@@ -193,7 +193,7 @@ def build_chart(df: pd.DataFrame) -> None:
         fig,
         out_path,
         title="Share of Net Personal Wealth — United Kingdom",
-        description="Line chart showing the top 1% and top 10% share of UK net personal wealth from 1820 to 2024, sourced from the World Inequality Database.",
+        description="Line chart showing the top 1% and top 10% share of UK net personal wealth from 1820 to 2025, sourced from the World Inequality Database.",
     )
 
 
