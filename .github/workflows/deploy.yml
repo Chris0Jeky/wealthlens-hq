@@ -91,6 +91,21 @@ jobs:
         with:
           path: projects/wealthlens-dashboard/frontend/dist
 
+      # GitHub can take a moment to list a new artifact. deploy-pages looks once, and on
+      # 2026-12-22 it looked within a second and failed three deploys with "Found 0 artifact(s)".
+      # If the artifact never shows, deploy-pages still runs and reports it.
+      - name: Wait until GitHub lists the artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for attempt in $(seq 1 24); do
+            count=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=github-pages" --jq .total_count || echo 0)
+            echo "Attempt $attempt: $count listed"
+            if [ "$count" -ge 1 ]; then break; fi
+            sleep 5
+          done
+          sleep 5
+
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
