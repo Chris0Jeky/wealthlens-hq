@@ -119,7 +119,7 @@ const option = computed(() => {
     animation: !prefersReducedMotion,
     textStyle: { color: colors.value.text },
     title: {
-      text: "Gross Disposable Household Income by Region (2023)",
+      text: `Gross Disposable Household Income by Area (${data.sorted[0]?.year ?? ""})`,
       left: "center",
       textStyle: {
         fontSize: 16,
@@ -226,7 +226,7 @@ const option = computed(() => {
   <div v-else>
     <div
       role="img"
-      :aria-label="`Bar chart showing Gross Disposable Household Income per head across ${chartData.regions.length} UK regions in 2023. Values range from £${gdhiRange.min.toLocaleString()} to £${gdhiRange.max.toLocaleString()} per head.${Number.isFinite(chartData.ukAvg) ? ` UK average is £${chartData.ukAvg.toLocaleString()}.` : ''}`"
+      :aria-label="`Bar chart showing Gross Disposable Household Income per head across ${chartData.regions.length} UK areas in ${chartData.sorted[0]?.year}. Values range from £${gdhiRange.min.toLocaleString()} to £${gdhiRange.max.toLocaleString()} per head.${Number.isFinite(chartData.ukAvg) ? ` UK average is £${chartData.ukAvg.toLocaleString()}.` : ''}`"
       class="w-full"
     >
       <VChart ref="chart" class="w-full" style="height: 600px" :option="option" autoresize />
@@ -250,7 +250,7 @@ const option = computed(() => {
         class="underline hover:text-[var(--wl-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--wl-red)] rounded"
       >
         ONS Regional GDHI<span class="sr-only"> (opens in new tab)</span></a
-      >, accessed 2026-05-14
+      >, accessed 2026-12-22
     </p>
   </div>
 </template>

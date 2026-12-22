@@ -165,6 +165,6 @@ describe("GdhiByRegionChart accessible data table", () => {
     expect(label).not.toContain("£0")
     expect(label).not.toContain("NaN")
     // The genuine regions are still announced.
-    expect(label).toContain("2 UK regions")
+    expect(label).toContain("2 UK areas in 2023")
   })
 })
