@@ -6,18 +6,19 @@
  * of household wealth. Users scroll (or swipe on mobile) to see how wealth
  * scales become incomprehensibly large at the top end.
  *
- * Data: ONS Wealth and Assets Survey, Round 7, April 2018 to March 2020
- * URL: https://www.ons.gov.uk/peoplepopulationandcommunity/personalandhouseholdfinances/incomeandwealth/bulletins/totalwealthingreatbritain/april2018tomarch2020
- * Accessed: 2026-05-16
+ * Data: ONS Wealth and Assets Survey, April 2020 to March 2022 (households in Great Britain)
+ * URL: https://www.ons.gov.uk/peoplepopulationandcommunity/personalandhouseholdfinances/incomeandwealth/bulletins/totalwealthingreatbritain/april2020tomarch2022
+ * Accessed: 2026-12-22
  */
 import { ref, computed, onMounted, onBeforeUnmount, useId } from "vue"
 import { WAS_ACCREDITATION_LOSS } from "@/constants/wasCaveat"
-import { COMPARISON_STATS, DECILE_BOUNDARIES, DECILE_DATA } from "@/utils/wealthPosition"
+import { COMPARISON_STATS, PENSION_VALUATION_NOTE } from "@/utils/wealthPosition"
 
-// --- Data constants (ONS WAS Round 7, 2018-2020) ---
-// Percentile markers are derived from the SAME ONS WAS Round 7 figures the
-// "Where do you fit?" calculator uses (utils/wealthPosition), so the two
-// surfaces cannot contradict each other (locked by WealthScaleScroller.test.ts).
+// --- Data constants (ONS WAS Round 8, April 2020 to March 2022) ---
+// Every marker is a published ONS point (or, for the mean, ONS aggregate wealth
+// divided by households), read from the SAME module the "Where do you fit?"
+// calculator uses (utils/wealthPosition), so the two surfaces cannot contradict
+// each other (locked by WealthScaleScroller.test.ts).
 
 // Stable id linking the scrollable scale to its WAS accreditation caveat via
 // aria-describedby (region CLAUDE.md + research/methodology/was-caveats.md).
@@ -25,6 +26,11 @@ const caveatId = useId()
 
 /** Scale: 1 pixel = £1,000 */
 const SCALE_FACTOR = 1_000
+
+/** Exact pounds for annotations, e.g. £293,700 */
+function formatGBP(value: number): string {
+  return `£${value.toLocaleString("en-GB")}`
+}
 
 interface WealthMarker {
   /** Position in pixels (value / SCALE_FACTOR) */
@@ -39,85 +45,96 @@ interface WealthMarker {
   color: string
   /** Unique id for aria references */
   id: string
+  /** Label row: 0 sits high, 1 sits lower, so neighbouring labels never overlap */
+  tier: 0 | 1
+  /** Which side of the line the label runs to; "left" keeps it inside a narrow screen */
+  side: "left" | "right"
 }
 
 const MARKERS: WealthMarker[] = [
   {
-    position: DECILE_BOUNDARIES[0] / SCALE_FACTOR,
-    value: DECILE_BOUNDARIES[0],
+    position: COMPARISON_STATS.bottom10Threshold / SCALE_FACTOR,
+    value: COMPARISON_STATS.bottom10Threshold,
     label: "Bottom 10%",
-    annotation: "£15,400 — 1 in 10 households have less than this",
+    annotation: `${formatGBP(COMPARISON_STATS.bottom10Threshold)}, 1 in 10 households have less than this`,
     color: "var(--wl-red)",
     id: "marker-p10",
+    tier: 0,
+    side: "right",
   },
   {
     position: COMPARISON_STATS.medianBottom50 / SCALE_FACTOR,
     value: COMPARISON_STATS.medianBottom50,
     label: "25th percentile",
-    annotation: "£82,400 — a quarter of households below this",
+    annotation: `${formatGBP(COMPARISON_STATS.medianBottom50)}, a quarter of households have less than this`,
     color: "var(--wl-teal)",
     id: "marker-p25",
+    tier: 1,
+    side: "right",
   },
   {
-    position: COMPARISON_STATS.medianUK / SCALE_FACTOR,
-    value: COMPARISON_STATS.medianUK,
+    position: COMPARISON_STATS.medianGB / SCALE_FACTOR,
+    value: COMPARISON_STATS.medianGB,
     label: "Median (50%)",
-    annotation: "£302,500 — the typical UK household",
+    annotation: `${formatGBP(COMPARISON_STATS.medianGB)}, the median household in Great Britain`,
     color: "var(--wl-ink)",
     id: "marker-median",
+    tier: 0,
+    side: "left",
   },
   {
-    position: 564_300 / SCALE_FACTOR,
-    value: 564_300,
+    position: COMPARISON_STATS.meanGB / SCALE_FACTOR,
+    value: COMPARISON_STATS.meanGB,
     label: "Mean",
-    annotation: "£564,300 — pulled up by the richest",
+    annotation: `${formatGBP(COMPARISON_STATS.meanGB)}, total household wealth divided by households, pulled up by the wealthiest`,
     color: "var(--wl-teal)",
     id: "marker-mean",
+    tier: 1,
+    side: "right",
   },
   {
-    position: DECILE_DATA[7].median / SCALE_FACTOR,
-    value: DECILE_DATA[7].median,
+    position: COMPARISON_STATS.medianTop50 / SCALE_FACTOR,
+    value: COMPARISON_STATS.medianTop50,
     label: "75th percentile",
-    annotation: "£829,950 — three quarters of households below this",
+    annotation: `${formatGBP(COMPARISON_STATS.medianTop50)}, three quarters of households have less than this`,
     color: "var(--wl-teal)",
     id: "marker-p75",
+    tier: 0,
+    side: "right",
   },
   {
     position: COMPARISON_STATS.top10Threshold / SCALE_FACTOR,
     value: COMPARISON_STATS.top10Threshold,
     label: "Top 10%",
-    annotation: "£1.48m — you're richer than 90% of households",
+    annotation: `${formatGBP(COMPARISON_STATS.top10Threshold)}, the top 10% of households start here`,
     color: "var(--wl-red)",
     id: "marker-p90",
+    tier: 1,
+    side: "right",
   },
   {
-    position: 3_600_000 / SCALE_FACTOR,
-    value: 3_600_000,
+    position: COMPARISON_STATS.top1Threshold / SCALE_FACTOR,
+    value: COMPARISON_STATS.top1Threshold,
     label: "Top 1%",
-    annotation: "£3.6m — wealthier than 99% of households",
+    annotation: `${formatGBP(COMPARISON_STATS.top1Threshold)}, the top 1% of households start here`,
     color: "var(--wl-red)",
     id: "marker-p99",
-  },
-  {
-    position: 15_000_000 / SCALE_FACTOR,
-    value: 15_000_000,
-    label: "Top 0.1%",
-    annotation: "£15m — roughly 28,700 households",
-    color: "var(--wl-red)",
-    id: "marker-p999",
+    tier: 0,
+    side: "right",
   },
 ]
 
 /**
  * Total scrollable width. We cap at £20m (20,000px) to keep the scroller
  * physically usable while still conveying the exponential scale.
- * Beyond the top 0.1% marker we show an "infinity arrow" indicating
- * wealth extends far beyond what can be shown.
+ * ONS publishes nothing above the 99th percentile, so past the top-1% marker
+ * the scale only shows an "infinity arrow": wealth extends far beyond what
+ * the survey reports.
  */
 const TOTAL_WIDTH_PX = 20_000
 
 /** Median position used for the "you are here" marker */
-const MEDIAN_PX = COMPARISON_STATS.medianUK / SCALE_FACTOR
+const MEDIAN_PX = COMPARISON_STATS.medianGB / SCALE_FACTOR
 
 // --- Segment boundaries for background color bands ---
 interface Segment {
@@ -127,8 +144,9 @@ interface Segment {
   color: string
 }
 
-const MEDIAN_BOUNDARY_PX = COMPARISON_STATS.medianUK / SCALE_FACTOR // 302.5
-const TOP10_BOUNDARY_PX = COMPARISON_STATS.top10Threshold / SCALE_FACTOR // 1480
+const MEDIAN_BOUNDARY_PX = COMPARISON_STATS.medianGB / SCALE_FACTOR // 293.7
+const TOP10_BOUNDARY_PX = COMPARISON_STATS.top10Threshold / SCALE_FACTOR // 1200.5
+const TOP1_BOUNDARY_PX = COMPARISON_STATS.top1Threshold / SCALE_FACTOR // 3121.5
 
 const SEGMENTS: Segment[] = [
   { start: 0, end: MEDIAN_BOUNDARY_PX, label: "Bottom 50%", color: "var(--seg-bottom50)" },
@@ -138,9 +156,8 @@ const SEGMENTS: Segment[] = [
     label: "50th–90th",
     color: "var(--seg-50-90)",
   },
-  { start: TOP10_BOUNDARY_PX, end: 3600, label: "Top 10%", color: "var(--seg-top10)" },
-  { start: 3600, end: 15000, label: "Top 1%", color: "var(--seg-top1)" },
-  { start: 15000, end: TOTAL_WIDTH_PX, label: "Top 0.1%", color: "var(--seg-top01)" },
+  { start: TOP10_BOUNDARY_PX, end: TOP1_BOUNDARY_PX, label: "Top 10%", color: "var(--seg-top10)" },
+  { start: TOP1_BOUNDARY_PX, end: TOTAL_WIDTH_PX, label: "Top 1%", color: "var(--seg-top1)" },
 ]
 
 // --- Reactive state ---
@@ -162,9 +179,9 @@ const currentWealthPosition = computed(() => {
 })
 
 /** Format a number as GBP with appropriate shorthand */
-function formatGBP(value: number): string {
+function formatShortGBP(value: number): string {
   // Trim trailing zeros so the visible chip matches the precise marker value
-  // (e.g. £1.48m, not £1.5m, for the £1,480,000 top-10% threshold).
+  // (e.g. £1.2m for the £1,200,500 top-10% threshold).
   const trim = (n: number) => n.toFixed(2).replace(/\.?0+$/, "")
   if (value >= 1_000_000_000) return `£${trim(value / 1_000_000_000)}bn`
   if (value >= 1_000_000) return `£${trim(value / 1_000_000)}m`
@@ -257,13 +274,13 @@ onBeforeUnmount(() => {
     <div class="wealth-scroller__progress" aria-hidden="true">
       <div class="wealth-scroller__progress-bar" :style="{ width: `${scrollProgress}%` }" />
       <span class="wealth-scroller__progress-label">
-        {{ formatGBP(currentWealthPosition) }} scrolled
+        {{ formatShortGBP(currentWealthPosition) }} scrolled
       </span>
     </div>
 
     <!-- Main scrollable area -->
     <h3 id="wealth-scale-scroll-heading" class="sr-only">
-      Scrollable UK household wealth distribution
+      Scrollable household wealth distribution for Great Britain
     </h3>
     <p id="wealth-scale-scroll-instructions" class="sr-only">
       Use arrow keys, Home, End, or horizontal scrolling to explore the wealth scale. Marker labels
@@ -310,6 +327,10 @@ onBeforeUnmount(() => {
           :key="marker.id"
           :id="marker.id"
           class="wealth-scroller__marker"
+          :class="[
+            `wealth-scroller__marker--tier${marker.tier}`,
+            `wealth-scroller__marker--${marker.side}`,
+          ]"
           :style="{ left: `${marker.position}px` }"
           role="mark"
           :aria-label="`${marker.label}: ${marker.annotation}`"
@@ -320,7 +341,7 @@ onBeforeUnmount(() => {
               {{ marker.label }}
             </span>
             <span class="wealth-scroller__marker-value">
-              {{ formatGBP(marker.value) }}
+              {{ formatShortGBP(marker.value) }}
             </span>
           </div>
         </div>
@@ -329,10 +350,10 @@ onBeforeUnmount(() => {
         <div
           class="wealth-scroller__end-indicator"
           :style="{ left: `${TOTAL_WIDTH_PX - 200}px` }"
-          aria-label="Wealth continues far beyond this point. The richest individual has approximately £37 billion — that would be 37 million pixels wide."
+          aria-label="Wealth continues far beyond this point. The richest individual has approximately £37 billion, which would be 37 million pixels from the start of the scale."
         >
           <span class="wealth-scroller__end-text">
-            &rarr; The wealthiest individual (~£37bn) would be 37,000,000px from here
+            &rarr; The wealthiest individual (~£37bn) would be 37,000,000px from the start
           </span>
         </div>
       </div>
@@ -351,17 +372,20 @@ onBeforeUnmount(() => {
     </div>
 
     <!-- Provenance caveat mandated by research/methodology/was-caveats.md: the
-         decile and median markers are WAS Round 7 figures, so the scale MUST flag
+         decile and median markers are WAS Round 8 figures, so the scale MUST flag
          the June-2025 accreditation loss (OSR Report 396) and the top-tail
          under-count. Referenced by the scroll region via aria-describedby. -->
     <p :id="caveatId" class="wealth-scroller__caveat">
       Note: the Wealth and Assets Survey {{ WAS_ACCREDITATION_LOSS }}, and household surveys
       under-record wealth at the very top, so the true spread at the top is likely wider than shown.
+      The survey covers households in Great Britain, April 2020 to March 2022. ONS publishes no
+      figure above the 99th percentile. {{ PENSION_VALUATION_NOTE }}
     </p>
 
     <!-- Screen reader summary -->
     <div id="wealth-scale-current-position" class="sr-only" aria-live="polite" aria-atomic="true">
-      Currently viewing approximately {{ formatGBP(currentWealthPosition) }} on the wealth scale.
+      Currently viewing approximately {{ formatShortGBP(currentWealthPosition) }} on the wealth
+      scale.
     </div>
   </div>
 </template>
@@ -373,7 +397,6 @@ onBeforeUnmount(() => {
   --seg-50-90: #b2dfdb;
   --seg-top10: #ffcc02;
   --seg-top1: #ff8a65;
-  --seg-top01: #ef5350;
 }
 
 /* Dark mode overrides */
@@ -383,7 +406,6 @@ onBeforeUnmount(() => {
   --seg-50-90: #1b4332;
   --seg-top10: #5c4b00;
   --seg-top1: #5c2a00;
-  --seg-top01: #5c1a1a;
 }
 
 .wealth-scroller {
@@ -507,7 +529,8 @@ onBeforeUnmount(() => {
 }
 .wealth-scroller__you-label {
   position: absolute;
-  bottom: 8px;
+  top: 6px;
+  right: 8px;
   white-space: nowrap;
   font-size: 10px;
   font-weight: 700;
@@ -518,27 +541,44 @@ onBeforeUnmount(() => {
   border: 1px solid var(--wl-rule-strong);
 }
 
-/* Wealth markers */
+/* Wealth markers: a zero-width anchor on the line, with the label to one side
+   so it never straddles the line, and two label rows so neighbours cannot overlap. */
 .wealth-scroller__marker {
   position: absolute;
   top: 0;
   height: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  width: 0;
   z-index: 5;
+  --label-top: 30px;
+  --line-top: 0px;
+}
+.wealth-scroller__marker--tier1 {
+  --label-top: 74px;
+  /* Start below the upper label row so this line never cuts through a neighbour's label. */
+  --line-top: 62px;
 }
 .wealth-scroller__marker-line {
+  position: absolute;
+  top: var(--line-top);
+  left: -1px;
   width: 2px;
-  height: 60%;
+  height: calc(var(--label-top) + 30px - var(--line-top));
   opacity: 0.7;
 }
 .wealth-scroller__marker-content {
+  position: absolute;
+  top: var(--label-top);
   display: flex;
   flex-direction: column;
-  align-items: center;
   white-space: nowrap;
-  padding-top: 4px;
+}
+.wealth-scroller__marker--right .wealth-scroller__marker-content {
+  left: 6px;
+  align-items: flex-start;
+}
+.wealth-scroller__marker--left .wealth-scroller__marker-content {
+  right: 6px;
+  align-items: flex-end;
 }
 .wealth-scroller__marker-label {
   font-size: 10px;

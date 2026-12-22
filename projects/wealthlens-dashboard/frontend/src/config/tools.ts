@@ -24,7 +24,7 @@ export const TOOLS: readonly ToolDefinition[] = [
   {
     to: "/tools/wealth-scale",
     name: "The wealth scale",
-    blurb: "1 pixel = £1,000. Scroll UK wealth drawn to scale.",
+    blurb: "1 pixel = £1,000. Scroll household wealth in Great Britain, drawn to scale.",
   },
   {
     to: "/tools/wealth-calculator",
