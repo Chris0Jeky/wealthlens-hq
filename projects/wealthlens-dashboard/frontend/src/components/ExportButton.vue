@@ -230,4 +230,17 @@ onUnmounted(() => {
     left: 0;
   }
 }
+
+/* Phones: 44px touch targets. */
+@media (max-width: 640px) {
+  .export-btn .wl-btn--sm {
+    min-width: 44px;
+    min-height: 44px;
+    font-size: 12px;
+  }
+
+  .export-btn__menu button {
+    min-height: 44px;
+  }
+}
 </style>
