@@ -7,6 +7,7 @@ Shows concentration of capital gains among top taxpayers.
 from __future__ import annotations
 
 import logging
+import re
 import sys
 from datetime import date
 from pathlib import Path
@@ -36,6 +37,10 @@ TABLE1_URL = (
 )
 
 ACCESS_DATE = date.today().isoformat()
+
+# HMRC labels the closing totals row "Total" (older editions said "All"). It is a
+# total, never a gain band: treating it as a band doubles the denominator.
+_TOTAL_LABELS = frozenset({"all", "total"})
 
 logger = logging.getLogger(__name__)
 REQUEST_TIMEOUT_SECONDS = 60
@@ -83,6 +88,9 @@ def process(paths: dict[str, Path]) -> pd.DataFrame:
         target_sheet = next(s for s in xl.sheet_names if str(s) != "Contents")
 
     logger.info("Reading sheet: '%s'", target_sheet)
+    # The sheet name carries the tax year it covers (e.g. "2_1a_2024-25").
+    year_match = re.search(r"(\d{4}-\d{2})", str(target_sheet))
+    tax_year = year_match.group(1) if year_match else ""
     df_raw = pd.read_excel(table2_path, sheet_name=target_sheet, header=None, engine="odf")
 
     # Find the header row containing "Range" or "Number"
@@ -127,7 +135,7 @@ def process(paths: dict[str, Path]) -> pd.DataFrame:
 
         # Build readable band label
         band_lower: float = 0.0
-        if band_raw.lower() == "all":
+        if band_raw.lower() in _TOTAL_LABELS:
             label = "All"
         else:
             band_lower_parsed = to_finite_float(band_raw)
@@ -160,6 +168,16 @@ def process(paths: dict[str, Path]) -> pd.DataFrame:
     total_gains = float(totals["total_gains_millions"].iloc[0]) if not totals.empty else df["total_gains_millions"].sum()
     total_taxpayers = float(totals["num_taxpayers_thousands"].iloc[0]) if not totals.empty else df["num_taxpayers_thousands"].sum()
 
+    # Fail closed: the bands must add up to the published total, otherwise a total
+    # or sub-total row has been read as a band (or columns have moved).
+    band_gains = float(df["total_gains_millions"].sum())
+    if total_gains <= 0 or abs(band_gains / total_gains - 1) > 0.02:
+        logger.error(
+            "HMRC Table 2 bands sum to %.0f but the total is %.0f; refusing to publish.",
+            band_gains, total_gains,
+        )
+        sys.exit(1)
+
     df["share_of_gains_pct"] = (df["total_gains_millions"] / total_gains * 100).round(1)
     df["share_of_taxpayers_pct"] = (df["num_taxpayers_thousands"] / total_taxpayers * 100).round(1)
 
@@ -171,9 +189,14 @@ def process(paths: dict[str, Path]) -> pd.DataFrame:
     df["cumul_gains_from_top_pct"] = df_rev["share_of_gains_pct"].cumsum().values[::-1]
     df["cumul_taxpayers_from_top_pct"] = df_rev["share_of_taxpayers_pct"].cumsum().values[::-1]
 
+    if tax_year:
+        df["tax_year"] = tax_year
     out_path = PROCESSED_DIR / "hmrc_cgt_concentration.csv"
     df.to_csv(out_path, index=False)
-    logger.info("Processed: %d bands, total gains £%s m, %s k taxpayers", len(df), f"{total_gains:,.0f}", f"{total_taxpayers:,.0f}")
+    logger.info(
+        "Processed: %d bands, tax year %s, total gains £%s m, %s k taxpayers",
+        len(df), tax_year or "unknown", f"{total_gains:,.0f}", f"{total_taxpayers:,.0f}",
+    )
 
     # Log the headline stat
     top_bands = df[df["band_lower"] >= 1_000_000]
@@ -189,6 +212,11 @@ def build_chart(df: pd.DataFrame) -> None:
     CHART_DIR.mkdir(parents=True, exist_ok=True)
 
     fig = go.Figure()
+    year_note = (
+        f" · Tax year {df['tax_year'].iloc[0]}"
+        if "tax_year" in df.columns and len(df)
+        else ""
+    )
 
     # Bar chart: share of gains vs share of taxpayers per band
     fig.add_trace(go.Bar(
@@ -254,7 +282,7 @@ def build_chart(df: pd.DataFrame) -> None:
             dict(
                 text=(
                     f"Source: HMRC Capital Gains Tax Statistics · "
-                    f"OGL v3.0 · Accessed {ACCESS_DATE}<br>"
+                    f"OGL v3.0{year_note} · Accessed {ACCESS_DATE}<br>"
                     f"A small number of taxpayers with very large gains "
                     f"account for the vast majority of total capital gains."
                 ),
