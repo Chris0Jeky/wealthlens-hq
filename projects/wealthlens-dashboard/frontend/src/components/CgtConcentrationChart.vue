@@ -523,15 +523,6 @@ const curveAriaLabel = computed(() => {
       </template>
     </TabGroup>
 
-    <!-- Vintage note: the plotted bands carry no tax year -->
-    <p class="text-xs text-[var(--wl-ink-muted)] mt-2 text-center max-w-2xl mx-auto">
-      The plotted bands are an earlier, provisional version of HMRC's 2023-24 figures for
-      individuals and carry no tax year in the data file. In HMRC's 2024-25 table (2.1a), 8 thousand
-      of 551 thousand individuals with a CGT liability had gains of £2m or more (1.5%), and they
-      made 54.5% of gains; for gains of £1m or more it is 3.1% of individuals and 65.2% of gains.
-      Gains are before the annual exempt amount.
-    </p>
-
     <!-- Source citation -->
     <p class="text-sm text-[var(--wl-ink-muted)] mt-4 text-center">
       Source:

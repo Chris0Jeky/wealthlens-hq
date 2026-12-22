@@ -33,6 +33,10 @@ _LEVEL_OR_CODE = re.compile(r"^(itl\d?|tl[a-z0-9]{0,5}|uk|other|nan|none|)$", re
 # any other period is refused, so the last-good data stays until the text is updated with it.
 PUBLISHED_CGT_TAX_YEAR = "2024-25"
 PUBLISHED_GDHI_YEAR = 2024
+# productivity-pay is written for 2000 to 2025 (2000 = 100); tax-composition for 2018-19 to 2025-26.
+PUBLISHED_PRODUCTIVITY_FIRST_YEAR = 2000
+PUBLISHED_PRODUCTIVITY_LAST_YEAR = 2025
+PUBLISHED_TAX_LAST_YEAR = "2025-26"
 # The highest and lowest areas the GDHI page names. If either is missing the text is wrong.
 PUBLISHED_GDHI_AREAS = frozenset({"Westminster and City of London", "Leicester"})
 _TOTAL_LABELS = frozenset({"total", "all", "grand total", "sub-total", "subtotal"})
@@ -65,6 +69,13 @@ def _one_period(rows: Rows, name: str, expected: str | int, problems: list[str])
     found = sorted({str(row.get(name)) for row in rows})
     if any(row.get(name) != expected for row in rows):
         problems.append(f"{name} is {', '.join(found[:3])}, but the page text describes {expected}")
+
+
+def _last_period(rows: Rows, name: str, expected: str | int, problems: list[str]) -> None:
+    """The newest period must be the one the page text describes (older years may remain)."""
+    values = [row.get(name) for row in rows if row.get(name) is not None]
+    if values and max(values, key=str) != expected:
+        problems.append(f"latest {name} is {max(values, key=str)}, but the page text describes {expected}")
 
 
 def _text(rows: Rows, name: str, problems: list[str]) -> list[str]:
@@ -189,7 +200,7 @@ def check_cgt_concentration(rows: Rows) -> list[str]:
 
 
 def check_productivity_pay(rows: Rows) -> list[str]:
-    """Indices are positive and equal 100 at the 1997 base year when present."""
+    """Indices are positive, equal 100 at the 2000 base year and run to the year the text names."""
     problems: list[str] = []
     if not _min_rows(rows, 20, problems):
         return problems
@@ -203,11 +214,14 @@ def check_productivity_pay(rows: Rows) -> list[str]:
         _in_range(values, 0.0, 1000.0, name, problems)
     _in_range(_col(rows, "gap_pct", problems), -50.0, 100.0, "gap_pct", problems)
     for row in rows:
-        if row.get("year") == 1997:
+        if row.get("year") == PUBLISHED_PRODUCTIVITY_FIRST_YEAR:
             for name in ("productivity_index", "pay_index"):
                 value = _num(row.get(name))
                 if value is not None and abs(value - 100.0) > 0.5:
-                    problems.append(f"{name} is {value:g} at the 1997 base year, expected 100")
+                    problems.append(f"{name} is {value:g} at the 2000 base year, expected 100")
+    if years and not any(y == PUBLISHED_PRODUCTIVITY_FIRST_YEAR for y in years):
+        problems.append(f"year {PUBLISHED_PRODUCTIVITY_FIRST_YEAR} (the base year, 2000 = 100) is missing")
+    _last_period(rows, "year", PUBLISHED_PRODUCTIVITY_LAST_YEAR, problems)
     return problems
 
 
@@ -240,6 +254,7 @@ def check_tax_composition(rows: Rows) -> list[str]:
         return problems
     years = _text(rows, "year", problems)
     _unique(years, "years", problems)
+    _last_period(rows, "year", PUBLISHED_TAX_LAST_YEAR, problems)
     for row in rows:
         parts = {
             name: _num(row.get(name))

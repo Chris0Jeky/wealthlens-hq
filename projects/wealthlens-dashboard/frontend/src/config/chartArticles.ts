@@ -496,7 +496,8 @@ export const chartConfigs: Record<string, ChartConfig> = {
       {
         domain: "Work & Pay · UK",
         title: "Productivity vs pay — the growing divergence",
-        finding: "Pay has lagged <b>~21 points</b> behind productivity since 1997.",
+        finding:
+          "In 2025, real earnings were <b>10.6 index points</b> below output per hour (2000 = 100).",
         to: "/charts/productivity-pay",
         sparkType: "line",
       },

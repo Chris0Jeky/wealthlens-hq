@@ -14,7 +14,7 @@
  * Data source: ONS Annual Survey of Hours and Earnings (ASHE), Table 1.1a, and CPI D7BT
  * Accessibility: WCAG AA high-contrast colors, aria-label, keyboard tooltip.
  */
-import { computed } from "vue"
+import { computed, ref } from "vue"
 import { use } from "echarts/core"
 import { CanvasRenderer } from "echarts/renderers"
 import { LineChart } from "echarts/charts"
@@ -31,8 +31,13 @@ import { useChartTheme } from "@/composables/useChartTheme"
 import { useChartData } from "@/composables/useChartData"
 import { escapeHtml, toNumberOrNaN } from "@/utils/chart"
 import AccessibleDataTable from "@/components/AccessibleDataTable.vue"
+import type { EChartsExportable } from "@/composables/useChartExport"
 
-const { colors, axisStyle, markColor, onMark } = useChartTheme()
+const { colors, axisStyle, markColor } = useChartTheme()
+
+// Template ref exposed so the Export button (ChartView) can reach the ECharts instance.
+const chart = ref<EChartsExportable | null>(null)
+defineExpose({ chart })
 
 // Register only the ECharts modules we need (tree-shaking)
 use([
@@ -257,14 +262,16 @@ const option = computed(() => {
             {
               name: "2008",
               coord: [years.value.indexOf(PEAK_YEAR), peakValue.value],
-              symbol: "pin",
-              symbolSize: 40,
+              symbol: "circle",
+              symbolSize: 10,
               itemStyle: { color: markColor(COLOR_ACTUAL) },
               label: {
                 show: true,
                 formatter: "2008",
-                color: onMark.value,
-                fontSize: 10,
+                position: "top",
+                distance: 6,
+                color: colors.value.text,
+                fontSize: 11,
               },
             },
           ],
@@ -337,7 +344,7 @@ const option = computed(() => {
       :aria-label="`Line chart showing UK median gross weekly pay in 2024 prices from 2000 to ${latestYear}. In 2008 it was £${peakValue} a week. In ${latestYear} it was £${latestValue} a week. A dashed line shows an assumed 1.5% a year growth path from 2008, which is an illustration and not a forecast; ${latestYear} pay was £${weeklyGap} a week below that path.`"
       class="w-full"
     >
-      <VChart class="w-full" style="height: 480px" :option="option" autoresize />
+      <VChart ref="chart" class="w-full" style="height: 480px" :option="option" autoresize />
     </div>
 
     <!-- Accessible data-table fallback (WCAG 1.1.1 non-text content). -->

@@ -130,6 +130,27 @@ describe("WageStagChart", () => {
       expect(wrapper.text()).not.toContain("Loading chart data...")
     })
 
+    it("exposes the chart ref so the Export button has an ECharts instance", () => {
+      const wrapper = mount(WageStagChart)
+      const exposed = wrapper.vm as unknown as { chart: unknown }
+      expect(exposed.chart).toBeTruthy()
+    })
+
+    it("marks 2008 with a small circle and a text label above it, not a clipped pin", () => {
+      const wrapper = mount(WageStagChart)
+      const option = wrapper.findComponent({ name: "VChart" }).props("option") as {
+        series: Array<{
+          markPoint?: {
+            data: Array<{ symbol: string; symbolSize: number; label: { position: string } }>
+          }
+        }>
+      }
+      const point = option.series.find((s) => s.markPoint)!.markPoint!.data[0]
+      expect(point.symbol).toBe("circle")
+      expect(point.symbolSize).toBeLessThanOrEqual(12)
+      expect(point.label.position).toBe("top")
+    })
+
     it("displays the gap annotation", () => {
       const wrapper = mount(WageStagChart)
 
