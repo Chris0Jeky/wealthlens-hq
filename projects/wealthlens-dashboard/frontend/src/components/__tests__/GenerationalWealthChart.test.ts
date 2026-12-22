@@ -309,6 +309,9 @@ describe("GenerationalWealthChart accessible data table", () => {
     // alone (research/methodology/was-caveats.md; region CLAUDE.md).
     const wrapper = mount(GenerationalWealthChart)
     expect(wrapper.text()).toContain("lost accredited official statistics status in June 2025")
+    // The figures are not confirmed as survey figures, so their status is not claimed either.
+    expect(wrapper.text()).toContain("cited for these figures but not confirmed as their source")
+    expect(wrapper.text()).not.toContain("no longer accredited National Statistics")
 
     const describedById = wrapper.find('[role="img"]').attributes("aria-describedby")
     expect(describedById).toBeTruthy()

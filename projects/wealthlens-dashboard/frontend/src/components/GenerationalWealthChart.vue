@@ -382,10 +382,9 @@ const option = computed(() => {
          Rendered inline (not article-only prose) so the chrome-free /embed shell,
          which strips the article, still carries the disclosure. -->
     <p :id="caveatId" class="text-xs text-[var(--wl-ink-muted)] mt-2 text-center max-w-2xl mx-auto">
-      Note: the Wealth and Assets Survey lost accredited official statistics status in June 2025
-      (declining response rates, OSR Report 396), so these figures are no longer accredited National
-      Statistics; pre-2006 cohort wealth is estimated, and household surveys under-record wealth at
-      the very top.
+      Note: the Wealth and Assets Survey, which is cited for these figures but not confirmed as
+      their source, lost accredited official statistics status in June 2025 (declining response
+      rates, OSR Report 396). Household surveys also under-record wealth at the very top.
     </p>
   </div>
 </template>
