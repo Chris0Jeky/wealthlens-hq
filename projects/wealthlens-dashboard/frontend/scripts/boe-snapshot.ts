@@ -24,13 +24,24 @@ export interface BoeSnapshot {
   accessed: string
 }
 
-/** Fails the build when the files are missing or empty: the page cannot be right without them. */
+/**
+ * Fails the build when the files are missing, empty or not the official series. The page calls
+ * these figures Bank of England data with an access date, so the pipeline's offline examples
+ * must never reach it. A failed deploy leaves the last good site up.
+ */
 export function readBoeSnapshot(dataDir: string = DATA_DIR): BoeSnapshot {
   const read = (file: string) => JSON.parse(readFileSync(join(dataDir, file), "utf-8"))
   const rows: { date: string; bank_rate: number }[] = read("boe-rates.json").data
   const first = rows[0]
   const last = rows[rows.length - 1]
   if (!first || !last) throw new Error("boe-rates.json has no rows")
+  const meta: { data_type?: string; access_date?: string } = read("boe-rates-metadata.json")
+  if (meta.data_type !== "live_ons" || !meta.access_date) {
+    throw new Error(
+      `boe-rates is not the official series (data_type: ${meta.data_type ?? "none"}, ` +
+        `access_date: ${meta.access_date ?? "none"})`,
+    )
+  }
   return {
     first: first.date,
     last: last.date,
@@ -40,6 +51,6 @@ export function readBoeSnapshot(dataDir: string = DATA_DIR): BoeSnapshot {
       timeZone: "UTC",
     }),
     latestRate: String(Number(last.bank_rate.toFixed(2))),
-    accessed: read("boe-rates-metadata.json").access_date,
+    accessed: meta.access_date,
   }
 }

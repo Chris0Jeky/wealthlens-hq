@@ -6,9 +6,10 @@ import { readBoeSnapshot } from "../boe-snapshot"
 
 describe("readBoeSnapshot", () => {
   let dir: string
-  const write = (data: object[]) => {
+  const official = { data_type: "live_ons", access_date: "2026-12-22" }
+  const write = (data: object[], meta: object = official) => {
     writeFileSync(join(dir, "boe-rates.json"), JSON.stringify({ data }))
-    writeFileSync(join(dir, "boe-rates-metadata.json"), '{"access_date":"2026-12-22"}')
+    writeFileSync(join(dir, "boe-rates-metadata.json"), JSON.stringify(meta))
   }
 
   beforeEach(() => {
@@ -34,5 +35,14 @@ describe("readBoeSnapshot", () => {
   it("stops the build when there is nothing to quote", () => {
     write([])
     expect(() => readBoeSnapshot(dir)).toThrow("no rows")
+  })
+
+  it.each([
+    ["offline examples", { data_type: "illustrative_fallback" }],
+    ["unverified rows", { data_type: "unverified", access_date: "2026-12-22" }],
+    ["official rows with no access date", { data_type: "live_ons" }],
+  ])("stops the build rather than call %s official", (_, meta) => {
+    write([{ date: "2026-11-01", bank_rate: 3.9643 }], meta)
+    expect(() => readBoeSnapshot(dir)).toThrow("not the official series")
   })
 })
