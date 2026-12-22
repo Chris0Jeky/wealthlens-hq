@@ -15,7 +15,7 @@ import { SITE_URL } from "@/constants/site"
 usePageMeta({
   title: "1 pixel = £1,000 — UK wealth, to scale",
   description:
-    "UK household wealth drawn to scale at one pixel per £1,000. Scroll to feel the distance between typical households and the wealthiest.",
+    "Household wealth in Great Britain drawn to scale at one pixel per £1,000. Scroll to feel the distance between typical households and the wealthiest.",
   url: `${SITE_URL}/tools/wealth-scale`,
 })
 </script>
@@ -42,11 +42,11 @@ usePageMeta({
     <!-- Page header -->
     <header class="scale-page__header">
       <h1 class="scale-page__title">1 pixel = £1,000</h1>
-      <p class="scale-page__subtitle">UK household wealth, to scale</p>
+      <p class="scale-page__subtitle">Household wealth in Great Britain, to scale</p>
       <p class="scale-page__description">
-        Scroll horizontally to explore how wealth is distributed across UK households. Each pixel
-        you scroll represents £1,000. The median household sits at just 302 pixels from the left —
-        but the richest individuals would be millions of pixels away.
+        Scroll horizontally to explore how wealth is distributed across households in Great Britain.
+        Each pixel you scroll represents £1,000. The median household sits at about 294 pixels from
+        the left, but the wealthiest individual would be tens of millions of pixels away.
       </p>
       <p class="scale-page__instructions">
         <strong>How to use:</strong> Scroll horizontally, swipe on mobile, or use arrow keys
@@ -60,8 +60,9 @@ usePageMeta({
     <!-- Disclaimer -->
     <aside class="scale-page__disclaimer" aria-label="Data disclaimer">
       <p>
-        Illustrative. Household percentiles are based on the ONS Wealth and Assets Survey Round 7
-        (2018–2020); the wealthiest-individual figure (~£37bn) is from the Sunday Times Rich List
+        Illustrative. Household figures are from the ONS Wealth and Assets Survey, April 2020 to
+        March 2022, which covers households in Great Britain. ONS publishes no figure above the 99th
+        percentile. The wealthiest-individual figure (~£37bn) is from the Sunday Times Rich List
         2024 (the ONS survey does not publish individual net worths). Individual circumstances vary.
         Wealth includes property, pensions, financial assets, and physical possessions minus debts.
       </p>
@@ -69,9 +70,9 @@ usePageMeta({
 
     <!-- Source citation -->
     <SourceCitation
-      source="ONS, Total wealth in Great Britain: April 2018 to March 2020"
-      source-url="https://www.ons.gov.uk/peoplepopulationandcommunity/personalandhouseholdfinances/incomeandwealth/bulletins/totalwealthingreatbritain/april2018tomarch2020"
-      access-date="2026-05-16"
+      source="ONS, Total wealth in Great Britain: April 2020 to March 2022"
+      source-url="https://www.ons.gov.uk/peoplepopulationandcommunity/personalandhouseholdfinances/incomeandwealth/bulletins/totalwealthingreatbritain/april2020tomarch2022"
+      access-date="2026-12-22"
     />
   </div>
 </template>
