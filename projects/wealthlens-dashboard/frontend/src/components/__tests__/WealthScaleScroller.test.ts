@@ -43,53 +43,51 @@ describe("WealthScaleScroller", () => {
   it("renders all wealth markers", () => {
     const wrapper = mount(WealthScaleScroller)
     const markers = wrapper.findAll(".wealth-scroller__marker")
-    // 8 markers defined in the component
-    expect(markers.length).toBe(8)
+    // 7 markers defined in the component
+    expect(markers.length).toBe(7)
   })
 
-  it("places the median marker at the correct position (302.5px)", () => {
+  it("places the median marker at the correct position (293.7px)", () => {
     const wrapper = mount(WealthScaleScroller)
     const medianMarker = wrapper.find("#marker-median")
     expect(medianMarker.exists()).toBe(true)
-    expect(medianMarker.attributes("style")).toContain("left: 302.5px")
+    expect(medianMarker.attributes("style")).toContain("left: 293.7px")
   })
 
-  it("places the top 1% marker at 3600px", () => {
+  it("places the top 1% marker at 3121.5px", () => {
     const wrapper = mount(WealthScaleScroller)
     const top1Marker = wrapper.find("#marker-p99")
     expect(top1Marker.exists()).toBe(true)
-    expect(top1Marker.attributes("style")).toContain("left: 3600px")
+    expect(top1Marker.attributes("style")).toContain("left: 3121.5px")
   })
 
-  it("places the top 0.1% marker at 15000px", () => {
+  it("has no top 0.1% marker, because ONS publishes nothing above the 99th percentile", () => {
     const wrapper = mount(WealthScaleScroller)
-    const top01Marker = wrapper.find("#marker-p999")
-    expect(top01Marker.exists()).toBe(true)
-    expect(top01Marker.attributes("style")).toContain("left: 15000px")
+    expect(wrapper.find("#marker-p999").exists()).toBe(false)
+    expect(wrapper.text()).not.toContain("Top 0.1%")
   })
 
   it("renders the 'you are here' median indicator", () => {
     const wrapper = mount(WealthScaleScroller)
     const youMarker = wrapper.find(".wealth-scroller__you-marker")
     expect(youMarker.exists()).toBe(true)
-    expect(youMarker.attributes("style")).toContain("left: 302.5px")
+    expect(youMarker.attributes("style")).toContain("left: 293.7px")
     expect(youMarker.text()).toContain("You are here")
   })
 
-  it("renders five colored segments", () => {
+  it("renders four colored segments", () => {
     const wrapper = mount(WealthScaleScroller)
     const segments = wrapper.findAll(".wealth-scroller__segment")
-    expect(segments.length).toBe(5)
+    expect(segments.length).toBe(4)
   })
 
   it("renders the segment legend with all bands", () => {
     const wrapper = mount(WealthScaleScroller)
     const keys = wrapper.findAll(".wealth-scroller__segment-key")
-    expect(keys.length).toBe(5)
+    expect(keys.length).toBe(4)
     const names = keys.map((k) => k.find(".wealth-scroller__segment-name").text())
     expect(names).toContain("Bottom 50%")
     expect(names).toContain("Top 1%")
-    expect(names).toContain("Top 0.1%")
   })
 
   it("has a scrollable region with keyboard accessibility", () => {
@@ -116,8 +114,8 @@ describe("WealthScaleScroller", () => {
     const wrapper = mount(WealthScaleScroller)
     const container = wrapper.find(".wealth-scroller__container")
     expect(container.text()).toContain("Median (50%)")
-    expect(container.text()).toContain("£303k")
-    expect(container.text()).toContain("Top 0.1%")
+    expect(container.text()).toContain("£294k")
+    expect(container.text()).toContain("Top 1%")
   })
 
   it("renders the end indicator mentioning richest individual", () => {
@@ -186,7 +184,7 @@ describe("WealthScaleScroller", () => {
     const medianMarker = wrapper.find("#marker-median")
     const ariaLabel = medianMarker.attributes("aria-label")
     expect(ariaLabel).toContain("Median (50%)")
-    expect(ariaLabel).toContain("£302,500")
+    expect(ariaLabel).toContain("£293,700")
   })
 
   it("sets total track width to 20000px", () => {
@@ -201,31 +199,54 @@ describe("WealthScaleScroller", () => {
     expect(mockDisconnect).toHaveBeenCalled()
   })
 
-  it("percentile markers stay consistent with the wealth calculator (no drift)", () => {
-    // The scroller derives its percentile markers from utils/wealthPosition (the same
-    // ONS WAS Round 7 figures the calculator uses), so the two surfaces cannot
-    // contradict each other. Assert the corrected figures, not the old hardcoded ones
-    // that were impossible against the decile boundaries. The precise figures live in
-    // the marker aria-labels (annotations); the visible chips use rounded formatGBP.
+  it("markers carry the published Round 8 figures and no Round 7 ones", () => {
     const html = mount(WealthScaleScroller).html()
-    // Precise annotation figures (aria-labels):
-    expect(html).toContain("£82,400") // P25 = decile-3 median (was £118,600, above the P30 boundary)
-    expect(html).toContain("£829,950") // P75 = decile-8 median (was £611,200, below the P70 boundary)
-    expect(html).toContain("£1.48m") // Top 10% threshold, matching the calculator (was £1.34m)
+    // Precise figures in the aria-labels:
+    expect(html).toContain("£16,500")
+    expect(html).toContain("£70,500")
+    expect(html).toContain("£293,700")
+    expect(html).toContain("£502,700")
+    expect(html).toContain("£662,100")
+    expect(html).toContain("£1,200,500")
+    expect(html).toContain("£3,121,500")
     // Rounded visible chips:
-    expect(html).toContain("£82k")
-    expect(html).toContain("£830k")
-    // The contradicting old values must never reappear (annotation or chip).
-    expect(html).not.toContain("£118,600")
-    expect(html).not.toContain("£611,200")
-    expect(html).not.toContain("£1.34m")
-    expect(html).not.toContain("£119k") // old P25 chip
-    expect(html).not.toContain("£611k") // old P75 chip
+    expect(html).toContain("£503k")
+    expect(html).toContain("£662k")
+    expect(html).toContain("£1.2m")
+    expect(html).toContain("£3.12m")
+    // Round 7 and invented figures must not reappear.
+    for (const old of ["£302,500", "£82,400", "£829,950", "£1.48m", "£564,300", "£15m", "28,700"]) {
+      expect(html).not.toContain(old)
+    }
+  })
+
+  it("keeps label rows and sides so labels cannot overlap at 390px", () => {
+    const wrapper = mount(WealthScaleScroller)
+    const markers = wrapper.findAll(".wealth-scroller__marker")
+    // Any two markers closer than 120px (the widest label) must sit on different rows.
+    for (let i = 0; i < markers.length; i++) {
+      for (let j = i + 1; j < markers.length; j++) {
+        const px = (el: (typeof markers)[number]) =>
+          Number(/left: ([\d.]+)px/.exec(el.attributes("style") ?? "")![1])
+        const row = (el: (typeof markers)[number]) => el.classes().find((c) => c.includes("--tier"))
+        if (Math.abs(px(markers[i]) - px(markers[j])) < 120) {
+          expect(row(markers[i])).not.toBe(row(markers[j]))
+        }
+      }
+    }
+  })
+
+  it("states what the survey covers, that ONS stops at the 99th percentile, and the pension change", () => {
+    const text = mount(WealthScaleScroller).text()
+    expect(text).toContain("households in Great Britain")
+    expect(text).toContain("99th percentile")
+    expect(text).toContain("changed how pensions are valued")
+    expect(text).toContain("from the start")
   })
 })
 
 describe("WealthScaleScroller: WAS accreditation caveat", () => {
-  // The decile and median markers are WAS Round 7 figures, so the scale MUST flag
+  // The decile and median markers are WAS Round 8 figures, so the scale MUST flag
   // the June-2025 accreditation loss, visibly and wired via aria-describedby
   // (research/methodology/was-caveats.md; region CLAUDE.md).
   it("renders the caveat and references it from the scroll region", () => {
