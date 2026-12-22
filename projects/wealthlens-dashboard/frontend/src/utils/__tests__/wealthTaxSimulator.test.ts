@@ -214,7 +214,7 @@ describe("getSpendingComparison", () => {
 
   it("states revenue as a share of NHS England's 2023-24 budget", () => {
     expect(getSpendingComparison(16_880_000_000)).toBe(
-      "For scale: equal to 10% of NHS England's 2023-24 budget of £168.8 billion.",
+      "For scale: about 10% of NHS England's 2023-24 resource budget of £168.8 billion.",
     )
   })
 
@@ -233,6 +233,11 @@ describe("agreement with Advani, Hughson and Tarrant (2021), Table 1", () => {
     [10_000_000, 0.0112],
   ])("raises £10bn from a flat tax above £%i at the published rate", (threshold, rate) => {
     expect(simulateWealthTax([{ threshold, rate }]).annualRevenue / 1e9).toBeCloseTo(10, 3)
+  })
+
+  it("gives the £32 billion that /simulator quotes for 1% above £1m", () => {
+    const { annualRevenue } = simulateWealthTax([{ threshold: 1_000_000, rate: 0.01 }])
+    expect(formatRevenue(annualRevenue)).toBe("£32.3 billion")
   })
 
   it("comes within 5% of £10bn for the paper's progressive schedule, which it was not fitted to", () => {

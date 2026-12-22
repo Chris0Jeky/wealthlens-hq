@@ -26,7 +26,7 @@ import {
   formatThreshold,
   getSpendingComparison,
   PRESET_SCENARIOS,
-  HIGHEST_MODELLED_RATE,
+  SOURCE_REVENUE,
   SIMULATOR_SOURCES,
   UK_GDP_YEAR,
   type WealthTaxBand,
@@ -91,8 +91,8 @@ const results = computed(() => simulateWealthTax(taxBands.value))
 /** Spending comparison text */
 const spendingText = computed(() => getSpendingComparison(results.value.annualRevenue))
 
-/** True when a rate is above any the source modelled, so the result is an extrapolation. */
-const beyondSource = computed(() => taxBands.value.some((b) => b.rate > HIGHEST_MODELLED_RATE))
+/** True when the result is higher than any estimate in the source, so it is an extrapolation. */
+const beyondSource = computed(() => results.value.annualRevenue > SOURCE_REVENUE * 1.001)
 
 /** Whether the add-band button should be shown */
 const canAddBand = computed(() => bands.value.length < MAX_BANDS)
@@ -147,9 +147,9 @@ function onSliderChange() {
       </h1>
       <p class="sim__lede">
         How much could an annual wealth tax raise? Set the thresholds and rates below. The tool
-        scales the estimates of Advani, Hughson and Tarrant (2021) for a tax on each adult's wealth.
-        They combined the ONS Wealth and Assets Survey for 2016 to 2018 with the Sunday Times Rich
-        List.
+        scales the estimates of Advani, Hughson and Tarrant (2021) for a tax on each adult's wealth
+        in Great Britain. They combined the ONS Wealth and Assets Survey for 2016 to 2018 with the
+        Sunday Times Rich List 2020, and allowed for a low level of avoidance.
       </p>
       <p class="sim__privacy">
         All calculation happens in your browser. The figures you enter are never stored or
@@ -266,14 +266,11 @@ function onSliderChange() {
       <div class="sim__headline">
         <p class="wl-eyebrow">Estimated annual revenue</p>
         <p class="sim__revenue">{{ formatRevenue(results.annualRevenue) }}</p>
-        <p class="sim__comparison">
-          Illustrative estimate. It allows for a low level of avoidance, as the source does, and
-          leaves out the cost of running the tax.
-        </p>
+        <p class="sim__comparison">Illustrative estimate, before the cost of running the tax.</p>
         <p v-if="beyondSource" class="sim__comparison" data-testid="beyond-source">
-          The source (its Table 1) uses rates from 0.1% to 1.12%. At least one rate here is higher,
-          so this figure is an extrapolation. People respond more to higher rates, so it is likely
-          too high.
+          Each estimate in the source's Table 1 raises £10 billion a year. This one is higher, so it
+          goes beyond the source. The tool does not add the extra avoidance that higher rates would
+          bring, so the figure is likely too high.
         </p>
         <p v-if="spendingText" class="sim__comparison">
           {{ spendingText }}
@@ -328,7 +325,10 @@ function onSliderChange() {
         <p :id="caveatId" class="sim__disclaimer-text sim__caveat">
           Note: the source uses the 2016 to 2018 round of the Wealth and Assets Survey, which
           {{ WAS_ACCREDITATION_LOSS }}, from its 2020 to 2022 round onwards. The survey leaves out
-          Northern Ireland.
+          Northern Ireland, Scotland north of the Caledonian Canal, and people in institutions such
+          as care homes. The authors corrected for wealth missing at the top, counted children's
+          wealth with their parents', and left out people on the Rich List they judged not to live
+          in the UK.
         </p>
       </div>
 

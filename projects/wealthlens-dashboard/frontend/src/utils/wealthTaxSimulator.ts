@@ -103,8 +103,12 @@ const TABLE_1: ReadonlyArray<{ threshold: number; taxpayers: number; rateFor10bn
   { threshold: 10_000_000, taxpayers: 22_000, rateFor10bn: 0.0112 },
 ]
 
-/** The highest rate in Table 1. Results at higher rates go beyond what the paper modelled. */
-export const HIGHEST_MODELLED_RATE = 0.0112
+/**
+ * What every estimate in Table 1 raises. The paper lowers taxable wealth by about 7% for each 1%
+ * of average tax; the anchors carry that adjustment at the Table 1 rate only, and this model
+ * scales in a straight line. Revenue above this amount is therefore an extrapolation.
+ */
+export const SOURCE_REVENUE = 10_000_000_000
 
 export const WEALTH_THRESHOLDS: ReadonlyArray<{
   threshold: number
@@ -113,7 +117,7 @@ export const WEALTH_THRESHOLDS: ReadonlyArray<{
 }> = TABLE_1.map(({ threshold, taxpayers, rateFor10bn }) => ({
   threshold,
   taxpayersAbove: taxpayers,
-  wealthAbove: Math.round(10_000_000_000 / rateFor10bn + threshold * taxpayers),
+  wealthAbove: Math.round(SOURCE_REVENUE / rateFor10bn + threshold * taxpayers),
 }))
 
 // ============================================================
@@ -357,8 +361,8 @@ export const NHS_ENGLAND_BUDGET = 168_800_000_000
 export function getSpendingComparison(revenue: number): string | null {
   if (revenue <= 0) return null
   const percent = (revenue / NHS_ENGLAND_BUDGET) * 100
-  const share = percent < 1 ? "less than 1%" : `${Math.round(percent)}%`
-  return `For scale: equal to ${share} of NHS England's 2023-24 budget of £168.8 billion.`
+  const share = percent < 1 ? "less than 1%" : `about ${Math.round(percent)}%`
+  return `For scale: ${share} of NHS England's 2023-24 resource budget of £168.8 billion.`
 }
 
 // ============================================================
@@ -425,5 +429,5 @@ export const SIMULATOR_SOURCES = {
     },
   ],
   disclaimer:
-    "This is a simplified model for illustration, not a forecast. It scales published estimates for adults in Great Britain, made with wealth data from 2016 to 2018, so amounts today would differ. Revenue would depend on the design of the tax and on how people respond to it.",
+    "This is a simplified model for illustration, not a forecast. It scales published estimates for adults in Great Britain, made with survey data from 2016 to 2018 and the 2020 Rich List, so amounts today would differ. Revenue would depend on the design of the tax and on how people respond to it.",
 } as const

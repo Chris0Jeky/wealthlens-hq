@@ -355,8 +355,9 @@ const datasets: DatasetSource[] = DATASET_CITATIONS.map((d) => ({
         <h2 id="schedule-heading" class="section-heading">Update Schedule</h2>
         <p class="section-body">
           There is no fixed schedule. The data is fetched again each time a new version of the site
-          is published. New data that fails its checks, or that covers a different period from the
-          page text, is not used: the last good file stays until the text is updated with it.
+          is published. New data that fails its checks is not used: either the last good file stays
+          or the new version is not published. For the tax chart and the output and pay chart, new
+          figures are used only if they match the ones quoted in the page text.
         </p>
         <p class="section-body">The logs of each run are public in the repository's Actions tab.</p>
       </section>
@@ -367,11 +368,12 @@ const datasets: DatasetSource[] = DATASET_CITATIONS.map((d) => ({
       <section class="methodology-section" aria-labelledby="verification-heading">
         <span class="wl-eyebrow">Trust but verify</span>
         <h2 id="verification-heading" class="section-heading">Verification</h2>
-        <p class="section-body">Every claim on this site can be independently verified:</p>
+        <p class="section-body">How to check our figures:</p>
         <ul class="verification-list">
           <li>
-            <strong>Check the source data</strong> — every chart links to the original government or
-            academic publication. Click through and compare the numbers yourself.
+            <strong>Check the source data</strong> — every chart links to its source, so you can
+            compare the numbers. The exception is wealth by generation: we could not match its
+            figures to a published table.
           </li>
           <li>
             <strong>Read the pipeline code</strong> — all data processing scripts are open source at
@@ -384,9 +386,10 @@ const datasets: DatasetSource[] = DATASET_CITATIONS.map((d) => ({
             >.
           </li>
           <li>
-            <strong>Download the processed data</strong> — every dataset is published as static CSV
-            and JSON files alongside the site (linked from the home-page cards and each chart's
-            toolbar). Compare our processed output against the raw source.
+            <strong>Download the processed data</strong> — datasets are published as static CSV and
+            JSON files alongside the site, except wealth by generation, which has no CSV (linked
+            from the home-page cards and each chart's toolbar). Compare our processed output against
+            the raw source.
           </li>
           <li>
             <strong>Run it yourself</strong> — clone the repository and run the pipeline locally.

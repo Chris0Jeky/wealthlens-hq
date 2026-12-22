@@ -10,7 +10,7 @@ import childPovertySource from "../../../public/data/child-poverty-metadata.json
 const mockMetadata: DatasetMetadata[] = [
   {
     name: "wealth-shares",
-    description: "Top 1%/10% wealth shares in GB",
+    description: "Top 1%/10% wealth shares in the UK",
     source: "World Inequality Database",
     source_url: "https://wid.world/",
     access_date: "2026-05-14",
@@ -284,11 +284,13 @@ describe("DataSourcesView", () => {
     expect(wrapper.text()).toContain("No data sources match your search")
   })
 
-  it("includes transparency commitment text", async () => {
+  it("says which dataset could not be matched to a published table", async () => {
     mockFetchAllMetadata.mockResolvedValue(mockMetadata)
     const wrapper = mountView()
     await flushPromises()
-    expect(wrapper.text()).toContain("committed to full data transparency")
+    expect(wrapper.text()).toContain(
+      "wealth by generation could not be matched to a published table",
+    )
   })
 
   it("renders table headers on desktop view", async () => {

@@ -64,7 +64,7 @@ DATASETS: dict[str, str] = {
 
 DATASET_META: dict[str, dict[str, Any]] = {
     "wealth-shares": {
-        "description": "Top 1%/10% wealth shares in GB",
+        "description": "Top 1%/10% wealth shares in the UK",
         "source": "World Inequality Database",
         "source_url": "https://wid.world/",
         "access_date": "2026-12-22",

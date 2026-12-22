@@ -150,14 +150,14 @@ const liveSummary = computed(() => {
             Britain.
           </p>
           <p class="mt-2 text-sm text-wl-ink-muted">
-            The
+            Compare the
             <router-link to="/tools/wealth-tax-simulator" class="underline"
               >wealth tax simulator</router-link
             >
-            on this site gives a higher figure for the same tax: about £32 billion for 1% above £1
-            million. It scales a published study that adds the Sunday Times Rich List to survey data
-            and taxes each adult. This page uses a small synthetic population of households. The
-            distance between the two shows how uncertain such estimates are.
+            on this site. For 1% above £1 million, this page gives about £19 billion and that tool
+            about £32 billion. They model different taxes with different data. Here the £1 million
+            allowance is for each household, and the households are synthetic. There it is for each
+            adult, and the study behind the tool adds the Sunday Times Rich List to survey data.
           </p>
           <!-- revenue_by_nation is not shown: 2,000 synthetic households are too few to
                split. In the current files Wales comes out at three times Scotland, though it

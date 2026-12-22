@@ -168,22 +168,23 @@ describe("WealthTaxSimulator", () => {
     expect(newRevenue).not.toBe(initialRevenue)
   })
 
-  it("warns only when a rate goes beyond the source's highest, 1.12%", async () => {
+  it("warns only when the result is higher than the source's £10 billion estimates", async () => {
     const wrapper = mount(WealthTaxSimulator, {
       global: { stubs: globalStubs },
     })
-    const presets = wrapper.findAll("[aria-label='Preset scenario buttons'] button")
-    await presets[0].trigger("click") // 1% above £5m
-    expect(wrapper.find("[data-testid='beyond-source']").exists()).toBe(false)
-    await presets[2].trigger("click") // up to 3%
-    expect(wrapper.find("[data-testid='beyond-source']").text()).toContain("extrapolation")
+    const warning = () => wrapper.find("[data-testid='beyond-source']")
+    expect(warning().text()).toContain("goes beyond the source") // default: 1% above £2m
+    const rate = wrapper.findAll("input[type='range']")[1]
+    await rate.setValue("2") // third step: 0.5%
+    expect(wrapper.find(".sim__revenue").text()).toBe("£8.8 billion")
+    expect(warning().exists()).toBe(false)
   })
 
   it("says low avoidance is already counted and never calls the figure an upper bound", () => {
     const wrapper = mount(WealthTaxSimulator, {
       global: { stubs: globalStubs },
     })
-    expect(wrapper.text()).toContain("allows for a low level of avoidance")
+    expect(wrapper.text()).toContain("allowed for a low level of avoidance")
     expect(wrapper.text()).not.toContain("upper bound")
   })
 

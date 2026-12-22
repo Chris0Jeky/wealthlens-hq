@@ -39,7 +39,7 @@ const faqs = [
   {
     question: "Can I use these charts in my own work?",
     answer:
-      "Yes, within the licence of the data behind each chart, which the Data Sources page lists. Most official data is under the Open Government Licence, which allows reuse with credit. The generational wealth chart is recorded as CC BY-NC-ND 4.0, which does not allow commercial use or changes. Credit WealthLens UK and the original source. Dashboard, API and pipeline code is GPL-3.0-only; simulator code is AGPL-3.0-or-later.",
+      "Yes, within the licence of the data behind each chart, which the Data Sources page lists. Most official data is under the Open Government Licence, which allows reuse with credit. The exception is the generational wealth chart: its recorded source is under CC BY-NC-ND 4.0, and we have not settled how the chart may be reused, so please do not reuse it for now. Credit WealthLens UK and the original source. Dashboard, API and pipeline code is GPL-3.0-only; simulator code is AGPL-3.0-or-later.",
   },
   {
     question: "How can I contribute?",
