@@ -68,6 +68,12 @@ const router = createRouter({
       component: () => import("@/views/WealthScaleView.vue"),
     },
     {
+      // One full-screen scene the reader scrolls through (src/story/).
+      path: "/story",
+      name: "story",
+      component: () => import("@/views/HundredHouseholdsView.vue"),
+    },
+    {
       path: "/faq",
       name: "faq",
       component: () => import("@/views/FaqView.vue"),

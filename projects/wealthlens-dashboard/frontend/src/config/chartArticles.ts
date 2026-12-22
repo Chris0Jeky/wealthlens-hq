@@ -104,31 +104,31 @@ export const chartConfigs: Record<string, ChartConfig> = {
     ],
     pills: [
       { text: "Wealth", accent: true },
-      { text: "Historical · 1820–2024" },
+      { text: "Historical · 1820–2025" },
       { text: "United Kingdom" },
       /* Display date: human-readable format is intentional for UI pills */
-      { text: "Updated 14 May 2026" },
+      { text: "Updated 22 December 2026" },
     ],
     headline: "Who owns wealth in the UK?",
-    headlineEmphasis: "Same lot, mostly.",
-    lede: "In every year of this series, 1820 to 2024, the top 10% of adults held over <strong>half of net personal wealth</strong>. Their share was lowest in 1990 at 51.6% and was <strong>57.1%</strong> in 2024. In between it rose in some years and fell in others.",
+    headlineEmphasis: "The top tenth holds over half.",
+    lede: "In every year this series has data for, from 1820 to 2025, the top 10% of adults held over <strong>half of net personal wealth</strong>. Their share was lowest in 1990 and 1991, at 51.6%, and was <strong>57.1%</strong> in 2025. In between it rose in some years and fell in others.",
     meta: [
       { label: "Source", value: "WID.world", href: "https://wid.world" },
       { label: "Series", value: "UK · Net personal wealth, adults (WID shweal992j)" },
-      { label: "Coverage", value: "1820 — 2024" },
+      { label: "Coverage", value: "1820 — 2025" },
       /* Display date: human-readable format is intentional for the meta card */
-      { label: "Updated", value: "14 May 2026" },
+      { label: "Updated", value: "22 December 2026" },
       { label: "Licence", value: "CC-BY 4.0" },
-      /* 250 = the two plotted WID series (p90p100 + p99p100) × 125 years each
+      /* 252 = the two plotted WID series (p90p100 + p99p100) × 126 years each
          in wealth-shares.json; guarded by the stat-card data-integrity test. */
-      { label: "Data points", value: "250" },
+      { label: "Data points", value: "252" },
       { label: "Chart ID", value: "WL-W-001" },
     ],
     /*
      * All four cards are grounded in the WID p90p100 / p99p100 series this page
      * actually plots (public/data/wealth-shares.json, values ×100). Verified
-     * 2026-06-19: top 10% 2024 = 57.1%, top 1% 2024 = 21.3%, bottom 90% 2024 =
-     * 42.9% (= 100 − 57.1), all-time low = 51.6% in 1990. The previous "28%"
+     * 2026-12-22: top 10% 2025 = 57.1%, top 1% 2025 = 21.2%, bottom 90% 2025 =
+     * 42.9% (= 100 − 57.1), all-time low = 51.6% in 1990 and 1991. The previous "28%"
      * top-1% and "1980 = 50%" cards were not supported by this series.
      */
     stats: [
@@ -136,14 +136,14 @@ export const chartConfigs: Record<string, ChartConfig> = {
         label: "The headline",
         value: "57",
         unit: "%",
-        description: "Share of UK net personal wealth held by the top 10% of adults in 2024",
+        description: "Share of UK net personal wealth held by the top 10% of adults in 2025",
         headline: true,
       },
       {
         label: "Top 1% alone",
         value: "21",
         unit: "%",
-        description: "The top 1% of adults held 21.3% of net personal wealth in 2024",
+        description: "The top 1% of adults held 21.2% of net personal wealth in 2025",
       },
       {
         label: "Bottom 90%",
@@ -152,10 +152,10 @@ export const chartConfigs: Record<string, ChartConfig> = {
         description: "The other 90% of adults held 42.9% (100 minus 57.1)",
       },
       {
-        label: "Lowest in series (1990)",
+        label: "Lowest in series (1990 and 1991)",
         value: "52",
         unit: "%",
-        description: "The lowest top 10% share in the 1820 to 2024 series, and still over half",
+        description: "The lowest top 10% share in the 1820 to 2025 series, and still over half",
       },
     ],
     toolbar: {
@@ -178,7 +178,7 @@ export const chartConfigs: Record<string, ChartConfig> = {
       name: "World Inequality Database (wid.world)",
       url: "https://wid.world",
       licence: "CC-BY 4.0",
-      accessed: "2026-05-14",
+      accessed: "2026-12-22",
       chartId: "WL-W-001",
     },
     article: {
@@ -186,13 +186,13 @@ export const chartConfigs: Record<string, ChartConfig> = {
         {
           heading: "What this chart shows",
           paragraphs: [
-            "The share of <em>net personal wealth</em> held by the top 10% and the top 1% of adults in the United Kingdom, from 1820 to 2024, in the World Inequality Database (WID) series shweal992j. WID counts adults, and splits the wealth of a couple equally between its two adults. Net personal wealth is what individuals own, financial and non-financial, minus their debts.",
+            "The share of <em>net personal wealth</em> held by the top 10% and the top 1% of adults in the United Kingdom, from 1820 to 2025, in the World Inequality Database (WID) series shweal992j. WID counts adults, and splits the wealth of a couple equally between its two adults. Net personal wealth is what individuals own, financial and non-financial, minus their debts.",
           ],
         },
         {
           heading: "",
           paragraphs: [
-            "In this series the top 10% held more than 90% of net personal wealth until 1948 (91.1% that year, 89.8% in 1949). Their share was 58.3% in 1980 and 51.6% in 1990, the lowest value in the series. It was 57.1% in 2024. Between 1990 and 2024 it moved up and down: 54.0% in 1992, 52.6% in 1995, 55.8% in 2000, 54.6% in 2010, 56.6% in 2015. Before 1895 the file holds only three points (1820, 1850 and 1880), so the line there is a straight join, not annual data.",
+            "In this series the top 10% held more than 89% of net personal wealth in every year with data up to 1949 (89.8% that year). Their share was 58.4% in 1980 and 51.6% in 1990 and 1991, the lowest value in the series. It was 57.1% in 2025. Between 1990 and 2025 it moved up and down: 54.0% in 1992, 52.6% in 1995, 55.8% in 2000, 54.6% in 2010, 56.6% in 2015. Before 1895 the file holds only three points (1820, 1850 and 1880), so the line there is a straight join, not annual data.",
           ],
         },
         {
@@ -204,11 +204,11 @@ export const chartConfigs: Record<string, ChartConfig> = {
         },
       ],
       pullQuote: {
-        text: "In every year from 1820 to 2024, the top 10% of adults held more than <strong>51%</strong> of net personal wealth. The share was 51.6% in 1990 and 57.1% in 2024.",
+        text: "In every year with data from 1820 to 2025, the top 10% of adults held more than <strong>51%</strong> of net personal wealth. The share was 51.6% in 1990 and 57.1% in 2025.",
       },
     },
     methodology: `
-      <p>The data are from the World Inequality Database (WID.world), variable shweal992j: net personal wealth, equal-split adults, for the United Kingdom (WID country code GB), percentile groups p90p100 (top 10%) and p99p100 (top 1%). Bulk file downloaded from WID and checked against this page's data on 22 December 2026 (page values are within 0.5 percentage points of the current WID file, which WID has since revised and extended to 2025).</p>
+      <p>The data are from the World Inequality Database (WID.world), variable shweal992j: net personal wealth, equal-split adults, for the United Kingdom (WID country code GB), percentile groups p90p100 (top 10%) and p99p100 (top 1%). Downloaded from WID on 22 December 2026.</p>
       <p>WID's own notes for this series cite Alvaredo, Atkinson and Morelli (2016), "Top wealth shares in the UK over more than a century", and Blanchet and Martinez-Toledano (2021), distributional financial accounts, and describe the values for 1800 to 1979 as approximated. This page does not add method details beyond WID's notes.</p>
       <p>The unit is the adult, not the household: WID splits the wealth of a couple equally between its adults. Before 1895 the file holds only 1820, 1850 and 1880, so the line is a straight join.</p>
       <p><strong>Known caveats:</strong> values for 1800 to 1979 are approximated, according to WID. The ONS Wealth and Assets Survey lost accredited official statistics status in June 2025. This page has not traced which sources feed each period of the series beyond WID's own notes.</p>
@@ -372,7 +372,7 @@ export const chartConfigs: Record<string, ChartConfig> = {
       {
         domain: "Wealth · UK",
         title: "Who owns wealth in the UK?",
-        finding: "The top 10% of adults hold <b>57%</b> of net personal wealth (WID, 2024).",
+        finding: "The top 10% of adults hold <b>57%</b> of net personal wealth (WID, 2025).",
         to: "/charts/wealth-shares",
         sparkType: "line",
       },
@@ -647,7 +647,7 @@ export const chartConfigs: Record<string, ChartConfig> = {
       {
         domain: "Wealth · UK",
         title: "Who owns wealth in the UK?",
-        finding: "The top 10% of adults hold <b>57%</b> of net personal wealth (WID, 2024).",
+        finding: "The top 10% of adults hold <b>57%</b> of net personal wealth (WID, 2025).",
         to: "/charts/wealth-shares",
         sparkType: "line",
       },
@@ -1027,7 +1027,7 @@ export const chartConfigs: Record<string, ChartConfig> = {
       {
         domain: "Wealth · UK",
         title: "Who owns wealth in the UK?",
-        finding: "The top 10% of adults hold <b>57%</b> of net personal wealth (WID, 2024).",
+        finding: "The top 10% of adults hold <b>57%</b> of net personal wealth (WID, 2025).",
         to: "/charts/wealth-shares",
         sparkType: "line",
       },

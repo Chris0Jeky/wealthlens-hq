@@ -39,9 +39,9 @@ describe("wealth-shares.json static data", () => {
     expect(json.limit).toBe(json.data.length)
   })
 
-  it("contains exactly 250 rows (125 per series from real WID data)", () => {
+  it("contains exactly 252 rows (126 per series from real WID data)", () => {
     expect(Array.isArray(json.data)).toBe(true)
-    expect(json.data.length).toBe(250)
+    expect(json.data.length).toBe(252)
   })
 
   it("each row has required fields: variable, percentile, country, year, value", () => {
@@ -68,12 +68,12 @@ describe("wealth-shares.json static data", () => {
     expect(percentiles.has("p90p100")).toBe(true)
   })
 
-  it("year range matches real WID data (1820-2024, with gaps)", () => {
+  it("year range matches real WID data (1820-2025, with gaps)", () => {
     const years = json.data.map((r: { year: number }) => r.year)
     const minYear = Math.min(...years)
     const maxYear = Math.max(...years)
     expect(minYear).toBe(1820)
-    expect(maxYear).toBe(2024)
+    expect(maxYear).toBe(2025)
   })
 
   it("value is a number between 0 and 1 (wealth share proportion)", () => {
@@ -90,11 +90,11 @@ describe("wealth-shares.json static data", () => {
     }
   })
 
-  it("has 125 rows per series (matching real WID year coverage)", () => {
+  it("has 126 rows per series (matching real WID year coverage)", () => {
     const top1 = json.data.filter((r: { percentile: string }) => r.percentile === "p99p100")
     const top10 = json.data.filter((r: { percentile: string }) => r.percentile === "p90p100")
-    expect(top1.length).toBe(125)
-    expect(top10.length).toBe(125)
+    expect(top1.length).toBe(126)
+    expect(top10.length).toBe(126)
   })
 
   it("spot-checks match real WID values (not fabricated)", () => {
@@ -116,9 +116,9 @@ describe("wealth-shares.json static data", () => {
     const top1_2024 = json.data.find(
       (r: { percentile: string; year: number }) => r.percentile === "p99p100" && r.year === 2024,
     )
-    // Real WID value is 0.213
+    // Real WID value is 0.2139 (downloaded 22 December 2026)
     expect(top1_2024).toBeDefined()
-    expect(top1_2024.value).toBeCloseTo(0.213, 3)
+    expect(top1_2024.value).toBeCloseTo(0.2139, 4)
   })
 
   it("data has expected gaps (WW1: no 1915-1918, WW2: no 1942-1945)", () => {
@@ -166,11 +166,11 @@ describe("wealth-shares-metadata.json static data", () => {
     expect(json.access_date).toMatch(/^\d{4}-\d{2}-\d{2}$/)
   })
 
-  it("row_count matches the data file (250 rows)", () => {
+  it("row_count matches the data file (252 rows)", () => {
     const dataRaw = readFileSync(resolve(PUBLIC_DATA, "wealth-shares.json"), "utf-8")
     const dataJson = JSON.parse(dataRaw)
     expect(json.row_count).toBe(dataJson.total)
-    expect(json.row_count).toBe(250)
+    expect(json.row_count).toBe(252)
   })
 
   it("columns lists all fields including derived percentile", () => {
