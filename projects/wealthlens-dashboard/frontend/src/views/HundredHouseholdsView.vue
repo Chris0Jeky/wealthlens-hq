@@ -376,7 +376,7 @@ function goToStop(index: number) {
   const stop = STOPS[index]
   const top = stop ? scrollFor(stop.beat, stop.at) : null
   if (top === null) {
-    letGo()
+    takeOver()
     afterTitle.value?.focus({ preventScroll: true })
     document.getElementById("after-story")?.scrollIntoView({ behavior: motion() })
     return
@@ -384,6 +384,8 @@ function goToStop(index: number) {
   heading = index
   headingUntil = performance.now() + (prefersReducedMotion.value ? 100 : 1200)
   gap = Infinity
+  // Pressed while a turned phone settles: hold the new stop, not the old place.
+  if (kept) kept = { beat: stop.beat, at: stop.at }
   window.scrollTo({ top, behavior: motion() })
 }
 

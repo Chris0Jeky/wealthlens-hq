@@ -229,6 +229,23 @@ describe("HundredHouseholdsView", () => {
       wrapper.unmount()
     })
 
+    it("follows a button pressed while a turned phone settles", async () => {
+      const wrapper = await mountStory()
+      layOut(wrapper)
+      await goTo(3 * STEP + 24)
+      const width = window.innerWidth
+      window.innerWidth = width + 400
+      window.dispatchEvent(new Event("resize"))
+      await wrapper.findAll(".controls button")[1].trigger("click")
+      const asked = vi.mocked(window.scrollTo).mock.calls.length
+      await vi.waitFor(() =>
+        expect(vi.mocked(window.scrollTo).mock.calls.length).toBeGreaterThan(asked),
+      )
+      expect(pressed()).toBe(4 * STEP + 24)
+      window.innerWidth = width
+      wrapper.unmount()
+    })
+
     it("takes the keyboard out of a card that leaves, and on to what follows", async () => {
       const wrapper = await mountStory()
       layOut(wrapper)
