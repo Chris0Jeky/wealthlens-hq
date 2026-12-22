@@ -28,7 +28,7 @@ test.describe("Home page (editorial front page)", () => {
   // unit tests mock the cards).
   test("a View Chart link exists and navigates to a chart page", async ({ page }) => {
     await page.goto("/")
-    const viewChart = page.getByRole("link", { name: /view .* chart/i }).first()
+    const viewChart = page.getByRole("link", { name: /^view chart: /i }).first()
     await expect(viewChart).toBeVisible()
     await viewChart.click()
     await expect(page).toHaveURL(/\/charts\/[a-z-]+$/)
