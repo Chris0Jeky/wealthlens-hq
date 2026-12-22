@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs"
+import { resolve } from "node:path"
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
 import { mount } from "@vue/test-utils"
 import { createPinia, setActivePinia } from "pinia"
@@ -13,7 +15,7 @@ import { _resetForTesting, useTheme } from "@/composables/useTheme"
  *   - the tbody has one row per plotted bar (generation x age milestone),
  *   - per-row CELL MAPPING is verbatim (not just value presence), so a column
  *     swap or reorder fails the assertion,
- *   - the "Projected?" column distinguishes projected estimates from measured
+ *   - the "Basis" column separates projections, estimates and survey-year values: not measured
  *     figures (data honesty — an estimate must never read as a measurement).
  *
  * The component reads data through useChartData(), so we mock that composable
@@ -60,7 +62,7 @@ import GenerationalWealthChart from "@/components/GenerationalWealthChart.vue"
  * column swap/reorder would break the per-cell mapping assertions.
  */
 const GEN_ROWS = [
-  // Baby Boomers — measured, age 30
+  // Baby Boomers — dated before the survey began, age 30
   {
     generation: "Baby Boomers",
     birth_years: "1946-1964",
@@ -69,7 +71,7 @@ const GEN_ROWS = [
     year_measured: 1994,
     projected: false,
   },
-  // Baby Boomers — measured, age 60 (distinct wealth/year)
+  // Baby Boomers — dated after the latest survey wave, age 60 (distinct wealth/year)
   {
     generation: "Baby Boomers",
     birth_years: "1946-1964",
@@ -78,7 +80,7 @@ const GEN_ROWS = [
     year_measured: 2024,
     projected: false,
   },
-  // Millennials — PROJECTED, age 40 (must show "Yes" in Projected?)
+  // Millennials — PROJECTED, age 40 (must show "Projection" in Basis)
   {
     generation: "Millennials",
     birth_years: "1981-1996",
@@ -128,7 +130,7 @@ describe("GenerationalWealthChart accessible data table", () => {
       mockRows.value = [
         ...GEN_ROWS.slice(0, 2),
         { ...GEN_ROWS[0], generation: "Gen X" },
-        { ...GEN_ROWS[2], age_milestone: 30, projected: false },
+        { ...GEN_ROWS[2], age_milestone: 30, year_measured: 2016, projected: false },
         GEN_ROWS[2],
       ]
       if (theme === "dark") useTheme().toggleTheme()
@@ -182,8 +184,8 @@ describe("GenerationalWealthChart accessible data table", () => {
       "Birth years",
       "Age",
       "Median wealth (£)",
-      "Year measured",
-      "Projected?",
+      "Year",
+      "Basis",
     ])
   })
 
@@ -200,14 +202,14 @@ describe("GenerationalWealthChart accessible data table", () => {
 
     // Compute the wealth cell text the SAME way AccessibleDataTable does (en-GB
     // locale formatting) so the assertion is robust without running the suite.
-    // Columns: Generation, Birth years, Age, Median wealth (£), Year measured, Projected?
+    // Columns: Generation, Birth years, Age, Median wealth (£), Year, Basis
     expect(cells(0)).toEqual([
       "Baby Boomers",
       "1946-1964",
       "30",
       Number(68000).toLocaleString("en-GB"),
       "1994",
-      "No",
+      "Estimate",
     ])
     expect(cells(1)).toEqual([
       "Baby Boomers",
@@ -215,7 +217,7 @@ describe("GenerationalWealthChart accessible data table", () => {
       "60",
       Number(395000).toLocaleString("en-GB"),
       "2024",
-      "No",
+      "Estimate",
     ])
     expect(cells(2)).toEqual([
       "Millennials",
@@ -223,16 +225,33 @@ describe("GenerationalWealthChart accessible data table", () => {
       "40",
       Number(82000).toLocaleString("en-GB"),
       "2026",
-      "Yes",
+      "Projection",
     ])
   })
 
-  it("flags projected estimates in the Projected? column (data honesty)", () => {
+  it("never presents a value outside the survey's years as a survey figure", () => {
+    const committed = JSON.parse(
+      readFileSync(resolve("public/data/generational-wealth.json"), "utf-8"),
+    ).data
+    mockRows = shallowRef(committed)
     const wrapper = mount(GenerationalWealthChart)
-    const bodyRows = wrapper.findAll("tbody tr")
-    // Last column is "Projected?"; measured rows read "No", projected reads "Yes".
-    const projectedCells = bodyRows.map((r) => r.findAll("td")[5].text())
-    expect(projectedCells).toEqual(["No", "No", "Yes"])
+    const basisByYear = Object.fromEntries(
+      wrapper.findAll("tbody tr").map((r) => {
+        const cells = r.findAll("td").map((td) => td.text())
+        return [cells[4], cells[5]]
+      }),
+    )
+    expect(basisByYear).toEqual({
+      1994: "Estimate",
+      2004: "Estimate",
+      2005: "Estimate",
+      2014: "Survey years, not confirmed",
+      2015: "Survey years, not confirmed",
+      2016: "Survey years, not confirmed",
+      2024: "Estimate",
+      2025: "Projection",
+      2026: "Projection",
+    })
   })
 
   it("renders a year without thousands separators (calendar year, not a count)", () => {
@@ -241,7 +260,7 @@ describe("GenerationalWealthChart accessible data table", () => {
       .findAll("tbody tr")[0]
       .findAll("td")
       .map((td) => td.text())
-    // Year measured is column index 4; must be "1994", never "1,994".
+    // Year is column index 4; must be "1994", never "1,994".
     expect(firstRowCells[4]).toBe("1994")
   })
 
@@ -250,7 +269,7 @@ describe("GenerationalWealthChart accessible data table", () => {
     // print the calendar year "0" for a missing source cell. We map nullish/
     // empty cells to NaN so AccessibleDataTable renders the "—" placeholder.
     // age/wealth stay present so the row is NOT dropped by the isNaN guard —
-    // this isolates the missing-year path. Projected? must still read "No".
+    // this isolates the missing-year path. Basis must not claim a kind.
     mockRows = shallowRef([
       {
         generation: "Gen X",
@@ -266,20 +285,21 @@ describe("GenerationalWealthChart accessible data table", () => {
       .findAll("tbody tr")[0]
       .findAll("td")
       .map((td) => td.text())
-    // Columns: Generation, Birth years, Age, Median wealth (£), Year measured, Projected?
+    // Columns: Generation, Birth years, Age, Median wealth (£), Year, Basis
     expect(cells[4]).toBe("—")
     expect(cells[4]).not.toBe("0")
-    // The rest of the row is unaffected and Projected? behaviour is preserved.
+    // The rest of the row is unaffected and the basis is not guessed.
     expect(cells[0]).toBe("Gen X")
     expect(cells[2]).toBe("50")
-    expect(cells[5]).toBe("No")
+    expect(cells[5]).toBe("Not known")
   })
 
   it("keeps the table caption honest about the source and projected caveat", () => {
     const wrapper = mount(GenerationalWealthChart)
     const caption = wrapper.find("table caption").text()
     expect(caption).toContain("Median total household wealth by generation")
-    expect(caption).toContain("Projected estimates are flagged")
+    expect(caption).toContain("are estimates or projections. The Basis column marks them.")
+    expect(caption).toContain("not confirmed")
     expect(caption).toContain("Resolution Foundation / ONS Wealth and Assets Survey")
   })
 
@@ -289,6 +309,9 @@ describe("GenerationalWealthChart accessible data table", () => {
     // alone (research/methodology/was-caveats.md; region CLAUDE.md).
     const wrapper = mount(GenerationalWealthChart)
     expect(wrapper.text()).toContain("lost accredited official statistics status in June 2025")
+    // The figures are not confirmed as survey figures, so their status is not claimed either.
+    expect(wrapper.text()).toContain("cited for these figures but not confirmed as their source")
+    expect(wrapper.text()).not.toContain("no longer accredited National Statistics")
 
     const describedById = wrapper.find('[role="img"]').attributes("aria-describedby")
     expect(describedById).toBeTruthy()

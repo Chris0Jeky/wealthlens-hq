@@ -4,15 +4,16 @@
  *
  * The component offers an additive tab toggle (default: the trend view, so
  * existing behaviour is unchanged):
- *   - "Trend" (default): donut showing 4.6% of estates pay IHT vs 95.4% that
- *     don't, plus a bar chart of the IHT liability rate over time (2016–2022).
- *   - "By estate size": a bar chart of IHT paid by estate-size band, which
- *     illustrates how concentrated the tax is in larger estates, plus an
- *     accessible data table of the same band rows.
+ *   - "Trend" (default): donut of all UK deaths in the latest year by
+ *     Inheritance Tax outcome (taxed, not taxed, not reporting), plus a bar
+ *     chart of the share of deaths taxed since 2001-02. These are shares of
+ *     deaths, not shares of estates.
+ *   - "By estate size": a bar chart of IHT due by estate-size band for the
+ *     latest year, plus an accessible data table of the same band rows.
  *
- * Data source: HMRC Inheritance Tax Statistics 2021-22, Table 12.1
- * URL: https://www.gov.uk/government/statistics/inheritance-tax-statistics
- * Accessed: 2026-05-16
+ * Data source: HMRC Inheritance Tax liabilities statistics, Table 12.1
+ * URL: https://www.gov.uk/government/statistics/inheritance-tax-liabilities-statistics
+ * Accessed: 2026-12-22
  *
  * Accessibility: WCAG AA high-contrast colors, aria-label, keyboard tooltip,
  * an accessible tab group, and an AccessibleDataTable fallback for each
@@ -60,19 +61,23 @@ interface IhtData {
     notes: string
   }
   summary: {
+    year: string
     total_deaths: number
-    estates_liable: number
-    liability_rate_pct: number
-    total_iht_revenue_bn: number
+    taxed_pct: number
+    not_taxed_pct: number
+    not_reporting_pct: number
+    estates_taxed: number
+    estates_not_taxed: number
+    tax_due_m: number
     nil_rate_band: number
     residence_nil_rate_band: number
   }
   by_year: Array<{
     year: string
     deaths: number
-    liable: number
-    rate_pct: number
-    revenue_bn: number
+    taxed_pct: number
+    not_taxed_pct: number
+    not_reporting_pct: number
   }>
   by_estate_size: Array<{
     band: string
@@ -98,6 +103,8 @@ const prefersReducedMotion =
 const COLOR_LIABLE = "#b91c1c"
 const COLOR_NOT_LIABLE = "#1a56db"
 const COLOR_BAR = "#1a56db"
+// #6b7280 (grey-500) on white contrast ~4.8:1: deaths with no estate return
+const COLOR_NOT_REPORTING = "#6b7280"
 
 const isFiniteNumber = (value: unknown): value is number =>
   typeof value === "number" && Number.isFinite(value)
@@ -115,10 +122,14 @@ const isValidIhtData = (value: unknown): value is IhtData => {
     typeof candidate.meta.notes === "string" &&
     typeof summary === "object" &&
     summary !== null &&
+    typeof summary.year === "string" &&
     isFiniteNumber(summary.total_deaths) &&
-    isFiniteNumber(summary.estates_liable) &&
-    isFiniteNumber(summary.liability_rate_pct) &&
-    isFiniteNumber(summary.total_iht_revenue_bn) &&
+    isFiniteNumber(summary.taxed_pct) &&
+    isFiniteNumber(summary.not_taxed_pct) &&
+    isFiniteNumber(summary.not_reporting_pct) &&
+    isFiniteNumber(summary.estates_taxed) &&
+    isFiniteNumber(summary.estates_not_taxed) &&
+    isFiniteNumber(summary.tax_due_m) &&
     isFiniteNumber(summary.nil_rate_band) &&
     isFiniteNumber(summary.residence_nil_rate_band) &&
     Array.isArray(candidate.by_year) &&
@@ -127,9 +138,9 @@ const isValidIhtData = (value: unknown): value is IhtData => {
       (row) =>
         typeof row.year === "string" &&
         isFiniteNumber(row.deaths) &&
-        isFiniteNumber(row.liable) &&
-        isFiniteNumber(row.rate_pct) &&
-        isFiniteNumber(row.revenue_bn),
+        isFiniteNumber(row.taxed_pct) &&
+        isFiniteNumber(row.not_taxed_pct) &&
+        isFiniteNumber(row.not_reporting_pct),
     ) &&
     Array.isArray(candidate.by_estate_size) &&
     candidate.by_estate_size.every(
@@ -172,17 +183,21 @@ const views: Tab[] = [
 ]
 const activeView = ref<"trend" | "bands">("trend")
 
-/** Donut chart option — 4.6% pay IHT vs 95.4% don't. */
+/** Donut chart option: share of all UK deaths by IHT outcome in the latest year. */
 const donutOption = computed(() => {
   if (!data.value) return {}
-  const { liability_rate_pct } = data.value.summary
-  const notLiable = +(100 - liability_rate_pct).toFixed(1)
+  const { taxed_pct, not_taxed_pct, not_reporting_pct, year } = data.value.summary
+  const shares: Record<string, number> = {
+    Taxed: taxed_pct,
+    "Not taxed": not_taxed_pct,
+    "Not reporting": not_reporting_pct,
+  }
 
   return {
     animation: !prefersReducedMotion,
     textStyle: { color: colors.value.text },
     title: {
-      text: "Estates paying IHT",
+      text: `Deaths by IHT outcome, ${year}`,
       left: "center",
       top: 0,
       textStyle: {
@@ -200,8 +215,11 @@ const donutOption = computed(() => {
     legend: {
       inactiveColor: colors.value.muted,
       bottom: 0,
-      data: ["Pay IHT", "Don't pay IHT"],
+      data: ["Taxed", "Not taxed", "Not reporting"],
       textStyle: { color: colors.value.text },
+      // The two small slices sit side by side, so labels beside the ring overlap.
+      // The shares go here instead.
+      formatter: (name: string) => `${name} ${shares[name]}%`,
     },
     series: [
       {
@@ -209,36 +227,27 @@ const donutOption = computed(() => {
         type: "pie" as const,
         radius: ["45%", "75%"],
         center: ["50%", "50%"],
-        avoidLabelOverlap: true,
         itemStyle: {
           borderRadius: 4,
           borderColor: colors.value.card,
           borderWidth: 2,
         },
-        label: {
-          color: colors.value.text,
-          show: true,
-          fontSize: 14,
-          fontWeight: "bold",
-          formatter: "{b}\n{d}%",
-        },
-        emphasis: {
-          label: {
-            show: true,
-            fontSize: 16,
-            fontWeight: "bold",
-          },
-        },
+        label: { show: false },
         data: [
           {
-            value: liability_rate_pct,
-            name: "Pay IHT",
+            value: taxed_pct,
+            name: "Taxed",
             itemStyle: { color: markColor(COLOR_LIABLE) },
           },
           {
-            value: notLiable,
-            name: "Don't pay IHT",
+            value: not_taxed_pct,
+            name: "Not taxed",
             itemStyle: { color: markColor(COLOR_NOT_LIABLE) },
+          },
+          {
+            value: not_reporting_pct,
+            name: "Not reporting",
+            itemStyle: { color: markColor(COLOR_NOT_REPORTING) },
           },
         ],
       },
@@ -246,17 +255,17 @@ const donutOption = computed(() => {
   }
 })
 
-/** Bar chart option — IHT liability rate by year. */
+/** Bar chart option: share of all UK deaths with an IHT charge, by tax year of death. */
 const barOption = computed(() => {
   if (!data.value) return {}
   const years = data.value.by_year.map((d) => d.year)
-  const rates = data.value.by_year.map((d) => d.rate_pct)
+  const rates = data.value.by_year.map((d) => d.taxed_pct)
 
   return {
     animation: !prefersReducedMotion,
     textStyle: { color: colors.value.text },
     title: {
-      text: "IHT liability rate over time",
+      text: "Share of deaths taxed, by year",
       left: "center",
       top: 0,
       textStyle: {
@@ -271,7 +280,7 @@ const barOption = computed(() => {
       formatter: (params: Array<{ seriesName: string; value: number; axisValue: string }>) => {
         if (!Array.isArray(params) || params.length === 0) return ""
         const p = params[0]
-        return `<strong>${escapeHtml(String(p.axisValue))}</strong><br/>Liability rate: ${escapeHtml(String(p.value))}%`
+        return `<strong>${escapeHtml(String(p.axisValue))}</strong><br/>Share of deaths taxed: ${escapeHtml(String(p.value))}%`
       },
     },
     grid: {
@@ -293,11 +302,11 @@ const barOption = computed(() => {
     yAxis: {
       ...axisStyle.value,
       type: "value" as const,
-      name: "% of estates",
+      name: "% of deaths",
       nameLocation: "middle" as const,
       nameGap: 40,
       min: 0,
-      max: 6,
+      max: 7,
       axisLabel: {
         color: colors.value.text,
         formatter: "{value}%",
@@ -305,13 +314,14 @@ const barOption = computed(() => {
     },
     series: [
       {
-        name: "Liability rate",
+        name: "Share of deaths taxed",
         type: "bar" as const,
         data: rates,
         itemStyle: { color: markColor(COLOR_BAR) },
         barMaxWidth: 40,
         label: {
-          show: true,
+          // 23 bars: values are in the tooltip and the data table instead.
+          show: false,
           position: "top" as const,
           formatter: "{c}%",
           fontSize: 12,
@@ -340,7 +350,7 @@ const bandOption = computed(() => {
     animation: !prefersReducedMotion,
     textStyle: { color: colors.value.text },
     title: {
-      text: "IHT paid by estate size",
+      text: "IHT due by estate size",
       left: "center",
       top: 0,
       textStyle: {
@@ -355,7 +365,7 @@ const bandOption = computed(() => {
       formatter: (params: Array<{ seriesName: string; value: number; axisValue: string }>) => {
         if (!Array.isArray(params) || params.length === 0) return ""
         const p = params[0]
-        return `<strong>${escapeHtml(String(p.axisValue))}</strong><br/>IHT paid: £${escapeHtml(String(p.value))}m`
+        return `<strong>${escapeHtml(String(p.axisValue))}</strong><br/>IHT due: £${escapeHtml(String(p.value))}m`
       },
     },
     grid: {
@@ -380,7 +390,7 @@ const bandOption = computed(() => {
     yAxis: {
       ...axisStyle.value,
       type: "value" as const,
-      name: "IHT paid (£m)",
+      name: "IHT due (£m)",
       nameLocation: "middle" as const,
       nameGap: 55,
       min: 0,
@@ -391,7 +401,7 @@ const bandOption = computed(() => {
     },
     series: [
       {
-        name: "IHT paid",
+        name: "IHT due",
         type: "bar" as const,
         data: taxPaid,
         itemStyle: { color: markColor(COLOR_BAR) },
@@ -409,16 +419,19 @@ const bandOption = computed(() => {
 })
 
 /** The trend table uses the same by_year rows and order as the plotted bars. */
-const yearTableColumns = ["Tax year", "Estates liable (%)"]
+const yearTableColumns = ["Tax year", "Deaths", "Taxed (%)", "Not taxed (%)", "Not reporting (%)"]
 const yearTableRows = computed<DatasetRow[]>(() =>
   (data.value?.by_year ?? []).map((row) => ({
     "Tax year": row.year,
-    "Estates liable (%)": `${row.rate_pct}%`,
+    Deaths: row.deaths.toLocaleString("en-GB"),
+    "Taxed (%)": `${row.taxed_pct}%`,
+    "Not taxed (%)": `${row.not_taxed_pct}%`,
+    "Not reporting (%)": `${row.not_reporting_pct}%`,
   })),
 )
 
 /** Column headers for the by-estate-size accessible data-table fallback. */
-const bandTableColumns = ["Estate size band", "Estates", "IHT paid (£m)"]
+const bandTableColumns = ["Estate size band", "Estates taxed", "IHT due (£m)"]
 
 /**
  * One row per estate-size band for the AccessibleDataTable fallback
@@ -430,8 +443,8 @@ const bandTableRows = computed<DatasetRow[]>(() => {
   if (!data.value) return []
   return data.value.by_estate_size.map((d) => ({
     "Estate size band": d.band,
-    Estates: d.estates,
-    "IHT paid (£m)": d.tax_paid_m,
+    "Estates taxed": d.estates,
+    "IHT due (£m)": d.tax_paid_m,
   }))
 })
 
@@ -442,15 +455,15 @@ const bandTableRows = computed<DatasetRow[]>(() => {
  */
 const bandAriaLabel = computed(() => {
   if (!data.value || data.value.by_estate_size.length === 0) {
-    return "Bar chart of inheritance tax paid by estate size band."
+    return "Bar chart of inheritance tax due by estate size band."
   }
   const rows = data.value.by_estate_size
   const first = rows[0]
   const last = rows[rows.length - 1]
   return (
-    `Bar chart of inheritance tax paid by estate size band, in pounds million. ` +
-    `The "${first.band}" band covers ${first.estates.toLocaleString()} estates paying £${first.tax_paid_m.toLocaleString()}m. ` +
-    `The "${last.band}" band covers ${last.estates.toLocaleString()} estates paying £${last.tax_paid_m.toLocaleString()}m.`
+    `Bar chart of inheritance tax due by estate size band for ${data.value.summary.year}, in pounds million. ` +
+    `The "${first.band}" band covers ${first.estates.toLocaleString()} taxed estates owing £${first.tax_paid_m.toLocaleString()}m. ` +
+    `The "${last.band}" band covers ${last.estates.toLocaleString()} taxed estates owing £${last.tax_paid_m.toLocaleString()}m.`
   )
 })
 </script>
@@ -490,7 +503,7 @@ const bandAriaLabel = computed(() => {
       <template #trend>
         <div
           role="img"
-          :aria-label="`Inheritance Tax chart. Only ${data!.summary.liability_rate_pct}% of UK estates are liable for IHT. In 2021-22, ${data!.summary.estates_liable.toLocaleString()} estates out of approximately ${data!.summary.total_deaths.toLocaleString()} deaths paid IHT, raising £${data!.summary.total_iht_revenue_bn} billion.`"
+          :aria-label="`Inheritance Tax chart. In ${data!.summary.year}, ${data!.summary.taxed_pct}% of the ${data!.summary.total_deaths.toLocaleString()} deaths in the UK led to an Inheritance Tax charge on the estate (${data!.summary.estates_taxed.toLocaleString()} estates taxed). ${data!.summary.not_taxed_pct}% were not taxed and ${data!.summary.not_reporting_pct}% are listed by HMRC as not reporting.`"
           class="w-full"
         >
           <!-- Dual panel layout -->
@@ -517,7 +530,7 @@ const bandAriaLabel = computed(() => {
         <AccessibleDataTable
           :rows="yearTableRows"
           :columns="yearTableColumns"
-          caption="IHT liability rate by tax year: estates liable for inheritance tax (%). Source: HMRC Inheritance Tax Statistics 2021-22, Table 12.1."
+          caption="Share of all UK deaths by Inheritance Tax outcome, by tax year of death (%). Source: HMRC Inheritance Tax liabilities statistics, Table 12.1b."
         />
       </template>
 
@@ -535,8 +548,8 @@ const bandAriaLabel = computed(() => {
         <AccessibleDataTable
           :rows="bandTableRows"
           :columns="bandTableColumns"
-          :numeric-columns="['Estates', 'IHT paid (£m)']"
-          caption="UK inheritance tax by estate-size band, 2021-22: estates and IHT paid (£ million). Source: HMRC Inheritance Tax Statistics 2021-22, Table 12.1."
+          :numeric-columns="['Estates taxed', 'IHT due (£m)']"
+          caption="UK inheritance tax by estate-size band, 2023-24: estates taxed and IHT due (£ million). Bands add up HMRC's published rows. Source: HMRC Inheritance Tax liabilities statistics, Table 12.1a."
         />
       </template>
     </TabGroup>
@@ -545,15 +558,15 @@ const bandAriaLabel = computed(() => {
     <p class="text-sm text-[var(--wl-ink-muted)] mt-4 text-center">
       Source:
       <a
-        href="https://www.gov.uk/government/statistics/inheritance-tax-statistics"
+        href="https://www.gov.uk/government/statistics/inheritance-tax-liabilities-statistics"
         target="_blank"
         rel="noopener"
         class="underline hover:text-[var(--wl-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--wl-red)] rounded"
       >
-        HMRC Inheritance Tax Statistics 2021-22, Table 12.1<span class="sr-only">
+        HMRC Inheritance Tax liabilities statistics, Table 12.1<span class="sr-only">
           (opens in new tab)</span
         ></a
-      >, accessed 2026-05-16
+      >, accessed 2026-12-22
     </p>
   </div>
 </template>

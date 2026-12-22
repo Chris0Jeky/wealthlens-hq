@@ -44,27 +44,43 @@ import InheritanceTaxChart from "@/components/InheritanceTaxChart.vue"
 /** Sample valid IHT data matching the static JSON structure. */
 const MOCK_IHT_DATA = {
   meta: {
-    source: "HMRC Inheritance Tax Statistics 2021-22",
-    url: "https://www.gov.uk/government/statistics/inheritance-tax-statistics",
-    accessed: "2026-05-16",
+    source: "HMRC Inheritance Tax liabilities statistics, Table 12.1 (July 2026 release)",
+    url: "https://www.gov.uk/government/statistics/inheritance-tax-liabilities-statistics",
+    accessed: "2026-12-22",
     notes: "Table 12.1",
   },
   summary: {
-    total_deaths: 600000,
-    estates_liable: 27800,
-    liability_rate_pct: 4.6,
-    total_iht_revenue_bn: 7.1,
+    year: "2023-24",
+    total_deaths: 644000,
+    taxed_pct: 4.72,
+    not_taxed_pct: 5.9,
+    not_reporting_pct: 89.38,
+    estates_taxed: 30400,
+    estates_not_taxed: 38000,
+    tax_due_m: 7030,
     nil_rate_band: 325000,
     residence_nil_rate_band: 175000,
   },
   by_year: [
-    { year: "2016-17", deaths: 597200, liable: 24500, rate_pct: 4.1, revenue_bn: 5.0 },
-    { year: "2021-22", deaths: 600000, liable: 27800, rate_pct: 4.6, revenue_bn: 7.1 },
+    {
+      year: "2016-17",
+      deaths: 609000,
+      taxed_pct: 4.62,
+      not_taxed_pct: 40.9,
+      not_reporting_pct: 54.48,
+    },
+    {
+      year: "2023-24",
+      deaths: 644000,
+      taxed_pct: 4.72,
+      not_taxed_pct: 5.9,
+      not_reporting_pct: 89.38,
+    },
   ],
   by_estate_size: [
-    { band: "£325k-£500k", estates: 8900, tax_paid_m: 570 },
-    { band: "£500k-£1m", estates: 11200, tax_paid_m: 2100 },
-    { band: "Over £5m", estates: 500, tax_paid_m: 600 },
+    { band: "£300k-£500k", estates: 4770, tax_paid_m: 137 },
+    { band: "£500k-£1m", estates: 11400, tax_paid_m: 981 },
+    { band: "£5m and over", estates: 710, tax_paid_m: 1845 },
   ],
 }
 
@@ -139,7 +155,7 @@ describe("InheritanceTaxChart", () => {
           ...MOCK_IHT_DATA,
           summary: {
             ...MOCK_IHT_DATA.summary,
-            estates_liable: undefined,
+            estates_taxed: undefined,
           },
         }),
     })
@@ -160,10 +176,10 @@ describe("InheritanceTaxChart", () => {
           ...MOCK_IHT_DATA,
           by_year: [
             {
-              year: "2021-22",
-              deaths: 600000,
-              liable: 27800,
-              revenue_bn: 7.1,
+              year: "2023-24",
+              deaths: 644000,
+              not_taxed_pct: 5.9,
+              not_reporting_pct: 89.38,
             },
           ],
         }),
@@ -216,16 +232,25 @@ describe("InheritanceTaxChart", () => {
 
     const option = wrapper.findAllComponents({ name: "VChart" })[1].props("option")
     expect(option.xAxis.data).toEqual(MOCK_IHT_DATA.by_year.map((row) => row.year))
-    expect(option.series[0].data).toEqual(MOCK_IHT_DATA.by_year.map((row) => row.rate_pct))
-    expect(wrapper.find("caption").text()).toContain("IHT liability rate by tax year")
+    expect(option.series[0].data).toEqual(MOCK_IHT_DATA.by_year.map((row) => row.taxed_pct))
+    expect(wrapper.find("caption").text()).toContain("Share of all UK deaths by Inheritance Tax")
     expect(wrapper.findAll("th").map((th) => [th.text(), th.attributes("scope")])).toEqual([
       ["Tax year", "col"],
-      ["Estates liable (%)", "col"],
+      ["Deaths", "col"],
+      ["Taxed (%)", "col"],
+      ["Not taxed (%)", "col"],
+      ["Not reporting (%)", "col"],
     ])
     expect(
       wrapper.findAll("tbody tr").map((row) => row.findAll("td").map((td) => td.text())),
     ).toEqual(
-      option.xAxis.data.map((year: string, i: number) => [year, `${option.series[0].data[i]}%`]),
+      MOCK_IHT_DATA.by_year.map((r) => [
+        r.year,
+        r.deaths.toLocaleString("en-GB"),
+        `${r.taxed_pct}%`,
+        `${r.not_taxed_pct}%`,
+        `${r.not_reporting_pct}%`,
+      ]),
     )
     // The table must remain outside role=img so its semantics reach assistive technology.
     expect(wrapper.find("[role='img'] table").exists()).toBe(false)
@@ -278,9 +303,9 @@ describe("InheritanceTaxChart", () => {
     const bodyRows = wrapper.findAll("tbody tr")
     expect(bodyRows).toHaveLength(3)
     const cellTexts = (rowIdx: number) => bodyRows[rowIdx].findAll("td").map((td) => td.text())
-    expect(cellTexts(0)).toEqual(["£325k-£500k", "8,900", "570"])
-    expect(cellTexts(1)).toEqual(["£500k-£1m", "11,200", "2,100"])
-    expect(cellTexts(2)).toEqual(["Over £5m", "500", "600"])
+    expect(cellTexts(0)).toEqual(["£300k-£500k", "4,770", "137"])
+    expect(cellTexts(1)).toEqual(["£500k-£1m", "11,400", "981"])
+    expect(cellTexts(2)).toEqual(["£5m and over", "710", "1,845"])
   })
 
   it("describes the band view with a data-driven aria-label (first and last band)", async () => {
@@ -297,8 +322,8 @@ describe("InheritanceTaxChart", () => {
     // from the data (locale-formatted figures), so a regression in the
     // aria-label logic (wrong band picked, broken interpolation) fails here.
     const label = wrapper.find("[role='img']").attributes("aria-label")
-    expect(label).toContain('"£325k-£500k" band covers 8,900 estates paying £570m')
-    expect(label).toContain('"Over £5m" band covers 500 estates paying £600m')
+    expect(label).toContain('"£300k-£500k" band covers 4,770 taxed estates owing £137m')
+    expect(label).toContain('"£5m and over" band covers 710 taxed estates owing £1,845m')
   })
 
   it("falls back to a generic band aria-label when no estate-size bands exist", async () => {
@@ -317,7 +342,7 @@ describe("InheritanceTaxChart", () => {
 
     // Empty bands → the guard fallback string, and the table renders no rows.
     expect(wrapper.find("[role='img']").attributes("aria-label")).toBe(
-      "Bar chart of inheritance tax paid by estate size band.",
+      "Bar chart of inheritance tax due by estate size band.",
     )
     expect(wrapper.findAll("tbody tr")).toHaveLength(0)
   })
@@ -331,8 +356,10 @@ describe("InheritanceTaxChart", () => {
 
     const imgDiv = wrapper.find("[role='img']")
     const ariaLabel = imgDiv.attributes("aria-label") ?? ""
-    expect(ariaLabel).toContain("4.6%")
+    expect(ariaLabel).toContain("4.72% of the 644,000 deaths")
     expect(ariaLabel).toContain("Inheritance Tax")
+    // Shares of deaths, never described as shares of estates.
+    expect(ariaLabel).not.toContain("of UK estates")
   })
 
   it("shows loading with aria-live for screen readers", () => {
@@ -360,9 +387,9 @@ describe("InheritanceTaxChart", () => {
     })
 
     const link = wrapper.find(
-      "a[href='https://www.gov.uk/government/statistics/inheritance-tax-statistics']",
+      "a[href='https://www.gov.uk/government/statistics/inheritance-tax-liabilities-statistics']",
     )
     expect(link.exists()).toBe(true)
-    expect(wrapper.text()).toContain("accessed 2026-05-16")
+    expect(wrapper.text()).toContain("accessed 2026-12-22")
   })
 })

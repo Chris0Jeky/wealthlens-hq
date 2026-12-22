@@ -133,7 +133,7 @@ describe("HomeView", () => {
     it("derives chart titles from the article config (no drifting copy)", () => {
       const wrapper = mount(HomeView, createMountOptions())
       expect(wrapper.text()).toContain("Who owns wealth in the UK? The top tenth holds over half.")
-      expect(wrapper.text()).toContain("Real Wage Stagnation")
+      expect(wrapper.text()).toContain("Median Pay per Week")
     })
   })
 

@@ -3,7 +3,7 @@
  * TaxCompositionChart — Stacked bar chart showing UK tax revenue breakdown
  * between taxes on work (income tax + NICs) and taxes on wealth (CGT + IHT + SDLT).
  *
- * Data source: HMRC Tax Receipts (illustrative composite)
+ * Data source: HMRC tax receipts and NIC statistics, NS_Table.ods (cash receipts, 2018-19 to 2025-26)
  * Columns: year, income_tax_bn, nics_bn, cgt_bn, iht_bn, sdlt_bn,
  *          work_taxes_bn, wealth_taxes_bn, total_selected_bn, work_pct, wealth_pct
  *
@@ -97,10 +97,9 @@ const chartData = computed(() => {
 const hasData = computed(() => chartData.value.years.length > 0)
 
 /**
- * Data-honesty flag: the tax-composition dataset is an illustrative composite
- * (each row carries data_source === "illustrative"), so we surface a caveat
- * whenever any plotted row is illustrative. Positive signal only — if the data
- * ever carried real figures the caveat would correctly stay hidden.
+ * Data-honesty flag: the dataset carries HMRC's published cash receipts
+ * (data_source === "hmrc_cash_receipts"). The caveat shows only if a row is ever
+ * marked "illustrative" again (a positive signal, so it stays hidden otherwise).
  */
 const isIllustrative = computed(
   () => rows.value.length > 0 && rows.value.some((r) => r.data_source === "illustrative"),
@@ -156,7 +155,7 @@ const option = computed(() => {
     animation: !prefersReducedMotion,
     textStyle: { color: colors.value.text },
     title: {
-      text: "UK Tax Revenue — Work vs Wealth",
+      text: "Cash receipts from five UK taxes",
       left: "center",
       textStyle: {
         fontSize: 16,
@@ -287,7 +286,7 @@ const option = computed(() => {
   <div v-else>
     <div
       role="img"
-      :aria-label="`Stacked bar chart showing UK tax revenue composition from ${chartData.years[0]} to ${chartData.years[chartData.years.length - 1]}. Taxes on work (income tax and NICs) make up approximately ${chartData.latestWorkPct.toFixed(0)}% of the total, while taxes on wealth (CGT, IHT, SDLT) account for just ${chartData.latestWealthPct.toFixed(0)}%.${isIllustrative ? ' Figures are an illustrative composite approximated from HMRC receipts, not exact published values.' : ''}`"
+      :aria-label="`Stacked bar chart showing UK tax revenue composition from ${chartData.years[0]} to ${chartData.years[chartData.years.length - 1]}. Taxes on work (income tax and NICs) make up approximately ${chartData.latestWorkPct.toFixed(0)}% of the total, while taxes on wealth (CGT, IHT, SDLT) account for ${chartData.latestWealthPct.toFixed(0)}%. These are cash receipts from five selected taxes, not all UK tax.${isIllustrative ? ' Figures are an illustrative composite approximated from HMRC receipts, not exact published values.' : ''}`"
       class="w-full"
     >
       <VChart
@@ -314,6 +313,13 @@ const option = computed(() => {
       Illustrative composite. Approximated from HMRC receipts, not exact published values.
     </p>
 
+    <!-- Method note: what the five taxes are and what the figures cover -->
+    <p class="text-xs text-[var(--wl-ink-muted)] mt-2 text-center">
+      Cash receipts from five selected taxes (VAT, corporation tax and others are not included).
+      Income Tax is before personal tax credits. IHT excludes non-cash elements. SDLT covers England
+      and Northern Ireland only. Data from April 2026 is provisional.
+    </p>
+
     <!-- Source citation -->
     <p class="text-sm text-[var(--wl-ink-muted)] mt-4 text-center">
       Source:
@@ -323,8 +329,8 @@ const option = computed(() => {
         rel="noopener"
         class="underline hover:text-[var(--wl-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--wl-red)] rounded"
       >
-        HMRC Tax Receipts<span class="sr-only"> (opens in new tab)</span></a
-      >, accessed 2026-05-14
+        HMRC tax receipts and NIC statistics<span class="sr-only"> (opens in new tab)</span></a
+      >, table NS_Table.ods, release 20 November 2026, accessed 2026-12-22
     </p>
   </div>
 </template>

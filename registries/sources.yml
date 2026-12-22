@@ -169,16 +169,17 @@ sources:
 
   - id: ons-productivity-pay
     name: ONS Labour Productivity and Average Weekly Earnings
-    url: https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/labourproductivity/timeseries/lzvd/prdy/data
-    access_date: "2026-05-16"
+    url: https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/labourproductivity/timeseries/lzvb/prdy/data
+    access_date: "2026-12-22"
     format: json
     licence: OGL-3.0
     update_pattern: quarterly
     pipeline: fetch_productivity_pay.py
     notes: >
-      Productivity (LZVD output per hour) vs real pay (KAB9 AWE deflated
-      by L55O CPIH). Both indices normalised to 100 in base year 1997.
-      Three ONS time-series endpoints. ONS releases labour-productivity
+      Productivity (LZVB output per hour, index 2024=100) vs real pay (KAB9
+      AWE deflated by L522 CPIH index). Both indices normalised to 100 in base
+      year 2000 (KAB9 starts in 2000). Three ONS time-series endpoints; the
+      official annual extract is committed in the pipeline (static_published). ONS releases labour-productivity
       quarterly (source cadence); WealthLens plots an annual index.
 
   - id: hmrc-tax-receipts
@@ -198,16 +199,18 @@ sources:
 
   - id: ons-ashe-wages
     name: ONS Annual Survey of Hours and Earnings (ASHE)
-    url: https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/earningsandworkinghours/datasets/ashe1702
-    access_date: "2026-05-16"
+    url: https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/earningsandworkinghours/datasets/allemployeesashetable1
+    access_date: "2026-12-22"
     format: xlsx
     licence: OGL-3.0
     update_pattern: annual
     pipeline: fetch_wage_stagnation.py
     notes: >
-      UK median real weekly earnings (2000-2024) in 2024 CPI-adjusted prices.
-      Shows wage stagnation post-2008: 2008 peak £520/week, 2024 £504/week.
-      Currently uses hardcoded figures from ASHE Table 1.
+      Table 1.1a, weekly pay gross, all employees, UK, median, 2000-2025, one
+      ASHE release per year, plus CPI index D7BT for the 2024-prices
+      conversion (our calculation, not an ONS real series). Official extract
+      committed in the pipeline: 2008 £388.8 nominal (£614.6 in 2024 prices),
+      2024 £613.5.
 
   - id: wid-wealth-shares
     name: World Inequality Database (WID.world)
@@ -325,16 +328,17 @@ sources:
       IFS-hosted final PDF (old chapter URL redirects).
 
   - id: hmrc-iht-statistics
-    name: HMRC Inheritance Tax Statistics
-    url: https://www.gov.uk/government/statistics/inheritance-tax-statistics
-    access_date: "2026-05-16"
+    name: HMRC Inheritance Tax liabilities statistics
+    url: https://www.gov.uk/government/statistics/inheritance-tax-liabilities-statistics
+    access_date: "2026-12-22"
     format: ods
     licence: OGL-3.0
     update_pattern: annual
     pipeline: null
     notes: >
       Backs the inheritance-tax dashboard chart and its freshness entry
-      (2021-22 edition). Table 12.1 - Estates notified to HMRC and liable to
-      IHT, plus tax paid by estate-size band. Hand-curated chart values (no
+      (July 2026 release). Table 12.1 - estates notified to HMRC, numbers and
+      tax due by estate size (2023-24), and the share of all UK deaths taxed
+      (2001-02 to 2023-24). Hand-extracted chart values (no
       fetch pipeline); source/url/access_date match the chart's own meta block
       and freshness.json. Crown copyright under the Open Government Licence v3.0.

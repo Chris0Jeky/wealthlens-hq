@@ -113,6 +113,38 @@ def test_a_period_the_page_text_does_not_describe_is_refused(slug: str, column: 
     assert any("page text describes" in p for p in dc.contract_problems(slug, rows))
 
 
+def test_published_period_pins_for_pay_and_tax() -> None:
+    assert dc.PUBLISHED_PRODUCTIVITY_FIRST_YEAR == 2000
+    assert dc.PUBLISHED_PRODUCTIVITY_LAST_YEAR == 2025
+    assert dc.PUBLISHED_TAX_LAST_YEAR == "2025-26"
+    pay = [dict(r) for r in _committed_rows("productivity-pay")]
+    assert pay[0]["year"] == 2000 and pay[0]["productivity_index"] == 100 and pay[0]["pay_index"] == 100
+    assert len(pay) == 26
+    assert any("page text describes" in p for p in dc.contract_problems("productivity-pay", pay[:-1]))
+    assert any("base year" in p for p in dc.contract_problems("productivity-pay", pay[1:]))
+    tax = [dict(r) for r in _committed_rows("tax-composition")]
+    assert tax[-1]["year"] == "2025-26" and len(tax) == 8
+    assert any("page text describes" in p for p in dc.contract_problems("tax-composition", tax[:-1]))
+
+
+@pytest.mark.parametrize(
+    ("slug", "missing"), [("productivity-pay", 2018), ("tax-composition", "2018-19"), ("tax-composition", "2021-22")]
+)
+def test_a_missing_year_inside_the_published_range_is_refused(slug: str, missing: object) -> None:
+    rows = [dict(r) for r in _committed_rows(slug) if r["year"] != missing]
+    assert any(f"missing {missing}" in p for p in dc.contract_problems(slug, rows))
+
+
+def test_a_revision_that_contradicts_the_page_text_is_refused() -> None:
+    # KAB9 for 2000 revised from 313 to 314 pounds moves the 2025 index from 123.7 to 123.3.
+    pay = [dict(r) for r in _committed_rows("productivity-pay")]
+    pay[-1]["pay_index"] = 123.3
+    assert any("page text says 123.7" in p for p in dc.contract_problems("productivity-pay", pay))
+    tax = [dict(r) for r in _committed_rows("tax-composition")]
+    tax[-1]["cgt_bn"] = 24.41
+    assert any("page text says 24.3" in p for p in dc.contract_problems("tax-composition", tax))
+
+
 def test_wealth_shares_and_housing_and_others_reject_bad_values() -> None:
     shares = [dict(r) for r in _committed_rows("wealth-shares")]
     shares[0]["value"] = 94.58  # percent, not a fraction
@@ -126,7 +158,7 @@ def test_wealth_shares_and_housing_and_others_reject_bad_values() -> None:
 
     pay = [dict(r) for r in _committed_rows("productivity-pay")]
     for r in pay:
-        if r["year"] == 1997:
+        if r["year"] == 2000:
             r["pay_index"] = 80.0
     assert dc.contract_problems("productivity-pay", pay)
 

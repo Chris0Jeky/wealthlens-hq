@@ -24,51 +24,58 @@ export interface OgMetadataEntry {
 export const OG_METADATA: Record<string, OgMetadataEntry> = {
   "wealth-shares": {
     title: "Who Owns the UK?",
-    subtitle: "The top 10% hold 57% of all household wealth",
+    subtitle: "The top 10% of adults hold 57% of net personal wealth (WID, 2025)",
     source: "World Inequality Database (WID)",
-    sourceAccessDate: "2026-05-14",
+    sourceAccessDate: "2026-12-22",
   },
   "housing-affordability": {
-    title: "The Housing Crisis in Numbers",
-    subtitle: "House prices are 8.3x average earnings — up from 3.5x in 1997",
-    source: "ONS Housing Affordability Dataset",
-    sourceAccessDate: "2026-05-14",
+    title: "House Price to Earnings Ratios",
+    subtitle:
+      "England and Wales: the median house price was 7.55 times median earnings in 2025 and 3.55 times in 1997 (ONS)",
+    source: "ONS house price to workplace-based earnings ratio, Table 1c (median)",
+    sourceAccessDate: "2026-12-22",
   },
   "wealth-by-decile": {
     title: "Wealth by Decile",
-    subtitle: "The bottom 50% of households hold just 9% of total wealth",
+    subtitle:
+      "The poorest five deciles of households hold 9.8% of total household wealth in Great Britain; the richest decile holds 40.7%",
     source: "ONS Wealth and Assets Survey",
     sourceAccessDate: "2026-05-14",
   },
   "cgt-concentration": {
-    title: "Who Pays Capital Gains Tax?",
-    subtitle: "78% of CGT is paid by just 5,000 individuals each year",
-    source: "HMRC Capital Gains Tax Statistics",
-    sourceAccessDate: "2026-05-14",
+    title: "Capital Gains by Size of Gain",
+    subtitle:
+      "In 2024-25, individuals with gains of £2m or more were 1.5% of those with a CGT liability and made 54.5% of gains (HMRC)",
+    source: "HMRC Capital Gains Tax Statistics, Table 2.1a (2024-25)",
+    sourceAccessDate: "2026-12-22",
   },
   "wage-stagnation": {
-    title: "Real Wage Stagnation",
-    subtitle: "Median real weekly earnings remain below their 2008 peak",
-    source: "ONS Annual Survey of Hours and Earnings",
-    sourceAccessDate: "2026-05-16",
+    title: "Median Weekly Pay",
+    subtitle:
+      "In 2024 prices, median weekly pay fell about 8% from 2008 to 2012 and in 2025 was about 1% above 2008",
+    source: "ONS Annual Survey of Hours and Earnings, Table 1.1a",
+    sourceAccessDate: "2026-12-22",
   },
   "productivity-pay": {
-    title: "The Productivity-Pay Gap",
-    subtitle: "UK productivity has outpaced real pay growth since the late 1990s",
-    source: "ONS Labour Productivity and AWE",
-    sourceAccessDate: "2026-05-16",
+    title: "Output per Hour and Real Pay",
+    subtitle:
+      "Since 2000, output per hour rose about 34% and real average weekly earnings about 24% (2025)",
+    source: "ONS output per hour (LZVB) and AWE (KAB9) deflated by CPIH (L522)",
+    sourceAccessDate: "2026-12-22",
   },
   "gdhi-by-region": {
     title: "Regional Disposable Income",
-    subtitle: "Disposable income varies sharply across UK regions",
+    subtitle:
+      "In 2024, disposable income per head ranged from £16,786 (Leicester) to £84,292 (Westminster and City of London)",
     source: "ONS Regional Gross Disposable Household Income",
-    sourceAccessDate: "2026-05-16",
+    sourceAccessDate: "2026-12-22",
   },
   "tax-composition": {
-    title: "What Britain Taxes",
-    subtitle: "A breakdown of UK tax receipts by revenue source",
-    source: "HMRC Tax and NIC Receipts",
-    sourceAccessDate: "2026-05-16",
+    title: "Cash Receipts from Five Taxes",
+    subtitle:
+      "In 2025-26, Income Tax and NICs were 91.7% of receipts from five UK taxes and CGT, IHT and SDLT 8.3% (HMRC)",
+    source: "HMRC tax receipts and NIC statistics (NS_Table.ods)",
+    sourceAccessDate: "2026-12-22",
   },
   "boe-rates": {
     title: "Monthly Bank Rate and Inflation",
@@ -84,15 +91,16 @@ export const OG_METADATA: Record<string, OgMetadataEntry> = {
   },
   "generational-wealth": {
     title: "The Generational Wealth Gap",
-    subtitle: "Median household wealth differs sharply by generation",
+    subtitle:
+      "Median household wealth at the same age differs by generation (figures not matched to a published table)",
     source: "Resolution Foundation and ONS WAS",
     sourceAccessDate: "2026-05-16",
   },
   "inheritance-tax": {
     title: "Who Pays Inheritance Tax?",
-    subtitle: "Only 4.6% of UK estates were liable for inheritance tax in 2021-22",
+    subtitle: "4.72% of UK deaths in 2023-24 led to an inheritance tax charge (HMRC Table 12.1)",
     source: "HMRC Inheritance Tax Statistics",
-    sourceAccessDate: "2026-05-16",
+    sourceAccessDate: "2026-12-22",
   },
 }
 

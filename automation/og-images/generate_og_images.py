@@ -111,13 +111,15 @@ def generate_landing_og() -> Path:
 
     _draw_rule(draw, 380, w)
 
-    # Source: ONS WAS Round 7 (top 10%); ONS Housing Affordability 2024
-    # (7.7x England median); HMRC tax receipts (93% work tax).
+    # Sources (accessed 2026-12-22): World Inequality Database shweal992j, top 10% of
+    # adults, 2025 (57.1%); ONS house price to earnings ratio, Table 1c, England 2025
+    # (7.63); HMRC NS_Table cash receipts 2025-26, Income Tax + NICs share of the five
+    # taxes shown (91.7%); the same table, CGT + IHT + SDLT 2025-26 (£47.9bn).
     stats = [
-        ("57%", "of wealth held\nby top 10%"),
-        ("7.7×", "house price to\nearnings ratio"),  # noqa: RUF001
-        ("93%", "of tax from\nwork, not wealth"),
-        ("£85bn", "in rent paid\nper year"),
+        ("57%", "of net wealth held\nby top 10% of adults"),
+        ("7.6×", "England house price\nto earnings ratio"),  # noqa: RUF001
+        ("91.7%", "of five taxes' receipts\nfrom income tax, NICs"),
+        ("£47.9bn", "from CGT, IHT and\nSDLT in 2025-26"),
     ]
 
     stat_x = 60
@@ -133,7 +135,7 @@ def generate_landing_og() -> Path:
     _draw_rule(draw, 530, w)
 
     draw.text((60, 550), "wealthlens.uk", fill=MUTED, font=font_eyebrow)
-    draw.text((60, 575), "Data from ONS · WID · HMRC · Land Registry", fill=MUTED, font=font_eyebrow)
+    draw.text((60, 575), "Data from WID · ONS · HMRC", fill=MUTED, font=font_eyebrow)
 
     dot_y = 560
     draw.ellipse([(w - 100, dot_y), (w - 90, dot_y + 10)], fill=RED)
@@ -252,31 +254,31 @@ def main() -> None:
         {
             "title": "Top 1% Wealth Share Since 1820",
             "stat_value": "21%",
-            "stat_label": "Top 1% share of net personal wealth (2023)",
+            "stat_label": "Top 1% of adults, share of net personal wealth (WID, 2025)",
             "filename": "og-wealth-shares.png",
         },
         {
             "title": "Housing Affordability by Region",
-            "stat_value": "7.7×",  # noqa: RUF001
-            "stat_label": "England median house price to earnings (ONS 2024)",
+            "stat_value": "7.6×",  # noqa: RUF001
+            "stat_label": "England median house price to earnings (ONS, 2025)",
             "filename": "og-housing-affordability.png",
         },
         {
             "title": "Wealth Distribution by Decile",
-            "stat_value": "57%",
-            "stat_label": "Net wealth held by top 10% (ONS WAS Round 7)",
+            "stat_value": "40.7%",
+            "stat_label": "Household wealth held by the richest tenth (ONS WAS, GB)",
             "filename": "og-wealth-by-decile.png",
         },
         {
             "title": "Capital Gains Concentration",
-            "stat_value": "92%",
-            "stat_label": "Capital gains from top 1% (Advani & Summers / HMRC)",
+            "stat_value": "54.5%",
+            "stat_label": "Share of gains made with £2m+ gains each (HMRC, 2024-25)",
             "filename": "og-cgt-concentration.png",
         },
         {
             "title": "UK Productivity vs Pay Gap",
-            "stat_value": "~60%",
-            "stat_label": "Productivity grew ~60% more than real pay since 1997",
+            "stat_value": "34%",
+            "stat_label": "Output per hour since 2000; real earnings 24% (ONS, 2025)",
             "filename": "og-productivity-pay.png",
         },
     ]

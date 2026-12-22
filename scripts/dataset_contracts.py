@@ -33,6 +33,29 @@ _LEVEL_OR_CODE = re.compile(r"^(itl\d?|tl[a-z0-9]{0,5}|uk|other|nan|none|)$", re
 # any other period is refused, so the last-good data stays until the text is updated with it.
 PUBLISHED_CGT_TAX_YEAR = "2024-25"
 PUBLISHED_GDHI_YEAR = 2024
+# productivity-pay is written for 2000 to 2025 (2000 = 100); tax-composition for 2018-19 to 2025-26.
+PUBLISHED_PRODUCTIVITY_FIRST_YEAR = 2000
+PUBLISHED_PRODUCTIVITY_LAST_YEAR = 2025
+PUBLISHED_TAX_FIRST_YEAR = 2018
+PUBLISHED_TAX_LAST_YEAR = "2025-26"
+# Figures the two pages quote, to one decimal place. A revision that changes one of them is
+# refused, so the chart and its text cannot disagree; update both together, then these.
+PUBLISHED_PRODUCTIVITY_FIGURES: dict[int | str, dict[str, float]] = {
+    2008: {"productivity_index": 113.5, "pay_index": 118.1},
+    2009: {"productivity_index": 111.7, "pay_index": 115.8},
+    2010: {"productivity_index": 115.9, "pay_index": 115.6},
+    2018: {"productivity_index": 126.1, "pay_index": 115.0},
+    2020: {"productivity_index": 136.8, "pay_index": 117.8},
+    2025: {"productivity_index": 134.3, "pay_index": 123.7, "gap_pct": 8.6},
+}
+PUBLISHED_TAX_FIGURES: dict[int | str, dict[str, float]] = {
+    "2023-24": {"work_taxes_bn": 454.4, "wealth_taxes_bn": 33.6, "cgt_bn": 14.5},
+    "2024-25": {"cgt_bn": 13.7},
+    "2025-26": {
+        "income_tax_bn": 326.9, "nics_bn": 200.8, "cgt_bn": 24.3, "iht_bn": 8.5, "sdlt_bn": 15.2,
+        "work_taxes_bn": 527.8, "wealth_taxes_bn": 47.9, "work_pct": 91.7, "wealth_pct": 8.3,
+    },
+}
 # The highest and lowest areas the GDHI page names. If either is missing the text is wrong.
 PUBLISHED_GDHI_AREAS = frozenset({"Westminster and City of London", "Leicester"})
 _TOTAL_LABELS = frozenset({"total", "all", "grand total", "sub-total", "subtotal"})
@@ -65,6 +88,36 @@ def _one_period(rows: Rows, name: str, expected: str | int, problems: list[str])
     found = sorted({str(row.get(name)) for row in rows})
     if any(row.get(name) != expected for row in rows):
         problems.append(f"{name} is {', '.join(found[:3])}, but the page text describes {expected}")
+
+
+def _last_period(rows: Rows, name: str, expected: str | int, problems: list[str]) -> None:
+    """The newest period must be the one the page text describes (older years may remain)."""
+    values = [row.get(name) for row in rows if row.get(name) is not None]
+    if values and max(values, key=str) != expected:
+        problems.append(f"latest {name} is {max(values, key=str)}, but the page text describes {expected}")
+
+
+def _every_period(rows: Rows, name: str, expected: list[Any], problems: list[str]) -> None:
+    """The rows must be exactly the periods the page describes, with none missing."""
+    found = {row.get(name) for row in rows}
+    missing = [str(period) for period in expected if period not in found]
+    if missing:
+        problems.append(f"{name} is missing {', '.join(missing[:3])}, which the page text describes")
+    extra = sorted(str(period) for period in found - set(expected))
+    if extra:
+        problems.append(f"{name} has {', '.join(extra[:3])}, which the page text does not describe")
+
+
+def _quoted_figures(
+    rows: Rows, name: str, figures: dict[int | str, dict[str, float]], problems: list[str]
+) -> None:
+    """Every figure the page quotes must still round to the quoted value."""
+    by_period = {row.get(name): row for row in rows}
+    for period, quoted in figures.items():
+        for column, expected in quoted.items():
+            value = _num(by_period.get(period, {}).get(column))
+            if value is not None and round(value, 1) != expected:
+                problems.append(f"{column} for {period} is {value:g}, but the page text says {expected:g}")
 
 
 def _text(rows: Rows, name: str, problems: list[str]) -> list[str]:
@@ -189,7 +242,7 @@ def check_cgt_concentration(rows: Rows) -> list[str]:
 
 
 def check_productivity_pay(rows: Rows) -> list[str]:
-    """Indices are positive and equal 100 at the 1997 base year when present."""
+    """Indices are positive, equal 100 at the 2000 base year and run to the year the text names."""
     problems: list[str] = []
     if not _min_rows(rows, 20, problems):
         return problems
@@ -203,11 +256,20 @@ def check_productivity_pay(rows: Rows) -> list[str]:
         _in_range(values, 0.0, 1000.0, name, problems)
     _in_range(_col(rows, "gap_pct", problems), -50.0, 100.0, "gap_pct", problems)
     for row in rows:
-        if row.get("year") == 1997:
+        if row.get("year") == PUBLISHED_PRODUCTIVITY_FIRST_YEAR:
             for name in ("productivity_index", "pay_index"):
                 value = _num(row.get(name))
                 if value is not None and abs(value - 100.0) > 0.5:
-                    problems.append(f"{name} is {value:g} at the 1997 base year, expected 100")
+                    problems.append(f"{name} is {value:g} at the 2000 base year, expected 100")
+    if years and not any(y == PUBLISHED_PRODUCTIVITY_FIRST_YEAR for y in years):
+        problems.append(f"year {PUBLISHED_PRODUCTIVITY_FIRST_YEAR} (the base year, 2000 = 100) is missing")
+    _last_period(rows, "year", PUBLISHED_PRODUCTIVITY_LAST_YEAR, problems)
+    _every_period(
+        rows, "year",
+        list(range(PUBLISHED_PRODUCTIVITY_FIRST_YEAR, PUBLISHED_PRODUCTIVITY_LAST_YEAR + 1)),
+        problems,
+    )
+    _quoted_figures(rows, "year", PUBLISHED_PRODUCTIVITY_FIGURES, problems)
     return problems
 
 
@@ -240,6 +302,14 @@ def check_tax_composition(rows: Rows) -> list[str]:
         return problems
     years = _text(rows, "year", problems)
     _unique(years, "years", problems)
+    _last_period(rows, "year", PUBLISHED_TAX_LAST_YEAR, problems)
+    last_start = int(PUBLISHED_TAX_LAST_YEAR[:4])
+    _every_period(
+        rows, "year",
+        [f"{y}-{(y + 1) % 100:02d}" for y in range(PUBLISHED_TAX_FIRST_YEAR, last_start + 1)],
+        problems,
+    )
+    _quoted_figures(rows, "year", PUBLISHED_TAX_FIGURES, problems)
     for row in rows:
         parts = {
             name: _num(row.get(name))

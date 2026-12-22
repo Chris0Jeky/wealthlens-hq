@@ -1,18 +1,17 @@
 <script setup lang="ts">
 /**
- * WageStagChart — Line chart showing UK real wage stagnation since 2008.
+ * WageStagChart — Line chart of UK median weekly pay in 2024 prices since 2000.
  *
  * Displays:
- * - Solid line: actual median real weekly earnings (2000-2024, CPI-adjusted)
- * - Dashed line: counterfactual (1.5% p.a. real growth from 2008 peak — observed 2000-2008 real wage CAGR)
- * - Shaded area below counterfactual line (visual emphasis of lost-wage zone)
- * - Mark point: 2008 peak
- * - Annotation: gap in pounds per week / per year
+ * - Solid line: ONS ASHE median gross weekly pay, all employees, UK, converted
+ *   to 2024 prices with ONS CPI D7BT (the conversion is ours, not an ONS series)
+ * - Mark point: 2008
+ * - Annotation: weekly pay in 2008 and in the latest year, in 2024 prices
  *
- * Data source: ONS Annual Survey of Hours and Earnings (ASHE), Table 1
+ * Data source: ONS Annual Survey of Hours and Earnings (ASHE), Table 1.1a, and CPI D7BT
  * Accessibility: WCAG AA high-contrast colors, aria-label, keyboard tooltip.
  */
-import { computed } from "vue"
+import { computed, ref } from "vue"
 import { use } from "echarts/core"
 import { CanvasRenderer } from "echarts/renderers"
 import { LineChart } from "echarts/charts"
@@ -22,7 +21,6 @@ import {
   TitleComponent,
   LegendComponent,
   MarkPointComponent,
-  MarkLineComponent,
 } from "echarts/components"
 import VChart from "vue-echarts"
 import { useResponsiveChartOption } from "@/composables/useResponsiveChartOption"
@@ -30,9 +28,14 @@ import { useChartTheme } from "@/composables/useChartTheme"
 import { useChartData } from "@/composables/useChartData"
 import { escapeHtml, toNumberOrNaN } from "@/utils/chart"
 import AccessibleDataTable from "@/components/AccessibleDataTable.vue"
+import type { EChartsExportable } from "@/composables/useChartExport"
 
 const responsive = useResponsiveChartOption()
-const { colors, axisStyle, markColor, onMark } = useChartTheme()
+const { colors, axisStyle, markColor } = useChartTheme()
+
+// Template ref exposed so the Export button (ChartView) can reach the ECharts instance.
+const chart = ref<EChartsExportable | null>(null)
+defineExpose({ chart })
 
 // Register only the ECharts modules we need (tree-shaking)
 use([
@@ -43,31 +46,30 @@ use([
   TitleComponent,
   LegendComponent,
   MarkPointComponent,
-  MarkLineComponent,
 ])
 
 const { rows, loading, error } = useChartData("wage-stagnation")
 
 /**
  * Respect prefers-reduced-motion (WCAG 2.3.3).
- * Disables ECharts smooth lines and animations when the user has
- * requested reduced motion in their OS settings.
+ * Disables ECharts animations when the user has requested reduced
+ * motion in their OS settings.
  */
 const prefersReducedMotion =
   typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches
 
 // WCAG AA high-contrast colors against white background
 // #1a56db (blue) contrast ratio ~6.2:1 — actual earnings line
-// #dc2626 (red)  contrast ratio ~4.8:1 — counterfactual line
-// rgba(220,38,38,0.08) — shaded area below counterfactual line (subtle)
 const COLOR_ACTUAL = "#1a56db"
-const COLOR_COUNTERFACTUAL = "#dc2626"
-const COLOR_GAP_FILL = "rgba(220, 38, 38, 0.08)"
 
-/** Peak year for the counterfactual start. */
-const PEAK_YEAR = 2008
-const PEAK_VALUE = 520
-const ANNUAL_GROWTH = 0.015
+/** The year the page compares the latest figure with. */
+const COMPARISON_YEAR = 2008
+
+/** The pay axis starts here, not at zero; the note under the chart says so. */
+const AXIS_START = 500
+
+/** Pounds and pence, as ONS publishes weekly pay. */
+const pounds = (value: number) => `£${value.toFixed(2)}`
 
 /** Sorted actual data from the store. */
 const actualData = computed(() => {
@@ -80,6 +82,7 @@ const actualData = computed(() => {
     .map((r) => ({
       year: toNumberOrNaN(r.year),
       value: toNumberOrNaN(r.real_weekly),
+      nominal: toNumberOrNaN(r.nominal_weekly),
     }))
     .filter((r) => !isNaN(r.year) && !isNaN(r.value))
     .sort((a, b) => a.year - b.year)
@@ -91,44 +94,13 @@ const hasData = computed(() => actualData.value.length > 0)
 /** All years for the x-axis. */
 const years = computed(() => actualData.value.map((d) => d.year))
 
+/** Pay in 2008, or undefined when the data has no 2008 row. */
+const comparisonValue = computed(
+  () => actualData.value.find((d) => d.year === COMPARISON_YEAR)?.value,
+)
+
 /** Actual values aligned with years. */
 const actualValues = computed(() => actualData.value.map((d) => d.value))
-
-/**
- * Counterfactual series: 1.5% annual growth (observed 2000-2008 real wage CAGR) from the 2008 peak.
- * Null for years before 2008 (so ECharts doesn't draw a line there).
- */
-const counterfactualValues = computed(() => {
-  return years.value.map((year) => {
-    if (year < PEAK_YEAR) return null
-    const elapsed = year - PEAK_YEAR
-    return Math.round(PEAK_VALUE * Math.pow(1 + ANNUAL_GROWTH, elapsed))
-  })
-})
-
-/** Difference between counterfactual and actual, used to shade only the gap. */
-const gapValues = computed(() => {
-  return counterfactualValues.value.map((counterfactual, index) => {
-    if (counterfactual == null) return null
-    return Math.max(0, counterfactual - actualValues.value[index])
-  })
-})
-
-/** The gap in pounds per week between counterfactual and actual in 2024. */
-const weeklyGap = computed(() => {
-  const data = actualData.value
-  if (data.length === 0) return 0
-  const latest = data[data.length - 1]
-  const counterfactual2024 = Math.round(
-    PEAK_VALUE * Math.pow(1 + ANNUAL_GROWTH, latest.year - PEAK_YEAR),
-  )
-  return counterfactual2024 - latest.value
-})
-
-/** Annual gap in thousands. */
-const annualGapK = computed(() => {
-  return Math.round((weeklyGap.value * 52) / 1000)
-})
 
 /** Latest actual value for aria-label. */
 const latestValue = computed(() => {
@@ -142,15 +114,26 @@ const latestYear = computed(() => {
   return data.length > 0 ? data[data.length - 1].year : 2024
 })
 
+/** The two figures the chart is for, in words: pay in 2008 and in the latest year. */
+const payStatement = computed(() => {
+  const latest = `${pounds(latestValue.value)} in ${latestYear.value}`
+  return comparisonValue.value === undefined
+    ? `In 2024 prices, median weekly pay was ${latest}.`
+    : `In 2024 prices, median weekly pay was ${pounds(comparisonValue.value)} in ${COMPARISON_YEAR} and ${latest}.`
+})
+
 /**
- * Accessible data-table fallback (WCAG 1.1.1). Mirrors the solid "actual
- * earnings" series the chart plots — median real weekly pay per year — using the
- * same already-loaded, filtered, year-sorted, verbatim figures (`actualData`).
- * The counterfactual/gap series are derived visual aids, not source data, so the
- * table reports only the genuine ONS figures.
+ * Accessible data-table fallback (WCAG 1.1.1). Mirrors the solid
+ * series the chart plots (2024 prices) using the same
+ * already-loaded, filtered, year-sorted figures (`actualData`), plus the ONS
+ * nominal median it was converted from.
  */
-const tableColumns = ["Year", "Real weekly pay (£)"]
-const tableNumericColumns = ["Real weekly pay (£)"]
+const tableColumns = [
+  "Year",
+  "Median weekly pay, 2024 prices (£)",
+  "Median weekly pay, nominal (£)",
+]
+const tableNumericColumns = ["Median weekly pay, 2024 prices (£)", "Median weekly pay, nominal (£)"]
 // `actualData` already coerces blank/nullish cells to NaN and drops them (see
 // `toNumberOrNaN` + the isNaN filter), so every `d.value` here is a finite, verbatim
 // ONS figure — a missing pay value is dropped, not rendered as a fabricated £0.
@@ -160,7 +143,8 @@ const tableNumericColumns = ["Real weekly pay (£)"]
 const tableRows = computed(() =>
   actualData.value.map((d) => ({
     Year: d.year,
-    "Real weekly pay (£)": d.value,
+    "Median weekly pay, 2024 prices (£)": d.value,
+    "Median weekly pay, nominal (£)": isNaN(d.nominal) ? "not available" : d.nominal,
   })),
 )
 
@@ -169,8 +153,8 @@ const option = computed(() => {
     animation: !prefersReducedMotion,
     textStyle: { color: colors.value.text },
     title: {
-      text: "UK Real Wage Stagnation",
-      subtext: "Median real weekly earnings (2024 prices, CPI-adjusted)",
+      text: "UK median weekly pay since 2000",
+      subtext: "ONS ASHE, all employees, 2024 prices (WealthLens CPI conversion)",
       left: "center",
       textStyle: {
         fontSize: 16,
@@ -196,17 +180,11 @@ const option = computed(() => {
         let html = `<strong>${escapeHtml(String(params[0].axisValue))}</strong><br/>`
         for (const p of params) {
           if (p.value == null) continue
-          const val = `£${p.value}`
+          const val = pounds(p.value)
           html += `${escapeHtml(String(p.seriesName))}: ${escapeHtml(val)}/week<br/>`
         }
         return html
       },
-    },
-    legend: {
-      inactiveColor: colors.value.muted,
-      bottom: 0,
-      data: ["Actual earnings", "If 1.5% growth continued"],
-      textStyle: { color: colors.value.text },
     },
     grid: {
       left: "3%",
@@ -232,7 +210,7 @@ const option = computed(() => {
       name: "£ per week",
       nameLocation: "middle" as const,
       nameGap: 50,
-      min: 440,
+      min: AXIS_START,
       axisLabel: {
         color: colors.value.text,
         formatter: "£{value}",
@@ -240,63 +218,35 @@ const option = computed(() => {
     },
     series: [
       {
-        name: "Actual earnings",
+        name: "Median weekly pay, 2024 prices",
         type: "line" as const,
-        stack: "lost-wage-gap",
         data: actualValues.value,
-        smooth: !prefersReducedMotion,
         lineStyle: { width: 3, color: markColor(COLOR_ACTUAL) },
         itemStyle: { color: markColor(COLOR_ACTUAL) },
         symbol: "circle",
         symbolSize: 4,
         markPoint: {
-          data: [
-            {
-              name: "2008 peak",
-              coord: [years.value.indexOf(PEAK_YEAR), PEAK_VALUE],
-              symbol: "pin",
-              symbolSize: 40,
-              itemStyle: { color: markColor(COLOR_ACTUAL) },
-              label: {
-                show: true,
-                formatter: "2008\npeak",
-                color: onMark.value,
-                fontSize: 10,
-              },
-            },
-          ],
+          data:
+            comparisonValue.value === undefined
+              ? []
+              : [
+                  {
+                    name: "2008",
+                    coord: [years.value.indexOf(COMPARISON_YEAR), comparisonValue.value],
+                    symbol: "circle",
+                    symbolSize: 10,
+                    itemStyle: { color: markColor(COLOR_ACTUAL) },
+                    label: {
+                      show: true,
+                      formatter: "2008",
+                      position: "top",
+                      distance: 6,
+                      color: colors.value.text,
+                      fontSize: 11,
+                    },
+                  },
+                ],
         },
-        areaStyle: undefined,
-      },
-      {
-        name: "Lost wage gap",
-        type: "line" as const,
-        stack: "lost-wage-gap",
-        data: gapValues.value,
-        smooth: !prefersReducedMotion,
-        lineStyle: { opacity: 0 },
-        itemStyle: { opacity: 0 },
-        symbol: "none",
-        areaStyle: {
-          color: COLOR_GAP_FILL,
-        },
-        silent: true,
-        tooltip: { show: false },
-        z: -1,
-      },
-      {
-        name: "If 1.5% growth continued",
-        type: "line" as const,
-        data: counterfactualValues.value,
-        smooth: !prefersReducedMotion,
-        lineStyle: {
-          width: 2,
-          color: markColor(COLOR_COUNTERFACTUAL),
-          type: "dashed" as const,
-        },
-        itemStyle: { color: markColor(COLOR_COUNTERFACTUAL) },
-        symbol: "none",
-        z: 1,
       },
     ],
   }
@@ -331,10 +281,16 @@ const option = computed(() => {
   <div v-else>
     <div
       role="img"
-      :aria-label="`Line chart showing UK median real weekly earnings from 2000 to ${latestYear}. The 2008 peak was £${PEAK_VALUE} per week. By ${latestYear}, actual earnings were £${latestValue} per week — £${weeklyGap} per week less than if pre-crisis growth had continued, a gap of approximately £${annualGapK},000 per year.`"
+      :aria-label="`Line chart showing UK median gross weekly pay in 2024 prices from ${years[0]} to ${latestYear}. ${payStatement}`"
       class="w-full"
     >
-      <VChart class="w-full" style="height: 480px" :option="responsive(option)" autoresize />
+      <VChart
+        ref="chart"
+        class="w-full"
+        style="height: 480px"
+        :option="responsive(option)"
+        autoresize
+      />
     </div>
 
     <!-- Accessible data-table fallback (WCAG 1.1.1 non-text content). -->
@@ -342,30 +298,44 @@ const option = computed(() => {
       :rows="tableRows"
       :columns="tableColumns"
       :numeric-columns="tableNumericColumns"
-      caption="UK median real weekly earnings by year (£, 2024 prices, CPI-adjusted). Source: ONS Annual Survey of Hours and Earnings (ASHE)."
+      caption="UK median gross weekly pay, all employees, by year (£), nominal and in 2024 prices. The 2024-prices column is a WealthLens conversion using ONS CPI D7BT. Source: ONS Annual Survey of Hours and Earnings (ASHE), Table 1.1a."
     />
 
-    <!-- Gap annotation -->
-    <p class="text-center text-lg font-semibold text-[var(--wl-red)] mt-4" aria-hidden="true">
-      £{{ weeklyGap }}/week gap = ~£{{ annualGapK }},000/year lost
+    <!-- The comparison the chart is for, in words -->
+    <p class="text-center text-base font-semibold text-[var(--wl-ink)] mt-4" aria-hidden="true">
+      {{ payStatement }}
     </p>
 
     <!-- Disclaimer -->
     <p class="text-xs text-[var(--wl-ink-muted)] mt-2 text-center italic">
-      Illustrative. Real values CPI-adjusted to 2024 prices.
+      Median gross weekly pay, all employees, UK. The 2024-prices values are converted by WealthLens
+      with ONS CPI index D7BT; ONS does not publish this real series. The pay axis starts at £{{
+        AXIS_START
+      }}, not at zero. Annual ASHE releases are joined, with method changes at 2006, 2011 and 2021,
+      furloughed employees included in 2020 and 2021, and ONS noting that 2023 onwards may not be
+      directly comparable with earlier years.
     </p>
 
     <!-- Source citation — visible text, not just tooltip (WCAG AA) -->
     <p class="text-sm text-[var(--wl-ink-muted)] mt-4 text-center">
       Source:
       <a
-        href="https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/earningsandworkinghours/datasets/ashe1702"
+        href="https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/earningsandworkinghours/datasets/allemployeesashetable1"
         target="_blank"
         rel="noopener"
         class="underline hover:text-[var(--wl-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--wl-red)] rounded"
       >
-        ONS ASHE<span class="sr-only"> (opens in new tab)</span></a
-      >, accessed 2026-05-16
+        ONS ASHE Table 1.1a<span class="sr-only"> (opens in new tab)</span></a
+      >
+      and
+      <a
+        href="https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7bt/mm23"
+        target="_blank"
+        rel="noopener"
+        class="underline hover:text-[var(--wl-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--wl-red)] rounded"
+      >
+        ONS CPI index D7BT<span class="sr-only"> (opens in new tab)</span></a
+      >, accessed 2026-12-22
     </p>
   </div>
 </template>

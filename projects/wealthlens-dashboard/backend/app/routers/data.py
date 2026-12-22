@@ -111,12 +111,12 @@ DATASET_META: dict[str, dict[str, Any]] = {
         "access_date": "2026-05-14",
     },
     "productivity-pay": {
-        "description": "UK productivity vs. real pay, indexed to 100 at 1997",
-        "source": "ONS Labour Productivity (LZVD) & ONS AWE (KAB9) deflated by CPIH (L55O)",
+        "description": "UK output per hour vs. real average weekly earnings, indexed to 100 at 2000",
+        "source": "ONS output per hour (LZVB) and average weekly earnings (KAB9), deflated by CPIH (L522)",
         "source_url": (
-            "https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/labourproductivity/timeseries/lzvd/prdy"
+            "https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/labourproductivity/timeseries/lzvb/prdy"
         ),
-        "access_date": "2026-05-16",
+        "access_date": "2026-12-22",
     },
     "gdhi-by-region": {
         "description": "Gross disposable household income per head by region",
@@ -129,10 +129,10 @@ DATASET_META: dict[str, dict[str, Any]] = {
         "access_date": "2026-05-16",
     },
     "tax-composition": {
-        "description": "UK tax revenue composition: work taxes vs wealth taxes",
-        "source": "HMRC Tax and NIC Receipts",
-        "source_url": ("https://www.gov.uk/government/statistics/hmrc-tax-and-nics-receipts-for-the-uk"),
-        "access_date": "2026-05-16",
+        "description": "UK cash receipts from five taxes: work taxes (Income Tax, NICs) vs wealth taxes (CGT, IHT, SDLT)",
+        "source": "HMRC tax receipts and NIC statistics (NS_Table.ods, cash receipts)",
+        "source_url": "https://www.gov.uk/government/statistics/hmrc-tax-and-nics-receipts-for-the-uk",
+        "access_date": "2026-12-22",
     },
     "boe-rates": {
         "description": "Monthly average of official Bank Rate (BoE IUMABEDR) and CPI annual inflation (ONS D7G7, MM23).",
@@ -158,12 +158,12 @@ DATASET_META: dict[str, dict[str, Any]] = {
         "access_date": "2026-05-16",
     },
     "wage-stagnation": {
-        "description": "Median real weekly earnings in 2024 prices",
-        "source": "ONS Annual Survey of Hours and Earnings (ASHE), Table 1",
+        "description": "Median gross weekly pay, all employees, nominal and in 2024 prices",
+        "source": "ONS Annual Survey of Hours and Earnings (ASHE), Table 1.1a, with CPI index D7BT",
         "source_url": (
-            "https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/earningsandworkinghours/datasets/ashe1702"
+            "https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/earningsandworkinghours/datasets/allemployeesashetable1"
         ),
-        "access_date": "2026-05-16",
+        "access_date": "2026-12-22",
     },
 }
 

@@ -3,7 +3,8 @@
  * GenerationalWealthChart — Grouped bar chart showing median wealth
  * at key age milestones by generation (Baby Boomers, Gen X, Millennials).
  *
- * Data source: ONS Wealth and Assets Survey / Resolution Foundation
+ * Source recorded with the data: Resolution Foundation / ONS Wealth and Assets Survey.
+ * The figures could not be matched to a published table, and the page says so.
  * Columns: generation, birth_years, age_milestone, median_wealth_gbp,
  *          year_measured, projected
  *
@@ -60,6 +61,22 @@ interface GenEntry {
   projected: boolean
   birthYears: string
   yearMeasured: number
+}
+
+/** The survey began in July 2006 and its latest wave ended in March 2022. */
+const FIRST_SURVEY_YEAR = 2006
+const LAST_SURVEY_YEAR = 2021
+
+/**
+ * What kind of figure this is. Nothing here is called measured: even the values dated
+ * within the survey's years could not be matched to a published table.
+ */
+function basis(entry: { projected: boolean; yearMeasured: number }): string {
+  if (entry.projected) return "Projection"
+  if (isNaN(entry.yearMeasured)) return "Not known"
+  return entry.yearMeasured < FIRST_SURVEY_YEAR || entry.yearMeasured > LAST_SURVEY_YEAR
+    ? "Estimate"
+    : "Survey years, not confirmed"
 }
 
 /** Structured data by generation and age milestone. */
@@ -147,22 +164,14 @@ function genColor(gen: string): string {
  * row per generation per age milestone — using the same already-loaded,
  * verbatim figures and the same generation/age ordering the chart draws.
  *
- * Data honesty: each row carries a "Projected?" cell (Yes/No) sourced from the
- * same `projected` flag the chart uses to fade/dash a bar, so a projected
- * estimate is never presented as a measured figure.
+ * Data honesty: each row carries a "Basis" cell from the same rule the chart uses to
+ * fade and dash a bar, so an estimate or projection is never shown as a survey figure.
  *
  * "Median wealth (£)" is locale-formatted (en-GB thousands separators) via
- * tableNumericColumns. "Year measured" is intentionally LEFT OUT of the numeric
+ * tableNumericColumns. "Year" is intentionally LEFT OUT of the numeric
  * set: a calendar year must render as "1994", not "1,994".
  */
-const tableColumns = [
-  "Generation",
-  "Birth years",
-  "Age",
-  "Median wealth (£)",
-  "Year measured",
-  "Projected?",
-]
+const tableColumns = ["Generation", "Birth years", "Age", "Median wealth (£)", "Year", "Basis"]
 const tableNumericColumns = ["Median wealth (£)"]
 const tableRows = computed(() => {
   const { generations, generationOrder } = chartData.value
@@ -175,21 +184,22 @@ const tableRows = computed(() => {
       "Birth years": e.birthYears,
       Age: e.age,
       "Median wealth (£)": e.wealth,
-      "Year measured": e.yearMeasured,
-      "Projected?": e.projected ? "Yes" : "No",
+      Year: e.yearMeasured,
+      Basis: basis(e),
     }))
   })
 })
 
 /**
  * Table caption — cites the same source the chart shows and states the
- * projected-values caveat, so the accessible fallback carries the same
+ * estimated and projected values caveat, so the accessible fallback carries the same
  * provenance and honesty as the visual chart.
  */
 const tableCaption =
   "Median total household wealth by generation at key age milestones (2022 real-term £). " +
-  "Projected estimates are flagged in the Projected? column and are not measured figures. " +
-  "Source: Resolution Foundation / ONS Wealth and Assets Survey."
+  "The figures could not be matched to a published table; values before 2006 and after March 2022 are estimates or projections. " +
+  "The Basis column marks them. " +
+  "Source recorded with the data, not confirmed: Resolution Foundation / ONS Wealth and Assets Survey."
 
 const option = computed(() => {
   const { generations, generationOrder, ages } = chartData.value
@@ -197,10 +207,8 @@ const option = computed(() => {
   // Build series for each generation
   const series = generationOrder.map((gen) => {
     const genData = generations.get(gen) ?? []
-    const dataMap = new Map<number, { wealth: number; projected: boolean }>()
-    for (const d of genData) {
-      dataMap.set(d.age, { wealth: d.wealth, projected: d.projected })
-    }
+    const dataMap = new Map<number, GenEntry>()
+    for (const d of genData) dataMap.set(d.age, d)
 
     const color = markColor(genColor(gen))
     const data = ages.map((age) => {
@@ -208,7 +216,7 @@ const option = computed(() => {
       if (!entry) return null
       return {
         value: entry.wealth,
-        itemStyle: entry.projected
+        itemStyle: ["Projection", "Estimate"].includes(basis(entry))
           ? {
               color,
               opacity: 0.75,
@@ -325,7 +333,7 @@ const option = computed(() => {
   <div v-else>
     <div
       role="img"
-      :aria-label="`Grouped bar chart showing median wealth by generation at key age milestones. Compares ${chartData.generationOrder.join(', ')} across ages ${chartData.ages.join(', ')}. Wealth values range from £${wealthRange.min.toLocaleString()} to £${wealthRange.max.toLocaleString()}. Faded bars indicate projected values.`"
+      :aria-label="`Grouped bar chart showing median wealth by generation at key age milestones. Compares ${chartData.generationOrder.join(', ')} across ages ${chartData.ages.join(', ')}. Wealth values range from £${wealthRange.min.toLocaleString()} to £${wealthRange.max.toLocaleString()}. Faded bars are estimates or projections.`"
       :aria-describedby="caveatId"
       class="w-full"
     >
@@ -340,7 +348,9 @@ const option = computed(() => {
 
     <!-- Note about projected data -->
     <p class="text-sm text-[var(--wl-ink-muted)] mt-2 text-center italic">
-      Faded bars indicate projected or estimated values based on current trends.
+      The figures on this chart could not be matched to a published table. Years before 2006 are
+      estimates, and years after March 2022 (the end of the latest Wealth and Assets Survey wave,
+      April 2020 to March 2022) are estimates or projections. Faded bars mark both.
     </p>
 
     <!-- Accessible data-table fallback (WCAG 1.1.1 non-text content). -->
@@ -353,7 +363,7 @@ const option = computed(() => {
 
     <!-- Source citation -->
     <p class="text-sm text-[var(--wl-ink-muted)] mt-4 text-center">
-      Source:
+      Source recorded with the data, not confirmed:
       <a
         href="https://www.resolutionfoundation.org/publications/"
         target="_blank"
@@ -363,7 +373,7 @@ const option = computed(() => {
         Resolution Foundation / ONS Wealth and Assets Survey<span class="sr-only">
           (opens in new tab)</span
         ></a
-      >, accessed 2026-05-14
+      >, accessed 2026-05-16
     </p>
 
     <!-- Provenance caveat mandated by research/methodology/was-caveats.md: any
@@ -372,10 +382,9 @@ const option = computed(() => {
          Rendered inline (not article-only prose) so the chrome-free /embed shell,
          which strips the article, still carries the disclosure. -->
     <p :id="caveatId" class="text-xs text-[var(--wl-ink-muted)] mt-2 text-center max-w-2xl mx-auto">
-      Note: the Wealth and Assets Survey lost accredited official statistics status in June 2025
-      (declining response rates, OSR Report 396), so these figures are no longer accredited National
-      Statistics; pre-2006 cohort wealth is estimated, and household surveys under-record wealth at
-      the very top.
+      Note: the Wealth and Assets Survey, which is cited for these figures but not confirmed as
+      their source, lost accredited official statistics status in June 2025 (declining response
+      rates, OSR Report 396). Household surveys also under-record wealth at the very top.
     </p>
   </div>
 </template>

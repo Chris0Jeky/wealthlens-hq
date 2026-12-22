@@ -47,7 +47,6 @@ vi.mock("echarts/components", () => ({
   TitleComponent: {},
   LegendComponent: {},
   MarkPointComponent: {},
-  MarkLineComponent: {},
 }))
 
 import WageStagChart from "@/components/WageStagChart.vue"
@@ -130,62 +129,74 @@ describe("WageStagChart", () => {
       expect(wrapper.text()).not.toContain("Loading chart data...")
     })
 
-    it("displays the gap annotation", () => {
+    it("exposes the chart ref so the Export button has an ECharts instance", () => {
       const wrapper = mount(WageStagChart)
-
-      // 2024 counterfactual: 520 * 1.02^16 = ~699 (rounded to 699)
-      // Actually: Math.round(520 * 1.02^16) = Math.round(520 * 1.3727857...) = 714
-      // Wait, let me compute: 1.02^16 = 1.02^16
-      // Let me check the actual value from the spec: counterfactual 2024 = 632
-      // But our code computes Math.round(520 * Math.pow(1.02, 16))
-      // 1.02^16 ~ 1.37278..., 520 * 1.37278 ~ 713.85 => 714
-      // Hmm wait, the task says the counterfactual is 632... but that would be
-      // 520 * 1.02^10 = 520 * 1.2189... = 633.8 which is about 10 years not 16.
-      // The spec data says 2008 to 2024 is 16 years but counterfactual is 632.
-      // That's closer to ~1.22x which is ~1.0125^16 or 1.02^10.
-      // In our component we use 2% annual growth, so the code produces:
-      // Math.round(520 * 1.02^16) = Math.round(713.8) = 714
-      // Gap: 714 - 504 = 210/week, annual: 210*52/1000 = ~11
-      // The annotation should show these computed values
-      expect(wrapper.text()).toContain("/week gap")
-      expect(wrapper.text()).toContain("/year lost")
+      const exposed = wrapper.vm as unknown as { chart: unknown }
+      expect(exposed.chart).toBeTruthy()
     })
 
-    it("shades only the actual-to-counterfactual gap", () => {
+    it("marks 2008 with a small circle and a text label above it, not a clipped pin", () => {
       const wrapper = mount(WageStagChart)
       const option = wrapper.findComponent({ name: "VChart" }).props("option") as {
         series: Array<{
-          name: string
-          stack?: string
-          areaStyle?: unknown
-          data: Array<number | null>
+          markPoint?: {
+            data: Array<{ symbol: string; symbolSize: number; label: { position: string } }>
+          }
         }>
       }
+      const point = option.series.find((s) => s.markPoint)!.markPoint!.data[0]
+      expect(point.symbol).toBe("circle")
+      expect(point.symbolSize).toBeLessThanOrEqual(12)
+      expect(point.label.position).toBe("top")
+    })
 
-      const actual = option.series.find((series) => series.name === "Actual earnings")
-      const gap = option.series.find((series) => series.name === "Lost wage gap")
-      const counterfactual = option.series.find(
-        (series) => series.name === "If 1.5% growth continued",
+    it("states the 2008 and latest figures in words", () => {
+      const wrapper = mount(WageStagChart)
+
+      expect(wrapper.text()).toContain(
+        "In 2024 prices, median weekly pay was £520.00 in 2008 and £504.00 in 2024.",
       )
+    })
 
-      expect(actual?.stack).toBe("lost-wage-gap")
-      expect(gap?.stack).toBe("lost-wage-gap")
-      expect(gap?.areaStyle).toBeDefined()
-      expect(counterfactual?.areaStyle).toBeUndefined()
-      expect(gap?.data).toEqual([null, 0, 156])
+    it("states only the latest figure when the data has no 2008 row", () => {
+      mockRows.value = [
+        { year: 2012, real_weekly: 480 },
+        { year: 2024, real_weekly: 504 },
+      ]
+      const wrapper = mount(WageStagChart)
+
+      expect(wrapper.text()).toContain("In 2024 prices, median weekly pay was £504.00 in 2024.")
+      expect(wrapper.text()).not.toContain("£0")
+    })
+
+    it("draws only the ONS-based series, with straight lines and no assumed path", () => {
+      const wrapper = mount(WageStagChart)
+      const option = wrapper.findComponent({ name: "VChart" }).props("option") as {
+        series: Array<{ name: string; smooth?: boolean; data: number[] }>
+      }
+
+      expect(option.series).toHaveLength(1)
+      expect(option.series[0].data).toEqual([462, 520, 504])
+      expect(option.series[0].smooth).toBeFalsy()
+      expect(wrapper.text()).not.toMatch(/assum|1\.5%|lost/i)
     })
 
     it("displays the source citation", () => {
       const wrapper = mount(WageStagChart)
 
-      expect(wrapper.text()).toContain("ONS ASHE")
-      expect(wrapper.text()).toContain("2026-05-16")
+      expect(wrapper.text()).toContain("ONS ASHE Table 1.1a")
+      expect(wrapper.text()).toContain("2026-12-22")
+      expect(wrapper.findAll("a").map((a) => a.attributes("href"))).toEqual([
+        "https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/earningsandworkinghours/datasets/allemployeesashetable1",
+        "https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7bt/mm23",
+      ])
     })
 
     it("displays the disclaimer", () => {
       const wrapper = mount(WageStagChart)
 
-      expect(wrapper.text()).toContain("Illustrative. Real values CPI-adjusted to 2024 prices.")
+      expect(wrapper.text()).toContain("ONS does not publish this real series")
+      expect(wrapper.text()).toContain("The pay axis starts at £500, not at zero")
     })
 
     it("has an accessible aria-label describing the chart", () => {
@@ -194,9 +205,9 @@ describe("WageStagChart", () => {
       const imgDiv = wrapper.find('[role="img"]')
       expect(imgDiv.exists()).toBe(true)
       const label = imgDiv.attributes("aria-label")
-      expect(label).toContain("Line chart showing UK median real weekly earnings")
-      expect(label).toContain("2008 peak")
-      expect(label).toContain("£520")
+      expect(label).toContain("Line chart showing UK median gross weekly pay in 2024 prices")
+      expect(label).toContain("from 2000 to 2024")
+      expect(label).toContain("£520.00 in 2008 and £504.00 in 2024")
     })
   })
 
@@ -217,7 +228,7 @@ describe("WageStagChart", () => {
 
   /**
    * Accessible data-table fallback (WCAG 1.1.1) — the a11y slice addition.
-   * Asserts the table mirrors the chart's plotted "actual earnings" series
+   * Asserts the table mirrors the chart's plotted series
    * EXACTLY: same filtered, year-sorted rows; verbatim figures; correct
    * per-row cell mapping; registered ONS ASHE source in the caption.
    */
@@ -240,13 +251,19 @@ describe("WageStagChart", () => {
       const wrapper = mount(WageStagChart)
       expect(wrapper.text()).toContain("View data as table")
       const headers = wrapper.findAll("thead th").map((th) => th.text())
-      expect(headers).toEqual(["Year", "Real weekly pay (£)"])
+      expect(headers).toEqual([
+        "Year",
+        "Median weekly pay, 2024 prices (£)",
+        "Median weekly pay, nominal (£)",
+      ])
     })
 
     it("cites the registered ONS ASHE source in the table caption", () => {
       const wrapper = mount(WageStagChart)
       const caption = wrapper.find("table caption").text()
-      expect(caption).toContain("Source: ONS Annual Survey of Hours and Earnings (ASHE).")
+      expect(caption).toContain(
+        "Source: ONS Annual Survey of Hours and Earnings (ASHE), Table 1.1a.",
+      )
     })
 
     it("populates the table with VERBATIM, year-sorted per-row figures (correct cell mapping)", () => {
@@ -256,9 +273,9 @@ describe("WageStagChart", () => {
 
       const cells = (i: number) => bodyRows[i].findAll("td").map((td) => td.text())
       // Ascending by year; per-CELL mapping so a column swap or re-sort fails here.
-      expect(cells(0)).toEqual(["2000", fmt(462)])
-      expect(cells(1)).toEqual(["2008", fmt(520)])
-      expect(cells(2)).toEqual(["2024", fmt(504)])
+      expect(cells(0)).toEqual(["2000", fmt(462), "not available"])
+      expect(cells(1)).toEqual(["2008", fmt(520), "not available"])
+      expect(cells(2)).toEqual(["2024", fmt(504), "not available"])
     })
 
     it("drops a row with a missing pay value (mirrors the chart filter), never fabricating a figure", () => {
@@ -323,9 +340,9 @@ describe("WageStagChart", () => {
       const bodyRows = wrapper.findAll("tbody tr")
       expect(bodyRows).toHaveLength(3)
       const cells = (i: number) => bodyRows[i].findAll("td").map((td) => td.text())
-      expect(cells(0)).toEqual(["2000", fmt(462)])
-      expect(cells(1)).toEqual(["2001", fmt(0)])
-      expect(cells(2)).toEqual(["2002", fmt(480)])
+      expect(cells(0)).toEqual(["2000", fmt(462), "not available"])
+      expect(cells(1)).toEqual(["2001", fmt(0), "not available"])
+      expect(cells(2)).toEqual(["2002", fmt(480), "not available"])
     })
   })
 })

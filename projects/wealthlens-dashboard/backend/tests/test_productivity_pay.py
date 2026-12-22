@@ -258,10 +258,15 @@ class TestProcessLogic:
     def test_process_returns_fallback_when_inputs_none(
         self, pipeline_module: ModuleType,
     ) -> None:
-        """process() should return fallback data when any input is None."""
+        """process() should use the official static extract when any input is None."""
         df, is_fallback = pipeline_module.process(None, None, None)
         assert is_fallback is True
         assert len(df) > 0
+        # Rebased to 2000 = 100 (KAB9 starts in 2000), never the old 1997 base.
+        first = df.iloc[0]
+        assert int(first["year"]) == 2000
+        assert first["productivity_index"] == 100.0
+        assert first["pay_index"] == 100.0
         assert "year" in df.columns
         assert "productivity_index" in df.columns
         assert "pay_index" in df.columns
@@ -273,13 +278,13 @@ class TestProcessLogic:
         """process() should not produce inf when CPIH is 0."""
         import pandas as pd
 
-        prod_df = pd.DataFrame({"year": [1997, 1998], "value": [100.0, 105.0]})
-        awe_df = pd.DataFrame({"year": [1997, 1998], "value": [400.0, 420.0]})
+        prod_df = pd.DataFrame({"year": [2000, 2001], "value": [100.0, 105.0]})
+        awe_df = pd.DataFrame({"year": [2000, 2001], "value": [400.0, 420.0]})
         # CPIH with a zero value — should be dropped, not cause inf
-        cpih_df = pd.DataFrame({"year": [1997, 1998], "value": [100.0, 0.0]})
+        cpih_df = pd.DataFrame({"year": [2000, 2001], "value": [100.0, 0.0]})
 
         df, _is_fallback = pipeline_module.process(prod_df, awe_df, cpih_df)
-        # With only one valid CPIH row (1997), the base year exists so we
+        # With only one valid CPIH row (2000), the base year exists so we
         # get a 1-row result with the base year normalised to 100.
         assert not df["productivity_index"].isin([float("inf")]).any()
         assert not df["pay_index"].isin([float("inf")]).any()

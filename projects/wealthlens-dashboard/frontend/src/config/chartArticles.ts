@@ -70,8 +70,8 @@ export const simpleChartTitles: Record<string, string> = {
   "housing-affordability": "Housing Affordability — Price-to-Earnings Ratios by Region",
   "cgt-concentration": "Capital Gains Tax — Concentration by Size of Gain",
   "wealth-by-decile": "Total Household Wealth by Decile",
-  "wage-stagnation": "Real Wage Stagnation — UK Median Earnings Since 2008",
-  "inheritance-tax": "Inheritance Tax — How Few Estates Actually Pay",
+  "wage-stagnation": "Median Pay per Week — Nominal and in 2024 Prices, 2000 to 2025",
+  "inheritance-tax": "Inheritance Tax — Share of Deaths That Led to a Tax Charge",
 }
 
 /**
@@ -247,72 +247,73 @@ export const chartConfigs: Record<string, ChartConfig> = {
       { label: "Home", to: "/" },
       { label: "The data", to: "/" },
       { label: "Work & Pay", to: "#" },
-      { label: "Workers produce more than ever — their pay hasn't kept up" },
+      { label: "Output per hour and real pay since 2000" },
     ],
     pills: [
       { text: "Work & Pay", accent: true },
-      { text: "Historical · 1970–2023" },
+      { text: "Historical · 2000–2025" },
       { text: "United Kingdom" },
-      { text: "Updated 16 May 2026" },
+      { text: "Updated 22 December 2026" },
     ],
-    headline: "Workers produce more than ever —",
-    headlineEmphasis: "their pay hasn't kept up.",
-    lede: "Since 1997, UK output per hour has risen by roughly <strong>32%</strong> while real pay has grown by only around <strong>11%</strong>. The gap widened sharply after the 2008 financial crisis and never closed.",
+    headline: "Output per hour has risen faster than real pay",
+    headlineEmphasis: "since 2000.",
+    lede: "From 2000 to 2025, ONS output per hour rose by about <strong>34%</strong> and real average weekly earnings by about <strong>24%</strong>. Real earnings were ahead of output per hour until 2009; output per hour has been ahead in every year since 2010.",
     meta: [
       {
         label: "Source",
-        value: "ONS Labour Productivity / AWE",
+        value: "ONS output per hour (LZVB) and AWE (KAB9)",
         href: "https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/labourproductivity",
       },
-      { label: "Series", value: "UK · Output per hour (LZVD) & real AWE" },
-      { label: "Coverage", value: "1970 — 2023" },
-      { label: "Updated", value: "16 May 2026" },
+      { label: "Series", value: "UK · Output per hour (LZVB) & real AWE (KAB9 / CPIH L522)" },
+      { label: "Coverage", value: "2000 — 2025" },
+      { label: "Updated", value: "22 December 2026" },
       { label: "Licence", value: "OGL v3.0" },
-      { label: "Base year", value: "1997 = 100" },
+      { label: "Base year", value: "2000 = 100" },
       { label: "Chart ID", value: "WL-P-001" },
     ],
     stats: [
       {
-        label: "Productivity (2023)",
-        value: "132",
+        label: "Output per hour (2025)",
+        value: "134",
         unit: "",
-        description: "Output-per-hour index in 2023 (base 1997 = 100)",
+        description: "ONS LZVB output-per-hour index in 2025 (2000 = 100)",
         headline: true,
       },
       {
-        label: "Real pay (2023)",
-        value: "111",
+        label: "Real earnings (2025)",
+        value: "124",
         unit: "",
-        description: "Real pay index — barely moved since 2008",
+        description: "Average weekly earnings deflated by CPIH, 2025 (2000 = 100); our calculation",
       },
       {
-        label: "Gap opened since 1997",
-        value: "~21",
-        unit: "pp",
-        description: "Productivity gained 32 index points; pay gained only 11",
+        label: "Difference in 2025",
+        value: "10.6",
+        unit: "points",
+        description: "Output-per-hour index minus real-earnings index, both 2000 = 100",
       },
       {
-        label: "Lost decade",
-        value: "2008–18",
-        unit: "",
-        description: "Real pay was lower in 2018 than in 2008 — unprecedented in modern UK history",
+        label: "2018 against 2008",
+        value: "-2.6",
+        unit: "%",
+        description:
+          "Real average weekly earnings in 2018 compared with 2008; in 2025 they were about 5% above 2008",
       },
     ],
     toolbar: {
-      title: "Productivity vs real pay (index, 1997 = 100)",
+      title: "Output per hour vs real average weekly earnings (index, 2000 = 100)",
       unit: "",
       series: [
-        { label: "Productivity", color: "#1a56db", bold: true },
-        { label: "Real Pay", color: "var(--wl-red)" },
+        { label: "Output per hour", color: "#1a56db", bold: true },
+        { label: "Real earnings", color: "var(--wl-red)" },
       ],
       ranges: ["50y", "25y", "10y"],
       defaultRange: "50y",
     },
     source: {
-      name: "ONS Labour Productivity (LZVD) & ONS AWE (KAB9) deflated by CPIH",
-      url: "https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/labourproductivity/timeseries/lzvd/prdy",
+      name: "ONS output per hour (LZVB) & ONS AWE (KAB9) deflated by CPIH (L522)",
+      url: "https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/labourproductivity/timeseries/lzvb/prdy",
       licence: "OGL v3.0",
-      accessed: "2026-05-16",
+      accessed: "2026-12-22",
       chartId: "WL-P-001",
     },
     article: {
@@ -320,34 +321,34 @@ export const chartConfigs: Record<string, ChartConfig> = {
         {
           heading: "What this chart shows",
           paragraphs: [
-            "Two indices, both set to 100 in 1997: <em>output per hour worked</em> (a standard productivity measure) and <em>average weekly earnings deflated by CPIH</em> (a measure of real pay). When the lines diverge, workers are producing more value but receiving a smaller share of it as wages.",
+            "Two indices, both set to 100 in 2000, the first full year of the ONS average weekly earnings series (KAB9): <em>output per hour worked</em> for the whole economy (LZVB) and <em>average weekly earnings deflated by CPIH</em> (KAB9 divided by L522). The deflation and the rebasing are our calculation, not an ONS series. The chart shows how the two indices moved; it does not show why, or where any difference went.",
           ],
         },
         {
           heading: "",
           paragraphs: [
-            'From 1970 to the late 1990s, productivity and pay roughly tracked each other. After 2000, productivity continued to climb while real pay growth slowed. The 2008 financial crisis broke the link entirely: productivity stagnated (the UK\'s "productivity puzzle") while real pay <em>fell</em>, and had still not recovered its 2008 level by 2023.',
+            "Real average weekly earnings were above output per hour in every year from 2001 to 2009. The two were almost level in 2010 (115.6 for earnings, 115.9 for output per hour). Output per hour has been higher in every year since, by 8.6% in 2025. Real average weekly earnings in 2018 were 2.6% below 2008, and in 2025 they were about 5% above 2008. Output per hour jumps to 136.8 in 2020 before falling back; ONS publishes the same jump (104.1 on its own scale, where 2024 is 100).",
           ],
         },
         {
-          heading: "Why it",
-          headingEmphasis: "matters",
+          heading: "How to read",
+          headingEmphasis: "it",
           paragraphs: [
-            "If pay had kept pace with productivity since 1997, the average UK worker would earn significantly more today. The gap represents value created by labour that flows instead to profits, rents, and capital income. It is a structural driver of wealth inequality — and it hits hardest in regions and sectors where workers have the least bargaining power.",
+            "The two measures cover different things. Average weekly earnings count employees only, while output per hour covers the whole economy, and changes in hours worked, the mix of jobs and non-wage pay such as pensions affect each differently. The chart therefore cannot show how output was shared between wages, profits and other income.",
           ],
         },
       ],
       pullQuote: {
-        text: "Since 1997, UK productivity rose by roughly <strong>32%</strong> while real pay rose by only <strong>11%</strong>. Workers are producing more than ever — they just aren't being paid for it.",
+        text: "Between 2000 and 2025, ONS output per hour rose by about <strong>34%</strong> and real average weekly earnings by about <strong>24%</strong>.",
       },
     },
     methodology: `
-      <p>The productivity series uses ONS output per hour worked for the whole economy (series LZVD), seasonally adjusted, rebased to 1997 = 100.</p>
-      <p>The pay series uses ONS Average Weekly Earnings total pay (series KAB9), deflated to real terms using the CPIH all-items index (series L55O), then rebased to 1997 = 100.</p>
+      <p>The productivity series is ONS output per hour worked for the whole economy (series LZVB, index 2024 = 100), seasonally adjusted, annual, rebased to 2000 = 100.</p>
+      <p>The pay series is ONS Average Weekly Earnings, whole economy, seasonally adjusted total pay excluding arrears (series KAB9, pounds, annual), divided by the ONS CPIH all-items index (series L522, 2015 = 100, annual), then rebased to 2000 = 100. KAB9 starts in 2000, so 2000 is the base year.</p>
       <ul>
-        <li>Both series are annual averages.</li>
-        <li>The gap percentage is calculated as: (productivity_index - pay_index) / pay_index × 100.</li>
-        <li>When live ONS API data is unavailable, the pipeline uses illustrative values derived from published ONS bulletins.</li>
+        <li>The deflation and rebasing are WealthLens calculations, not ONS-published series.</li>
+        <li>The gap percentage is calculated as: (productivity_index - pay_index) / pay_index × 100, so it is the productivity index relative to the pay index, not a difference in percentage points.</li>
+        <li>The values are the ONS annual figures read on 22 December 2026 (LZVB released 17 November 2026, KAB9 15 December 2026, L522 16 December 2026) and committed as the pipeline's official extract. If ONS revises them, this page keeps these values until its text is updated too.</li>
       </ul>
       <p><strong>Known caveats:</strong> AWE covers employees only (not self-employed); CPIH vs CPI choice affects the deflator; composition effects (changing mix of part-time/full-time, sectors) can shift AWE independently of individual pay growth.</p>
     `,
@@ -355,21 +356,23 @@ export const chartConfigs: Record<string, ChartConfig> = {
       {
         domain: "Income · UK",
         title: "Gross Disposable Household Income by region",
-        finding: "London GDHI per head is <b>4×</b> higher than the lowest areas.",
+        finding:
+          "In 2024, GDHI per head ranged from <b>£16,786</b> (Leicester) to <b>£84,292</b> (Westminster and City of London).",
         to: "/charts/gdhi-by-region",
         sparkType: "bar",
       },
       {
         domain: "Tax · UK",
         title: "UK tax revenue — work vs wealth",
-        finding: "<b>93%</b> of selected tax revenue comes from taxes on work.",
+        finding:
+          "In 2025-26, Income Tax and NICs were <b>91.7%</b> of receipts from five selected taxes.",
         to: "/charts/tax-composition",
         sparkType: "bar",
       },
       {
         domain: "Wealth · UK",
         title: "Who owns wealth in the UK?",
-        finding: "Top 10% hold <b>57%</b> of all personal wealth.",
+        finding: "The top 10% of adults hold <b>57%</b> of net personal wealth (WID, 2025).",
         to: "/charts/wealth-shares",
         sparkType: "line",
       },
@@ -436,7 +439,7 @@ export const chartConfigs: Record<string, ChartConfig> = {
       },
     ],
     toolbar: {
-      title: "GDHI per head by region (£, 2024)",
+      title: "GDHI per head by region, 2024",
       unit: "£",
       series: [
         { label: "Above UK average", color: "#1a56db", bold: true },
@@ -493,7 +496,8 @@ export const chartConfigs: Record<string, ChartConfig> = {
       {
         domain: "Work & Pay · UK",
         title: "Productivity vs pay — the growing divergence",
-        finding: "Pay has lagged <b>~21 points</b> behind productivity since 1997.",
+        finding:
+          "In 2025, real earnings were <b>10.6 index points</b> below output per hour (2000 = 100).",
         to: "/charts/productivity-pay",
         sparkType: "line",
       },
@@ -505,7 +509,7 @@ export const chartConfigs: Record<string, ChartConfig> = {
         sparkType: "bar",
       },
       {
-        domain: "Housing · UK",
+        domain: "Housing · England and Wales",
         title: "House price to earnings ratio by region",
         finding: "London's ratio peaked at <b>12.9×</b> in 2021 (10.6× in 2025).",
         to: "/charts/housing-affordability",
@@ -522,59 +526,59 @@ export const chartConfigs: Record<string, ChartConfig> = {
       { label: "Home", to: "/" },
       { label: "The data", to: "/" },
       { label: "Tax", to: "#" },
-      { label: "Britain taxes work, not wealth" },
+      { label: "Cash receipts from five taxes" },
     ],
     pills: [
       { text: "Tax", accent: true },
-      { text: "Annual · 2018–2024" },
+      { text: "Annual · 2018-19 to 2025-26" },
       { text: "United Kingdom" },
-      { text: "Updated 16 May 2026" },
+      { text: "Accessed 22 December 2026" },
     ],
-    headline: "Britain taxes work,",
-    headlineEmphasis: "not wealth.",
-    lede: "Income tax and National Insurance contribute around <strong>93%</strong> of selected tax revenue. Capital gains tax, inheritance tax, and stamp duty together account for just <strong>7%</strong> — despite wealth being far more concentrated than income.",
+    headline: "Income tax and NICs were",
+    headlineEmphasis: "92% of five taxes' receipts.",
+    lede: "In 2025-26 HMRC recorded <strong>£527.8bn</strong> of cash receipts from Income Tax and National Insurance contributions (NICs), and <strong>£47.9bn</strong> from Capital Gains Tax (CGT), Inheritance Tax (IHT) and Stamp Duty Land Tax (SDLT). Of the five taxes shown, that is <strong>91.7%</strong> and <strong>8.3%</strong>. The five taxes are not all UK tax: VAT, corporation tax and others are left out.",
     meta: [
       {
         label: "Source",
-        value: "HMRC Tax Receipts",
+        value: "HMRC tax receipts and NIC statistics, NS_Table.ods",
         href: "https://www.gov.uk/government/statistics/hmrc-tax-and-nics-receipts-for-the-uk",
       },
-      { label: "Series", value: "UK · Income Tax, NICs, CGT, IHT, SDLT" },
-      { label: "Coverage", value: "2018-19 — 2023-24" },
-      { label: "Updated", value: "16 May 2026" },
+      { label: "Series", value: "UK · Income Tax, NICs, CGT, IHT, SDLT (cash receipts)" },
+      { label: "Coverage", value: "2018-19 to 2025-26" },
+      { label: "Accessed", value: "22 Dec 2026" },
       { label: "Licence", value: "OGL v3.0" },
-      { label: "Data points", value: "30" },
+      { label: "Data points", value: "40" },
       { label: "Chart ID", value: "WL-T-001" },
     ],
     stats: [
       {
-        label: "Work taxes (2023-24)",
-        value: "93",
+        label: "Work taxes (2025-26)",
+        value: "91.7",
         unit: "%",
-        description: "Income tax (£270bn) + NICs (£180bn) share of selected revenue",
+        description: "Income Tax (£326.9bn) + NICs (£200.8bn) share of the five taxes shown",
         headline: true,
       },
       {
-        label: "Wealth taxes (2023-24)",
-        value: "7",
+        label: "Wealth taxes (2025-26)",
+        value: "8.3",
         unit: "%",
-        description: "CGT + IHT + SDLT = roughly £34.5bn combined",
+        description: "CGT (£24.3bn) + IHT (£8.5bn) + SDLT (£15.2bn) = £47.9bn",
       },
       {
         label: "Income Tax alone",
-        value: "270",
+        value: "326.9",
         unit: "£bn",
-        description: "The single largest tax, paid overwhelmingly on earned income",
+        description: "Cash receipts in 2025-26, before personal tax credits",
       },
       {
         label: "CGT receipts",
-        value: "15",
+        value: "24.3",
         unit: "£bn",
-        description: "Despite £billions in capital gains, the tax raises relatively little",
+        description: "Cash receipts in 2025-26; 2024-25 was £13.7bn",
       },
     ],
     toolbar: {
-      title: "UK tax revenue composition (£ billion)",
+      title: "Cash receipts from five UK taxes",
       unit: "£bn",
       series: [
         { label: "Income Tax", color: "#1a56db", bold: true },
@@ -590,7 +594,7 @@ export const chartConfigs: Record<string, ChartConfig> = {
       name: "HMRC Tax and NIC Receipts for the UK",
       url: "https://www.gov.uk/government/statistics/hmrc-tax-and-nics-receipts-for-the-uk",
       licence: "OGL v3.0",
-      accessed: "2026-05-16",
+      accessed: "2026-12-22",
       chartId: "WL-T-001",
     },
     article: {
@@ -598,59 +602,60 @@ export const chartConfigs: Record<string, ChartConfig> = {
         {
           heading: "What this chart shows",
           paragraphs: [
-            "A stacked bar chart of five major UK taxes: <em>Income Tax</em> and <em>National Insurance Contributions</em> (taxes on work/earned income) versus <em>Capital Gains Tax</em>, <em>Inheritance Tax</em>, and <em>Stamp Duty Land Tax</em> (taxes on wealth and capital). The visual contrast between the two groups is immediate and stark.",
+            "A stacked bar chart of five UK taxes, as HMRC records their cash receipts: <em>Income Tax</em> and <em>National Insurance Contributions</em> (grouped here as taxes on work) and <em>Capital Gains Tax</em>, <em>Inheritance Tax</em> and <em>Stamp Duty Land Tax</em> (grouped here as taxes on wealth and property transactions). The grouping is ours.",
           ],
         },
         {
           heading: "",
           paragraphs: [
-            "The UK raises roughly £450 billion per year from income tax and NICs alone — taxes that fall almost entirely on workers and their employers. By contrast, the three main wealth taxes together raise only around £34–35 billion. This is not because wealth is small — UK household wealth exceeds £15 trillion — but because wealth is taxed lightly, with numerous reliefs, exemptions, and lower rates.",
+            "In 2025-26, Income Tax and NICs raised £527.8bn and CGT, IHT and SDLT raised £47.9bn, about 11 times less. In 2023-24 the same two groups raised £454.4bn and £33.6bn, about 14 times less. CGT receipts moved most in proportion: £14.5bn in 2023-24, £13.7bn in 2024-25 and £24.3bn in 2025-26.",
           ],
         },
         {
-          heading: "Why it",
-          headingEmphasis: "matters",
+          heading: "What the figures",
+          headingEmphasis: "cover",
           paragraphs: [
-            "A tax system that falls heavily on work and lightly on wealth has consequences: it redistributes from younger, working-age populations to older, asset-rich generations. It makes it harder to accumulate wealth through labour alone. And it means the fiscal system does little to reduce the concentration of wealth documented elsewhere on this site.",
+            "The five taxes are a selection. VAT, corporation tax, council tax and others are not included, and NICs fund contributory benefits such as the state pension. SDLT excludes the parts devolved to Scotland and Wales, so it covers England and Northern Ireland only. Figures from April 2026 are provisional.",
           ],
         },
       ],
       pullQuote: {
-        text: "The UK raises <strong>13×</strong> more from taxes on work than from taxes on wealth. The top 10% own 57% of all personal wealth — yet wealth taxes contribute just 7% of revenue.",
+        text: "In 2025-26, <strong>91.7%</strong> of receipts from these five taxes came from Income Tax and NICs and <strong>8.3%</strong> from CGT, IHT and SDLT.",
       },
     },
     methodology: `
-      <p>Figures are an illustrative composite approximated from HMRC's published "Tax and NIC Receipts" tables, rounded for clarity rather than exact published outturn.</p>
+      <p>Figures are HMRC's published cash receipts for each tax year, from the "Tax receipts and National Insurance contributions" statistics, table NS_Table.ods (sheet Receipts_Annually), release of 20 November 2026, accessed 22 December 2026. Amounts are published in £ million and shown here in £ billion. Data from April 2026 is provisional.</p>
       <ul>
-        <li><strong>Income Tax:</strong> PAYE + Self-Assessment, the largest single revenue stream.</li>
-        <li><strong>NICs:</strong> Employee + employer contributions, paid on earnings.</li>
-        <li><strong>CGT:</strong> Tax on gains when assets are sold above the annual exempt amount.</li>
-        <li><strong>IHT:</strong> Tax on estates above the nil-rate band at death.</li>
-        <li><strong>SDLT:</strong> Stamp Duty Land Tax on property purchases.</li>
+        <li><strong>Income Tax:</strong> cash receipts, before personal tax credits.</li>
+        <li><strong>NICs:</strong> National Insurance contributions, employee and employer.</li>
+        <li><strong>CGT:</strong> Capital Gains Tax.</li>
+        <li><strong>IHT:</strong> Inheritance Tax, excluding non-cash elements.</li>
+        <li><strong>SDLT:</strong> Stamp Duty Land Tax. The parts devolved to Scotland (from April 2015) and Wales (from April 2018) are excluded, so it covers England and Northern Ireland.</li>
       </ul>
-      <p>The "work_pct" and "wealth_pct" columns show each group's share of the five-tax total (not all UK tax revenue — council tax, VAT, corporation tax etc. are excluded for clarity).</p>
-      <p><strong>Known caveats:</strong> This is a simplified framing. NICs partially fund state pension (a form of deferred wealth). Council tax is arguably a wealth tax. VAT falls on consumption. The 93/7 split refers only to the five taxes shown here.</p>
+      <p>The "work_pct" and "wealth_pct" columns are each group's share of the five-tax total, not of all UK tax. VAT, corporation tax, council tax and other receipts are excluded. The grouping into work and wealth taxes is ours, not HMRC's.</p>
+      <p><strong>Known caveats:</strong> cash receipts are not tax liabilities for a year. NICs partly fund contributory benefits. Some other taxes, such as council tax, also fall on property. The 92/8 split refers only to the five taxes shown here.</p>
     `,
     related: [
       {
         domain: "Tax · UK",
         title: "Capital gains concentration by size of gain",
         finding:
-          "Taxpayers with gains over <b>£2m</b> (the top ~1.4%) take over <b>half</b> of all taxable gains.",
+          "In 2024-25, individuals with gains of <b>£2m or more</b> (1.5% of those with a CGT liability) accounted for <b>54.5%</b> of gains.",
         to: "/charts/cgt-concentration",
         sparkType: "bar",
       },
       {
         domain: "Wealth · UK",
         title: "Who owns wealth in the UK?",
-        finding: "Top 10% hold <b>57%</b> of all personal wealth.",
+        finding: "The top 10% of adults hold <b>57%</b> of net personal wealth (WID, 2025).",
         to: "/charts/wealth-shares",
         sparkType: "line",
       },
       {
         domain: "Generations · UK",
         title: "Median wealth by generation at key ages",
-        finding: "Millennials hold <b>60%</b> less wealth at 30 than boomers did.",
+        finding:
+          "On this page's figures, Millennials at 30 had <b>60%</b> less median wealth than Boomers at 30 (figures not matched to a published table).",
         to: "/charts/generational-wealth",
         sparkType: "bar",
       },
@@ -722,7 +727,7 @@ export const chartConfigs: Record<string, ChartConfig> = {
       },
     ],
     toolbar: {
-      title: "Monthly-average Bank Rate vs CPI annual inflation (%)",
+      title: "Monthly-average Bank Rate vs CPI annual inflation",
       unit: "%",
       series: [
         { label: "Monthly-average Bank Rate", color: "#1a56db", bold: true },
@@ -779,7 +784,7 @@ export const chartConfigs: Record<string, ChartConfig> = {
     `,
     related: [
       {
-        domain: "Housing · UK",
+        domain: "Housing · England and Wales",
         title: "House price to earnings ratio, 1997–2025",
         finding: "London's ratio peaked at <b>12.9×</b> in 2021 (10.6× in 2025).",
         to: "/charts/housing-affordability",
@@ -788,14 +793,14 @@ export const chartConfigs: Record<string, ChartConfig> = {
       {
         domain: "Work & Pay · UK",
         title: "Productivity vs pay — the growing divergence",
-        finding: "Real pay was lower in 2018 than in 2008.",
+        finding: "Real average weekly earnings in 2018 were <b>2.6%</b> below 2008.",
         to: "/charts/productivity-pay",
         sparkType: "line",
       },
       {
         domain: "Income · UK",
         title: "Gross Disposable Household Income by region",
-        finding: "GDHI per head ranges from <b>£14k</b> to <b>£79k</b>.",
+        finding: "In 2024, GDHI per head ranged from <b>£16,786</b> to <b>£84,292</b>.",
         to: "/charts/gdhi-by-region",
         sparkType: "bar",
       },
@@ -836,7 +841,7 @@ export const chartConfigs: Record<string, ChartConfig> = {
     ],
     stats: [],
     toolbar: {
-      title: "Child poverty rate by UK region after housing costs (%)",
+      title: "Child poverty rate by UK region after housing costs",
       unit: "%",
       series: [
         { label: "Above UK average", color: "#b91c1c", bold: true },
@@ -882,21 +887,22 @@ export const chartConfigs: Record<string, ChartConfig> = {
       {
         domain: "Income · UK",
         title: "Gross Disposable Household Income by region",
-        finding: "GDHI per head in Blackpool is just <b>£14,200</b>.",
+        finding: "In 2024, GDHI per head was <b>£16,786</b> in Leicester, the lowest area.",
         to: "/charts/gdhi-by-region",
         sparkType: "bar",
       },
       {
         domain: "Wealth · UK",
         title: "Total household wealth by decile",
-        finding: "The bottom decile holds just <b>£13.9bn</b> — 0.1% of the total.",
+        finding: "The bottom decile holds <b>£13.9bn</b>, 0.1% of the total.",
         to: "/charts/wealth-by-decile",
         sparkType: "bar",
       },
       {
         domain: "Generations · UK",
         title: "Median wealth by generation at key ages",
-        finding: "Millennials hold <b>60%</b> less wealth at 30 than boomers did.",
+        finding:
+          "On this page's figures, Millennials at 30 had <b>60%</b> less median wealth than Boomers at 30 (figures not matched to a published table).",
         to: "/charts/generational-wealth",
         sparkType: "bar",
       },
@@ -911,17 +917,17 @@ export const chartConfigs: Record<string, ChartConfig> = {
       { label: "Home", to: "/" },
       { label: "The data", to: "/" },
       { label: "Generations", to: "#" },
-      { label: "The wealth ladder is pulling up behind younger generations" },
+      { label: "Median wealth by generation at key ages" },
     ],
     pills: [
       { text: "Generations", accent: true },
       { text: "Age-comparison · 1994–2026" },
       { text: "Great Britain" },
-      { text: "Updated 16 May 2026" },
+      { text: "Figures not matched to a published table" },
     ],
-    headline: "The wealth ladder is pulling up",
-    headlineEmphasis: "behind younger generations.",
-    lede: "At age 30, Baby Boomers had median household wealth of <strong>£68,000</strong> (in 2022 real terms). Millennials at the same age: just <strong>£27,000</strong> — a 60% shortfall. The gap widens at every subsequent age milestone.",
+    headline: "Median household wealth",
+    headlineEmphasis: "by generation and age.",
+    lede: "In this chart, Baby Boomers at age 30 had median household wealth of <strong>£68,000</strong> (2022 prices) and Millennials at 30 had <strong>£27,000</strong>, 60% less. <strong>These figures could not be matched to a published table.</strong> Values for years before 2006 and after March 2022 are estimates or projections.",
     meta: [
       {
         label: "Source",
@@ -929,7 +935,7 @@ export const chartConfigs: Record<string, ChartConfig> = {
         href: "https://www.resolutionfoundation.org/publications/",
       },
       { label: "Series", value: "Median household wealth by generation" },
-      { label: "Coverage", value: "1994 — 2026 (measured & projected)" },
+      { label: "Coverage", value: "1994 to 2026 (estimates before 2006 and after March 2022)" },
       { label: "Updated", value: "16 May 2026" },
       { label: "Licence", value: "CC BY-NC-ND 4.0" },
       { label: "Generations", value: "3 (Boomers, Gen X, Millennials)" },
@@ -947,13 +953,14 @@ export const chartConfigs: Record<string, ChartConfig> = {
         label: "Millennials at 30",
         value: "27k",
         unit: "£",
-        description: "60% less than Boomers at the same age",
+        description: "60% less than Boomers at 30 (£68k)",
       },
       {
         label: "Boomers at 60",
         value: "395k",
         unit: "£",
-        description: "Approaching retirement with nearly £400k median wealth",
+        description:
+          "Median household wealth at 60, dated 2024: an estimate, after the latest survey wave",
       },
       {
         label: "Gen X at 40",
@@ -963,7 +970,7 @@ export const chartConfigs: Record<string, ChartConfig> = {
       },
     ],
     toolbar: {
-      title: "Median household wealth at equivalent ages (£, 2022 prices)",
+      title: "Median household wealth at the same ages, 2022 prices",
       unit: "£",
       series: [
         { label: "Baby Boomers", color: "#1a56db", bold: true },
@@ -985,47 +992,47 @@ export const chartConfigs: Record<string, ChartConfig> = {
         {
           heading: "What this chart shows",
           paragraphs: [
-            "Median total household wealth at equivalent age milestones (30, 40, 50, 60) for three generations: Baby Boomers (born 1946–64), Generation X (born 1965–80), and Millennials (born 1981–96). All values are adjusted to 2022 real terms so that generational comparisons are like-for-like. Faded bars indicate projected or estimated values where that generation has not yet reached the milestone.",
+            "Median total household wealth at equivalent age milestones (30, 40, 50, 60) for three generations: Baby Boomers (born 1946–64), Generation X (born 1965–80), and Millennials (born 1981–96). All values are adjusted to 2022 real terms so that generational comparisons are like-for-like. Faded bars are estimates or projections: values dated before the survey began in 2006 or after its latest wave ended in March 2022.",
           ],
         },
         {
           heading: "",
           paragraphs: [
-            'The pattern is consistent: each younger generation arrives at each age milestone with significantly less wealth than the generation before. At age 30, the decline from Boomers to Millennials is 60%. At age 40, Gen X had 27% less than Boomers. This is not simply a "they\'ll catch up" story — the gap reflects structural differences in housing costs, pension access, wage growth, and student debt that compound over a lifetime.',
+            "In these figures each younger generation had less median household wealth than the one before at the same age. At 30, Millennials had 60% less than Boomers (£27,000 against £68,000). At 40, Generation X had 27% less than Boomers (£116,000 against £159,000), and Millennials are shown at £82,000, 48% less, as a projection. In pounds, the Boomer-Millennial gap is £41,000 at 30 and £77,000 at 40; as a share of Boomer wealth it is 60% at 30 and 48% at 40. The chart does not show why these differences arise.",
           ],
         },
         {
-          heading: "Why it",
-          headingEmphasis: "matters",
+          heading: "What the figures",
+          headingEmphasis: "do not show",
           paragraphs: [
-            "Wealth at key life stages determines access to home ownership, financial security, and retirement adequacy. If Millennials and Gen Z cannot accumulate wealth at the same rate as their parents did, the UK faces a future where prosperity depends almost entirely on inheritance rather than work. This makes inter-generational mobility impossible without structural policy change — and makes the distribution of inherited wealth a defining political question of the coming decades.",
+            "The chart compares medians at the same age. It does not show the causes of the differences, the role of inheritance, or what younger generations will hold later. Pensions, housing and earnings may all matter, but this page does not measure them. Values dated before 2006 or after March 2022 are estimates or projections, not survey measurements.",
           ],
         },
       ],
       pullQuote: {
-        text: "At age 30, Boomers had <strong>£68,000</strong>. Millennials at 30 had <strong>£27,000</strong>. That's not a lifestyle choice — it's a structural shift in who gets to build wealth and when.",
+        text: "At age 30, Baby Boomers had median household wealth of <strong>£68,000</strong> (2022 prices); Millennials at the same age had <strong>£27,000</strong>. These figures could not be matched to a published table.",
       },
     },
     methodology: `
-      <p>Wealth figures are compiled from the Resolution Foundation's "Intergenerational Audit for the UK" (2024) and the ONS Wealth and Assets Survey (WAS), waves 1–8 (2006–2024).</p>
+      <p>The source cited for these figures is the Resolution Foundation and the ONS Wealth and Assets Survey (WAS). On 22 December 2026 the figures could not be found in the Resolution Foundation intergenerational audit reports of 2022 and 2023, and the cited link is a general publications index, so this page cannot point to a published table. The figures are shown as committed in the data file and have not been verified. The WAS wave 8, the latest, covers April 2020 to March 2022 (ONS bulletin, 24 January 2025): the 2024 value (Boomers at 60), the 2025 and 2026 values, and the 1994, 2004 and 2005 values (Boomers at 30 and 40, and £53,000 for Generation X at 30; the survey began in 2006) are therefore not survey measurements for those years.</p>
       <ul>
         <li><strong>Measure:</strong> Median total household wealth (financial + physical + property + private pension, net of debts).</li>
         <li><strong>Age milestones:</strong> 30, 40, 50, 60 — chosen to enable like-for-like generational comparison.</li>
         <li><strong>Adjustment:</strong> All values in 2022 real terms (deflated by CPI/CPIH to remove inflation effects).</li>
-        <li><strong>Projected values:</strong> Where a generation has not yet reached a milestone (e.g. Millennials at 40), values are projected from current wealth trajectories and are clearly marked.</li>
+        <li><strong>Projected values:</strong> Two values are flagged as projected in the data (Generation X at 50 and Millennials at 40). Other values dated before 2006 or after March 2022 are also estimates, as described above.</li>
       </ul>
-      <p><strong>Known caveats:</strong> the ONS Wealth and Assets Survey, which provides the underlying wealth figures, lost accredited official statistics status in June 2025 (declining response rates, OSR Report 396), so its figures are no longer National Statistics. "Household" wealth divides differently for different living arrangements (single vs. couple). Pension wealth is included but valued differently across defined-benefit (Boomers) and defined-contribution (younger) schemes. The WAS sample begins in 2006, so Boomer wealth at age 30 (circa 1994) is estimated from other sources. Inheritance received is included in current wealth but not separately tracked.</p>
+      <p><strong>Known caveats:</strong> the ONS Wealth and Assets Survey, which is cited for these figures, lost accredited official statistics status in June 2025 (declining response rates, OSR Report 396), so its figures are no longer National Statistics. "Household" wealth divides differently for different living arrangements (single vs. couple). Pension wealth is said to be included but is valued differently across defined-benefit (Boomers) and defined-contribution (younger) schemes. The WAS sample begins in 2006, so values dated 1994, 2004 and 2005 are estimates and their method is not documented on this page. Inheritance received is included in current wealth but not separately tracked.</p>
     `,
     related: [
       {
         domain: "Wealth · UK",
         title: "Who owns wealth in the UK?",
-        finding: "Top 10% hold <b>57%</b> of all personal wealth.",
+        finding: "The top 10% of adults hold <b>57%</b> of net personal wealth (WID, 2025).",
         to: "/charts/wealth-shares",
         sparkType: "line",
       },
       {
-        domain: "Housing · UK",
+        domain: "Housing · England and Wales",
         title: "House price to earnings ratio, 1997–2025",
         finding: "London's ratio peaked at <b>12.9×</b> in 2021 (10.6× in 2025).",
         to: "/charts/housing-affordability",
@@ -1034,7 +1041,8 @@ export const chartConfigs: Record<string, ChartConfig> = {
       {
         domain: "Tax · UK",
         title: "UK tax revenue — work vs wealth",
-        finding: "<b>93%</b> of selected tax revenue comes from taxes on work.",
+        finding:
+          "In 2025-26, Income Tax and NICs were <b>91.7%</b> of receipts from five selected taxes.",
         to: "/charts/tax-composition",
         sparkType: "bar",
       },

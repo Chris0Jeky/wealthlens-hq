@@ -68,11 +68,11 @@ const DATASET_CITATIONS: Omit<DatasetSource, "updateFrequency">[] = [
   },
   {
     name: "productivity-pay",
-    description: "UK productivity vs. real pay, indexed to 100 at 1997",
-    source: "ONS Labour Productivity (LZVD) & ONS AWE (KAB9) deflated by CPIH (L55O)",
+    description: "UK output per hour vs. real average weekly earnings, indexed to 100 at 2000",
+    source: "ONS output per hour (LZVB) & ONS AWE (KAB9) deflated by CPIH (L522)",
     sourceUrl:
-      "https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/labourproductivity/timeseries/lzvd/prdy",
-    accessDate: "2026-05-16",
+      "https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/labourproductivity/timeseries/lzvb/prdy",
+    accessDate: "2026-12-22",
   },
   {
     name: "gdhi-by-region",
@@ -118,18 +118,18 @@ const DATASET_CITATIONS: Omit<DatasetSource, "updateFrequency">[] = [
   },
   {
     name: "wage-stagnation",
-    description: "Real (CPI-adjusted, 2024 prices) median weekly pay (£/week)",
-    source: "ONS Annual Survey of Hours and Earnings (ASHE)",
+    description: "Median gross weekly pay, all employees, nominal and in 2024 prices (£/week)",
+    source: "ONS Annual Survey of Hours and Earnings (ASHE), Table 1.1a, with CPI D7BT",
     sourceUrl:
-      "https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/earningsandworkinghours/datasets/ashe1702",
-    accessDate: "2026-05-16",
+      "https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/earningsandworkinghours/datasets/allemployeesashetable1",
+    accessDate: "2026-12-22",
   },
   {
     name: "inheritance-tax",
-    description: "Estates notified and liable to inheritance tax",
-    source: "HMRC Inheritance Tax Statistics",
-    sourceUrl: "https://www.gov.uk/government/statistics/inheritance-tax-statistics",
-    accessDate: "2026-05-16",
+    description: "Share of UK deaths with an inheritance tax charge, and tax due by estate size",
+    source: "HMRC Inheritance Tax liabilities statistics, Table 12.1",
+    sourceUrl: "https://www.gov.uk/government/statistics/inheritance-tax-liabilities-statistics",
+    accessDate: "2026-12-22",
   },
 ]
 
