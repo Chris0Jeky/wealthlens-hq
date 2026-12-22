@@ -275,42 +275,42 @@ describe("WealthCalculator — compare presets", () => {
 
     const inputA = wrapper.find("#compare-input-a")
     const inputB = wrapper.find("#compare-input-b")
-    expect((inputA.element as HTMLInputElement).value).toContain("302,500")
-    // Top-10% side is a representative top-decile household (£2.5M = decile-10
-    // median), not the £1.48M ENTRY threshold (which is decile 9, boundary-inclusive).
-    expect((inputB.element as HTMLInputElement).value).toContain("2,500,000")
+    expect((inputA.element as HTMLInputElement).value).toContain("293,700")
+    // Top-10% side is a representative top-decile household (the interpolated
+    // decile-10 median), not the £1,200,500 ENTRY threshold (decile 9, boundary-inclusive).
+    expect((inputB.element as HTMLInputElement).value).toContain("1,731,000")
   })
 
-  it("Renter vs Homeowner preset populates both fields", async () => {
+  it("Bottom 10% vs Median preset populates both fields", async () => {
     const wrapper = mountCalc()
     await wrapper.find("#tab-compare").trigger("click")
 
     const presetBtn = wrapper
       .findAll('[aria-label="Comparison presets"] button')
-      .find((b) => b.text().includes("Renter vs Homeowner"))
+      .find((b) => b.text().includes("Bottom 10% vs Median"))
     expect(presetBtn).toBeDefined()
     await presetBtn!.trigger("click")
 
     const inputA = wrapper.find("#compare-input-a")
     const inputB = wrapper.find("#compare-input-b")
-    expect((inputA.element as HTMLInputElement).value).toContain("5,000")
-    expect((inputB.element as HTMLInputElement).value).toContain("302,500")
+    expect((inputA.element as HTMLInputElement).value).toContain("16,500")
+    expect((inputB.element as HTMLInputElement).value).toContain("293,700")
   })
 
-  it("With vs Without Pension preset populates both fields", async () => {
+  it("Bottom 25% vs Top 25% preset uses the published quartiles", async () => {
     const wrapper = mountCalc()
     await wrapper.find("#tab-compare").trigger("click")
 
     const presetBtn = wrapper
       .findAll('[aria-label="Comparison presets"] button')
-      .find((b) => b.text().includes("With vs Without Pension"))
+      .find((b) => b.text().includes("Bottom 25% vs Top 25%"))
     expect(presetBtn).toBeDefined()
     await presetBtn!.trigger("click")
 
     const inputA = wrapper.find("#compare-input-a")
     const inputB = wrapper.find("#compare-input-b")
-    expect((inputA.element as HTMLInputElement).value).toContain("302,500")
-    expect((inputB.element as HTMLInputElement).value).toContain("175,000")
+    expect((inputA.element as HTMLInputElement).value).toContain("70,500")
+    expect((inputB.element as HTMLInputElement).value).toContain("662,100")
   })
 })
 
@@ -323,7 +323,7 @@ describe("WealthCalculator — single mode still works", () => {
     await wrapper.find("#tab-single").trigger("click")
 
     // Use single mode
-    await wrapper.find("#wealth-input").setValue("302500")
+    await wrapper.find("#wealth-input").setValue("293700")
     await wrapper.find(".calc__btn:not(.calc__btn--compare)").trigger("click")
 
     const results = wrapper.find('[aria-label="Your wealth position"]')
@@ -342,7 +342,7 @@ describe("WealthCalculator: WAS accreditation caveat", () => {
 
   it("references the caveat from the single-mode decile bar", async () => {
     const wrapper = mountCalc()
-    await wrapper.find("#wealth-input").setValue("302500")
+    await wrapper.find("#wealth-input").setValue("293700")
     await wrapper.find(".calc__btn:not(.calc__btn--compare)").trigger("click")
 
     const describedById = wrapper.find('[role="img"]').attributes("aria-describedby")
@@ -356,7 +356,7 @@ describe("WealthCalculator: WAS accreditation caveat", () => {
   it("references the same caveat from the compare-mode decile bar", async () => {
     const wrapper = mountCalc()
     await wrapper.find("#tab-compare").trigger("click")
-    await wrapper.find("#compare-input-a").setValue("302500")
+    await wrapper.find("#compare-input-a").setValue("293700")
     await wrapper.find("#compare-input-b").setValue("175000")
     await wrapper.find(".calc__btn--compare").trigger("click")
 

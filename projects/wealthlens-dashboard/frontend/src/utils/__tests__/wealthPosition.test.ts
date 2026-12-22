@@ -7,91 +7,73 @@ import {
   DECILE_BOUNDARIES,
   DECILE_DATA,
   COMPARISON_STATS,
+  WEALTH_SHARES,
+  INTERPOLATION_NOTE,
+  PENSION_VALUATION_NOTE,
 } from "@/utils/wealthPosition"
 
-describe("getDecile", () => {
-  it("returns 1 for negative wealth", () => {
-    expect(getDecile(-5000)).toBe(1)
+describe("DECILE_BOUNDARIES", () => {
+  it("holds the published ONS points and rounds the interpolated ones to £1,000", () => {
+    expect([...DECILE_BOUNDARIES]).toEqual([
+      16_500, 46_000, 104_000, 192_000, 293_700, 420_000, 567_000, 799_000, 1_200_500,
+    ])
   })
+})
 
-  it("returns 1 for zero wealth", () => {
+describe("getDecile", () => {
+  it("returns 1 for negative and zero wealth", () => {
+    expect(getDecile(-5000)).toBe(1)
     expect(getDecile(0)).toBe(1)
   })
 
-  it("returns 1 for wealth at the upper boundary of decile 1", () => {
-    expect(getDecile(15_400)).toBe(1)
+  it("puts the published 10th percentile in decile 1 and a pound more in decile 2", () => {
+    expect(getDecile(16_500)).toBe(1)
+    expect(getDecile(16_501)).toBe(2)
   })
 
-  it("returns 2 for wealth just above decile 1 boundary", () => {
-    expect(getDecile(15_401)).toBe(2)
+  it("puts the published median at the top of decile 5", () => {
+    expect(getDecile(293_700)).toBe(5)
+    expect(getDecile(293_701)).toBe(6)
   })
 
-  it("returns 5 for median UK wealth (£302,500)", () => {
-    expect(getDecile(302_500)).toBe(5)
-  })
-
-  it("returns 6 for wealth just above median", () => {
-    expect(getDecile(302_501)).toBe(6)
-  })
-
-  it("returns 9 for wealth at upper boundary of decile 9", () => {
-    expect(getDecile(1_480_000)).toBe(9)
-  })
-
-  it("returns 10 for wealth above £1,480,000", () => {
-    expect(getDecile(1_480_001)).toBe(10)
+  it("puts the published 90th percentile at the top of decile 9", () => {
+    expect(getDecile(1_200_500)).toBe(9)
+    expect(getDecile(1_200_501)).toBe(10)
   })
 
   it("returns 10 for very large wealth", () => {
     expect(getDecile(100_000_000)).toBe(10)
   })
 
-  it("correctly assigns each boundary to its decile", () => {
+  it("assigns each boundary to its decile and the next pound to the next", () => {
     DECILE_BOUNDARIES.forEach((boundary, i) => {
       expect(getDecile(boundary)).toBe(i + 1)
-    })
-  })
-
-  it("correctly assigns values just above each boundary to the next decile", () => {
-    DECILE_BOUNDARIES.forEach((boundary, i) => {
       expect(getDecile(boundary + 1)).toBe(i + 2)
     })
   })
 })
 
 describe("getPercentile", () => {
-  it("returns 0 for very negative wealth", () => {
+  it("returns 0 for zero and negative wealth", () => {
     expect(getPercentile(-50_000)).toBe(0)
+    expect(getPercentile(0)).toBe(0)
   })
 
-  it("returns a low percentile for zero wealth", () => {
-    const p = getPercentile(0)
-    expect(p).toBeGreaterThanOrEqual(0)
-    expect(p).toBeLessThanOrEqual(10)
+  it("returns the published percentiles at the published points", () => {
+    expect(getPercentile(16_500)).toBe(10)
+    expect(getPercentile(70_500)).toBe(25)
+    expect(getPercentile(293_700)).toBe(50)
+    expect(getPercentile(662_100)).toBe(75)
+    expect(getPercentile(1_200_500)).toBe(90)
+    expect(getPercentile(3_121_500)).toBe(99)
   })
 
-  it("returns roughly 50 for median UK wealth", () => {
-    const p = getPercentile(302_500)
-    expect(p).toBeGreaterThanOrEqual(45)
-    expect(p).toBeLessThanOrEqual(55)
-  })
-
-  it("returns a high percentile for wealth above £1.48M", () => {
-    const p = getPercentile(2_000_000)
-    expect(p).toBeGreaterThanOrEqual(90)
-    expect(p).toBeLessThanOrEqual(99)
-  })
-
-  it("never returns above 99", () => {
-    expect(getPercentile(999_999_999)).toBeLessThanOrEqual(99)
-  })
-
-  it("never returns below 0", () => {
-    expect(getPercentile(-999_999)).toBeGreaterThanOrEqual(0)
+  it("never claims more than the 99th percentile", () => {
+    expect(getPercentile(999_999_999)).toBe(99)
   })
 
   it("increases monotonically with wealth", () => {
-    const values = [-5000, 0, 5000, 50_000, 200_000, 500_000, 1_000_000, 2_000_000]
+    const values = [-5000, 0, 5000, 50_000, 200_000, 500_000, 1_000_000, 2_000_000, 9_000_000]
     for (let i = 1; i < values.length; i++) {
       expect(getPercentile(values[i])).toBeGreaterThanOrEqual(getPercentile(values[i - 1]))
     }
@@ -99,33 +81,37 @@ describe("getPercentile", () => {
 })
 
 describe("getContext", () => {
-  it("returns a string for every decile 1-10", () => {
+  it("returns a non-empty string for every decile 1-10", () => {
     for (let d = 1; d <= 10; d++) {
-      const msg = getContext(d)
-      expect(typeof msg).toBe("string")
-      expect(msg.length).toBeGreaterThan(0)
+      expect(getContext(d).length).toBeGreaterThan(0)
     }
   })
 
-  it("mentions negative or zero wealth for decile 1", () => {
+  it("names the bottom 10% and the Great Britain scope for decile 1", () => {
     const msg = getContext(1)
-    expect(msg.toLowerCase()).toContain("bottom 10%")
+    expect(msg).toContain("bottom 10%")
+    expect(msg).toContain("Great Britain")
+    expect(msg).toContain("£16,500")
   })
 
-  it("mentions the median for decile 5", () => {
-    const msg = getContext(5)
-    expect(msg).toContain("302,500")
+  it("quotes the published median for decile 5", () => {
+    expect(getContext(5)).toContain("£293,700")
   })
 
-  it("mentions the top 10% for decile 10", () => {
+  it("gives the top-10% and bottom-half shares and stops at the 99th percentile for decile 10", () => {
     const msg = getContext(10)
-    expect(msg.toLowerCase()).toContain("wealthiest 10%")
+    expect(msg).toContain("wealthiest 10%")
+    expect(msg).toContain("41%")
+    expect(msg).toContain("10%")
+    expect(msg).toContain("£3,121,500")
   })
 
-  it("returns a fallback for out-of-range deciles", () => {
-    const msg = getContext(11)
-    expect(typeof msg).toBe("string")
-    expect(msg.length).toBeGreaterThan(0)
+  it("never uses the Round 7 figures or says UK households", () => {
+    for (let d = 1; d <= 10; d++) {
+      const msg = getContext(d)
+      expect(msg).not.toMatch(/302,500|1\.48|43%/)
+      expect(msg).not.toContain("UK households")
+    }
   })
 })
 
@@ -143,7 +129,7 @@ describe("formatGBP", () => {
   })
 
   it("formats large numbers with comma separators", () => {
-    expect(formatGBP(1_480_000)).toBe("£1,480,000")
+    expect(formatGBP(1_200_500)).toBe("£1,200,500")
   })
 
   it("rounds to whole numbers", () => {
@@ -178,39 +164,51 @@ describe("DECILE_DATA", () => {
 })
 
 describe("COMPARISON_STATS", () => {
-  it("has the correct median UK wealth", () => {
-    expect(COMPARISON_STATS.medianUK).toBe(302_500)
+  it("holds the published Round 8 figures", () => {
+    expect(COMPARISON_STATS.medianGB).toBe(293_700)
+    expect(COMPARISON_STATS.top10Threshold).toBe(1_200_500)
+    expect(COMPARISON_STATS.top1Threshold).toBe(3_121_500)
+    expect(COMPARISON_STATS.medianBottom50).toBe(70_500)
+    expect(COMPARISON_STATS.meanGB).toBe(502_700)
   })
 
-  it("has the correct top 10% threshold", () => {
-    expect(COMPARISON_STATS.top10Threshold).toBe(1_480_000)
-  })
-
-  it("cites ONS WAS", () => {
+  it("cites ONS Round 8, April 2020 to March 2022", () => {
     expect(COMPARISON_STATS.source).toContain("ONS")
-    expect(COMPARISON_STATS.source).toContain("Round 7")
+    expect(COMPARISON_STATS.source).toContain("April 2020 to March 2022")
+    expect(COMPARISON_STATS.sourceUrl).toContain("april2020tomarch2022")
   })
 
-  it("bottom-50% median is internally consistent (= P25, in decile 3, not the bottom tenth)", () => {
-    // The median of the bottom 50% is the 25th percentile of the full distribution,
-    // so it must sit ABOVE the decile-1 boundary (P10) and inside decile 3 (P20–P30).
-    // The prior £12,500 was below the £15,400 P10 boundary — impossible.
+  it("bottom-50% median is the 25th percentile and sits in decile 3", () => {
     expect(COMPARISON_STATS.medianBottom50).toBeGreaterThan(DECILE_BOUNDARIES[0])
     expect(getDecile(COMPARISON_STATS.medianBottom50)).toBe(3)
     expect(COMPARISON_STATS.medianBottom50).toBe(DECILE_DATA[2].median)
   })
-})
 
-describe("percentile interpolation is consistent with the decile medians", () => {
-  it("maps the decile-10 median to ~the 95th percentile (its definitional percentile)", () => {
-    // The median of the top decile (P90–P100) is the 95th overall percentile.
-    // This locks the open-ended estimatedTop anchor (£3.52M) that makes it land at 95.
-    expect(getPercentile(DECILE_DATA[9].median)).toBe(95)
+  it("top-10% and bottom-half wealth shares come from the decile series", () => {
+    expect(WEALTH_SHARES.top10Percent).toBe(41)
+    expect(WEALTH_SHARES.bottom50Percent).toBe(10)
   })
 
-  it("never reports the decile-10 ENTRY threshold as already in the top 10%", () => {
-    // A household exactly at the £1.48M threshold is in decile 9 (boundary-inclusive);
-    // only strictly above it enters decile 10.
-    expect(getDecile(COMPARISON_STATS.top10Threshold)).toBe(9)
+  it("says what is interpolated and that pensions are valued differently", () => {
+    expect(INTERPOLATION_NOTE).toContain("interpolated")
+    expect(PENSION_VALUATION_NOTE).toContain("pensions")
+    expect(PENSION_VALUATION_NOTE).toContain("not comparable")
+  })
+})
+
+describe("DECILE_DATA medians", () => {
+  it("marks only the published medians (deciles 3 and 8)", () => {
+    expect(DECILE_DATA.filter((d) => d.medianPublished).map((d) => d.decile)).toEqual([3, 8])
+    expect(DECILE_DATA[7].median).toBe(662_100)
+  })
+
+  it("puts each decile median inside its own decile", () => {
+    for (const d of DECILE_DATA) expect(getDecile(d.median)).toBe(d.decile)
+  })
+
+  it("marks interpolated edges with ~ and leaves published edges bare", () => {
+    expect(DECILE_DATA[0].rangeLabel).toBe("up to £16,500")
+    expect(DECILE_DATA[1].rangeLabel).toBe("£16,500 – ~£46,000")
+    expect(DECILE_DATA[9].rangeLabel).toBe("£1,200,500+")
   })
 })

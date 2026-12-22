@@ -1,142 +1,151 @@
 /**
- * Wealth position utilities — determines where a UK household sits
- * in the wealth distribution using ONS Wealth and Assets Survey
- * (WAS) Round 7, 2018-2020 decile boundaries.
+ * Wealth position utilities: where a household in Great Britain sits in the
+ * distribution of household total net wealth, using the ONS Wealth and Assets
+ * Survey (WAS), April 2020 to March 2022 (Round 8).
  *
- * Source: ONS Wealth and Assets Survey, Round 7, April 2018 to March 2020
- * URL: https://www.ons.gov.uk/peoplepopulationandcommunity/personalandhouseholdfinances/incomeandwealth/bulletins/totalwealthingreatbritain/april2018tomarch2020
- * Accessed: 2026-05-16
+ * Every number comes from `wealthDistribution.ts`, the one place that holds the
+ * points ONS publishes and interpolates between them. Nothing is hard-coded here,
+ * so the calculator, the wealth scale and the hundred-households story agree.
+ *
+ * Source: ONS, Total wealth in Great Britain: April 2020 to March 2022
+ * URL: https://www.ons.gov.uk/peoplepopulationandcommunity/personalandhouseholdfinances/incomeandwealth/bulletins/totalwealthingreatbritain/april2020tomarch2022
+ * Accessed: 2026-12-22
  *
  * All calculation is client-side. No personal data is stored or transmitted.
  */
+import {
+  MEAN_HOUSEHOLD_WEALTH,
+  WAS_ROUND_8,
+  percentileOfWealth,
+  wealthAtPercentile,
+} from "@/utils/wealthDistribution"
+
+/** Percentiles ONS publishes directly. Every other edge or median is interpolated. */
+const PUBLISHED_PERCENTILES: readonly number[] = [10, 25, 50, 75, 90, 99]
 
 /**
- * ONS WAS Round 7 decile boundaries for total household net wealth.
- * Each entry represents the upper boundary of the decile (inclusive).
- * The 10th decile has no upper boundary.
+ * Wealth at a percentile for display: exact where ONS publishes it, otherwise
+ * interpolated and rounded to the nearest £1,000 so it does not look measured.
  */
-export const DECILE_BOUNDARIES = [
-  15_400, // Decile 1: up to £15,400
-  52_800, // Decile 2: up to £52,800
-  112_000, // Decile 3: up to £112,000
-  183_300, // Decile 4: up to £183,300
-  302_500, // Decile 5: up to £302,500
-  457_200, // Decile 6: up to £457,200
-  669_900, // Decile 7: up to £669,900
-  990_000, // Decile 8: up to £990,000
-  1_480_000, // Decile 9: up to £1,480,000
-] as const
+function displayWealthAt(percentile: number): number {
+  const value = wealthAtPercentile(percentile)
+  return PUBLISHED_PERCENTILES.includes(percentile) ? value : Math.round(value / 1_000) * 1_000
+}
+
+/** Wealth, in GBP, at or below which a household is in decile n (n = 1 to 9). */
+export const DECILE_BOUNDARIES: readonly number[] = Array.from({ length: 9 }, (_, i) =>
+  displayWealthAt((i + 1) * 10),
+)
+
+/**
+ * Whether a decile edge is a figure ONS publishes. Of the nine edges only the
+ * 10th, 50th and 90th percentiles are; the rest are interpolated.
+ */
+export const DECILE_BOUNDARY_PUBLISHED: readonly boolean[] = DECILE_BOUNDARIES.map((_, i) =>
+  PUBLISHED_PERCENTILES.includes((i + 1) * 10),
+)
+
+/** One sentence for the UI wherever interpolated edges are shown. */
+export const INTERPOLATION_NOTE =
+  "Figures marked ~ are not published by ONS: they are interpolated between the points ONS does publish and rounded to the nearest £1,000."
 
 /**
  * Decile metadata with display labels and median values.
- * Medians are approximate mid-points from ONS WAS Round 7 tables.
+ * A decile's median is the 5th, 15th, ... 95th percentile of the same curve.
  */
 export interface DecileInfo {
   /** Decile number 1-10 */
   decile: number
-  /** Lower boundary (inclusive), null for decile 1 */
+  /** Lower boundary (exclusive), null for decile 1 */
   lowerBound: number | null
   /** Upper boundary (inclusive), null for decile 10 */
   upperBound: number | null
-  /** Approximate median wealth for this decile */
+  /** Median wealth for this decile (interpolated unless ONS publishes it) */
   median: number
-  /** Display label for the range */
+  /** Whether `median` is a figure ONS publishes (only deciles 3 and 8) */
+  medianPublished: boolean
+  /** Display label for the range; "~" marks an interpolated edge */
   rangeLabel: string
 }
 
-export const DECILE_DATA: readonly DecileInfo[] = [
-  { decile: 1, lowerBound: null, upperBound: 15_400, median: -900, rangeLabel: "up to £15,400" },
-  {
-    decile: 2,
-    lowerBound: 15_400,
-    upperBound: 52_800,
-    median: 34_100,
-    rangeLabel: "£15,400 – £52,800",
-  },
-  {
-    decile: 3,
-    lowerBound: 52_800,
-    upperBound: 112_000,
-    median: 82_400,
-    rangeLabel: "£52,800 – £112,000",
-  },
-  {
-    decile: 4,
-    lowerBound: 112_000,
-    upperBound: 183_300,
-    median: 147_650,
-    rangeLabel: "£112,000 – £183,300",
-  },
-  {
-    decile: 5,
-    lowerBound: 183_300,
-    upperBound: 302_500,
-    median: 242_900,
-    rangeLabel: "£183,300 – £302,500",
-  },
-  {
-    decile: 6,
-    lowerBound: 302_500,
-    upperBound: 457_200,
-    median: 379_850,
-    rangeLabel: "£302,500 – £457,200",
-  },
-  {
-    decile: 7,
-    lowerBound: 457_200,
-    upperBound: 669_900,
-    median: 563_550,
-    rangeLabel: "£457,200 – £669,900",
-  },
-  {
-    decile: 8,
-    lowerBound: 669_900,
-    upperBound: 990_000,
-    median: 829_950,
-    rangeLabel: "£669,900 – £990,000",
-  },
-  {
-    decile: 9,
-    lowerBound: 990_000,
-    upperBound: 1_480_000,
-    median: 1_235_000,
-    rangeLabel: "£990,000 – £1,480,000",
-  },
-  {
-    decile: 10,
-    lowerBound: 1_480_000,
-    upperBound: null,
-    median: 2_500_000,
-    rangeLabel: "£1,480,000+",
-  },
-]
+function edgeLabel(index: number): string {
+  const mark = DECILE_BOUNDARY_PUBLISHED[index] ? "" : "~"
+  return `${mark}£${DECILE_BOUNDARIES[index].toLocaleString("en-GB")}`
+}
 
-/** Key comparison statistics from ONS WAS Round 7. */
-export const COMPARISON_STATS = {
-  /** Median total household net wealth across all households */
-  medianUK: 302_500,
-  /**
-   * Median of the bottom 50% of households = the 25th percentile of the full
-   * distribution, which falls in decile 3 (the 20th–30th-percentile band). Kept
-   * consistent with this file's own decile data (DECILE_DATA[2].median = £82,400).
-   * The prior £12,500 was below the decile-1 boundary (£15,400) — impossible for a
-   * bottom-HALF median, since that value sits inside the bottom TENTH.
-   */
-  medianBottom50: 82_400,
-  /** Threshold to enter the top 10% of households by wealth */
-  top10Threshold: 1_480_000,
-  /** Source citation text */
-  source: "ONS Wealth and Assets Survey, Round 7, April 2018 to March 2020",
-  /** Source URL */
-  sourceUrl:
-    "https://www.ons.gov.uk/peoplepopulationandcommunity/personalandhouseholdfinances/incomeandwealth/bulletins/totalwealthingreatbritain/april2018tomarch2020",
-  /** Access date */
-  accessed: "2026-05-16",
+export const DECILE_DATA: readonly DecileInfo[] = Array.from({ length: 10 }, (_, i) => {
+  const lowerBound = i === 0 ? null : DECILE_BOUNDARIES[i - 1]
+  const upperBound = i === 9 ? null : DECILE_BOUNDARIES[i]
+  const medianPercentile = i * 10 + 5
+  let rangeLabel: string
+  if (i === 0) rangeLabel = `up to ${edgeLabel(0)}`
+  else if (i === 9) rangeLabel = `${edgeLabel(8)}+`
+  else rangeLabel = `${edgeLabel(i - 1)} – ${edgeLabel(i)}`
+  return {
+    decile: i + 1,
+    lowerBound,
+    upperBound,
+    median: displayWealthAt(medianPercentile),
+    medianPublished: PUBLISHED_PERCENTILES.includes(medianPercentile),
+    rangeLabel,
+  }
+})
+
+/**
+ * Share of all household wealth held by the top tenth, and by the bottom half,
+ * in this round. Source: the site's decile series (public/data/wealth-by-decile.json,
+ * ONS Table 2.2): top decile £5,523.2bn and bottom five deciles
+ * £13.9bn + £78.4bn + £195.6bn + £392.5bn + £652.0bn of £13,567.9bn in total.
+ */
+export const WEALTH_SHARES = {
+  top10Percent: Math.round((5_523.2 / 13_567.9) * 100),
+  bottom50Percent: Math.round(((13.9 + 78.4 + 195.6 + 392.5 + 652.0) / 13_567.9) * 100),
 } as const
+
+/** Key comparison statistics from ONS WAS Round 8. */
+export const COMPARISON_STATS = {
+  /** Median total household net wealth, households in Great Britain (published) */
+  medianGB: WAS_ROUND_8.median,
+  /** Mean household net wealth: aggregate wealth divided by households */
+  meanGB: Math.round(MEAN_HOUSEHOLD_WEALTH / 100) * 100,
+  /** Median of the bottom 50% of households = the 25th percentile (published) */
+  medianBottom50: WAS_ROUND_8.p25,
+  /** Median of the top 50% of households = the 75th percentile (published) */
+  medianTop50: WAS_ROUND_8.p75,
+  /** Wealth at the 10th percentile (published) */
+  bottom10Threshold: WAS_ROUND_8.p10,
+  /** Threshold to enter the top 10% of households by wealth (published) */
+  top10Threshold: WAS_ROUND_8.p90,
+  /** Threshold to enter the top 1%: the 99th percentile, the finest point ONS publishes */
+  top1Threshold: WAS_ROUND_8.p99,
+  /** Source citation text */
+  source: WAS_ROUND_8.source,
+  /** Source URL */
+  sourceUrl: WAS_ROUND_8.bulletinUrl,
+  /** Access date */
+  accessed: WAS_ROUND_8.accessed,
+  /** Survey period, for display */
+  period: "April 2020 to March 2022",
+} as const
+
+/**
+ * Plain-language note on the pension change. ONS says on the workbook cover
+ * sheet that this round values pensions differently from earlier rounds.
+ */
+export const PENSION_VALUATION_NOTE =
+  "This round of the survey changed how pensions are valued, so its thresholds are not comparable with earlier rounds of the survey."
+
+/**
+ * Maximum displayable wealth (£100 billion). Values above this produce
+ * unwieldy display and are far beyond meaningful interpolation.
+ * The calculator will show a capped message for inputs above this.
+ */
+export const MAX_DISPLAYABLE_WEALTH = 100_000_000_000
 
 /**
  * Returns the decile (1-10) for a given total net household wealth.
  * Decile 1 is the least wealthy 10%, decile 10 is the wealthiest 10%.
+ * A household exactly on an edge belongs to the lower decile.
  *
  * @param wealth - Total net household wealth in GBP
  * @returns Decile number from 1 to 10
@@ -151,97 +160,41 @@ export function getDecile(wealth: number): number {
 }
 
 /**
- * Maximum displayable wealth (£100 billion). Values above this produce
- * unwieldy display and are far beyond meaningful interpolation.
- * The calculator will show a capped message for inputs above this.
- */
-export const MAX_DISPLAYABLE_WEALTH = 100_000_000_000
-
-/**
- * Returns an approximate percentile (0-100) for a given total net
- * household wealth. Uses linear interpolation within the decile.
+ * Returns the percentile (0-99) for a given total net household wealth: the
+ * share of households with less wealth, from the published ONS points with
+ * straight-line interpolation between them (see wealthDistribution.ts).
  *
- * This is an approximation: within each decile we assume a uniform
- * distribution between the lower and upper boundaries. The real
- * distribution is skewed, especially in deciles 1 and 10.
- *
- * LIMITATION: Linear interpolation is least accurate for deciles 1
- * and 10, which have open-ended ranges and highly skewed distributions.
- * For decile 1, many households cluster near zero or negative values.
- * For decile 10, wealth is extremely right-skewed (a few households
- * hold billions). The percentile spans 0-10 for decile 1 and 90-99
- * for decile 10 rather than extrapolating linearly into unbounded
- * territory.
+ * ONS publishes nothing finer than the 99th percentile, so anything at or
+ * above £3,121,500 returns 99 and means "at least 99".
  *
  * @param wealth - Total net household wealth in GBP
- * @returns Approximate percentile from 0 to 100
+ * @returns Percentile from 0 to 99
  */
 export function getPercentile(wealth: number): number {
-  const decile = getDecile(wealth)
-  const info = DECILE_DATA[decile - 1]
-
-  // Base percentile for the start of this decile
-  const basePercentile = (decile - 1) * 10
-
-  // For decile 1 (open-ended lower range): clamp to 0–10 percentile.
-  // Linear interpolation is inaccurate here because many households
-  // cluster near zero or have negative net wealth.
-  if (info.lowerBound === null) {
-    if (info.upperBound === null) return 50 // shouldn't happen
-    // Allow negative wealth — clamp at 0th percentile
-    if (wealth <= 0) return Math.max(0, basePercentile)
-    const fraction = Math.min(wealth / info.upperBound, 1)
-    return Math.round(basePercentile + fraction * 10)
-  }
-
-  // For decile 10 (open-ended upper range): spans 90–99 percentile.
-  // Linear interpolation is inaccurate here because wealth is extremely
-  // right-skewed — the top 0.1% holds vastly more than the rest of the
-  // decile. We use a conservative estimate rather than extrapolating.
-  if (info.upperBound === null) {
-    // Anchor the interpolation so this decile's own median lands at the 95th
-    // percentile (the median's definitional percentile). Derived from the median +
-    // lowerBound (= 2 * median − lowerBound) so the invariant self-maintains if the
-    // cited ONS median is ever revised. (lowerBound is non-null here: the decile-1
-    // branch above returns on all paths.)
-    const estimatedTop = 2 * info.median - info.lowerBound
-    const range = estimatedTop - info.lowerBound
-    const fraction = Math.min((wealth - info.lowerBound) / range, 1)
-    return Math.min(Math.round(basePercentile + fraction * 10), 99)
-  }
-
-  // For deciles 2-9: linear interpolation
-  const range = info.upperBound - info.lowerBound
-  const fraction = Math.min(Math.max((wealth - info.lowerBound) / range, 0), 1)
-  return Math.round(basePercentile + fraction * 10)
+  return Math.min(99, Math.max(0, Math.round(percentileOfWealth(wealth))))
 }
 
 /**
- * Returns a contextual message describing the user's position in
- * the UK household wealth distribution.
+ * Returns a contextual message describing the user's position among
+ * households in Great Britain.
  *
  * @param decile - Decile number from 1 to 10
  * @returns A plain-English contextual message
  */
 export function getContext(decile: number): string {
-  const householdsBelow = (decile - 1) * 10
-
-  const messages: Record<number, string> = {
-    1: "You are in the bottom 10% of UK households by total net wealth. Many households in this decile have zero or negative net wealth, often due to debts exceeding assets.",
-    2: "You have more wealth than roughly 1 in 10 UK households. This is below the national median, and typical of younger renters with modest savings.",
-    3: "You have more wealth than roughly 2 in 10 UK households. Your wealth is still well below the national median of £302,500.",
-    4: "You have more wealth than roughly 3 in 10 UK households. You are approaching but still below the national median.",
-    5: "You are around the middle of UK household wealth. The median UK household has about £302,500 in total net wealth.",
-    6: "You have more wealth than roughly 5 in 10 UK households. You are above the national median, likely with a combination of property equity and pensions.",
-    7: "You have more wealth than roughly 6 in 10 UK households. Your wealth is roughly double the national median.",
-    8: "You have more wealth than roughly 7 in 10 UK households. You are in the wealthier quarter of the UK population.",
-    9: "You have more wealth than roughly 8 in 10 UK households. You are approaching the top 10% threshold of £1.48 million.",
-    10: "You are in the wealthiest 10% of UK households. The top 10% hold approximately 43% of all household wealth in Great Britain.",
+  const median = formatGBP(COMPARISON_STATS.medianGB)
+  switch (decile) {
+    case 1:
+      return `You are in the bottom 10% of households in Great Britain by total net wealth, which means ${formatGBP(DECILE_BOUNDARIES[0])} or less. Some households here owe more than they own.`
+    case 5:
+      return `You are around the middle of household wealth in Great Britain. The median household has ${median} in total net wealth.`
+    case 10:
+      return `You are in the wealthiest 10% of households in Great Britain. In this round the top 10% held about ${WEALTH_SHARES.top10Percent}% of all household wealth, and the bottom half together held about ${WEALTH_SHARES.bottom50Percent}%. The top 1% start at ${formatGBP(COMPARISON_STATS.top1Threshold)}; ONS publishes nothing finer.`
+    default: {
+      const position = decile < 5 ? "below" : "above"
+      return `You have more wealth than roughly ${decile - 1} in 10 households in Great Britain. You are ${position} the median of ${median}.`
+    }
   }
-
-  return (
-    messages[decile] ?? `You have more wealth than roughly ${householdsBelow} in 10 UK households.`
-  )
 }
 
 /**
