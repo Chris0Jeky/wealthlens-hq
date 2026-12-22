@@ -162,9 +162,7 @@ export const BEATS: readonly Beat[] = [
       turn: -20,
       tilt: 26,
     }),
-    labels: (r) => [
-      { household: r.household, text: r.chosen ? "You" : "The middle", tone: "you" },
-    ],
+    labels: (r) => [{ household: r.household, text: r.chosen ? "You" : "The middle", tone: "you" }],
   },
   {
     id: "real",
@@ -241,7 +239,7 @@ export const BEATS: readonly Beat[] = [
     length: 1.2,
     title: () => "Then there is the last one.",
     body: () =>
-      `The hundredth household stands on ${TOP_1_COINS} coins, a tenth of everything. That is as much as the first fifty households have together. The wealthiest 1% begin at ${pounds(WAS_ROUND_8.p99)}.`,
+      `The hundredth household stands on ${TOP_1_COINS} coins, a tenth of everything. That is about as much as the first fifty households have together. The wealthiest 1% begin at ${pounds(WAS_ROUND_8.p99)}.`,
     source: "ons",
     leavesOut:
       "The stack is an average for the top 1%. The spread inside it is wide, and a survey reaches few of the very wealthiest.",
@@ -264,12 +262,12 @@ export const BEATS: readonly Beat[] = [
       const mine = HOUSEHOLD_COINS[r.household]
       const who = r.chosen ? "You are" : "The middle household is"
       const place = Math.round(percentileOfWealth(r.wealth))
+      if (place < 1) return `${who} standing on ${coins(mine)}, at the front of the line.`
       if (r.household >= 99) return `${who} on the tallest stack, looking back over the other 99.`
       return `${who} standing on ${coins(mine)}. About ${place} in every 100 households have less, and ${100 - place} have more.`
     },
     source: "ons",
-    leavesOut:
-      "A place in the line says nothing about how well someone lives, or what they need.",
+    leavesOut: "A place in the line says nothing about how well someone lives, or what they need.",
     coins: "real",
     byPart: true,
     pegs: true,
@@ -277,8 +275,9 @@ export const BEATS: readonly Beat[] = [
     shot: (r) => {
       const row = Math.floor(r.household / 10)
       const col = r.household % 10
-      // Stand just behind the reader's peg and look towards the tallest stack.
-      if (row >= 8) return { at: [col, row, HOUSEHOLD_COINS[r.household]], fit: [5, 6], turn: 160, tilt: 20 }
+      // From the back row, look forward over everyone else.
+      if (row >= 9) return { at: [col * 0.6 + 2, 6.4, 34], fit: [8.4, 10], turn: 158, tilt: 26 }
+      // From anywhere else, stand near the reader's peg and look up at the tallest stack.
       return {
         at: [(col + 9) / 2, row + 2, HOUSEHOLD_COINS[r.household] + 42],
         fit: [4.6, 8.6],
@@ -286,19 +285,17 @@ export const BEATS: readonly Beat[] = [
         tilt: 3,
       }
     },
-    labels: (r) => [
-      { household: r.household, text: r.chosen ? "You" : "The middle", tone: "you" },
-    ],
+    labels: (r) => [{ household: r.household, text: r.chosen ? "You" : "The middle", tone: "you" }],
   },
   {
     id: "missing",
     length: 1.2,
     title: () => "A survey can miss the very top.",
     body: () =>
-      `So here is a second count. The World Inequality Database builds its figures from estate and tax records, and counts adults, not households. In 2024 the top one in a hundred holds ${adultsNow} of the 1,000 coins.`,
+      `So here is a second count. The World Inequality Database starts from records of what people left when they died. It counts adults, not households, and splits what a couple has between them. In 2024 the top one in a hundred holds ${adultsNow} of the 1,000 coins.`,
     source: "wid",
     leavesOut:
-      "The two counts are not the same thing: this one is people, a later year, and values pensions differently. Its coins have no colours because it does not split them here.",
+      "The two counts are not the same thing: this one is people, a later year and another method, and its latest years are estimates. Its coins have one colour because the figures used here are not split by kind.",
     coins: "years",
     pegs: true,
     shot: () => ({ at: [4.5, 6, 106], fit: [11, 22.5], turn: -34, tilt: 10 }),
@@ -329,8 +326,6 @@ export const BEATS: readonly Beat[] = [
     pegs: true,
     you: true,
     shot: () => ({ at: [4.5, 5, 40], fit: [10.4, 12.6], turn: 24, tilt: 26 }),
-    labels: (r) => [
-      { household: r.household, text: r.chosen ? "You" : "The middle", tone: "you" },
-    ],
+    labels: (r) => [{ household: r.household, text: r.chosen ? "You" : "The middle", tone: "you" }],
   },
 ]

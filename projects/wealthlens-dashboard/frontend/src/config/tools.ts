@@ -9,7 +9,18 @@ export interface ToolDefinition {
   blurb: string
 }
 
+/**
+ * Whether the front page leads into /story. One switch, so the entry can be taken
+ * down without touching the story or its address.
+ */
+export const STORY_ON_FRONT_PAGE = true
+
 export const TOOLS: readonly ToolDefinition[] = [
+  {
+    to: "/story",
+    name: "A hundred households",
+    blurb: "All household wealth as 1,000 coins, and your place in it. Two minutes.",
+  },
   {
     to: "/tools/wealth-scale",
     name: "The wealth scale",

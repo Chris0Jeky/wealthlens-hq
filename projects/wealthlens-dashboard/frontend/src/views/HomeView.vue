@@ -22,7 +22,7 @@ import { usePageMeta } from "@/composables/usePageMeta"
 import { SITE_URL } from "@/constants/site"
 import { chartDisplayTitle } from "@/config/chartArticles"
 import { HOME_PILLARS } from "@/config/homePillars"
-import { TOOLS } from "@/config/tools"
+import { STORY_ON_FRONT_PAGE, TOOLS } from "@/config/tools"
 
 /** Featured chart is lazy so the echarts chunk loads after first paint. */
 const WealthSharesChart = defineAsyncComponent({
@@ -149,8 +149,9 @@ onMounted(async () => {
         of all UK personal wealth
       </h1>
       <p class="lead-standfirst">
-        The top 1% alone hold 21%. The other nine in ten households share 43% — less than the top
-        tenth holds by itself. It has been this way, or worse, for two centuries.
+        The top 1% alone hold 21%. The other nine in ten adults share 43%, less than the top tenth
+        holds by itself. In every year of the series, back to 1820, the top tenth has held more than
+        half.
       </p>
       <p class="lead-source">
         Source:
@@ -163,6 +164,30 @@ onMounted(async () => {
         </router-link>
         <router-link to="/methodology" class="wl-btn wl-btn--ghost">How we source this</router-link>
       </div>
+    </section>
+
+    <!-- ================= STORY ================= -->
+    <section v-if="STORY_ON_FRONT_PAGE" class="story-lead" aria-labelledby="story-heading">
+      <router-link to="/story" class="story-link">
+        <img
+          src="@/assets/hundred-households.webp"
+          width="1200"
+          height="977"
+          alt="A hundred wooden pegs on stacks of coloured coins: almost flat at the front, one tower at the back."
+        />
+        <span class="story-text">
+          <span class="kicker">Two-minute story</span>
+          <span id="story-heading" class="story-name">A hundred households, a thousand coins</span>
+          <span class="story-blurb"
+            >All the household wealth in Great Britain, shared out as it really is. One of the
+            hundred is yours.</span
+          >
+          <span class="wl-btn wl-btn--red">Start the story</span>
+        </span>
+      </router-link>
+      <p class="lead-source">
+        Source: ONS Wealth and Assets Survey, April 2020 to March 2022, households in Great Britain.
+      </p>
     </section>
 
     <!-- ================= FEATURED CHART ================= -->
@@ -300,6 +325,66 @@ onMounted(async () => {
 
 section {
   margin-bottom: 56px;
+}
+
+/* ---------- the story's way in ---------- */
+.story-link {
+  display: grid;
+  border: 1px solid var(--wl-ink);
+  color: inherit;
+  text-decoration: none;
+  background: #f4efe6;
+}
+
+.story-link img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.story-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 18px 20px 22px;
+  background: var(--wl-card);
+}
+
+.story-name {
+  font-family: var(--wl-serif);
+  font-size: clamp(27px, 3.6vw, 42px);
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  color: var(--wl-ink);
+  text-wrap: balance;
+}
+
+.story-blurb {
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--wl-ink-body);
+}
+
+.story-link:focus-visible {
+  outline: 3px solid var(--wl-red);
+  outline-offset: 3px;
+}
+
+.story-lead .lead-source {
+  margin: 10px 0 0;
+}
+
+@media (min-width: 760px) {
+  .story-link {
+    grid-template-columns: 1.6fr 1fr;
+  }
+
+  .story-text {
+    justify-content: center;
+    padding: 28px;
+  }
 }
 
 /* ---------- lead story ---------- */

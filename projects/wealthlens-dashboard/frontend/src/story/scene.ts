@@ -150,7 +150,12 @@ export class StoryScene {
   still = false
 
   constructor(canvas: HTMLCanvasElement, components: ArrayLike<number>) {
-    this.renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: "low-power" })
+    this.renderer = new WebGLRenderer({
+      canvas,
+      antialias: true,
+      alpha: true,
+      powerPreference: "low-power",
+    })
     this.renderer.outputColorSpace = SRGBColorSpace
     this.renderer.shadowMap.enabled = true
     this.renderer.shadowMap.type = PCFShadowMap
@@ -235,7 +240,8 @@ export class StoryScene {
     const paper = this.paper.set(theme.paper)
     this.pegPlain.set(theme.dark ? "#d9d3c7" : "#24211d")
     this.pegYou.set(theme.dark ? "#ef4444" : "#c8161d")
-    this.renderer.setClearColor(paper, 1)
+    // Clear: the page shows through, so the scene has no edge of its own.
+    this.renderer.setClearColor(paper, 0)
     const slab = paper.clone()
     if (theme.dark) slab.offsetHSL(0, 0, 0.05)
     else slab.offsetHSL(0, 0.02, 0.015)
@@ -475,7 +481,8 @@ export class StoryScene {
       this.pos[j] = x
       this.pos[j + 1] = y
       this.pos[j + 2] = z
-      const spin = lift || (falling && t < 1) ? Math.sin(Math.PI * t) * (0.6 + noise(i, 9) * 1.6) : 0
+      const spin =
+        lift || (falling && t < 1) ? Math.sin(Math.PI * t) * (0.6 + noise(i, 9) * 1.6) : 0
       this.e.set(spin, noise(i, 10) * 6.28, spin * 0.6)
       this.q.setFromEuler(this.e)
       this.m.compose(this.v.set(x, y, z), this.q, this.s.set(1, 1, 1))

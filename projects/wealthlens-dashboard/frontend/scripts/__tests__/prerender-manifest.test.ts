@@ -32,6 +32,7 @@ describe("buildPrerenderRoutes", () => {
   it("covers the home page, every static page, the tools index, and all four tools", () => {
     for (const p of [
       "/",
+      "/story",
       "/about",
       "/methodology",
       "/data-sources",

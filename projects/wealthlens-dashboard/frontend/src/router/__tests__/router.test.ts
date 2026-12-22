@@ -28,8 +28,8 @@ describe("Router configuration", () => {
     // home, dataset-detail, chart, methodology, data-sources, about,
     // contribute, tools, wealth-calculator, wealth-scale, faq,
     // wealth-tax-simulator, tax-calculator, simulator, embed (chrome-free
-    // iframe shell, RFC-001f), not-found catch-all.
-    expect(router.getRoutes()).toHaveLength(16)
+    // iframe shell, RFC-001f), story, not-found catch-all.
+    expect(router.getRoutes()).toHaveLength(17)
   })
 
   it('resolves /embed/wealth-shares to the chrome-free "embed" route', () => {

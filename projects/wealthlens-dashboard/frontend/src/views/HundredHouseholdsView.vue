@@ -39,6 +39,7 @@ import {
   sharesFor,
   YEAR_SHARES,
 } from "@/story/storyData"
+import { isPrerendering } from "@/utils/observatory"
 import { percentileOfWealth, WAS_ROUND_8, wealthAtPercentile } from "@/utils/wealthDistribution"
 
 usePageMeta({
@@ -162,22 +163,28 @@ const fallbackBars = computed(() => {
 let shownCoins = ""
 let started = false
 
+/** Text beside the picture (desktop, and a phone on its side) or under it. Same rule as the styles. */
+const isBeside = () =>
+  window.matchMedia?.("(min-width: 900px), (min-width: 600px) and (max-height: 500px)").matches ??
+  false
+
 const headHeight = () => document.querySelector<HTMLElement>(".masthead")?.offsetHeight ?? 0
 
 function freeArea(): Rect {
   const w = stage.value!.clientWidth
   const h = stage.value!.clientHeight
   const top = headHeight()
-  if (w >= 900) {
-    // The card column: 48 px margin, 26 rem of card, then room to breathe.
-    const left = 48 + (cardList.value?.offsetWidth ?? 416) + 40
+  if (isBeside()) {
+    // The card column, then room to breathe.
+    const list = cardList.value
+    const left = (list?.offsetLeft ?? 48) + (list?.offsetWidth ?? 416) + 40
     return { left, top: top + 30, width: w - left - 24, height: h - top - 54 }
   }
   const card = cardAt(active.value)
   const bottom = card ? card.offsetHeight + 80 : h * 0.4
   // Leave room for the title on the first step and for labels above the tallest peg.
   const from = top + (active.value === 0 ? (opening.value?.offsetHeight ?? 0) + 6 : 26)
-  return { left: 0, top: from, width: w, height: Math.max(160, h - from - bottom) }
+  return { left: 0, top: from, width: w, height: Math.max(120, h - from - bottom) }
 }
 
 function show(first = false) {
@@ -190,8 +197,7 @@ function show(first = false) {
   s.setFocus(b.focus ?? null)
   const key = b.coins === "years" ? `y${year.value}` : b.coins
   if (key !== shownCoins) {
-    const next =
-      b.coins === "real" ? real : b.coins === "years" ? byYear.get(year.value)! : equal
+    const next = b.coins === "real" ? real : b.coins === "years" ? byYear.get(year.value)! : equal
     s.setCoins(next, started ? "move" : "rain")
     started = true
     shownCoins = key
@@ -247,13 +253,15 @@ function drawTrail(s: StoryScene) {
     yearTag.value.style.transform = `translate(${top.x}px, ${top.y}px) translate(-50%, -100%)`
   }
   const right = top.x - 26
-  const left = stage.value!.clientWidth >= 900 ? freeArea().left + 10 : TRAIL_LEFT
+  const left = isBeside() ? freeArea().left + 10 : TRAIL_LEFT
   const points = YEAR_SHARES.filter((r) => r.year <= year.value).map((r) => {
     const x = left + ((r.year - FIRST_YEAR) / (LAST_YEAR - FIRST_YEAR)) * (right - left)
     const y = s.project(99, Math.round(r.top1 * 10))?.y ?? 0
     return [x, y] as const
   })
-  trail.value = points.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`).join("")
+  trail.value = points
+    .map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`)
+    .join("")
   const [x, y] = points[points.length - 1]
   Object.assign(trailEnd, { x, y, tower: top.x })
 }
@@ -313,6 +321,8 @@ function readTheme() {
 }
 
 onMounted(async () => {
+  // The prerendered page keeps every card in reading order (see scripts/prerender.ts).
+  if (isPrerendering()) return
   document.documentElement.classList.add("story-open")
   live.value = true
   settle()
@@ -330,6 +340,7 @@ onMounted(async () => {
     s.still = prefersReducedMotion.value
     readTheme()
     s.onFrame = placeLabels
+    canvas.value.addEventListener("webglcontextlost", () => (failed.value = true), { once: true })
     const fit = () => {
       settle()
       s.resize(
@@ -471,7 +482,7 @@ const rows = ROW_COINS.map((n, i) => ({
               </label>
             </div>
 
-            <details class="source">
+            <details class="source" @toggle="show()">
               <summary>
                 <span class="source-name">{{ SOURCES[b.source].name }}</span>
                 <span>{{ SOURCES[b.source].period }}, {{ SOURCES[b.source].who }}</span>
@@ -499,11 +510,7 @@ const rows = ROW_COINS.map((n, i) => ({
       </div>
 
       <div v-if="live" ref="track" class="track" aria-hidden="true">
-        <div
-          v-for="b in BEATS"
-          :key="b.id"
-          :style="{ height: `${b.length * 100}svh` }"
-        ></div>
+        <div v-for="b in BEATS" :key="b.id" :style="{ height: `${b.length * 100}svh` }"></div>
       </div>
     </section>
 
@@ -511,8 +518,8 @@ const rows = ROW_COINS.map((n, i) => ({
       <h2 id="after-title">What these numbers do not say</h2>
       <ul class="limits">
         <li>
-          <b>How anyone came by it.</b> The coins count what households have. They do not say whether
-          it was earned, saved, inherited or came from rising prices.
+          <b>How anyone came by it.</b> The coins count what households have. They do not say
+          whether it was earned, saved, inherited or came from rising prices.
         </li>
         <li>
           <b>Where people are in life.</b> Wealth usually builds with age. Median wealth peaks where
@@ -526,17 +533,15 @@ const rows = ROW_COINS.map((n, i) => ({
           <b>Everything at the top.</b> The ONS says the wealthiest households can be
           under-represented in its survey, and the survey {{ WAS_ACCREDITATION_LOSS }}.
         </li>
-        <li>
-          <b>What should happen.</b> The numbers describe. What to make of them is up to you.
-        </li>
+        <li><b>What should happen.</b> The numbers describe. What to make of them is up to you.</li>
       </ul>
 
       <h2>Every coin in a table</h2>
       <div class="table-wrap" tabindex="0" role="region" aria-label="Coins by row of households">
         <table>
           <caption>
-            Household wealth in Great Britain, April 2020 to March 2022, as 1,000 coins. Row starts are
-            ONS figures at 10% and 90% and estimates between published points elsewhere.
+            Household wealth in Great Britain, April 2020 to March 2022, as 1,000 coins. Row starts
+            are ONS figures at 10% and 90% and estimates between published points elsewhere.
           </caption>
           <thead>
             <tr>
@@ -559,7 +564,9 @@ const rows = ROW_COINS.map((n, i) => ({
 
       <h2>Go further</h2>
       <ul class="onward">
-        <li><RouterLink to="/tools/wealth-calculator">Work out your place in detail</RouterLink></li>
+        <li>
+          <RouterLink to="/tools/wealth-calculator">Work out your place in detail</RouterLink>
+        </li>
         <li><RouterLink to="/charts/wealth-shares">The long history as a chart</RouterLink></li>
         <li><RouterLink to="/charts/wealth-by-decile">Household wealth by tenth</RouterLink></li>
         <li><RouterLink to="/methodology">How WealthLens works with sources</RouterLink></li>
@@ -574,8 +581,8 @@ const rows = ROW_COINS.map((n, i) => ({
         <a :href="WAS_ROUND_8.datasetUrl" target="_blank" rel="noopener">data tables 2.1 to 2.5</a>
         (Open Government Licence v3.0, accessed {{ SOURCES.ons.accessed }});
         <a :href="SOURCES.wid.url" target="_blank" rel="noopener">World Inequality Database</a>
-        (CC-BY 4.0, accessed {{ SOURCES.wid.accessed }}). Coins are whole, so every stack is rounded to
-        a thousandth of the total.
+        (CC-BY 4.0, accessed {{ SOURCES.wid.accessed }}). Coins are whole, so every stack is rounded
+        to a thousandth of the total.
       </p>
     </section>
   </div>
@@ -673,7 +680,7 @@ const rows = ROW_COINS.map((n, i) => ({
   z-index: 3;
   left: 0;
   right: 0;
-  bottom: 64px;
+  bottom: 66px;
   padding: 0;
 }
 .is-live .card {
@@ -690,6 +697,9 @@ const rows = ROW_COINS.map((n, i) => ({
   opacity: 0;
   transform: translateY(14px);
   pointer-events: none;
+  /* A long card on a short screen scrolls inside itself and leaves the scene in view. */
+  max-height: calc(100svh - var(--story-head, 86px) - 66px - 84px);
+  overflow-y: auto;
   transition:
     opacity 0.3s,
     transform 0.4s;
@@ -958,9 +968,11 @@ const rows = ROW_COINS.map((n, i) => ({
 .controls {
   position: absolute;
   z-index: 4;
-  left: 12px;
-  right: 12px;
-  bottom: 10px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 10px 12px;
+  background: var(--wl-bg);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -996,6 +1008,7 @@ const rows = ROW_COINS.map((n, i) => ({
   gap: 5px;
 }
 .dots i {
+  flex: none;
   width: 7px;
   height: 7px;
   border-radius: 50%;
@@ -1096,7 +1109,37 @@ th:first-child {
   color: var(--wl-ink-muted);
 }
 
-@media (min-width: 900px) {
+@media (max-width: 359px), (max-height: 640px) {
+  .dots {
+    gap: 3px;
+  }
+  .dots i {
+    width: 5px;
+    height: 5px;
+  }
+  .card h2 {
+    font-size: 1.25rem;
+  }
+  .card .body {
+    font-size: 0.92rem;
+    line-height: 1.4;
+  }
+  .is-live .card {
+    padding: 10px 12px 4px;
+  }
+  .is-live .opening h1 {
+    font-size: 1.6rem;
+  }
+  .is-live .kicker {
+    display: none;
+  }
+}
+@media (min-width: 900px), (min-width: 600px) and (max-height: 500px) {
+  /* The block fades into the paper before it reaches the text column. */
+  .is-live .scene {
+    -webkit-mask-image: linear-gradient(to right, transparent 28rem, #000 35rem);
+    mask-image: linear-gradient(to right, transparent 28rem, #000 35rem);
+  }
   .is-live .opening {
     left: 48px;
     right: auto;
@@ -1117,6 +1160,7 @@ th:first-child {
     left: 0;
     right: 0;
     padding: 20px 22px 12px;
+    max-height: calc(100svh - var(--story-head, 100px) - 112px);
   }
   .card h2 {
     font-size: 2.1rem;
@@ -1129,6 +1173,8 @@ th:first-child {
     right: auto;
     width: 26rem;
     bottom: 32px;
+    padding: 0;
+    background: none;
   }
   .year {
     left: 35rem;
@@ -1138,6 +1184,41 @@ th:first-child {
     right: 48px;
     top: 24%;
     height: 56%;
+  }
+}
+/* A phone on its side: the same two columns, drawn smaller. */
+@media (min-width: 600px) and (max-height: 500px) {
+  .is-live .scene {
+    -webkit-mask-image: linear-gradient(to right, transparent 18rem, #000 22rem);
+    mask-image: linear-gradient(to right, transparent 18rem, #000 22rem);
+  }
+  .is-live .opening {
+    display: none;
+  }
+  .is-live .cards,
+  .controls {
+    left: 12px;
+    width: 19rem;
+  }
+  .is-live .cards {
+    bottom: 62px;
+  }
+  .controls {
+    bottom: 8px;
+  }
+  .is-live .card {
+    padding: 10px 12px 4px;
+    max-height: calc(100svh - var(--story-head, 86px) - 70px);
+  }
+  .card h2 {
+    font-size: 1.25rem;
+  }
+  .card .body {
+    font-size: 0.92rem;
+  }
+  .year {
+    left: 22rem;
+    font-size: 4rem;
   }
 }
 @media (prefers-reduced-motion: reduce) {

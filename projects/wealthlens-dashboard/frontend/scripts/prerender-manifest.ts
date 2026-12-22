@@ -27,6 +27,7 @@ export const NOT_FOUND_PROBE_PATH = "/__prerender-404-probe__"
 
 const STATIC_ROUTES: PrerenderRoute[] = [
   { path: "/", sitemap: true, changefreq: "monthly", priority: 1.0 },
+  { path: "/story", sitemap: true, changefreq: "monthly", priority: 0.9 },
   { path: "/about", sitemap: true, changefreq: "yearly", priority: 0.6 },
   { path: "/methodology", sitemap: true, changefreq: "monthly", priority: 0.6 },
   { path: "/data-sources", sitemap: true, changefreq: "monthly", priority: 0.7 },
