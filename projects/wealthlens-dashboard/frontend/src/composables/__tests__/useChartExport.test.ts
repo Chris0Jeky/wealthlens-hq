@@ -302,7 +302,7 @@ describe("useChartExport", () => {
       graphic: [],
       title: [{ show: false, text: "Total Household Wealth by Decile", subtext: "GBP bn" }],
       grid: [{ top: 42, bottom: 36 }],
-      legend: [{ bottom: 12 }],
+      legend: [{ top: null, bottom: 12 }],
       yAxis: [
         {
           type: "category",

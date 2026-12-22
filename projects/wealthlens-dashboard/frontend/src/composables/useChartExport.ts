@@ -167,7 +167,8 @@ function applyExportLayout(chart: EChartsExportable, watermarkChars: number): ()
   if (legends.length > 0) {
     patch.legend = legends.map((x) => {
       const bottom = toPx(x.bottom, height)
-      return bottom === null || x.top !== undefined ? {} : { bottom: bottom + room.bottom }
+      const placedFromTop = x.top != null && x.top !== "auto" // ECharts reports an unset top as null
+      return bottom === null || placedFromTop ? {} : { bottom: bottom + room.bottom }
     })
     undo.legend = legends.map((x) => ({ bottom: x.bottom }))
   }
