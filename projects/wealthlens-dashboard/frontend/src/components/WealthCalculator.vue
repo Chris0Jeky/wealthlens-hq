@@ -192,12 +192,12 @@ interface ComparePreset {
 
 const COMPARE_PRESETS: readonly ComparePreset[] = [
   // Every value is a figure from the Round 8 curve, so no preset rests on an
-  // invented number. The top-10% side uses the decile-10 median (interpolated),
-  // a representative household in the top tenth rather than the entry threshold.
+  // invented number. The 10% sides use the middle of that tenth (interpolated), not
+  // its edge: the edge of the bottom tenth already belongs to the next one.
   { label: "Median vs Top 10%", valueA: COMPARISON_STATS.medianGB, valueB: DECILE_DATA[9].median },
   {
     label: "Bottom 10% vs Median",
-    valueA: COMPARISON_STATS.bottom10Threshold,
+    valueA: DECILE_DATA[0].median,
     valueB: COMPARISON_STATS.medianGB,
   },
   {

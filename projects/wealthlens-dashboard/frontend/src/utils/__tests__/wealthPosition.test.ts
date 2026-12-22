@@ -137,6 +137,16 @@ describe("describePercentileGap", () => {
     expect(describePercentileGap(5_000_000, 293_700)).toMatch(/^at least 49 points/)
   })
 
+  it("never overstates the bound just under the top 1%", () => {
+    expect(describePercentileGap(3_121_500, 3_000_000)).toMatch(/^unknown/)
+    expect(describePercentileGap(-1_000, 5_000_000)).toMatch(/^at least 96 points/)
+  })
+
+  it("gives a range when one amount is below the lowest published point", () => {
+    expect(describePercentileGap(0, 293_700)).toBe("between 47 and 50 points")
+    expect(describePercentileGap(0, 3_500)).toBe("up to 3 points")
+  })
+
   it("does not invent a gap between two amounts below the lowest published point", () => {
     expect(describePercentileGap(-1_000, 2_000)).toMatch(/^under 3 points/)
   })
@@ -158,6 +168,10 @@ describe("getContext", () => {
     expect(msg).toContain("bottom 10%")
     expect(msg).toContain("Great Britain")
     expect(msg).toContain("£16,500")
+  })
+
+  it("does not say the median household is above the median", () => {
+    expect(getContext(6)).toContain("at or above the median of £293,700")
   })
 
   it("quotes the published median for decile 5", () => {

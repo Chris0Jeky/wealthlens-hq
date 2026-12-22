@@ -220,12 +220,26 @@ export function describePercentileGap(wealthA: number, wealthB: number): string 
   const topA = a >= 99
   const topB = b >= 99
   if (topA && topB) return "unknown: both are in the top 1%, where ONS publishes nothing finer"
+  const lowest = QUANTILE_POINTS[0].percentile
   if (topA || topB) {
-    const other = topA ? b : a
-    return `at least ${99 - other} points (one is in the top 1%, where ONS publishes nothing finer)`
+    // Rounded down, and from the highest rank the lower household can have, so the
+    // bound is always true.
+    const other = Math.max(lowest, percentileOfWealth(topA ? wealthB : wealthA))
+    const bound = Math.floor(99 - other)
+    if (bound < 1) return "unknown: one is in the top 1%, where ONS publishes nothing finer"
+    return `at least ${bound} points (one is in the top 1%, where ONS publishes nothing finer)`
   }
-  if (isBelowLowestPublished(wealthA) && isBelowLowestPublished(wealthB)) {
+  const lowA = isBelowLowestPublished(wealthA)
+  const lowB = isBelowLowestPublished(wealthB)
+  if (lowA && lowB) {
     return `under ${LOWEST_PUBLISHED_PERCENT} points (both are below the lowest figure ONS publishes)`
+  }
+  if (lowA || lowB) {
+    // The lower household is somewhere between 0 and the lowest published point.
+    const other = percentileOfWealth(lowA ? wealthB : wealthA)
+    const least = Math.floor(other - lowest)
+    const most = Math.ceil(other)
+    return least < 1 ? `up to ${most} points` : `between ${least} and ${most} points`
   }
   return `${Math.abs(a - b)} points`
 }
@@ -247,7 +261,7 @@ export function getContext(decile: number): string {
     case 10:
       return `You are in the wealthiest 10% of households in Great Britain. In this round the top 10% held about ${WEALTH_SHARES.top10Percent}% of all household wealth, and the bottom half together held about ${WEALTH_SHARES.bottom50Percent}%. The top 1% start at ${formatGBP(COMPARISON_STATS.top1Threshold)}; ONS publishes nothing finer.`
     default: {
-      const position = decile < 5 ? "below" : "above"
+      const position = decile < 5 ? "below" : decile === 6 ? "at or above" : "above"
       return `You have more wealth than roughly ${decile - 1} in 10 households in Great Britain. You are ${position} the median of ${median}.`
     }
   }
