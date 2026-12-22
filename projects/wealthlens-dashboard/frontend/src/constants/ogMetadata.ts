@@ -52,7 +52,7 @@ export const OG_METADATA: Record<string, OgMetadataEntry> = {
   "wage-stagnation": {
     title: "Median Weekly Pay",
     subtitle:
-      "In 2024 prices, median weekly pay fell about 8% from 2008 to 2012 and was near its 2008 level in 2024",
+      "In 2024 prices, median weekly pay fell about 8% from 2008 to 2012 and in 2025 was about 1% above 2008",
     source: "ONS Annual Survey of Hours and Earnings, Table 1.1a",
     sourceAccessDate: "2026-12-22",
   },

@@ -82,10 +82,11 @@ describe("wage-stagnation page text matches ONS ASHE Table 1.1a data", () => {
     expect(wage.notes).toContain("ONS does not publish this real series")
   })
 
-  it("the Open Graph claim (about 8% fall 2008 to 2012, near 2008 level in 2024) holds in the data", () => {
+  it("the Open Graph claim (about 8% fall 2008 to 2012, about 1% above 2008 in 2025) holds in the data", () => {
     const fall = (at(2012).real_weekly / at(2008).real_weekly - 1) * 100
     expect(Math.round(-fall)).toBe(8)
-    expect(Math.abs(at(2024).real_weekly / at(2008).real_weekly - 1)).toBeLessThan(0.01)
+    expect(Math.round((at(2025).real_weekly / at(2008).real_weekly - 1) * 100)).toBe(1)
+    expect(OG_METADATA["wage-stagnation"].subtitle).toContain("in 2025 was about 1% above 2008")
     expect(OG_METADATA["wage-stagnation"].subtitle).toContain("about 8% from 2008 to 2012")
     expect(OG_METADATA["wage-stagnation"].subtitle).not.toMatch(/below their 2008 peak/)
   })

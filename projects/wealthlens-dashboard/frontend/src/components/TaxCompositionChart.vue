@@ -155,7 +155,7 @@ const option = computed(() => {
     animation: !prefersReducedMotion,
     textStyle: { color: colors.value.text },
     title: {
-      text: "UK Tax Revenue — Work vs Wealth",
+      text: "Cash receipts from five UK taxes",
       left: "center",
       textStyle: {
         fontSize: 16,
