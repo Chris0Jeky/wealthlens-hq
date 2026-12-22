@@ -97,9 +97,10 @@ describe("HomeView", () => {
   })
 
   describe("tools row (de-orphaning, F6)", () => {
-    it("links all four tools and the FAQ", () => {
+    it("links every tool and the FAQ", () => {
       const wrapper = mount(HomeView, createMountOptions())
       for (const href of [
+        "/tools/middle-household",
         "/tools/wealth-scale",
         "/tools/wealth-calculator",
         "/tools/tax-calculator",

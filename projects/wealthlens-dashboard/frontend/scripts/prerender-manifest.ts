@@ -36,6 +36,7 @@ const STATIC_ROUTES: PrerenderRoute[] = [
   { path: "/simulator", sitemap: true, changefreq: "monthly", priority: 0.8 },
   { path: "/tools", sitemap: true, changefreq: "monthly", priority: 0.7 },
   { path: "/tools/wealth-calculator", sitemap: true, changefreq: "monthly", priority: 0.7 },
+  { path: "/tools/middle-household", sitemap: true, changefreq: "monthly", priority: 0.7 },
   { path: "/tools/wealth-scale", sitemap: true, changefreq: "monthly", priority: 0.7 },
   { path: "/tools/wealth-tax-simulator", sitemap: true, changefreq: "monthly", priority: 0.7 },
   { path: "/tools/tax-calculator", sitemap: true, changefreq: "monthly", priority: 0.7 },
