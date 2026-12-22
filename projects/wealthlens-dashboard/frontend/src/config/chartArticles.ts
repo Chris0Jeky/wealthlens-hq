@@ -872,14 +872,14 @@ export const chartConfigs: Record<string, ChartConfig> = {
         {
           heading: "How to interpret the estimates",
           paragraphs: [
-            "Regional rates move a lot between periods. From 2021/22 to 2023/24 to the period shown here, London went from 33% to 38% and the West Midlands from 36% to 32%.",
+            "Regional rates move a lot between periods. In this release, London was 33% for 2021/22 to 2023/24 and 38% for the period shown here. The West Midlands went from 36% to 32%.",
             "HBAI uses the Family Resources Survey. Regional estimates are averaged across years to reduce sampling variability. Rates are published as whole percentages; counts are rounded to the nearest hundred thousand. Independently rounded regional counts may not sum to the UK total. Differences between regions are subject to sampling uncertainty.",
           ],
         },
         {
           heading: "Why DWP revised its rates",
           paragraphs: [
-            "In March 2026 DWP began using benefit records in place of survey answers for the main benefits, from 2021/22 onwards. The survey had missed some benefit income. For 2021/22 to 2023/24 this lowered the published UK rate from 30% to 28%. DWP says figures before and after the change are not comparable, and that the uncertainty it brings is greatest below UK level.",
+            "In its March 2026 release DWP began using benefit records in place of survey answers for the main benefits, from 2021/22 onwards, and made smaller updates. For 2021/22 to 2023/24, the UK rate was 30% in the release before and is 28% in this one. DWP says income data up to 2020/21 and from 2021/22 are not comparable, and that the uncertainty from the change is greatest below UK level.",
           ],
         },
       ],
@@ -892,7 +892,7 @@ export const chartConfigs: Record<string, ChartConfig> = {
         <li><strong>Children:</strong> Under 16, or aged 16 to 19, unmarried and in full-time non-advanced education.</li>
         <li><strong>Precision:</strong> Published whole percentages and counts rounded to the nearest hundred thousand. Counts are read from the official table, never inferred from rounded rates.</li>
       </ul>
-      <p>The former figures were hard-coded fallback data with unverified provenance. Their citation to the 2014 to 2023 Children in Low Income Families release could not substantiate an AHC measure: that release covers before housing costs. The replacement HBAI figures use a different source and period.</p>
+      <p>Until October 2026 this page showed hard-coded fallback data with unverified provenance. Its citation to the 2014 to 2023 Children in Low Income Families release could not substantiate an AHC measure: that release covers before housing costs. The replacement HBAI figures use a different source and period.</p>
     `,
     related: [
       {

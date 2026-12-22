@@ -72,6 +72,7 @@ def test_the_rates_quoted_on_the_page():
     (b"22/23-24/25", b"period unavailable"),
     (b"North East", b"Unrecognised region"),
     (b"Percentage of children", b"Composition of children"),
+    (b"in relative low income", b"in absolute low income"),
     (b"Number of children (millions)", b"Different units"),
     (b"Region/Country (3-year average)", b"Different statistic"),
 ])

@@ -60,7 +60,7 @@ geographic resolution:
 | Income | MSOA (modelled, with CIs); ITL3 (measured) | ONS small-area income estimates (model-based, published WITH confidence intervals); Regional GDHI — already a WealthLens pipeline |
 | Pay | LA, annual | ASHE (ons.gov.uk, OGL v3) |
 | Deprivation | LSOA | English Indices of Deprivation (gov.uk, OGL) |
-| Child poverty | LA/ward | DWP/HMRC Children in Low Income Families — already a WealthLens pipeline |
+| Child poverty | LA/ward | DWP/HMRC Children in Low Income Families (before housing costs). Not a WealthLens pipeline: the child poverty chart uses DWP HBAI, by region |
 | Pension wealth | **Region. Full stop.** | WAS only |
 | Financial wealth | **Region. Full stop.** | WAS only |
 

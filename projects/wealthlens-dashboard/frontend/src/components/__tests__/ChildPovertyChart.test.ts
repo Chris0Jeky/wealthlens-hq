@@ -329,7 +329,7 @@ describe("child-poverty article provenance", () => {
     expect(article.source.name).toContain("4.16ts and 4.17ts")
     expect(article.methodology).toContain("2022/23 to 2024/25, three-year average")
     expect(article.stats).toEqual([])
-    expect(article.lede).not.toContain("38%")
+    expect(article.lede).toContain("London, at <strong>38%</strong>")
     expect(article.lede).not.toContain("3.3 million")
   })
 })

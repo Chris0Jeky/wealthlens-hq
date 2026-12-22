@@ -110,8 +110,14 @@ def parse_workbook(content: bytes) -> pd.DataFrame:
     """Extract rates and counts for the same AHC measure, geography and period."""
     with zipfile.ZipFile(io.BytesIO(content)) as workbook:
         root = ET.fromstring(workbook.read("content.xml"))  # nosec B314 - see the B405 note on the import.
-    rates = _read_ahc_table(root, "4_16ts", "Table 4.16ts: Percentage of children", "Percentage of children")
-    counts = _read_ahc_table(root, "4_17ts", "Table 4.17ts: Number of children", "Number of children (millions)")
+    # The full measure is in the title: the pack has twin tables for absolute low income.
+    measure = "living in households in relative low income"
+    rates = _read_ahc_table(
+        root, "4_16ts", f"Table 4.16ts: Percentage of children {measure}", "Percentage of children"
+    )
+    counts = _read_ahc_table(
+        root, "4_17ts", f"Table 4.17ts: Number of children {measure}", "Number of children (millions)"
+    )
     if any(value > 100 for value in rates.values()):
         raise ValueError("HBAI rates outside percentage range")
     # These are the official DISPLAYED values: whole percentages and 0.1 million.
