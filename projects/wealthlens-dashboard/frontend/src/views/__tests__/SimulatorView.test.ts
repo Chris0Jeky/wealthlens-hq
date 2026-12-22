@@ -145,12 +145,13 @@ describe("SimulatorView", () => {
     expect(wrapper.text()).not.toContain("Sources & assumptions")
   })
 
-  it("surfaces the revenue breakdown by decile, not by nation (too few synthetic households)", () => {
+  it("surfaces the revenue breakdown by decile, not by nation (docs/NATION_SPLIT.md)", () => {
     scenarioList.value = SCENARIOS
     dashboard.value = DASHBOARD
     const wrapper = mount(SimulatorView)
     expect(wrapper.text()).toContain("Where the revenue comes from")
-    expect(wrapper.text()).not.toContain("England")
+    expect(wrapper.text()).toContain("There are no figures for England, Scotland or Wales")
+    expect(wrapper.text()).not.toMatch(/(England|Scotland|Wales)[^.]*£/)
     expect(wrapper.text()).toContain("Decile 10 (wealthiest)")
   })
 

@@ -8,7 +8,8 @@ const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   scrollBehavior(to, _from, savedPosition) {
     if (savedPosition) return savedPosition
-    if (to.hash) return { el: to.hash }
+    // Stop short of the target by the height of the sticky header, so it does not cover it.
+    if (to.hash) return { el: to.hash, top: 120 }
     return { top: 0 }
   },
   routes: [

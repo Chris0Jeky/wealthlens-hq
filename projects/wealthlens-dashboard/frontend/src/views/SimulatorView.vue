@@ -147,7 +147,11 @@ const liveSummary = computed(() => {
           >
             Scored over
             {{ dashboard.households_scored.toLocaleString() }} synthetic households in Great
-            Britain.
+            Britain. There are no figures for England, Scotland or Wales, because what is published
+            about the wealthiest households in each cannot support them.
+            <router-link to="/methodology#nations-heading" class="underline"
+              >See why, with the numbers</router-link
+            >.
           </p>
           <p class="mt-2 text-sm text-wl-ink-muted">
             Compare the
@@ -159,9 +163,9 @@ const liveSummary = computed(() => {
             allowance is for each household, and the households are synthetic. There it is for each
             adult, and the study behind the tool adds the Sunday Times Rich List to survey data.
           </p>
-          <!-- revenue_by_nation is not shown: 2,000 synthetic households are too few to
-               split. In the current files Wales comes out at three times Scotland, though it
-               has about half as many households. -->
+          <!-- revenue_by_nation is not shown: every nation draws from one Great Britain wealth
+               curve, so the split is chance. More households would not fix it.
+               See docs/NATION_SPLIT.md. -->
           <RevenueBreakdown :by-decile="dashboard.revenue_by_decile ?? []" />
           <ProvenancePanel
             :assumptions="dashboard.provenance?.assumptions_consumed ?? []"

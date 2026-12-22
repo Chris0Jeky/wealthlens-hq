@@ -18,6 +18,21 @@ usePageMeta({
   url: `${SITE_URL}/methodology`,
 })
 
+/**
+ * Total household wealth by nation: ONS Table 2.7 (April 2020 to March 2022) beside the
+ * synthetic population behind the committed simulator files (2,000 households, seed 20).
+ * automation/data-pipelines/tests/test_simulator_dashboards.py recomputes the model columns.
+ */
+const NATION_GAPS = [
+  { nation: "England", onsBn: 11952, modelBn: 11764, gap: -2, households: 1741, aboveMillion: 215 },
+  { nation: "Scotland", onsBn: 1042, modelBn: 797, gap: -23, households: 160, aboveMillion: 11 },
+  { nation: "Wales", onsBn: 574, modelBn: 743, gap: 29, households: 99, aboveMillion: 13 },
+]
+
+function nationGap(percent: number): string {
+  return `${percent < 0 ? "\u2212" : "+"}${Math.abs(percent)}%`
+}
+
 /** Dataset source citation used in the template. */
 interface DatasetSource {
   name: string
@@ -349,6 +364,81 @@ const datasets: DatasetSource[] = DATASET_CITATIONS.map((d) => ({
 
       <hr class="wl-rule" />
 
+      <!-- Why the scenario explorer has no results by nation. Working: docs/NATION_SPLIT.md -->
+      <section class="methodology-section" aria-labelledby="nations-heading">
+        <span class="wl-eyebrow">Policy scenario explorer</span>
+        <h2 id="nations-heading" class="section-heading">Why there are no results by nation</h2>
+        <p class="section-body">
+          The <router-link to="/simulator" class="inline-link">scenario explorer</router-link> gives
+          one figure for Great Britain. It gives none for England, Scotland or Wales, for two
+          reasons.
+        </p>
+        <p class="section-body">
+          <strong>The model does not know the nations apart.</strong> It draws 2,000 synthetic
+          households from one wealth curve for all of Great Britain, then assigns each to a nation
+          at random. Its totals miss the published ones, most of all for the smaller nations:
+        </p>
+        <div class="nation-table-wrap" tabindex="0" role="region" aria-labelledby="nation-caption">
+          <table class="nation-table">
+            <caption id="nation-caption">
+              Total household wealth, April 2020 to March 2022, beside the model's total, and the
+              number of synthetic households in the model
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Nation</th>
+                <th scope="col">ONS</th>
+                <th scope="col">Model</th>
+                <th scope="col">Gap</th>
+                <th scope="col">In the model</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="row in NATION_GAPS" :key="row.nation">
+                <th scope="row">{{ row.nation }}</th>
+                <td>£{{ row.onsBn.toLocaleString("en-GB") }}bn</td>
+                <td>£{{ row.modelBn.toLocaleString("en-GB") }}bn</td>
+                <td>{{ nationGap(row.gap) }}</td>
+                <td>{{ row.households.toLocaleString("en-GB") }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="section-body">
+          Only households above £1 million pay the tax. In the model that is
+          {{ NATION_GAPS[1].aboveMillion }} households in Scotland and
+          {{ NATION_GAPS[2].aboveMillion }} in Wales, too few to say anything about either.
+        </p>
+        <p class="section-body">
+          <strong>The figure that is needed is not published.</strong> A tax above £1 million
+          depends on how many households have more than £1 million, and how much more. ONS publishes
+          that share for Great Britain only (14%). For each nation it publishes the total and the
+          points that split households into quarters. Many wealth curves fit all of those exactly.
+          In the ones we tried, a 1% tax above £1 million raises from £0.7bn to £1.3bn in Wales and
+          from £1.6bn to £2.6bn in Scotland, before any change in behaviour. Other curves could go
+          further either way. More synthetic households would not settle which is right.
+        </p>
+        <p class="section-body">
+          The survey interviewed 820 households in Wales and 1,229 in Scotland. ONS says a £1
+          million estimate for Wales would need a special analysis (<a
+            href="https://www.ons.gov.uk/aboutus/transparencyandgovernance/freedomofinformationfoi/householdwealthandchildrenunderfiveinwales"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-link"
+            >ONS reply FOI-2026-3784</a
+          >). Published figures:
+          <a
+            href="https://www.ons.gov.uk/peoplepopulationandcommunity/personalandhouseholdfinances/incomeandwealth/datasets/totalwealthwealthingreatbritain"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-link"
+            >ONS Total Wealth in Great Britain, Tables 2.5, 2.7 and 2.8</a
+          >, released 24 January 2025. Both accessed 2026-12-22.
+        </p>
+      </section>
+
+      <hr class="wl-rule" />
+
       <!-- 5. Update Schedule -->
       <section class="methodology-section" aria-labelledby="schedule-heading">
         <span class="wl-eyebrow">Freshness</span>
@@ -518,6 +608,39 @@ const datasets: DatasetSource[] = DATASET_CITATIONS.map((d) => ({
   color: var(--wl-ink-body);
   max-width: 720px;
   margin: 0 0 16px;
+}
+
+/* --- Nation table --- */
+.nation-table-wrap {
+  max-width: 720px;
+  margin: 0 0 20px;
+  overflow-x: auto;
+}
+.nation-table td {
+  white-space: nowrap;
+}
+.nation-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--wl-ink-body);
+}
+.nation-table caption {
+  padding: 0 0 8px;
+  text-align: left;
+  color: var(--wl-ink-muted);
+}
+.nation-table th,
+.nation-table td {
+  padding: 8px 0 8px 8px;
+  border-bottom: 1px solid var(--wl-rule);
+  text-align: right;
+  vertical-align: bottom;
+}
+.nation-table th:first-child {
+  padding-left: 0;
+  text-align: left;
 }
 
 /* --- Pipeline steps --- */
