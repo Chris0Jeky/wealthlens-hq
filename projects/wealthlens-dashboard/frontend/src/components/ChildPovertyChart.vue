@@ -22,6 +22,7 @@ import {
   MarkLineComponent,
 } from "echarts/components"
 import VChart from "vue-echarts"
+import { useResponsiveChartOption } from "@/composables/useResponsiveChartOption"
 import { useChartTheme } from "@/composables/useChartTheme"
 import { useChartData } from "@/composables/useChartData"
 import type { EChartsExportable } from "@/composables/useChartExport"
@@ -29,6 +30,7 @@ import { escapeHtml, safeMinMax, toNumberOrNaN, warnIfSignificantDataLoss } from
 import AccessibleDataTable from "@/components/AccessibleDataTable.vue"
 import childPovertySource from "../../public/data/child-poverty-metadata.json"
 
+const responsive = useResponsiveChartOption()
 const { colors, axisStyle, markColor } = useChartTheme()
 
 // Register only the ECharts modules we need (tree-shaking)
@@ -298,7 +300,13 @@ const option = computed(() => {
       :aria-label="`Bar chart showing child poverty rates across ${chartData.regions.length} UK regions. Rates range from ${povertyRange.min}% to ${povertyRange.max}%.${Number.isFinite(chartData.nationalAvg) ? ` The national average is ${chartData.nationalAvg}%.` : ''} Regions above the national average are highlighted in red. After housing costs, 2021/22 to 2023/24 (three-year average). ${caveat}`"
       class="w-full"
     >
-      <VChart ref="chart" class="w-full" style="height: 520px" :option="option" autoresize />
+      <VChart
+        ref="chart"
+        class="w-full"
+        style="height: 520px"
+        :option="responsive(option)"
+        autoresize
+      />
     </div>
 
     <!-- Accessible data-table fallback (WCAG 1.1.1 non-text content). -->

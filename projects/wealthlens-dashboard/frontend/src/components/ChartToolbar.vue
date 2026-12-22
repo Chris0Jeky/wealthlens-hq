@@ -196,4 +196,23 @@ function onKeydown(event: KeyboardEvent) {
   background: var(--wl-ink);
   color: var(--wl-paper);
 }
+
+/* Phones: 44px touch targets and no text under 12px. */
+@media (max-width: 640px) {
+  .chart-toolbar {
+    padding: 12px 16px;
+  }
+
+  .chart-toolbar__ranges {
+    margin-left: 0;
+    max-width: 100%;
+  }
+
+  .chart-toolbar__range {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 12px;
+    font-size: 12px;
+  }
+}
 </style>

@@ -48,6 +48,22 @@ function piniaWithRows(rows: DatasetRow[]) {
 
 type ChartOption = { xAxis: { data: number[] }; series: { data: number[] }[] }
 
+/**
+ * What the wealth-shares chart draws: its axis runs over every calendar year, with
+ * null where there is no data, and a lone point is an item that carries its own dot.
+ */
+function drawn(option: ChartOption) {
+  const years = option.xAxis.data
+  expect(years).toEqual(years.map((_, i) => years[0] + i))
+  return option.series.map((s) =>
+    (s.data as (number | null | { value: number })[]).flatMap((item, i) =>
+      item === null ? [] : [[years[i], typeof item === "object" ? item.value : item]],
+    ),
+  )
+}
+const at = (years: number[], ...values: number[]) =>
+  values.map((value) => years.map((year) => [year, value]))
+
 enableAutoUnmount(afterEach)
 beforeEach(() => {
   vi.stubGlobal("matchMedia", vi.fn().mockReturnValue({ matches: false }))
@@ -65,11 +81,7 @@ describe("chart rendering regressions", () => {
     const exported = mount(WealthSharesChart, { global: { plugins: [piniaWithRows(staticRows)] } })
     await flushPromises()
     const expected = exported.findComponent({ name: "VChart" }).props("option") as ChartOption
-    expect(expected.xAxis.data).toEqual([1820, 1999, 2000, 2024])
-    expect(expected.series.map((s) => s.data)).toEqual([
-      [50, 50, 50, 50],
-      [20, 20, 20, 20],
-    ])
+    expect(drawn(expected)).toEqual(at([1820, 1999, 2000, 2024], 50, 20))
 
     const live = mount(WealthSharesChart, { global: { plugins: [piniaWithRows(liveRows)] } })
     await flushPromises()
@@ -109,18 +121,14 @@ describe("chart rendering regressions", () => {
     })
     await flushPromises()
     const option = () => wrapper.findComponent({ name: "VChart" }).props("option") as ChartOption
-    expect(option().xAxis.data).toEqual([1820, 1999, 2000, 2024])
+    expect(drawn(option())).toEqual(at([1820, 1999, 2000, 2024], 50, 20))
     const all = wrapper.findAll('[role="tab"]').find((tab) => tab.text() === "All")!
     expect(all.attributes("aria-selected")).toBe("true")
     const shortRange = wrapper.findAll('[role="tab"]').find((tab) => tab.text() === "25y")!
     await shortRange.trigger("click")
     expect(shortRange.attributes("aria-selected")).toBe("true")
     expect(shortRange.attributes("tabindex")).toBe("0")
-    expect(option().xAxis.data).toEqual([2000, 2024])
-    expect(option().series.map((s) => s.data)).toEqual([
-      [50, 50],
-      [20, 20],
-    ])
+    expect(drawn(option())).toEqual(at([2000, 2024], 50, 20))
     expect(wrapper.findComponent({ name: "AccessibleDataTable" }).props("rows")).toEqual([
       { Year: 2000, "Top 1% share": "20.0%", "Top 10% share": "50.0%" },
       { Year: 2024, "Top 1% share": "20.0%", "Top 10% share": "50.0%" },
@@ -132,12 +140,12 @@ describe("chart rendering regressions", () => {
     expect(shortRange.attributes("aria-selected")).toBe("false")
     expect(shortRange.attributes("tabindex")).toBe("-1")
     expect(document.activeElement).toBe(all.element)
-    expect(option().xAxis.data).toEqual([1820, 1999, 2000, 2024])
+    expect(drawn(option())).toEqual(at([1820, 1999, 2000, 2024], 50, 20))
 
     await all.trigger("keydown", { key: "End" })
     expect(document.activeElement).toBe(shortRange.element)
     expect(shortRange.attributes("aria-selected")).toBe("true")
-    expect(option().xAxis.data).toEqual([2000, 2024])
+    expect(drawn(option())).toEqual(at([2000, 2024], 50, 20))
 
     await router.push("/charts/generational-wealth")
     await flushPromises()
@@ -145,7 +153,7 @@ describe("chart rendering regressions", () => {
     await router.push("/charts/wealth-shares")
     await flushPromises()
     expect(wrapper.find('[role="tab"][aria-selected="true"]').text()).toBe("All")
-    expect(option().xAxis.data).toEqual([1820, 1999, 2000, 2024])
+    expect(drawn(option())).toEqual(at([1820, 1999, 2000, 2024], 50, 20))
     wrapper.unmount()
   })
 

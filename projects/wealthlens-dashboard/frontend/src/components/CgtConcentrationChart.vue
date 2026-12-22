@@ -32,6 +32,7 @@ import {
   LegendComponent,
 } from "echarts/components"
 import VChart from "vue-echarts"
+import { useResponsiveChartOption } from "@/composables/useResponsiveChartOption"
 import { useChartTheme } from "@/composables/useChartTheme"
 import TabGroup, { type Tab } from "@/components/TabGroup.vue"
 import AccessibleDataTable from "@/components/AccessibleDataTable.vue"
@@ -40,6 +41,7 @@ import { useChartData } from "@/composables/useChartData"
 import type { EChartsExportable } from "@/composables/useChartExport"
 import { escapeHtml, toNumberOrNaN, warnIfSignificantDataLoss } from "@/utils/chart"
 
+const responsive = useResponsiveChartOption()
 const { colors, axisStyle, markColor } = useChartTheme()
 
 // Register only the ECharts modules we need (tree-shaking). The y=x equality
@@ -482,7 +484,13 @@ const curveAriaLabel = computed(() => {
           :aria-label="`Dual-axis chart showing capital gains concentration by gain band. ${headlineInsight}. Bars show each band's share of total gains; red line shows cumulative concentration from the top.`"
           class="w-full"
         >
-          <VChart ref="chart" class="w-full" style="height: 480px" :option="option" autoresize />
+          <VChart
+            ref="chart"
+            class="w-full"
+            style="height: 480px"
+            :option="responsive(option)"
+            autoresize
+          />
         </div>
       </template>
 
@@ -504,7 +512,7 @@ const curveAriaLabel = computed(() => {
               ref="chart"
               class="w-full"
               style="height: 480px"
-              :option="curveOption"
+              :option="responsive(curveOption)"
               autoresize
             />
           </div>

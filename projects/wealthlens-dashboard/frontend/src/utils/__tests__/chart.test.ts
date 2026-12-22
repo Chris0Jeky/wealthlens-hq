@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest"
 import {
+  calendarYears,
   escapeHtml,
   filterChartRowsByRange,
+  gapAwareSeries,
   parseChartRows,
   safeMinMax,
   toNumberOrNaN,
@@ -158,5 +160,29 @@ describe("safeMinMax", () => {
 
   it("handles negative numbers", () => {
     expect(safeMinMax([-5, -1, -3])).toEqual({ min: -5, max: -1 })
+  })
+})
+
+describe("calendarYears and gapAwareSeries", () => {
+  it("lists every calendar year from first to last, and nothing for no years", () => {
+    expect(calendarYears([2000, 2003, 2001])).toEqual([2000, 2001, 2002, 2003])
+    expect(calendarYears([])).toEqual([])
+  })
+
+  it("nulls missing years and dots only the points with no neighbour", () => {
+    const years = calendarYears([1, 5])
+    const data = gapAwareSeries(
+      years,
+      new Map([
+        [1, 10],
+        [3, 30],
+        [4, 40],
+      ]),
+    )
+    expect(data[0]).toMatchObject({ value: 10, symbol: "circle" }) // year 1, alone
+    expect(data[1]).toBeNull() // year 2
+    expect(data[2]).toBe(30) // years 3 and 4 are neighbours
+    expect(data[3]).toBe(40)
+    expect(data[4]).toBeNull() // year 5
   })
 })

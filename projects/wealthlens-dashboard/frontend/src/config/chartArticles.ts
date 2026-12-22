@@ -192,7 +192,7 @@ export const chartConfigs: Record<string, ChartConfig> = {
         {
           heading: "",
           paragraphs: [
-            "In this series the top 10% held more than 89% of net personal wealth in every year with data up to 1949 (89.8% that year). Their share was 58.4% in 1980 and 51.6% in 1990 and 1991, the lowest value in the series. It was 57.1% in 2025. Between 1990 and 2025 it moved up and down: 54.0% in 1992, 52.6% in 1995, 55.8% in 2000, 54.6% in 2010, 56.6% in 2015. Before 1895 the file holds only three points (1820, 1850 and 1880), so the line there is a straight join, not annual data.",
+            "In this series the top 10% held more than 89% of net personal wealth in every year with data up to 1949 (89.8% that year). Their share was 58.4% in 1980 and 51.6% in 1990 and 1991, the lowest value in the series. It was 57.1% in 2025. Between 1990 and 2025 it moved up and down: 54.0% in 1992, 52.6% in 1995, 55.8% in 2000, 54.6% in 2010, 56.6% in 2015. Before 1895 the file holds only three points (1820, 1850 and 1880), drawn as separate dots. There are no figures for 1915 to 1918 or 1942 to 1945, so the lines break there.",
           ],
         },
         {
@@ -210,7 +210,7 @@ export const chartConfigs: Record<string, ChartConfig> = {
     methodology: `
       <p>The data are from the World Inequality Database (WID.world), variable shweal992j: net personal wealth, equal-split adults, for the United Kingdom (WID country code GB), percentile groups p90p100 (top 10%) and p99p100 (top 1%). Downloaded from WID on 22 December 2026.</p>
       <p>WID's own notes for this series cite Alvaredo, Atkinson and Morelli (2016), "Top wealth shares in the UK over more than a century", and Blanchet and Martinez-Toledano (2021), distributional financial accounts, and describe the values for 1800 to 1979 as approximated. This page does not add method details beyond WID's notes.</p>
-      <p>The unit is the adult, not the household: WID splits the wealth of a couple equally between its adults. Before 1895 the file holds only 1820, 1850 and 1880, so the line is a straight join.</p>
+      <p>The unit is the adult, not the household: WID splits the wealth of a couple equally between its adults. Before 1895 the file holds only 1820, 1850 and 1880, drawn as separate dots. It has no figures for 1915 to 1918 or 1942 to 1945.</p>
       <p><strong>Known caveats:</strong> values for 1800 to 1979 are approximated, according to WID. The ONS Wealth and Assets Survey lost accredited official statistics status in June 2025. This page has not traced which sources feed each period of the series beyond WID's own notes.</p>
     `,
     related: [

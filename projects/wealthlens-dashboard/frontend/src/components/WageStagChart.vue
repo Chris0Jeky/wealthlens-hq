@@ -25,11 +25,13 @@ import {
   MarkLineComponent,
 } from "echarts/components"
 import VChart from "vue-echarts"
+import { useResponsiveChartOption } from "@/composables/useResponsiveChartOption"
 import { useChartTheme } from "@/composables/useChartTheme"
 import { useChartData } from "@/composables/useChartData"
 import { escapeHtml, toNumberOrNaN } from "@/utils/chart"
 import AccessibleDataTable from "@/components/AccessibleDataTable.vue"
 
+const responsive = useResponsiveChartOption()
 const { colors, axisStyle, markColor, onMark } = useChartTheme()
 
 // Register only the ECharts modules we need (tree-shaking)
@@ -332,7 +334,7 @@ const option = computed(() => {
       :aria-label="`Line chart showing UK median real weekly earnings from 2000 to ${latestYear}. The 2008 peak was £${PEAK_VALUE} per week. By ${latestYear}, actual earnings were £${latestValue} per week — £${weeklyGap} per week less than if pre-crisis growth had continued, a gap of approximately £${annualGapK},000 per year.`"
       class="w-full"
     >
-      <VChart class="w-full" style="height: 480px" :option="option" autoresize />
+      <VChart class="w-full" style="height: 480px" :option="responsive(option)" autoresize />
     </div>
 
     <!-- Accessible data-table fallback (WCAG 1.1.1 non-text content). -->

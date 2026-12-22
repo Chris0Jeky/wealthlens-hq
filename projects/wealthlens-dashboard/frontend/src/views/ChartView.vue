@@ -130,7 +130,7 @@ const route = useRoute()
 const { trackEvent } = useAnalytics()
 const chartName = computed(() => route.params.name as string)
 const chartComponentRef = ref<ChartComponentRef>(null)
-const { exportPNG, exportSVG } = useChartExport(chartComponentRef)
+const { exportPNG, exportSVG, canExport, canExportSvg } = useChartExport(chartComponentRef)
 
 /** Whether the current chart has a full article config. */
 const hasFullConfig = computed(() => chartName.value in chartConfigs)
@@ -347,7 +347,7 @@ usePageMeta({
             @range-change="onRangeChange"
           />
           <div class="chart-card__export">
-            <ExportButton @export="onExport" />
+            <ExportButton v-if="canExport()" :svg="canExportSvg()" @export="onExport" />
           </div>
         </div>
         <div class="chart-stage">
@@ -523,7 +523,7 @@ usePageMeta({
       <div class="chart-wrap">
         <div class="chart-card">
           <div class="chart-card__export chart-card__export--simple">
-            <ExportButton @export="onExport" />
+            <ExportButton v-if="canExport()" :svg="canExportSvg()" @export="onExport" />
           </div>
           <div class="chart-stage">
             <HousingAffordabilityChart
