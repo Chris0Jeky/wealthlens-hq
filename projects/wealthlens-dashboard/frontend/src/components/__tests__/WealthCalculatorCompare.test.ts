@@ -293,7 +293,8 @@ describe("WealthCalculator — compare presets", () => {
 
     const inputA = wrapper.find("#compare-input-a")
     const inputB = wrapper.find("#compare-input-b")
-    expect((inputA.element as HTMLInputElement).value).toContain("16,500")
+    // The middle of the bottom tenth, so the household shown really is in it.
+    expect((inputA.element as HTMLInputElement).value).toBe("7,000")
     expect((inputB.element as HTMLInputElement).value).toContain("293,700")
   })
 
