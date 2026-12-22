@@ -78,7 +78,7 @@ const tooltipText = computed(() => {
     </span>
     <span
       role="tooltip"
-      class="freshness-tooltip absolute left-1/2 -translate-x-1/2 bottom-full mb-2 z-40 rounded bg-gray-900 dark:bg-gray-100 px-2.5 py-1.5 text-xs font-medium text-white dark:text-gray-900 shadow-lg pointer-events-none opacity-0 transition-opacity"
+      class="freshness-tooltip absolute left-0 bottom-full mb-2 z-40 rounded bg-gray-900 dark:bg-gray-100 px-2.5 py-1.5 text-xs font-medium text-white dark:text-gray-900 shadow-lg pointer-events-none opacity-0 transition-opacity"
       data-testid="freshness-tooltip"
     >
       {{ tooltipText }}
@@ -90,11 +90,16 @@ const tooltipText = computed(() => {
 <style scoped>
 .freshness-indicator[data-hover="true"] .freshness-tooltip {
   opacity: 1;
+  display: block;
 }
 
 .freshness-tooltip {
   width: max-content;
-  max-width: 280px;
+  /* Never wider than the screen, and display:none while hidden (even
+     visibility:hidden or opacity:0 still count as scrollable overflow): a
+     hidden 280px tooltip near the right edge made the home page scroll sideways. */
+  max-width: min(280px, calc(100vw - 48px));
   white-space: normal;
+  display: none;
 }
 </style>
