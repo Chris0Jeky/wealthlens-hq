@@ -8,11 +8,22 @@ import { BEATS, SOURCES } from "@/story/beats"
 import { HOUSEHOLD_COINS, ROW_COINS } from "@/story/storyData"
 import { PRERENDER_FLAG } from "@/utils/observatory"
 
-// jsdom has no WebGL: this stands for a browser where the scene cannot start.
+// jsdom has no WebGL. By default this stands for a browser where the scene cannot
+// start; a test that sets `gpu.works` gets a scene that starts and records its calls.
+const gpu = vi.hoisted(() => ({ works: false, calls: [] as string[] }))
 vi.mock("@/story/scene", () => ({
   StoryScene: class {
     constructor() {
-      throw new Error("no WebGL")
+      if (!gpu.works) throw new Error("no WebGL")
+      return new Proxy(this, {
+        get: (_, name) =>
+          name === "then"
+            ? undefined
+            : name === "project"
+              ? () => null
+              : () => gpu.calls.push(String(name)),
+        set: () => true,
+      })
     }
   },
 }))
@@ -38,6 +49,7 @@ describe("HundredHouseholdsView", () => {
   })
   afterEach(() => {
     delete win[PRERENDER_FLAG]
+    Object.assign(gpu, { works: false, calls: [] })
     document.body.innerHTML = ""
   })
 
@@ -73,6 +85,7 @@ describe("HundredHouseholdsView", () => {
     const typed = wrapper.find('.ask-type input[type="text"]')
     await typed.setValue("£16,500")
     expect(wrapper.find(".ask-out").text()).toContain("About 10 in every 100")
+    expect(wrapper.find(".ask-out").text()).toContain("£16,500")
     expect((slider.element as HTMLInputElement).value).toBe("10")
     expect(wrapper.text()).toContain("And this one is you.")
 
@@ -81,15 +94,70 @@ describe("HundredHouseholdsView", () => {
     await typed.setValue("9,000,000")
     expect(wrapper.find(".ask-out").text()).toContain("wealthiest 1 in 100")
 
-    // Nonsense changes nothing.
+    // What cannot be read changes nothing and says so.
     await typed.setValue("abc")
+    expect(wrapper.find(".ask-out").text()).toContain("wealthiest 1 in 100")
+    expect(wrapper.find("#ask-unread").text()).toContain("not an amount")
+    expect(typed.attributes("aria-invalid")).toBe("true")
+    await typed.setValue("£")
+    expect(wrapper.find("#ask-unread").text()).toBe("")
+    expect(wrapper.find(".ask-out").text()).toContain("wealthiest 1 in 100")
+    await typed.setValue("300k")
+    expect(wrapper.find(".ask-out").text()).toContain("£300,000")
+    await typed.setValue("1.5m")
+    expect(wrapper.find(".ask-out").text()).toContain("£1,500,000")
+    wrapper.unmount()
+  })
+
+  it("never says a place the pegs do not show, just below and at the top 1%", async () => {
+    const wrapper = await mountStory()
+    const typed = wrapper.find('.ask-type input[type="text"]')
+    await typed.setValue("3,100,000")
+    expect(wrapper.find(".ask-out").text()).toContain("About 98 in every 100")
+    await typed.setValue("3,121,500")
     expect(wrapper.find(".ask-out").text()).toContain("wealthiest 1 in 100")
     wrapper.unmount()
   })
 
+  it("keeps controls in hidden cards out of the tab order", async () => {
+    const wrapper = await mountStory()
+    const open = wrapper.findAll(".card summary").filter((s) => s.attributes("tabindex") !== "-1")
+    expect(open).toHaveLength(1)
+    expect(wrapper.find('input[type="range"]').attributes("tabindex")).toBe("-1")
+    wrapper.unmount()
+  })
+
+  it("lets go of the graphics when they are lost and when the reader leaves", async () => {
+    gpu.works = true
+    const disconnect = vi.fn()
+    const Observer = class {
+      observe() {}
+      disconnect = disconnect
+    }
+    vi.stubGlobal("ResizeObserver", Observer)
+    vi.stubGlobal("IntersectionObserver", Observer)
+    const wrapper = await mountStory()
+    expect(wrapper.find(".bars").exists()).toBe(false)
+    wrapper.find("canvas").element.dispatchEvent(new Event("webglcontextlost"))
+    await flushPromises()
+    expect(gpu.calls.filter((c) => c === "dispose")).toHaveLength(1)
+    expect(wrapper.findAll(".bars i")).toHaveLength(100)
+    expect(wrapper.find(".labels").exists()).toBe(false)
+    wrapper.unmount()
+
+    gpu.calls = []
+    disconnect.mockClear()
+    const again = await mountStory()
+    again.unmount()
+    expect(gpu.calls).toContain("dispose")
+    expect(disconnect).toHaveBeenCalledTimes(2)
+    vi.unstubAllGlobals()
+  })
+
   it("puts every coin in the table", async () => {
     const wrapper = await mountStory()
-    const cells = wrapper.findAll("tbody td:last-child").map((c) => Number(c.text()))
+    const rows = wrapper.findAll("table")[0].findAll("tbody td:last-child")
+    const cells = rows.map((c) => Number(c.text()))
     expect(cells).toEqual([...ROW_COINS])
     expect(cells.reduce((a, b) => a + b, 0)).toBe(1000)
     expect(HOUSEHOLD_COINS.reduce((a, b) => a + b, 0)).toBe(1000)

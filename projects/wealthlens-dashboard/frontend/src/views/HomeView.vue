@@ -49,6 +49,9 @@ usePageMeta({
   twitterCard: "summary_large_image",
 })
 
+/** With the story switched off here, its line in the tools list goes too. */
+const tools = TOOLS.filter((tool) => STORY_ON_FRONT_PAGE || tool.to !== "/story")
+
 /** All 10 datasets in display order (the downloadable data layer). */
 const ALL_DATASETS = [
   "wealth-shares",
@@ -179,8 +182,8 @@ onMounted(async () => {
           <span class="kicker">Two-minute story</span>
           <span id="story-heading" class="story-name">A hundred households, a thousand coins</span>
           <span class="story-blurb"
-            >All the household wealth in Great Britain, shared out as it really is. One of the
-            hundred is yours.</span
+            >All the household wealth in Great Britain, shared out as the survey found it. One of
+            the hundred is yours.</span
           >
           <span class="wl-btn wl-btn--red">Start the story</span>
         </span>
@@ -197,9 +200,9 @@ onMounted(async () => {
       <figure class="featured-figure">
         <WealthSharesChart />
         <figcaption class="featured-caption">
-          Share of UK net personal wealth held by the top 10% and the top 1%, 1820–2024. Source:
+          Share of UK net personal wealth held by the top 10% and the top 1%, 1820–2025. Source:
           <a href="https://wid.world" target="_blank" rel="noopener">World Inequality Database</a>
-          (accessed 14 May 2026) · CC-BY 4.0.
+          (accessed 22 December 2026) · CC-BY 4.0.
         </figcaption>
       </figure>
       <router-link to="/charts/wealth-shares" class="section-more">
@@ -212,7 +215,7 @@ onMounted(async () => {
       <div class="rule-head"><span>Do the numbers yourself</span></div>
       <h2 id="tools-heading" class="section-title">Interactive tools</h2>
       <ul class="tools-grid" role="list">
-        <li v-for="tool in TOOLS" :key="tool.to" class="tool-card">
+        <li v-for="tool in tools" :key="tool.to" class="tool-card">
           <router-link :to="tool.to" class="tool-link">
             <span class="tool-name">{{ tool.name }}</span>
             <span class="tool-blurb">{{ tool.blurb }}</span>

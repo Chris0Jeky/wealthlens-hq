@@ -142,7 +142,7 @@ describe("HomeView", () => {
       const wrapper = mount(HomeView, createMountOptions())
       const caption = wrapper.find(".featured-caption")
       expect(caption.text()).toContain("World Inequality Database")
-      expect(caption.text()).toContain("1820–2024")
+      expect(caption.text()).toContain("1820–2025")
     })
   })
 

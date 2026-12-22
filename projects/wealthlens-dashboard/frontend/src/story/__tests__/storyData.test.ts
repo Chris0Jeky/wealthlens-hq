@@ -16,6 +16,7 @@ import {
   sharesFor,
   topOneRange,
   YEAR_SHARES,
+  LAST_YEAR,
 } from "../storyData"
 
 const data = (name: string) =>
@@ -67,9 +68,10 @@ describe("coins", () => {
     expect(sum(ROW_COINS.slice(0, 5))).toBe(98)
     expect(HOUSEHOLD_COINS[99]).toBe(100)
     expect(Math.round(COIN_VALUE / 1e8) / 10).toBe(13.6)
-    expect(adultCoins(sharesFor(2024))[99]).toBe(213)
+    expect(adultCoins(sharesFor(LAST_YEAR))[99]).toBe(212)
+    expect(adultCoins(sharesFor(1984))[99]).toBe(183)
     expect(adultCoins(sharesFor(1900))[99]).toBe(716)
-    expect(topOneRange(1984)).toEqual({ low: 178, high: 226 })
+    expect(topOneRange(1984)).toEqual({ low: 180, high: 227 })
   })
 
   it("never give a poorer household more coins than a richer one", () => {
@@ -104,7 +106,8 @@ describe("helpers", () => {
     expect(sharesFor(1916).year).toBe(1914)
     expect(sharesFor(1943).year).toBe(1941)
     expect(sharesFor(1890).year).toBe(1900)
-    expect(sharesFor(2030).year).toBe(2024)
+    expect(sharesFor(2030).year).toBe(LAST_YEAR)
+    expect(LAST_YEAR).toBe(2025)
   })
 
   it("maps a percentile to one of the hundred", () => {

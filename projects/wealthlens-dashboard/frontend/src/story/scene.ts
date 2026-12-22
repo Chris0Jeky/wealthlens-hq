@@ -87,7 +87,7 @@ function seatZ(household: number) {
   return ((COLS - 1) / 2 - Math.floor(household / COLS)) * GAP_Z
 }
 
-/** Colours of the four kinds of wealth, plus the plain coin. Read by the legend too. */
+/** Colours of the four kinds of wealth, plus the plain coin. The legend in the view repeats them in CSS. */
 export const COIN_COLOURS = {
   plain: "#c99a3f",
   parts: ["#2f7467", "#3b5f8a", "#d9a63a", "#a3978a"],
@@ -133,6 +133,7 @@ export class StoryScene {
   private camAtTo = new Vector3()
   private camStart = 0
   private camSpan = 0
+  private camEase = CUBIC
 
   private size = new Vector2(1, 1)
   private rect: Rect = { left: 0, top: 0, width: 1, height: 1 }
@@ -262,9 +263,9 @@ export class StoryScene {
   }
 
   /** Move every coin to its place. `rain` drops them in from above. */
-  setCoins(place: Placement, mode: "move" | "rain" | "cut" = "move") {
+  setCoins(place: Placement, mode: "move" | "rain" = "move") {
     const now = performance.now()
-    const cut = mode === "cut" || this.still
+    const cut = this.still
     const counts = new Array<number>(100).fill(0)
     for (let i = 0; i < this.n; i++) {
       const h = (this.seat[i] = place.household[i])
@@ -400,15 +401,28 @@ export class StoryScene {
       Math.sin(tilt),
       Math.cos(turn) * Math.cos(tilt),
     )
-    this.camAtFrom.copy(this.camAt)
-    this.camPosFrom.copy(this.camPos)
-    this.camAtTo.copy(at)
-    this.camPosTo.copy(at).addScaledVector(away, dist)
-    this.shiftFrom.copy(this.shift)
-    this.shiftTo.set(
+    const posTo = at.clone().addScaledVector(away, dist)
+    const shiftTo = new Vector2(
       this.size.x / 2 - (this.rect.left + (this.rect.width / 2) * (1 + (shot.aside ?? 0))),
       this.size.y / 2 - (this.rect.top + this.rect.height / 2),
     )
+    // The same picture asked for again (every scrolled year does): let the move run on.
+    if (
+      ms &&
+      this.camAtTo.distanceToSquared(at) < 1e-6 &&
+      this.camPosTo.distanceToSquared(posTo) < 1e-6 &&
+      this.shiftTo.distanceToSquared(shiftTo) < 1e-2
+    )
+      return
+    // A new target during a move carries on at speed instead of easing in again.
+    const moving = this.camSpan > 0 && performance.now() - this.camStart < this.camSpan
+    this.camEase = moving ? OUT : CUBIC
+    this.camAtFrom.copy(this.camAt)
+    this.camPosFrom.copy(this.camPos)
+    this.camAtTo.copy(at)
+    this.camPosTo.copy(posTo)
+    this.shiftFrom.copy(this.shift)
+    this.shiftTo.copy(shiftTo)
     this.camStart = performance.now()
     this.camSpan = this.camPos.lengthSq() === 0 ? 0 : ms
   }
@@ -435,7 +449,7 @@ export class StoryScene {
     let busy = false
 
     const ct = this.camSpan ? Math.min(1, (now - this.camStart) / this.camSpan) : 1
-    const ce = CUBIC(ct)
+    const ce = this.camEase(ct)
     this.camAt.lerpVectors(this.camAtFrom, this.camAtTo, ce)
     this.camPos.lerpVectors(this.camPosFrom, this.camPosTo, ce)
     this.shift.lerpVectors(this.shiftFrom, this.shiftTo, ce)

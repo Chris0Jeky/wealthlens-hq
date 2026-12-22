@@ -7,7 +7,7 @@
  *    Survey, "Total wealth: Wealth in Great Britain" workbook, Tables 2.1 and 2.2,
  *    and the bulletin of the same release. The decile totals here are the ones the
  *    site already serves in public/data/wealth-by-decile.json (a test compares them).
- * 2. Adults, 1900 to 2024: World Inequality Database, share of net personal wealth
+ * 2. Adults, 1900 to 2025: World Inequality Database, share of net personal wealth
  *    held by the top 10% and top 1%. Same series as public/data/wealth-shares.json
  *    (a test compares every year).
  *
@@ -126,7 +126,18 @@ export const REAL_SLOTS: readonly Slot[] = ROW_COINS.flatMap((coins, row) => {
   return slots
 })
 
-/** Coins of each make-up across all households. */
+/**
+ * What all household wealth is made of, in %, from the national totals of the four
+ * parts in Table 2.2. The colours drawn are within half a point of these: a stack of
+ * whole coins cannot show a part that is below zero, as savings are in the front row.
+ */
+export const COMPONENT_PERCENT: readonly number[] = COMPONENTS.map((_, c) => {
+  const part = DECILES.reduce((sum, d) => sum + d.parts[c], 0)
+  const all = DECILES.reduce((sum, d) => sum + d.parts.reduce((a, b) => a + b, 0), 0)
+  return Math.round((100 * part) / all)
+})
+
+/** Coins of each make-up across all households, as drawn. */
 export const COMPONENT_COINS: readonly number[] = COMPONENTS.map(
   (_, c) => REAL_SLOTS.filter((s) => s.component === c).length,
 )
@@ -167,18 +178,18 @@ const WID: readonly (readonly [number, number, number])[] = [
   [1968, 75.28, 34.15], [1969, 72.5, 31.23], [1970, 72.1, 30.73], [1971, 71.41, 30.49],
   [1972, 72.94, 30.97], [1973, 69.25, 28.33], [1974, 68.42, 26.78], [1975, 66.05, 25.38],
   [1976, 68.22, 26.04], [1977, 65.01, 23.77], [1978, 66.23, 24.32], [1979, 60.38, 20.85],
-  [1980, 58.26, 21.14], [1981, 60.16, 20.38], [1982, 57.72, 19.86], [1983, 57.08, 20.13],
-  [1984, 52.85, 17.8], [1985, 55.19, 18.55], [1986, 54.98, 18.77], [1987, 56.7, 19.21],
-  [1988, 54.58, 18.01], [1989, 54.67, 19.23], [1990, 51.63, 18.73], [1991, 51.63, 18.34],
-  [1992, 54.02, 19.6], [1993, 55.44, 20.3], [1994, 55.69, 20.24], [1995, 52.55, 18.56],
-  [1996, 54.05, 18.98], [1997, 56.53, 20.75], [1998, 56.68, 21.18], [1999, 54.88, 20.45],
-  [2000, 55.78, 20.37], [2001, 55.11, 20.43], [2002, 55.45, 19.98], [2003, 54.49, 18.75],
-  [2004, 54.03, 19.31], [2005, 54.15, 20.23], [2006, 54.44, 20.52], [2007, 54.39, 20.56],
-  [2008, 53.81, 20.23], [2009, 54.41, 20.09], [2010, 54.63, 20.04], [2011, 55.84, 20.26],
-  [2012, 55.68, 20.73], [2013, 56.77, 22.63], [2014, 57.81, 22.59], [2015, 56.61, 21.38],
-  [2016, 57.14, 21.28], [2017, 57.55, 21.23], [2018, 57.14, 21.33], [2019, 56.95, 21.09],
-  [2020, 56.84, 20.9], [2021, 57.02, 21.15], [2022, 57.07, 21.15], [2023, 57.12, 21.26],
-  [2024, 57.14, 21.3],
+  [1980, 58.4, 21.41], [1981, 60.34, 20.73], [1982, 57.92, 20.26], [1983, 57.31, 20.56],
+  [1984, 53.14, 18.3], [1985, 55.47, 19.06], [1986, 55.19, 19.16], [1987, 56.88, 19.54],
+  [1988, 54.59, 18.03], [1989, 54.68, 19.26], [1990, 51.64, 18.75], [1991, 51.64, 18.36],
+  [1992, 54.03, 19.62], [1993, 55.44, 20.31], [1994, 55.69, 20.25], [1995, 52.56, 18.57],
+  [1996, 54.06, 19.0], [1997, 56.53, 20.76], [1998, 56.68, 21.19], [1999, 54.89, 20.47],
+  [2000, 55.79, 20.38], [2001, 55.12, 20.45], [2002, 55.46, 20.0], [2003, 54.49, 18.75],
+  [2004, 54.04, 19.34], [2005, 54.17, 20.26], [2006, 54.46, 20.54], [2007, 54.41, 20.59],
+  [2008, 53.84, 20.28], [2009, 54.43, 20.12], [2010, 54.64, 20.08], [2011, 55.86, 20.3],
+  [2012, 55.7, 20.77], [2013, 56.79, 22.67], [2014, 57.84, 22.63], [2015, 56.63, 21.42],
+  [2016, 57.16, 21.32], [2017, 57.56, 21.26], [2018, 57.15, 21.36], [2019, 57.12, 21.24],
+  [2020, 57.0, 21.03], [2021, 57.33, 21.42], [2022, 57.3, 21.36], [2023, 57.1, 21.27],
+  [2024, 57.17, 21.39], [2025, 57.06, 21.18],
 ]
 
 export const YEAR_SHARES: readonly YearShare[] = WID.map(([year, top10, top1]) => ({

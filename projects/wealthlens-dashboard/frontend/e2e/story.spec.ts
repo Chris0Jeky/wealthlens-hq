@@ -21,11 +21,18 @@ for (const size of SIZES) {
       await expect(card.locator("h2")).toHaveText("This is all of it.")
       const steps = await page.locator(".card").count()
       const seen = new Set<string>()
-      for (let i = 0; i < steps; i++) {
-        await expect(page.locator(".card").nth(i)).toHaveClass(/\bon\b/)
-        seen.add((await card.locator("h2").textContent()) ?? "")
-        if (i < steps - 1) await page.locator(".step--next").click()
+      const years = new Set<string>()
+      // One press a step, plus three more for the stops inside the long years step.
+      for (let i = 0; i < steps + 3; i++) {
+        const title = (await card.locator("h2").textContent()) ?? ""
+        seen.add(title)
+        if (title === "Go back to 1900.") {
+          years.add((await page.locator(".year").textContent())?.trim() ?? "")
+        }
+        if (i < steps + 2) await page.locator(".step--next").click()
+        await page.waitForTimeout(80)
       }
+      expect([...years]).toEqual(["1900", "1950", "1984", "2025"])
       expect(seen.size).toBe(steps)
       const width = await page.evaluate(() => document.documentElement.scrollWidth)
       expect(width).toBeLessThanOrEqual(size.width)
@@ -38,7 +45,10 @@ for (const size of SIZES) {
       const typed = page.locator(".ask-type input")
       await typed.fill("16,500")
       await expect(page.locator(".ask-out")).toContainText("About 10 in every 100")
-      await expect(page.locator(".card h2").last()).toHaveText("And this one is you.")
+      for (let i = 0; i < 6; i++) await page.locator(".step--next").click()
+      await expect(page.locator(".card.on")).toContainText(
+        "About 10 in every 100 households have less",
+      )
     })
   })
 }

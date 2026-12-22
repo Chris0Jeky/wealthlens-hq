@@ -23,12 +23,12 @@ import { useReducedMotion } from "@/composables/useReducedMotion"
 import { SITE_URL } from "@/constants/site"
 import { WAS_ACCREDITATION_LOSS } from "@/constants/wasCaveat"
 import { matchSlots, placementOf, restack, type Placement } from "@/story/assign"
-import { BEATS, pounds, SOURCES, type Reader } from "@/story/beats"
+import { BEATS, haveLess, pounds, SOURCES, type Reader } from "@/story/beats"
 import type { Rect, StoryScene } from "@/story/scene"
 import {
   adultCoins,
   COMPONENTS,
-  COMPONENT_COINS,
+  COMPONENT_PERCENT,
   EQUAL_SLOTS,
   FIRST_YEAR,
   HOUSEHOLD_COINS,
@@ -55,7 +55,7 @@ usePageMeta({
 const PART_NAMES: Record<(typeof COMPONENTS)[number], string> = {
   property: "Property",
   pension: "Private pensions",
-  savings: "Savings",
+  savings: "Savings and investments",
   belongings: "Belongings",
 }
 
@@ -103,28 +103,40 @@ function onSlide() {
   const p = Number(place.value)
   const wealth = wealthAtPercentile(p)
   typed.value = ""
+  unread.value = false
   stand(p, wealth)
 }
 
+/** £294,000, 294k and 1.5m all read; anything else gives null. */
+function readAmount(text: string): number | null {
+  const match = /^(-?)£?(-?\d*\.?\d+)(k|m)?$/i.exec(text.replace(/[,\s]/g, ""))
+  if (!match) return null
+  const scale = { k: 1e3, m: 1e6 }[match[3]?.toLowerCase() ?? ""] ?? 1
+  return (match[1] ? -1 : 1) * Number(match[2]) * scale
+}
+const unread = ref(false)
+
 function onType() {
-  const wealth = Number(typed.value.replace(/[£,\s]/g, ""))
-  if (typed.value.trim() === "" || !Number.isFinite(wealth)) return
+  const wealth = readAmount(typed.value)
+  // An empty box is not a mistake, and neither is a sign on its own.
+  unread.value = wealth === null && !/^[-£\s]*$/.test(typed.value)
+  if (wealth === null) return
   const p = percentileOfWealth(wealth)
   place.value = p
   stand(p, wealth)
 }
 
 const readerLine = computed(() => {
-  const p = Math.round(percentileOfWealth(reader.wealth))
   if (reader.wealth <= 0) return "Nothing, or more owed than owned: the front of the line."
-  if (p >= 99) return "Among the wealthiest 1 in 100 households."
-  return `About ${p} in every 100 households have less.`
+  if (reader.household >= 99) return "Among the wealthiest 1 in 100 households."
+  return `About ${haveLess(reader)} in every 100 households have less.`
 })
-const readerAmount = computed(() =>
-  Number(place.value) >= 99 && typed.value === ""
-    ? `${pounds(WAS_ROUND_8.p99)} or more`
-    : pounds(reader.wealth),
-)
+const readerAmount = computed(() => {
+  // What the reader typed comes back as typed; the slider's amounts are estimates.
+  if (typed.value !== "")
+    return `${reader.wealth < 0 ? "-" : ""}£${Math.abs(Math.round(reader.wealth)).toLocaleString("en-GB")}`
+  return reader.household >= 99 ? `${pounds(WAS_ROUND_8.p99)} or more` : pounds(reader.wealth)
+})
 
 // -------------------------------------------------------------------- pictures
 
@@ -140,10 +152,12 @@ const byYear = new Map<number, Placement>()
   }
 }
 
+/** Share of the years step spent standing still at each end. */
+const HOLD = 0.1
 const year = computed(() => {
   if (beat.value.id !== "years") return LAST_YEAR
   // Hold on 1900 for a moment, and on today at the end.
-  const t = Math.min(1, Math.max(0, (progress.value - 0.1) / 0.8))
+  const t = Math.min(1, Math.max(0, (progress.value - HOLD) / (1 - 2 * HOLD)))
   return sharesFor(Math.round(FIRST_YEAR + t * (LAST_YEAR - FIRST_YEAR))).year
 })
 const yearShare = computed(() => sharesFor(year.value))
@@ -189,7 +203,7 @@ function freeArea(): Rect {
 
 function show(first = false) {
   const s = scene.value
-  if (!s) return
+  if (!s || !live.value) return
   const b = beat.value
   s.setColours(Boolean(b.byPart))
   s.setPegs(Boolean(b.pegs))
@@ -214,7 +228,7 @@ const yearTag = useTemplateRef<HTMLElement>("yearTag")
 
 function placeLabels() {
   const s = scene.value
-  if (!s || !stage.value) return
+  if (!s || !stage.value || !live.value) return
   const w = stage.value.clientWidth
   labels.value.forEach((label, i) => {
     const el = labelBox.value?.children[i] as HTMLElement | undefined
@@ -257,10 +271,14 @@ function drawTrail(s: StoryScene) {
   const points = YEAR_SHARES.filter((r) => r.year <= year.value).map((r) => {
     const x = left + ((r.year - FIRST_YEAR) / (LAST_YEAR - FIRST_YEAR)) * (right - left)
     const y = s.project(99, Math.round(r.top1 * 10))?.y ?? 0
-    return [x, y] as const
+    return [x, y, r.year] as const
   })
+  // The line breaks where the source has no data (1915 to 1918, 1942 to 1945).
   trail.value = points
-    .map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`)
+    .map(([x, y, at], i) => {
+      const joined = i > 0 && at - points[i - 1][2] === 1
+      return `${joined ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`
+    })
     .join("")
   const [x, y] = points[points.length - 1]
   Object.assign(trailEnd, { x, y, tower: top.x })
@@ -281,25 +299,85 @@ function onScroll() {
   progress.value = Math.min(1, Math.max(0, (line - box.top) / box.height))
 }
 
-function go(index: number) {
-  const el = marks()[index]
+const motion = (): ScrollBehavior => (prefersReducedMotion.value ? "auto" : "smooth")
+
+/** Where Next and Back stop: every step once, and the long one at four of its years. */
+const STOPS: readonly { beat: number; at: number; year?: number }[] = BEATS.flatMap(
+  (b, beatIndex) =>
+    b.id === "years"
+      ? [FIRST_YEAR, 1950, 1984, LAST_YEAR].map((y) => ({
+          beat: beatIndex,
+          at: HOLD + ((y - FIRST_YEAR) / (LAST_YEAR - FIRST_YEAR)) * (1 - 2 * HOLD),
+          year: y,
+        }))
+      : [{ beat: beatIndex, at: 0 }],
+)
+const firstStop = (index: number) => STOPS.findIndex((s) => s.beat === index)
+
+/** The stop a button is on its way to, so a quick second press counts from there. */
+let heading: number | null = null
+let headingUntil = 0
+/** Read out after a button press; scrolling by hand stays quiet. */
+const said = ref("")
+
+function currentStop(): number {
+  if (heading !== null && performance.now() < headingUntil) return heading
+  let found = 0
+  STOPS.forEach((s, i) => {
+    const here = s.beat === active.value && s.at <= progress.value + 0.01
+    if (s.beat < active.value || here || i === firstStop(active.value)) found = i
+  })
+  return found
+}
+
+function goToStop(index: number) {
+  const stop = STOPS[index]
+  const el = stop && marks()[stop.beat]
   if (!el) {
+    heading = null
     document.getElementById("after-story")?.scrollIntoView({ behavior: motion() })
     return
   }
-  const top = el.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.5 + 24
-  window.scrollTo({ top: index === 0 ? 0 : top, behavior: motion() })
-}
-const motion = (): ScrollBehavior => (prefersReducedMotion.value ? "auto" : "smooth")
-
-/** Next on the long step moves through the years; otherwise it moves one step on. */
-function next() {
-  go(active.value + 1)
+  heading = index
+  headingUntil = performance.now() + (prefersReducedMotion.value ? 0 : 1200)
+  const box = el.getBoundingClientRect()
+  const into = Math.max(24, stop.at * box.height)
+  const top = box.top + window.scrollY - window.innerHeight * 0.5 + into
+  window.scrollTo({ top: stop.beat === 0 ? 0 : top, behavior: motion() })
 }
 
-/** Keyboard users can tab to a link in a card that is not showing: bring it up. */
-function onFocusIn(index: number) {
-  if (live.value && index !== active.value) go(index)
+const nextButton = useTemplateRef<HTMLButtonElement>("nextButton")
+function press(by: 1 | -1) {
+  const index = currentStop() + by
+  goToStop(index)
+  const stop = STOPS[index]
+  if (!stop) return
+  const title = BEATS[stop.beat].title(reader)
+  said.value = stop.year
+    ? `${title} ${stop.year}: ${adultCoins(sharesFor(stop.year))[99]} coins`
+    : title
+  // Back disappears on the first step: do not leave the keyboard on a hidden button.
+  if (index === 0) nextButton.value?.focus()
+}
+/** The reader took over: forget where a button was heading. */
+function letGo() {
+  heading = null
+}
+
+/** Links and inputs in cards that are not showing leave the tab order. */
+const tab = (index: number) => (live.value && index !== active.value ? -1 : undefined)
+
+/** Too short for a picture and a card together (a small phone on its side, high zoom): plain page. */
+const roomy = () =>
+  window.matchMedia?.("(min-height: 440px), (min-width: 600px) and (min-height: 300px)").matches ??
+  true
+async function onResize() {
+  if (live.value === roomy()) return
+  live.value = roomy()
+  document.documentElement.classList.toggle("story-open", live.value)
+  await nextTick()
+  settle()
+  onScroll()
 }
 
 /** Measure what sits above the story, so the scene can start at the top of the screen. */
@@ -323,9 +401,12 @@ function readTheme() {
 onMounted(async () => {
   // The prerendered page keeps every card in reading order (see scripts/prerender.ts).
   if (isPrerendering()) return
-  document.documentElement.classList.add("story-open")
-  live.value = true
+  live.value = roomy()
+  document.documentElement.classList.toggle("story-open", live.value)
   settle()
+  window.addEventListener("resize", onResize)
+  window.addEventListener("wheel", letGo, { passive: true })
+  window.addEventListener("touchmove", letGo, { passive: true })
   window.addEventListener("scroll", onScroll, { passive: true })
   await nextTick()
   onScroll()
@@ -340,8 +421,9 @@ onMounted(async () => {
     s.still = prefersReducedMotion.value
     readTheme()
     s.onFrame = placeLabels
-    canvas.value.addEventListener("webglcontextlost", () => (failed.value = true), { once: true })
+    canvas.value.addEventListener("webglcontextlost", dropScene, { once: true })
     const fit = () => {
+      if (!live.value || !scene.value) return
       settle()
       s.resize(
         stage.value!.clientWidth,
@@ -367,14 +449,26 @@ onMounted(async () => {
   }
 })
 
-onBeforeUnmount(() => {
-  document.documentElement.classList.remove("story-open")
-  window.removeEventListener("scroll", onScroll)
+function stopScene() {
   resizer?.disconnect()
   watcher?.disconnect()
   themes?.disconnect()
   scene.value?.dispose()
   scene.value = null
+}
+/** The browser took the graphics away: carry on with the bars. */
+function dropScene() {
+  stopScene()
+  failed.value = true
+}
+
+onBeforeUnmount(() => {
+  document.documentElement.classList.remove("story-open")
+  window.removeEventListener("scroll", onScroll)
+  window.removeEventListener("resize", onResize)
+  window.removeEventListener("wheel", letGo)
+  window.removeEventListener("touchmove", letGo)
+  stopScene()
 })
 
 watch([active, year, () => reader.household, () => reader.chosen], async () => {
@@ -391,6 +485,11 @@ const rows = ROW_COINS.map((n, i) => ({
   coins: n,
   from: i === 0 ? null : wealthAtPercentile(i * 10),
 }))
+const yearRows = [1900, 1925, 1950, 1975, 1984, 2000, LAST_YEAR].map((y) => {
+  const coins = adultCoins(sharesFor(y))
+  const top = Math.round(sharesFor(y).top10 * 10)
+  return { year: y, one: coins[99], nine: top - coins[99], ninety: 1000 - top }
+})
 </script>
 
 <template>
@@ -398,7 +497,7 @@ const rows = ROW_COINS.map((n, i) => ({
     <section class="story-run" aria-labelledby="story-title">
       <div ref="stage" class="stage">
         <canvas v-show="!failed" ref="canvas" class="scene" aria-hidden="true"></canvas>
-        <div v-if="failed" class="bars" aria-hidden="true">
+        <div v-if="live && failed" class="bars" aria-hidden="true">
           <i
             v-for="(h, i) in fallbackBars"
             :key="i"
@@ -407,7 +506,7 @@ const rows = ROW_COINS.map((n, i) => ({
           ></i>
         </div>
 
-        <div v-if="scene" ref="labelBox" class="labels" aria-hidden="true">
+        <div v-if="live && scene" ref="labelBox" class="labels" aria-hidden="true">
           <span
             v-for="label in labels"
             :key="label.text"
@@ -420,13 +519,20 @@ const rows = ROW_COINS.map((n, i) => ({
           >
         </div>
 
-        <template v-if="scene && beat.id === 'years'">
-          <svg class="trail" aria-hidden="true">
+        <template v-if="live && beat.id === 'years'">
+          <svg v-if="scene" class="trail" aria-hidden="true">
             <path :d="trail" />
             <line :x1="trailEnd.x" :x2="trailEnd.tower" :y1="trailEnd.y" :y2="trailEnd.y" />
             <circle :cx="trailEnd.x" :cy="trailEnd.y" r="4" />
           </svg>
-          <p class="year" aria-hidden="true" :style="{ bottom: yearBottom }">{{ year }}</p>
+          <p
+            class="year"
+            :class="{ 'year--bars': !scene }"
+            aria-hidden="true"
+            :style="scene ? { bottom: yearBottom } : undefined"
+          >
+            {{ year }}
+          </p>
         </template>
 
         <header ref="opening" class="opening" :class="{ away: active > 0 || progress > 0.72 }">
@@ -435,19 +541,13 @@ const rows = ROW_COINS.map((n, i) => ({
         </header>
 
         <ol ref="cardList" class="cards">
-          <li
-            v-for="(b, i) in BEATS"
-            :key="b.id"
-            class="card"
-            :class="{ on: i === active }"
-            @focusin="onFocusIn(i)"
-          >
+          <li v-for="(b, i) in BEATS" :key="b.id" class="card" :class="{ on: i === active }">
             <h2>{{ b.title(reader) }}</h2>
             <p class="body">{{ b.body(reader) }}</p>
 
             <ul v-if="b.id === 'made-of'" class="parts" role="list">
               <li v-for="(c, k) in COMPONENTS" :key="c" :class="`part part--${c}`">
-                {{ PART_NAMES[c] }} <b>{{ COMPONENT_COINS[k] }}</b>
+                {{ PART_NAMES[c] }} <b>{{ COMPONENT_PERCENT[k] }}%</b>
               </li>
             </ul>
 
@@ -464,6 +564,7 @@ const rows = ROW_COINS.map((n, i) => ({
                   min="0"
                   max="100"
                   step="0.5"
+                  :tabindex="tab(i)"
                   :aria-valuetext="`${readerAmount}. ${readerLine}`"
                   @input="onSlide"
                 />
@@ -477,19 +578,27 @@ const rows = ROW_COINS.map((n, i) => ({
                     inputmode="numeric"
                     autocomplete="off"
                     placeholder="150,000"
+                    :tabindex="tab(i)"
+                    :aria-invalid="unread"
+                    aria-describedby="ask-unread"
                     @input="onType"
                 /></span>
               </label>
+              <p id="ask-unread" class="ask-unread" role="status">
+                {{ unread ? "That is not an amount this can read. Try 150,000 or 1.5m." : "" }}
+              </p>
             </div>
 
             <details class="source" @toggle="show()">
-              <summary>
+              <summary :tabindex="tab(i)">
                 <span class="source-name">{{ SOURCES[b.source].name }}</span>
                 <span>{{ SOURCES[b.source].period }}, {{ SOURCES[b.source].who }}</span>
               </summary>
               <p>
                 {{ b.leavesOut }}
-                <a :href="SOURCES[b.source].url" target="_blank" rel="noopener">Open the source</a>
+                <a :href="SOURCES[b.source].url" target="_blank" rel="noopener" :tabindex="tab(i)"
+                  >Open the source</a
+                >
                 (accessed {{ SOURCES[b.source].accessed }}).
               </p>
             </details>
@@ -497,16 +606,17 @@ const rows = ROW_COINS.map((n, i) => ({
         </ol>
 
         <div v-if="live" class="controls">
-          <button type="button" class="step" :disabled="active === 0" @click="go(active - 1)">
+          <button type="button" class="step" :disabled="active === 0" @click="press(-1)">
             Back
           </button>
           <span class="dots" aria-hidden="true"
             ><i v-for="(b, i) in BEATS" :key="b.id" :class="{ on: i <= active }"></i
           ></span>
-          <button type="button" class="step step--next" @click="next">
+          <button type="button" ref="nextButton" class="step step--next" @click="press(1)">
             {{ active === BEATS.length - 1 ? "Read on" : active === 0 ? "Start" : "Next" }}
           </button>
         </div>
+        <p class="sr-only" aria-live="polite">{{ said }}</p>
       </div>
 
       <div v-if="live" ref="track" class="track" aria-hidden="true">
@@ -536,12 +646,12 @@ const rows = ROW_COINS.map((n, i) => ({
         <li><b>What should happen.</b> The numbers describe. What to make of them is up to you.</li>
       </ul>
 
-      <h2>Every coin in a table</h2>
+      <h2>The coins in tables</h2>
       <div class="table-wrap" tabindex="0" role="region" aria-label="Coins by row of households">
         <table>
           <caption>
-            Household wealth in Great Britain, April 2020 to March 2022, as 1,000 coins. Row starts
-            are ONS figures at 10% and 90% and estimates between published points elsewhere.
+            Household wealth in Great Britain, April 2020 to March 2022, as 1,000 coins. Rows 2, 6
+            and 10 start at ONS figures; the other starts are estimates between published points.
           </caption>
           <thead>
             <tr>
@@ -555,8 +665,47 @@ const rows = ROW_COINS.map((n, i) => ({
               <th scope="row">
                 {{ r.row === 1 ? "1 (front)" : r.row === 10 ? "10 (back)" : r.row }}
               </th>
-              <td>{{ r.from === null ? "Below zero" : pounds(r.from) }}</td>
+              <td>{{ r.from === null ? "Not published" : pounds(r.from) }}</td>
               <td>{{ r.coins }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div
+        class="table-wrap"
+        tabindex="0"
+        role="region"
+        aria-label="Coins of the top one in a hundred adults by year"
+      >
+        <table>
+          <caption>
+            Personal wealth of adults in the UK,
+            {{
+              FIRST_YEAR
+            }}
+            to
+            {{
+              LAST_YEAR
+            }}, as 1,000 coins. Seven of the
+            {{
+              YEAR_SHARES.length
+            }}
+            years; the chart below has them all.
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Year</th>
+              <th scope="col">Last one</th>
+              <th scope="col">Nine before</th>
+              <th scope="col">First ninety</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="r in yearRows" :key="r.year">
+              <th scope="row">{{ r.year }}</th>
+              <td>{{ r.one }}</td>
+              <td>{{ r.nine }}</td>
+              <td>{{ r.ninety }}</td>
             </tr>
           </tbody>
         </table>
@@ -591,6 +740,8 @@ const rows = ROW_COINS.map((n, i) => ({
 <style scoped>
 .story {
   --ink: var(--wl-ink);
+  /* Keeps the negative margin of .story-run inside, so its place can be measured. */
+  display: flow-root;
   color: var(--wl-ink-body);
 }
 .story h1,
@@ -873,6 +1024,11 @@ const rows = ROW_COINS.map((n, i) => ({
   gap: 10px;
   font-size: 0.9rem;
 }
+.ask-unread {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--wl-red-deep);
+}
 .money {
   display: inline-flex;
   align-items: center;
@@ -964,6 +1120,10 @@ const rows = ROW_COINS.map((n, i) => ({
   font-variant-numeric: tabular-nums lining-nums;
 }
 
+.year--bars {
+  bottom: 67%;
+}
+
 /* ---------- controls ---------- */
 .controls {
   position: absolute;
@@ -1039,6 +1199,7 @@ const rows = ROW_COINS.map((n, i) => ({
 
 /* ---------- after the story ---------- */
 .after {
+  scroll-margin-top: calc(var(--story-head, 100px) - 2rem);
   max-width: 44rem;
   margin: 0 auto;
   padding: 4rem 20px 5rem;
@@ -1065,6 +1226,9 @@ const rows = ROW_COINS.map((n, i) => ({
 }
 .table-wrap {
   overflow-x: auto;
+}
+.table-wrap + .table-wrap {
+  margin-top: 2.2rem;
 }
 table {
   width: 100%;
@@ -1182,8 +1346,11 @@ th:first-child {
   .is-live .bars {
     left: 34rem;
     right: 48px;
-    top: 24%;
-    height: 56%;
+    top: 36%;
+    height: 50%;
+  }
+  .year--bars {
+    bottom: 65%;
   }
 }
 /* A phone on its side: the same two columns, drawn smaller. */
@@ -1192,8 +1359,12 @@ th:first-child {
     -webkit-mask-image: linear-gradient(to right, transparent 18rem, #000 22rem);
     mask-image: linear-gradient(to right, transparent 18rem, #000 22rem);
   }
+  /* No room for the title: keep it for screen readers. */
   .is-live .opening {
-    display: none;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
   }
   .is-live .cards,
   .controls {

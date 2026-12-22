@@ -62,7 +62,7 @@ DATASET_META: dict[str, dict[str, Any]] = {
         "description": "Top 1%/10% wealth shares in GB",
         "source": "World Inequality Database",
         "source_url": "https://wid.world/",
-        "access_date": "2026-05-14",
+        "access_date": "2026-12-22",
     },
     "housing-affordability": {
         "description": "House price to earnings ratio by region",
