@@ -24,7 +24,7 @@ test.describe("Wealth Calculator", () => {
   })
 
   test("comparison stats appear after calculation", async ({ page }) => {
-    await page.locator("#wealth-input").fill("302500")
+    await page.locator("#wealth-input").fill("293700")
     await page.getByRole("button", { name: /calculate/i }).click()
     await expect(page.getByText(/how you compare/i)).toBeVisible()
   })
