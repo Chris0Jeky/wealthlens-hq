@@ -42,7 +42,7 @@ const searchFilter = ref<{ active: boolean; names: string[] }>({
 usePageMeta({
   title: "UK Wealth Inequality Dashboard",
   description:
-    "The wealthiest 10% hold 57% of UK personal wealth (WID, 2024). Open-source, source-backed charts, calculators, and a policy simulator — every figure cites its source.",
+    "The wealthiest 10% hold 57% of UK personal wealth (WID, 2025). Open-source, source-backed charts, calculators, and a policy simulator — every figure cites its source.",
   url: `${SITE_URL}/`,
   image: `${SITE_URL}/og/og-landing.png`,
   imageAlt: "WealthLens UK — UK Wealth Inequality. 57% of wealth held by top 10%.",
@@ -159,7 +159,7 @@ onMounted(async () => {
       <p class="lead-source">
         Source:
         <a href="https://wid.world" target="_blank" rel="noopener">World Inequality Database</a>
-        · net personal wealth, UK, 2024 · accessed 14 May 2026 · CC-BY 4.0
+        · net personal wealth, UK, 2025 · accessed 22 December 2026 · CC-BY 4.0
       </p>
       <div class="lead-actions">
         <router-link to="/charts/wealth-shares" class="wl-btn wl-btn--red">

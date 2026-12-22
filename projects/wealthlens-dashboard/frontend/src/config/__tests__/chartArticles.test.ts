@@ -70,8 +70,8 @@ describe("chartArticles: wealth-shares stat cards match the WID series", () => {
   const cardByLabelPrefix = (prefix: string) =>
     (cfg.stats ?? []).find((s) => s.label.startsWith(prefix))
 
-  it("reflects the latest plotted year (2024) and its top-10% share", () => {
-    expect(latestYear).toBe(2024)
+  it("reflects the latest plotted year (2025) and its top-10% share", () => {
+    expect(latestYear).toBe(2025)
     const headline = (cfg.stats ?? []).find((s) => s.headline)
     expect(headline?.value).toBe(String(Math.round(top10Latest * 100)))
     expect(headline?.description).toContain(String(latestYear))
@@ -86,7 +86,7 @@ describe("chartArticles: wealth-shares stat cards match the WID series", () => {
   })
 
   it("postwar-low card matches the series minimum and its year", () => {
-    const card = cardByLabelPrefix("Postwar low")
+    const card = cardByLabelPrefix("Lowest in series")
     expect(card?.value).toBe(String(Math.round(low.value * 100)))
     expect(card?.label).toContain(String(low.year))
   })
