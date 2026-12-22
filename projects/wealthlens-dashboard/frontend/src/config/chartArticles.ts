@@ -398,59 +398,59 @@ export const chartConfigs: Record<string, ChartConfig> = {
       { label: "Home", to: "/" },
       { label: "The data", to: "/" },
       { label: "Income", to: "#" },
-      { label: "The income map of Britain reveals two countries" },
+      { label: "Income per head across the UK" },
     ],
     pills: [
       { text: "Income", accent: true },
-      { text: "Regional · 2023" },
+      { text: "Regional · 2024" },
       { text: "United Kingdom" },
-      { text: "Updated 16 May 2026" },
+      { text: "Updated 22 December 2026" },
     ],
-    headline: "The income map of Britain",
-    headlineEmphasis: "reveals two countries.",
-    lede: "Gross disposable household income per head in Kensington & Chelsea is over <strong>£79,000</strong> — more than five times the £14,200 in Blackpool. The UK average of £24,800 masks enormous geographic inequality.",
+    headline: "Income per head",
+    headlineEmphasis: "varies about fivefold across the UK.",
+    lede: "In 2024, gross disposable household income was <strong>£84,292</strong> per head in Westminster and City of London, the highest area, and £16,786 in Leicester, the lowest. The UK figure was £25,965.",
     meta: [
       {
         label: "Source",
         value: "ONS Regional GDHI",
         href: "https://www.ons.gov.uk/economy/regionalaccounts/grossdisposablehouseholdincome",
       },
-      { label: "Series", value: "UK · GDHI per head, all ITL regions" },
-      { label: "Coverage", value: "2023 (latest year)" },
-      { label: "Updated", value: "16 May 2026" },
+      { label: "Series", value: "UK · GDHI per head, current prices" },
+      { label: "Coverage", value: "2024 (1997 to 2024 edition)" },
+      { label: "Updated", value: "22 December 2026" },
       { label: "Licence", value: "OGL v3.0" },
-      { label: "Regions", value: "25" },
+      { label: "Areas shown", value: "22 and the UK" },
       { label: "Chart ID", value: "WL-I-001" },
     ],
     stats: [
       {
-        label: "Highest (Kensington & Chelsea)",
-        value: "79,500",
+        label: "Highest (Westminster and City of London)",
+        value: "84,292",
         unit: "£",
-        description: "GDHI per head — more than 5× the lowest area",
+        description: "Income per head after taxes and benefits, 2024",
         headline: true,
       },
       {
         label: "UK average",
-        value: "24,800",
+        value: "25,965",
         unit: "£",
-        description: "National GDHI per head in 2023",
+        description: "National GDHI per head in 2024",
       },
       {
-        label: "Lowest (Blackpool)",
-        value: "14,200",
+        label: "Lowest (Leicester)",
+        value: "16,786",
         unit: "£",
-        description: "The lowest GDHI per head in England",
+        description: "The lowest of the 182 local (ITL3) areas",
       },
       {
         label: "Ratio (top / bottom)",
-        value: "5.6",
+        value: "5.0",
         unit: "×",
-        description: "The income gap between the richest and poorest areas",
+        description: "£84,292 divided by £16,786, rounded",
       },
     ],
     toolbar: {
-      title: "GDHI per head by region (£, 2023)",
+      title: "GDHI per head by region (£, 2024)",
       unit: "£",
       series: [
         { label: "Above UK average", color: "#1a56db", bold: true },
@@ -463,7 +463,7 @@ export const chartConfigs: Record<string, ChartConfig> = {
       name: "ONS Regional Gross Disposable Household Income",
       url: "https://www.ons.gov.uk/economy/regionalaccounts/grossdisposablehouseholdincome/datasets/regionalgrossdisposablehouseholdincomegdhi",
       licence: "OGL v3.0",
-      accessed: "2026-05-16",
+      accessed: "2026-12-22",
       chartId: "WL-I-001",
     },
     article: {
@@ -471,36 +471,37 @@ export const chartConfigs: Record<string, ChartConfig> = {
         {
           heading: "What this chart shows",
           paragraphs: [
-            'Gross Disposable Household Income (GDHI) per head for regions across the UK. GDHI is the amount of money households have available for spending or saving <em>after</em> taxes, benefits, and pension contributions. It is the closest single measure to "what people actually have to live on" at a regional level.',
+            "Gross disposable household income (GDHI) per head: the money households have for spending or saving after direct and indirect taxes and after benefits, divided by everyone who lives there. The bars are the 12 nations and regions of the UK, plus the five highest and five lowest of the 182 local areas ONS publishes.",
           ],
         },
         {
           heading: "",
           paragraphs: [
-            "The chart reveals a clear geographic gradient: inner London boroughs dominate the top, with values far above the UK average of roughly £24,800. At the other end, post-industrial areas in the North, Wales, and the Midlands cluster well below the national figure. The gap between the highest and lowest areas is more than fivefold — one of the widest in any developed economy.",
+            "The five highest local areas are all in London. The five lowest are Kingston upon Hull, Blackburn with Darwen, Nottingham, Sandwell and Leicester. London is the only region above £30,000 per head; the North East is the lowest region at £20,562.",
           ],
         },
         {
           heading: "Why it",
           headingEmphasis: "matters",
           paragraphs: [
-            "Regional income inequality drives unequal access to housing, services, education, and opportunity. It is not just a North-South divide — pockets of low income exist within otherwise affluent regions. Policy interventions (levelling up, devolution, investment zones) are measured against exactly this kind of data.",
+            "Averages for whole regions hide the spread inside them, so both are shown. Income per head is not wealth, and it does not say what living costs are: housing costs differ widely between the areas at the top and the bottom.",
           ],
         },
       ],
       pullQuote: {
-        text: "A household in Kensington & Chelsea has over <strong>five times</strong> the disposable income per head of a household in Blackpool. The UK average of £24,800 is a statistical fiction that hides two very different countries.",
+        text: "The highest area had about <strong>five times</strong> the income per head of the lowest in 2024. These are averages per resident, not per household.",
       },
     },
     methodology: `
-      <p>GDHI is calculated by ONS as: total income (wages, self-employment, property, benefits) minus taxes (income tax, NICs, council tax) minus pension contributions. The per-head figure divides by resident population.</p>
+      <p>ONS builds GDHI from the income households receive (wages, self-employment, property, benefits), less the taxes and social contributions they pay. It includes imputed rent: the value to owners of living in their own home. The per-head figure divides by all residents.</p>
       <ul>
-        <li>Data is at ITL3 level (local authority groupings) for maximum geographic detail.</li>
+        <li>Figures are from Table 3 of the ONS workbook (1997 to 2024 edition). ITL1 areas are nations and regions; ITL3 areas are single or grouped local authorities, so Westminster is published together with the City of London.</li>
         <li>Values are at current prices (not inflation-adjusted).</li>
-        <li>The UK average row is included for reference but filtered from the regional chart to avoid distortion.</li>
-        <li>When live ONS XLSX data is unavailable, the pipeline uses illustrative values from published ONS bulletins.</li>
+        <li>The UK average is the reference line, not a bar.</li>
+        <li>The latest year is provisional and ONS revises it. For example, the UK figure for 2023 went from £24,836 to £24,451.</li>
+        <li>If the ONS file cannot be downloaded, the site keeps these same published 2024 values.</li>
       </ul>
-      <p><strong>Known caveats:</strong> GDHI per head divides by <em>all</em> residents including children and retired people — it is not a measure of individual earnings. Areas with high commuter outflows (e.g. dormitory towns) may show lower GDHI because earnings are attributed to workplace regions in some components.</p>
+      <p><strong>What it does not say:</strong> the figure divides by <em>all</em> residents, including children and retired people, so it is not a wage. It is an average, so a few very high incomes raise it.</p>
     `,
     related: [
       {
