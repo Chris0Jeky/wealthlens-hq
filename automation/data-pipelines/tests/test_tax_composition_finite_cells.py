@@ -9,9 +9,9 @@ than in production data.
 
 ``fetch_tax_composition._try_parse_live`` reads an HMRC annual-receipts sheet:
 
-* it locates the header row + year columns (cells like ``"2023-24"``),
-* finds the five tax rows by keyword in column 0 (income tax / national insurance /
-  capital gains / inheritance / stamp duty land),
+* it locates the header row naming the five tax columns (HMRC ``NS_Table.ods``,
+  sheet ``Receipts_Annually``),
+* reads one row per financial year (labels like ``"2023 to 2024"``),
 * and for each ``(year, tax)`` cell calls ``to_finite_float(df_raw.iloc[r, c])``.
 
 A blank/NaN/inf cell makes ``to_finite_float`` return ``None``, which sets
@@ -20,11 +20,11 @@ feeds one bad cell (a value bare ``float()`` would happily accept — ``"inf"`` 
 / a pandas-blank ``NaN``) and asserts the offending year never reaches the published
 frame and that no published number is non-finite. The fake supplies four year columns so
 exactly one drop still leaves the three valid years ``_try_parse_live`` needs to stay on
-the live path (asserted via ``data_source == "live"``, which also stops the test passing
-vacuously through the illustrative fallback).
+the live path (asserted through the year list, which also stops the test passing vacuously
+through the committed official extract: that has eight years, the fake has three).
 
 The parse is inline inside ``_try_parse_live``, so we exercise it by monkeypatching the
-two pandas Excel readers it calls and pointing ``PROCESSED_DIR`` at a tmp dir, mirroring
+pandas Excel reader it calls and pointing ``PROCESSED_DIR`` at a tmp dir, mirroring
 ``test_hmrc_finite_cells``.
 """
 
@@ -68,36 +68,28 @@ def _has_nonfinite(series: pd.Series) -> bool:
     return bool(series.isna().any()) or has_inf
 
 
-class _FakeExcelFile:
-    """Stand-in for ``pd.ExcelFile`` exposing only the ``sheet_names`` used.
-
-    ``_try_parse_live`` picks the first sheet whose name contains ``"annual"`` or
-    ``"a1"``; ``"Annual receipts"`` matches so the parse proceeds.
-    """
-
-    def __init__(self, *_args: object, **_kwargs: object) -> None:
-        self.sheet_names = ["Contents", "Annual receipts"]
-
-
 def _raw_frame(bad_value: object, bad_row: int, bad_col: int) -> pd.DataFrame:
-    """Build a header=None HMRC-style annual sheet with one poisoned cell.
+    """Build a header=None ``Receipts_Annually``-style sheet with one poisoned cell.
 
-    Layout mirrors what ``_try_parse_live`` expects:
-      * row 0 = header: col 0 is a label, cols 1-4 are year strings (``"2021-22"`` ...),
-      * rows 1-5 = the five tax rows keyed off column 0,
-      * cols 1-4 = the per-year £m values for each tax.
-
-    ``rows[bad_row][bad_col]`` is overwritten with ``bad_value`` (an ``"inf"`` / ``"nan"``
-    text cell, or a pandas-blank ``float('nan')``) to drop exactly the year in
-    ``bad_col``. Four year columns mean one drop still leaves three valid years.
+    Layout mirrors NS_Table.ods: a title row, the tax-name header row, then one row per
+    financial year (column 0 = ``"2021 to 2022"``) with the five taxes in pounds million.
+    ``rows[bad_row][bad_col]`` is overwritten with ``bad_value`` to drop exactly that
+    year. Four years mean one drop still leaves the three the parser needs.
     """
     rows: list[list[object]] = [
-        ["Tax (£m)", "2021-22", "2022-23", "2023-24", "2024-25"],
-        ["Income Tax", "270000", "275000", "280000", "285000"],
-        ["National Insurance contributions", "172000", "175000", "178000", "180000"],
-        ["Capital Gains Tax", "14500", "15000", "15500", "16000"],
-        ["Inheritance Tax", "7100", "7300", "7400", "7500"],
-        ["Stamp Duty Land Tax", "12000", "12500", "13000", "13500"],
+        ["Tax receipts", None, None, None, None, None],
+        [
+            "Year",
+            "Income Tax",
+            "National Insurance Contributions",
+            "Capital Gains Tax",
+            "Inheritance Tax",
+            "Stamp Duty Land Tax",
+        ],
+        ["2021 to 2022", "270000", "172000", "14500", "7100", "12000"],
+        ["2022 to 2023", "275000", "175000", "15000", "7300", "12500"],
+        ["2023 to 2024", "280000", "178000", "15500", "7400", "13000"],
+        ["2024 to 2025", "285000", "180000", "16000", "7500", "13500"],
     ]
     rows[bad_row][bad_col] = bad_value
     return pd.DataFrame(rows)
@@ -107,18 +99,16 @@ def _run_process(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, raw: pd.DataFrame
 ) -> pd.DataFrame:
     """Drive ``process()`` through the live-parse path against a crafted raw frame."""
-    monkeypatch.setattr(fetch_tax_composition.pd, "ExcelFile", _FakeExcelFile)
     monkeypatch.setattr(fetch_tax_composition.pd, "read_excel", lambda *_a, **_k: raw)
     monkeypatch.setattr(fetch_tax_composition, "PROCESSED_DIR", tmp_path)
-    return fetch_tax_composition.process(tmp_path / "fake.xlsx")
+    return fetch_tax_composition.process(tmp_path / "fake.ods")
 
 
 def _assert_clean_live(df: pd.DataFrame, dropped_year: str, tmp_path: Path) -> None:
     """Shared assertions: stayed on the live path, dropped the bad year, all finite —
     on BOTH the returned frame and the published CSV on disk (the real artifact)."""
-    # Prove we exercised the live parse, not the illustrative fallback (which would
-    # always be finite and make the test pass vacuously).
-    assert df["data_source"].iloc[0] == "live"
+    # Prove we exercised the live parse, not the committed extract (8 years, all finite).
+    assert len(df) == 3
     # The poisoned year is gone; the other three survived.
     assert dropped_year not in df["year"].tolist()
     assert set(df["year"].tolist()) == {"2021-22", "2022-23", "2023-24", "2024-25"} - {
@@ -137,7 +127,7 @@ def test_inf_cell_drops_its_year(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """An ``"inf"`` income-tax cell (bare ``float()`` would accept it) drops that year."""
-    raw = _raw_frame("inf", bad_row=1, bad_col=4)  # Income Tax, 2024-25
+    raw = _raw_frame("inf", bad_row=5, bad_col=1)  # Income Tax, 2024-25
     df = _run_process(tmp_path, monkeypatch, raw)
     _assert_clean_live(df, dropped_year="2024-25", tmp_path=tmp_path)
 
@@ -146,7 +136,7 @@ def test_nan_text_cell_drops_its_year(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """A ``"nan"`` NICs cell (bare ``float()`` would accept it) drops that year."""
-    raw = _raw_frame("nan", bad_row=2, bad_col=1)  # National Insurance, 2021-22
+    raw = _raw_frame("nan", bad_row=2, bad_col=2)  # National Insurance, 2021-22
     df = _run_process(tmp_path, monkeypatch, raw)
     _assert_clean_live(df, dropped_year="2021-22", tmp_path=tmp_path)
 
@@ -159,6 +149,6 @@ def test_blank_nan_cell_drops_its_year(
     ``str(nan)`` is ``"nan"``, which bare ``float()`` turns back into a NaN — exactly the
     blank-cell leak ``to_finite_float`` exists to stop.
     """
-    raw = _raw_frame(float("nan"), bad_row=3, bad_col=2)  # Capital Gains, 2022-23
+    raw = _raw_frame(float("nan"), bad_row=3, bad_col=3)  # Capital Gains, 2022-23
     df = _run_process(tmp_path, monkeypatch, raw)
     _assert_clean_live(df, dropped_year="2022-23", tmp_path=tmp_path)

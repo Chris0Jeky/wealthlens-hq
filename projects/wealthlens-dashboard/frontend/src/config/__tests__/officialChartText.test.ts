@@ -151,3 +151,52 @@ describe("productivity-pay page text matches the ONS LZVB / KAB9 / L522 data", (
     expect(sub).toContain(`about ${Math.round(last.pay_index - 100)}%`)
   })
 })
+
+describe("tax-composition page text matches the HMRC NS_Table data", () => {
+  const tc = readJson("tax-composition.json")
+  const meta = readJson("tax-composition-metadata.json")
+  const config = chartConfigs["tax-composition"]
+  const rows = (tc.data ?? tc) as Array<Record<string, number | string>>
+  const last = rows[rows.length - 1]
+
+  it("covers 2018-19 to 2025-26 as published static data", () => {
+    expect(rows.map((r) => r.year)).toEqual([
+      "2018-19",
+      "2019-20",
+      "2020-21",
+      "2021-22",
+      "2022-23",
+      "2023-24",
+      "2024-25",
+      "2025-26",
+    ])
+    expect(meta.data_type).toBe("static_published")
+    expect(meta.access_date).toBe("2026-12-22")
+  })
+
+  it("the lede and stat cards quote the latest year's data", () => {
+    expect(last.year).toBe("2025-26")
+    expect(config.lede).toContain(`${last.work_pct}%`)
+    expect(config.lede).toContain(`${last.wealth_pct}%`)
+    expect(config.lede).toContain(`£${Number(last.work_taxes_bn).toFixed(1)}bn`)
+    expect(config.lede).toContain(`£${Number(last.wealth_taxes_bn).toFixed(1)}bn`)
+    const values = config.stats.map((s) => s.value)
+    expect(values).toContain(String(last.work_pct))
+    expect(values).toContain(String(last.wealth_pct))
+    expect(values).toContain(Number(last.income_tax_bn).toFixed(1))
+    expect(values).toContain(Number(last.cgt_bn).toFixed(1))
+  })
+
+  it("the Open Graph subtitle uses the same shares", () => {
+    const sub = OG_METADATA["tax-composition"].subtitle
+    expect(sub).toContain(`${last.work_pct}%`)
+    expect(sub).toContain(`${last.wealth_pct}%`)
+  })
+
+  it("no longer carries the unsourced claims", () => {
+    const text = JSON.stringify(config) + JSON.stringify(OG_METADATA["tax-composition"])
+    expect(text).not.toMatch(
+      /illustrative|15 trillion|13×|taxes work, not wealth|redistributes from/i,
+    )
+  })
+})

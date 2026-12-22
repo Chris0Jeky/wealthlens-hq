@@ -239,7 +239,7 @@ export const chartConfigs: Record<string, ChartConfig> = {
         domain: "Tax · UK",
         title: "Capital gains concentration by size of gain",
         finding:
-          "Taxpayers with gains over <b>£2m</b> (the top ~1.4%) take over <b>half</b> of all taxable gains.",
+          "In 2024-25, individuals with gains of <b>£2m or more</b> (1.5% of those with a CGT liability) accounted for <b>54.5%</b> of gains.",
         to: "/charts/cgt-concentration",
         sparkType: "bar",
       },
@@ -536,55 +536,55 @@ export const chartConfigs: Record<string, ChartConfig> = {
       { label: "Home", to: "/" },
       { label: "The data", to: "/" },
       { label: "Tax", to: "#" },
-      { label: "Britain taxes work, not wealth" },
+      { label: "Cash receipts from five taxes" },
     ],
     pills: [
       { text: "Tax", accent: true },
-      { text: "Annual · 2018–2024" },
+      { text: "Annual · 2018-19 to 2025-26" },
       { text: "United Kingdom" },
-      { text: "Updated 16 May 2026" },
+      { text: "Accessed 22 December 2026" },
     ],
-    headline: "Britain taxes work,",
-    headlineEmphasis: "not wealth.",
-    lede: "Income tax and National Insurance contribute around <strong>93%</strong> of selected tax revenue. Capital gains tax, inheritance tax, and stamp duty together account for just <strong>7%</strong> — despite wealth being far more concentrated than income.",
+    headline: "Income tax and NICs were",
+    headlineEmphasis: "92% of five taxes' receipts.",
+    lede: "In 2025-26 HMRC recorded <strong>£527.8bn</strong> of cash receipts from Income Tax and National Insurance contributions (NICs), and <strong>£47.9bn</strong> from Capital Gains Tax (CGT), Inheritance Tax (IHT) and Stamp Duty Land Tax (SDLT). Of the five taxes shown, that is <strong>91.7%</strong> and <strong>8.3%</strong>. The five taxes are not all UK tax: VAT, corporation tax and others are left out.",
     meta: [
       {
         label: "Source",
-        value: "HMRC Tax Receipts",
+        value: "HMRC tax receipts and NIC statistics, NS_Table.ods",
         href: "https://www.gov.uk/government/statistics/hmrc-tax-and-nics-receipts-for-the-uk",
       },
-      { label: "Series", value: "UK · Income Tax, NICs, CGT, IHT, SDLT" },
-      { label: "Coverage", value: "2018-19 — 2023-24" },
-      { label: "Updated", value: "16 May 2026" },
+      { label: "Series", value: "UK · Income Tax, NICs, CGT, IHT, SDLT (cash receipts)" },
+      { label: "Coverage", value: "2018-19 to 2025-26" },
+      { label: "Accessed", value: "22 Dec 2026" },
       { label: "Licence", value: "OGL v3.0" },
-      { label: "Data points", value: "30" },
+      { label: "Data points", value: "40" },
       { label: "Chart ID", value: "WL-T-001" },
     ],
     stats: [
       {
-        label: "Work taxes (2023-24)",
-        value: "93",
+        label: "Work taxes (2025-26)",
+        value: "91.7",
         unit: "%",
-        description: "Income tax (£270bn) + NICs (£180bn) share of selected revenue",
+        description: "Income Tax (£326.9bn) + NICs (£200.8bn) share of the five taxes shown",
         headline: true,
       },
       {
-        label: "Wealth taxes (2023-24)",
-        value: "7",
+        label: "Wealth taxes (2025-26)",
+        value: "8.3",
         unit: "%",
-        description: "CGT + IHT + SDLT = roughly £34.5bn combined",
+        description: "CGT (£24.3bn) + IHT (£8.5bn) + SDLT (£15.2bn) = £47.9bn",
       },
       {
         label: "Income Tax alone",
-        value: "270",
+        value: "326.9",
         unit: "£bn",
-        description: "The single largest tax, paid overwhelmingly on earned income",
+        description: "Cash receipts in 2025-26, before personal tax credits",
       },
       {
         label: "CGT receipts",
-        value: "15",
+        value: "24.3",
         unit: "£bn",
-        description: "Despite £billions in capital gains, the tax raises relatively little",
+        description: "Cash receipts in 2025-26; 2024-25 was £13.7bn",
       },
     ],
     toolbar: {
@@ -604,7 +604,7 @@ export const chartConfigs: Record<string, ChartConfig> = {
       name: "HMRC Tax and NIC Receipts for the UK",
       url: "https://www.gov.uk/government/statistics/hmrc-tax-and-nics-receipts-for-the-uk",
       licence: "OGL v3.0",
-      accessed: "2026-05-16",
+      accessed: "2026-12-22",
       chartId: "WL-T-001",
     },
     article: {
@@ -612,45 +612,45 @@ export const chartConfigs: Record<string, ChartConfig> = {
         {
           heading: "What this chart shows",
           paragraphs: [
-            "A stacked bar chart of five major UK taxes: <em>Income Tax</em> and <em>National Insurance Contributions</em> (taxes on work/earned income) versus <em>Capital Gains Tax</em>, <em>Inheritance Tax</em>, and <em>Stamp Duty Land Tax</em> (taxes on wealth and capital). The visual contrast between the two groups is immediate and stark.",
+            "A stacked bar chart of five UK taxes, as HMRC records their cash receipts: <em>Income Tax</em> and <em>National Insurance Contributions</em> (grouped here as taxes on work) and <em>Capital Gains Tax</em>, <em>Inheritance Tax</em> and <em>Stamp Duty Land Tax</em> (grouped here as taxes on wealth and property transactions). The grouping is ours.",
           ],
         },
         {
           heading: "",
           paragraphs: [
-            "The UK raises roughly £450 billion per year from income tax and NICs alone — taxes that fall almost entirely on workers and their employers. By contrast, the three main wealth taxes together raise only around £34–35 billion. This is not because wealth is small — UK household wealth exceeds £15 trillion — but because wealth is taxed lightly, with numerous reliefs, exemptions, and lower rates.",
+            "In 2025-26, Income Tax and NICs raised £527.8bn and CGT, IHT and SDLT raised £47.9bn, about 11 times less. In 2023-24 the same two groups raised £454.4bn and £33.6bn, about 14 times less. CGT receipts moved most from year to year: £14.5bn in 2023-24, £13.7bn in 2024-25 and £24.3bn in 2025-26.",
           ],
         },
         {
-          heading: "Why it",
-          headingEmphasis: "matters",
+          heading: "What the figures",
+          headingEmphasis: "cover",
           paragraphs: [
-            "A tax system that falls heavily on work and lightly on wealth has consequences: it redistributes from younger, working-age populations to older, asset-rich generations. It makes it harder to accumulate wealth through labour alone. And it means the fiscal system does little to reduce the concentration of wealth documented elsewhere on this site.",
+            "The five taxes are a selection. VAT, corporation tax, council tax and others are not included, and NICs fund contributory benefits such as the state pension. SDLT excludes the parts devolved to Scotland and Wales, so it covers England and Northern Ireland only. Figures from April 2026 are provisional.",
           ],
         },
       ],
       pullQuote: {
-        text: "The UK raises <strong>13×</strong> more from taxes on work than from taxes on wealth. The top 10% own 57% of all personal wealth — yet wealth taxes contribute just 7% of revenue.",
+        text: "In 2025-26, <strong>91.7%</strong> of receipts from these five taxes came from Income Tax and NICs and <strong>8.3%</strong> from CGT, IHT and SDLT.",
       },
     },
     methodology: `
-      <p>Figures are an illustrative composite approximated from HMRC's published "Tax and NIC Receipts" tables, rounded for clarity rather than exact published outturn.</p>
+      <p>Figures are HMRC's published cash receipts for each tax year, from the "Tax receipts and National Insurance contributions" statistics, table NS_Table.ods (sheet Receipts_Annually), release of 20 November 2026, accessed 22 December 2026. Amounts are published in £ million and shown here in £ billion. Data from April 2026 is provisional.</p>
       <ul>
-        <li><strong>Income Tax:</strong> PAYE + Self-Assessment, the largest single revenue stream.</li>
-        <li><strong>NICs:</strong> Employee + employer contributions, paid on earnings.</li>
-        <li><strong>CGT:</strong> Tax on gains when assets are sold above the annual exempt amount.</li>
-        <li><strong>IHT:</strong> Tax on estates above the nil-rate band at death.</li>
-        <li><strong>SDLT:</strong> Stamp Duty Land Tax on property purchases.</li>
+        <li><strong>Income Tax:</strong> cash receipts, before personal tax credits.</li>
+        <li><strong>NICs:</strong> National Insurance contributions, employee and employer.</li>
+        <li><strong>CGT:</strong> Capital Gains Tax.</li>
+        <li><strong>IHT:</strong> Inheritance Tax, excluding non-cash elements.</li>
+        <li><strong>SDLT:</strong> Stamp Duty Land Tax. The parts devolved to Scotland (from April 2015) and Wales (from April 2018) are excluded, so it covers England and Northern Ireland.</li>
       </ul>
-      <p>The "work_pct" and "wealth_pct" columns show each group's share of the five-tax total (not all UK tax revenue — council tax, VAT, corporation tax etc. are excluded for clarity).</p>
-      <p><strong>Known caveats:</strong> This is a simplified framing. NICs partially fund state pension (a form of deferred wealth). Council tax is arguably a wealth tax. VAT falls on consumption. The 93/7 split refers only to the five taxes shown here.</p>
+      <p>The "work_pct" and "wealth_pct" columns are each group's share of the five-tax total, not of all UK tax. VAT, corporation tax, council tax and other receipts are excluded. The grouping into work and wealth taxes is ours, not HMRC's.</p>
+      <p><strong>Known caveats:</strong> cash receipts are not tax liabilities for a year. NICs partly fund contributory benefits. Some other taxes, such as council tax, also fall on property. The 92/8 split refers only to the five taxes shown here.</p>
     `,
     related: [
       {
         domain: "Tax · UK",
         title: "Capital gains concentration by size of gain",
         finding:
-          "Taxpayers with gains over <b>£2m</b> (the top ~1.4%) take over <b>half</b> of all taxable gains.",
+          "In 2024-25, individuals with gains of <b>£2m or more</b> (1.5% of those with a CGT liability) accounted for <b>54.5%</b> of gains.",
         to: "/charts/cgt-concentration",
         sparkType: "bar",
       },

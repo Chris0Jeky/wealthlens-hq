@@ -129,10 +129,10 @@ DATASET_META: dict[str, dict[str, Any]] = {
         "access_date": "2026-05-16",
     },
     "tax-composition": {
-        "description": "UK tax revenue composition: work taxes vs wealth taxes",
-        "source": "HMRC Tax and NIC Receipts",
-        "source_url": ("https://www.gov.uk/government/statistics/hmrc-tax-and-nics-receipts-for-the-uk"),
-        "access_date": "2026-05-16",
+        "description": "UK cash receipts from five taxes: work taxes (Income Tax, NICs) vs wealth taxes (CGT, IHT, SDLT)",
+        "source": "HMRC tax receipts and NIC statistics (NS_Table.ods, cash receipts)",
+        "source_url": "https://www.gov.uk/government/statistics/hmrc-tax-and-nics-receipts-for-the-uk",
+        "access_date": "2026-12-22",
     },
     "boe-rates": {
         "description": "Monthly average of official Bank Rate (BoE IUMABEDR) and CPI annual inflation (ONS D7G7, MM23).",

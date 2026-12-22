@@ -1,7 +1,9 @@
-year,income_tax_bn,nics_bn,cgt_bn,iht_bn,sdlt_bn,work_taxes_bn,wealth_taxes_bn,total_selected_bn,work_pct,wealth_pct,data_source
-2018-19,191.0,137.0,9.2,5.4,12.0,328.0,26.6,354.6,92.5,7.5,illustrative
-2019-20,194.0,143.0,9.9,5.3,11.6,337.0,26.8,363.8,92.6,7.4,illustrative
-2020-21,194.0,141.0,11.1,5.4,10.0,335.0,26.5,361.5,92.7,7.3,illustrative
-2021-22,225.0,157.0,14.3,6.1,14.1,382.0,34.5,416.5,91.7,8.3,illustrative
-2022-23,249.0,172.0,14.5,7.1,12.0,421.0,33.6,454.6,92.6,7.4,illustrative
-2023-24,270.0,180.0,15.0,7.5,12.0,450.0,34.5,484.5,92.9,7.1,illustrative
+year,income_tax_bn,nics_bn,cgt_bn,iht_bn,sdlt_bn,work_taxes_bn,wealth_taxes_bn,total_selected_bn,work_pct,wealth_pct,data_source,data_type
+2018-19,191.03,136.85,9.191,5.359,11.942,327.88,26.492,354.372,92.5,7.5,hmrc_cash_receipts,static_published
+2019-20,193.243,142.871,9.826,5.122,11.601,336.11400000000003,26.549,362.663,92.7,7.3,hmrc_cash_receipts,static_published
+2020-21,193.742,143.46,11.131,5.326,8.668,337.202,25.125,362.327,93.1,6.9,hmrc_cash_receipts,static_published
+2021-22,220.612,158.043,15.263,6.054,14.098,378.655,35.415,414.07,91.4,8.6,hmrc_cash_receipts,static_published
+2022-23,248.358,177.445,16.929,7.087,15.359,425.803,39.375,465.178,91.5,8.5,hmrc_cash_receipts,static_published
+2023-24,275.255,179.19,14.493,7.499,11.614,454.445,33.606,488.051,93.1,6.9,hmrc_cash_receipts,static_published
+2024-25,302.799,172.518,13.687,8.249,13.883,475.317,35.819,511.136,93.0,7.0,hmrc_cash_receipts,static_published
+2025-26,326.932,200.829,24.31,8.467,15.159,527.761,47.936,575.697,91.7,8.3,hmrc_cash_receipts,static_published

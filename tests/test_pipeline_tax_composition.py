@@ -43,8 +43,8 @@ def test_required_columns(df: pd.DataFrame):
 
 
 def test_min_rows(df: pd.DataFrame):
-    """At least 3 years of data should be present."""
-    assert len(df) >= 3, f"Only {len(df)} rows, expected >= 3"
+    """The page shows 2018-19 to 2025-26: eight years."""
+    assert len(df) >= 8, f"Only {len(df)} rows, expected >= 8"
 
 
 def test_no_fully_null_rows(df: pd.DataFrame):
@@ -100,55 +100,48 @@ def test_derived_totals_consistent(df: pd.DataFrame):
 
 
 def test_data_source_column_valid(df: pd.DataFrame):
-    """data_source should be either 'live' or 'illustrative'."""
-    valid = {"live", "illustrative"}
-    actual = set(df["data_source"].unique())
-    assert actual.issubset(valid), f"Invalid data_source values: {actual - valid}"
+    """data_source should name the HMRC cash receipts table."""
+    assert set(df["data_source"].unique()) == {"hmrc_cash_receipts"}
 
 
-def test_fallback_data_matches_known_figures():
-    """Verify the fallback builder produces expected 2023-24 figures."""
-    from fetch_tax_composition import _build_from_fallback
+def test_official_extract_matches_hmrc_ns_table():
+    """The committed extract carries the NS_Table.ods figures (pounds million / 1000)."""
+    from fetch_tax_composition import _build_from_official_extract
 
-    df = _build_from_fallback()
-    latest = df[df["year"] == "2023-24"].iloc[0]
-    assert latest["income_tax_bn"] == 270.0
-    assert latest["nics_bn"] == 180.0
-    assert latest["cgt_bn"] == 15.0
-    assert latest["iht_bn"] == 7.5
-    assert latest["sdlt_bn"] == 12.0
+    df = _build_from_official_extract()
+    assert df["year"].tolist() == [
+        "2018-19", "2019-20", "2020-21", "2021-22",
+        "2022-23", "2023-24", "2024-25", "2025-26",
+    ]
+    latest = df[df["year"] == "2025-26"].iloc[0]
+    assert latest["income_tax_bn"] == 326.932
+    assert latest["nics_bn"] == 200.829
+    assert latest["cgt_bn"] == 24.31
+    assert latest["iht_bn"] == 8.467
+    assert latest["sdlt_bn"] == 15.159
 
 
-# --- live-parse completeness guard (sweep fix) -------------------------------
+# --- live-parse completeness guard -------------------------------------------
 # process() derives work/wealth totals from ALL FIVE tax columns, so _try_parse_live
-# must reject a partial parse (return None -> complete illustrative fallback) rather
-# than hand back a DataFrame missing a column (which would KeyError in process()).
+# must reject a sheet missing one (return None -> committed extract) rather than
+# hand back a frame missing a column.
 
-_FIXTURE_LABELS_COMPLETE = {
-    "income_tax_bn": "Income Tax",
-    "nics_bn": "National Insurance contributions",
-    "cgt_bn": "Capital Gains Tax",
-    "iht_bn": "Inheritance Tax",
-    "sdlt_bn": "Stamp Duty Land Tax",
-}
-# Values in £m (the parser divides by 1000 -> £bn); chosen to land on the fallback bn figures.
-_FIXTURE_VALUES_M = {
-    "income_tax_bn": [250000, 260000, 270000],
-    "nics_bn": [170000, 175000, 180000],
-    "cgt_bn": [14000, 14500, 15000],
-    "iht_bn": [7000, 7200, 7500],
-    "sdlt_bn": [11000, 11500, 12000],
-}
-_FIXTURE_YEARS = ["2021-22", "2022-23", "2023-24"]
+_TAX_HEADERS = [
+    "Income Tax",
+    "National Insurance Contributions",
+    "Capital Gains Tax",
+    "Inheritance Tax",
+    "Stamp Duty Land Tax",
+]
 
 
-def _write_annual_xlsx(path: Path, labels: dict[str, str]) -> None:
-    """Write a minimal HMRC-style 'Annual' sheet: a year header row + one row per
-    tax in ``labels`` (column 0 = label, then one £m value per year)."""
-    rows: list[list[object]] = [["Tax", *_FIXTURE_YEARS]]
-    for key, label in labels.items():
-        rows.append([label, *_FIXTURE_VALUES_M[key]])
-    pd.DataFrame(rows).to_excel(path, sheet_name="Annual totals", header=False, index=False)
+def _write_receipts_ods(path: Path, headers: list[str]) -> None:
+    """Write a minimal Receipts_Annually sheet with three year rows."""
+    rows: list[list[object]] = [["Year", *headers]]
+    for year, base in (("2022 to 2023", 1000), ("2023 to 2024", 1100), ("2024 to 2025", 1200)):
+        rows.append([year, *[base + k for k in range(len(headers))]])
+    with pd.ExcelWriter(path, engine="openpyxl") as writer:
+        pd.DataFrame(rows).to_excel(writer, sheet_name="Receipts_Annually", header=False, index=False)
 
 
 def test_try_parse_live_accepts_a_complete_five_tax_sheet(tmp_path: Path):
@@ -156,28 +149,21 @@ def test_try_parse_live_accepts_a_complete_five_tax_sheet(tmp_path: Path):
     from fetch_tax_composition import _try_parse_live
 
     xlsx = tmp_path / "complete.xlsx"
-    _write_annual_xlsx(xlsx, _FIXTURE_LABELS_COMPLETE)
+    _write_receipts_ods(xlsx, _TAX_HEADERS)
     df = _try_parse_live(xlsx)
 
     assert df is not None
-    assert set(_FIXTURE_LABELS_COMPLETE).issubset(df.columns)  # all 5 present
-    latest = df[df["year"] == "2023-24"].iloc[0]
-    assert latest["income_tax_bn"] == 270.0  # 270000 £m / 1000
-    assert latest["sdlt_bn"] == 12.0
+    assert {"income_tax_bn", "nics_bn", "cgt_bn", "iht_bn", "sdlt_bn"} <= set(df.columns)
+    latest = df[df["year"] == "2024-25"].iloc[0]
+    assert latest["income_tax_bn"] == 1.2  # 1200 pounds million / 1000
+    assert latest["sdlt_bn"] == 1.204
 
 
 def test_try_parse_live_rejects_an_incomplete_tax_set(tmp_path: Path):
-    """A sheet whose IHT/SDLT labels don't match (3 of 5) returns None, NOT a
-    column-short frame — so process() falls back instead of raising KeyError."""
+    """A sheet whose IHT/SDLT headers do not match returns None, not a short frame."""
     from fetch_tax_composition import _try_parse_live
 
-    partial = {
-        "income_tax_bn": "Income Tax",
-        "nics_bn": "National Insurance contributions",
-        "cgt_bn": "Capital Gains Tax",
-        "iht_bn": "Death duties",  # no "inheritance" keyword -> unmatched
-        "sdlt_bn": "Property transfer levy",  # no "stamp duty land" keyword -> unmatched
-    }
+    partial = [*_TAX_HEADERS[:3], "Death duties", "Property transfer levy"]
     xlsx = tmp_path / "partial.xlsx"
-    _write_annual_xlsx(xlsx, partial)
+    _write_receipts_ods(xlsx, partial)
     assert _try_parse_live(xlsx) is None

@@ -67,10 +67,11 @@ export const OG_METADATA: Record<string, OgMetadataEntry> = {
     sourceAccessDate: "2026-05-16",
   },
   "tax-composition": {
-    title: "What Britain Taxes",
-    subtitle: "A breakdown of UK tax receipts by revenue source",
-    source: "HMRC Tax and NIC Receipts",
-    sourceAccessDate: "2026-05-16",
+    title: "Cash Receipts from Five Taxes",
+    subtitle:
+      "In 2025-26, Income Tax and NICs were 91.7% of receipts from five UK taxes and CGT, IHT and SDLT 8.3% (HMRC)",
+    source: "HMRC tax receipts and NIC statistics (NS_Table.ods)",
+    sourceAccessDate: "2026-12-22",
   },
   "boe-rates": {
     title: "Monthly Bank Rate and Inflation",
