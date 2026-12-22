@@ -242,6 +242,12 @@ describe("HundredHouseholdsView", () => {
         expect(vi.mocked(window.scrollTo).mock.calls.length).toBeGreaterThan(asked),
       )
       expect(pressed()).toBe(4 * STEP + 24)
+      // A second press counts from the first, even with motion off and its target forgotten.
+      await new Promise((done) => setTimeout(done, 20))
+      window.dispatchEvent(new Event("scrollend"))
+      await new Promise((done) => setTimeout(done, 130))
+      await wrapper.findAll(".controls button")[1].trigger("click")
+      expect(pressed()).toBe(5 * STEP + 24)
       window.innerWidth = width
       wrapper.unmount()
     })

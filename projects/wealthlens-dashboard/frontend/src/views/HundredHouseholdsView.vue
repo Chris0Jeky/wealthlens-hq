@@ -352,12 +352,16 @@ const onTheWay = () => heading !== null && performance.now() < headingUntil
 /** How close counts as standing on a stop. One year is 0.0064 of the long step. */
 const AT_STOP = 0.002
 
+/** Where the reader is, or is being held while the layout settles. */
+const reading = () => kept ?? { beat: active.value, at: progress.value }
+
 function currentStop(): number {
   if (heading !== null && onTheWay()) return heading
+  const now = reading()
   let found = 0
   STOPS.forEach((s, i) => {
-    const here = s.beat === active.value && s.at <= progress.value + AT_STOP
-    if (s.beat < active.value || here || i === firstStop(active.value)) found = i
+    const here = s.beat === now.beat && s.at <= now.at + AT_STOP
+    if (s.beat < now.beat || here || i === firstStop(now.beat)) found = i
   })
   return found
 }
@@ -404,7 +408,7 @@ function press(by: 1 | -1) {
   const from = currentStop()
   const here = STOPS[from]
   // Part-way through the years, Back first returns to the last year it stopped at.
-  const past = !onTheWay() && here.year !== undefined && progress.value > here.at + AT_STOP
+  const past = !onTheWay() && here.year !== undefined && reading().at > here.at + AT_STOP
   const index = by === -1 && past ? from : from + by
   goToStop(index)
   const stop = STOPS[index]
