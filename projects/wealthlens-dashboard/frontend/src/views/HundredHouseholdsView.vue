@@ -1,0 +1,1157 @@
+<script setup lang="ts">
+/**
+ * /story: a hundred households, a thousand coins.
+ *
+ * One 3D scene fills the screen and stays there while the reader scrolls (or taps
+ * Next). Each step of src/story/beats.ts moves the coins and the camera and swaps
+ * the card of text. All the text is ordinary HTML in reading order, so the story
+ * reads in full without the picture, without WebGL and without scripts.
+ */
+import {
+  computed,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  reactive,
+  ref,
+  shallowRef,
+  useTemplateRef,
+  watch,
+} from "vue"
+import { usePageMeta } from "@/composables/usePageMeta"
+import { useReducedMotion } from "@/composables/useReducedMotion"
+import { SITE_URL } from "@/constants/site"
+import { WAS_ACCREDITATION_LOSS } from "@/constants/wasCaveat"
+import { matchSlots, placementOf, restack, type Placement } from "@/story/assign"
+import { BEATS, pounds, SOURCES, type Reader } from "@/story/beats"
+import type { Rect, StoryScene } from "@/story/scene"
+import {
+  adultCoins,
+  COMPONENTS,
+  COMPONENT_COINS,
+  EQUAL_SLOTS,
+  FIRST_YEAR,
+  HOUSEHOLD_COINS,
+  householdForPercentile,
+  LAST_YEAR,
+  REAL_SLOTS,
+  ROW_COINS,
+  sharesFor,
+  YEAR_SHARES,
+} from "@/story/storyData"
+import { percentileOfWealth, WAS_ROUND_8, wealthAtPercentile } from "@/utils/wealthDistribution"
+
+usePageMeta({
+  title: "A hundred households, a thousand coins",
+  description:
+    "All the household wealth in Great Britain as 1,000 coins under 100 households, one of them yours. A two-minute interactive story from ONS and World Inequality Database figures.",
+  url: `${SITE_URL}/story`,
+  image: `${SITE_URL}/og/story.png`,
+  imageAlt: "A hundred pegs on stacks of coins, low at the front and towering at the back.",
+  twitterCard: "summary_large_image",
+})
+
+const PART_NAMES: Record<(typeof COMPONENTS)[number], string> = {
+  property: "Property",
+  pension: "Private pensions",
+  savings: "Savings",
+  belongings: "Belongings",
+}
+
+const { prefersReducedMotion } = useReducedMotion()
+
+const story = useTemplateRef<HTMLElement>("story")
+const stage = useTemplateRef<HTMLElement>("stage")
+const canvas = useTemplateRef<HTMLCanvasElement>("canvas")
+const cardList = useTemplateRef<HTMLElement>("cardList")
+const opening = useTemplateRef<HTMLElement>("opening")
+const track = useTemplateRef<HTMLElement>("track")
+// Refs inside v-for come back in no fixed order, so read the lists from their parents.
+const cardAt = (i: number) => cardList.value?.children[i] as HTMLElement | undefined
+const marks = () => Array.from(track.value?.children ?? []) as HTMLElement[]
+
+/** The live, one-card-at-a-time layout. Off until mounted, so plain HTML still reads. */
+const live = ref(false)
+const failed = ref(false)
+const scene = shallowRef<StoryScene | null>(null)
+const active = ref(0)
+/** 0 to 1 through the active step. */
+const progress = ref(0)
+
+const beat = computed(() => BEATS[active.value])
+
+// ------------------------------------------------------------------ the reader
+
+const MIDDLE = 50
+const reader = reactive<Reader>({
+  household: MIDDLE,
+  wealth: WAS_ROUND_8.median,
+  chosen: false,
+})
+/** Slider position, 0 to 100: the percentile. */
+const place = ref(MIDDLE)
+const typed = ref("")
+
+function stand(percentile: number, wealth: number) {
+  reader.household = householdForPercentile(percentile)
+  reader.wealth = wealth
+  reader.chosen = true
+}
+
+function onSlide() {
+  const p = Number(place.value)
+  const wealth = wealthAtPercentile(p)
+  typed.value = ""
+  stand(p, wealth)
+}
+
+function onType() {
+  const wealth = Number(typed.value.replace(/[£,\s]/g, ""))
+  if (typed.value.trim() === "" || !Number.isFinite(wealth)) return
+  const p = percentileOfWealth(wealth)
+  place.value = p
+  stand(p, wealth)
+}
+
+const readerLine = computed(() => {
+  const p = Math.round(percentileOfWealth(reader.wealth))
+  if (reader.wealth <= 0) return "Nothing, or more owed than owned: the front of the line."
+  if (p >= 99) return "Among the wealthiest 1 in 100 households."
+  return `About ${p} in every 100 households have less.`
+})
+const readerAmount = computed(() =>
+  Number(place.value) >= 99 && typed.value === ""
+    ? `${pounds(WAS_ROUND_8.p99)} or more`
+    : pounds(reader.wealth),
+)
+
+// -------------------------------------------------------------------- pictures
+
+const equal = placementOf(EQUAL_SLOTS)
+const real = matchSlots(EQUAL_SLOTS, REAL_SLOTS)
+/** Every year's stacks, worked back from the latest so scrubbing is repeatable. */
+const byYear = new Map<number, Placement>()
+{
+  let at = real
+  for (const share of [...YEAR_SHARES].reverse()) {
+    at = restack(at, adultCoins(share))
+    byYear.set(share.year, at)
+  }
+}
+
+const year = computed(() => {
+  if (beat.value.id !== "years") return LAST_YEAR
+  // Hold on 1900 for a moment, and on today at the end.
+  const t = Math.min(1, Math.max(0, (progress.value - 0.1) / 0.8))
+  return sharesFor(Math.round(FIRST_YEAR + t * (LAST_YEAR - FIRST_YEAR))).year
+})
+const yearShare = computed(() => sharesFor(year.value))
+const yearCoins = computed(() => adultCoins(yearShare.value))
+
+/** Heights for the plain bars shown when the scene cannot run. */
+const fallbackBars = computed(() => {
+  const kind = beat.value.coins
+  const counts =
+    kind === "real" ? HOUSEHOLD_COINS : kind === "years" ? yearCoins.value : Array(100).fill(10)
+  const max = Math.max(...counts)
+  return counts.map((n: number) => (n / max) * 100)
+})
+
+// ----------------------------------------------------------------------- scene
+
+let shownCoins = ""
+let started = false
+
+const headHeight = () => document.querySelector<HTMLElement>(".masthead")?.offsetHeight ?? 0
+
+function freeArea(): Rect {
+  const w = stage.value!.clientWidth
+  const h = stage.value!.clientHeight
+  const top = headHeight()
+  if (w >= 900) {
+    // The card column: 48 px margin, 26 rem of card, then room to breathe.
+    const left = 48 + (cardList.value?.offsetWidth ?? 416) + 40
+    return { left, top: top + 30, width: w - left - 24, height: h - top - 54 }
+  }
+  const card = cardAt(active.value)
+  const bottom = card ? card.offsetHeight + 80 : h * 0.4
+  // Leave room for the title on the first step and for labels above the tallest peg.
+  const from = top + (active.value === 0 ? (opening.value?.offsetHeight ?? 0) + 6 : 26)
+  return { left: 0, top: from, width: w, height: Math.max(160, h - from - bottom) }
+}
+
+function show(first = false) {
+  const s = scene.value
+  if (!s) return
+  const b = beat.value
+  s.setColours(Boolean(b.byPart))
+  s.setPegs(Boolean(b.pegs))
+  s.setYou(b.you ? reader.household : null)
+  s.setFocus(b.focus ?? null)
+  const key = b.coins === "years" ? `y${year.value}` : b.coins
+  if (key !== shownCoins) {
+    const next =
+      b.coins === "real" ? real : b.coins === "years" ? byYear.get(year.value)! : equal
+    s.setCoins(next, started ? "move" : "rain")
+    started = true
+    shownCoins = key
+  }
+  const free = freeArea()
+  s.setShot(b.shot(reader), free, first ? 0 : 1.7)
+  yearBottom.value = `${stage.value!.clientHeight - free.top - free.height + 6}px`
+}
+
+const yearBottom = ref("40%")
+const labels = computed(() => beat.value.labels?.(reader) ?? [])
+const labelBox = useTemplateRef<HTMLElement>("labelBox")
+const yearTag = useTemplateRef<HTMLElement>("yearTag")
+
+function placeLabels() {
+  const s = scene.value
+  if (!s || !stage.value) return
+  const w = stage.value.clientWidth
+  labels.value.forEach((label, i) => {
+    const el = labelBox.value?.children[i] as HTMLElement | undefined
+    if (!el) return
+    const at = s.project(label.household, label.coins)
+    if (!at) {
+      el.style.visibility = "hidden"
+      return
+    }
+    const half = el.offsetWidth / 2 + 8
+    const x = Math.min(w - half, Math.max(half, at.x))
+    const y = Math.max(headHeight() + el.offsetHeight + 14, at.y)
+    el.style.visibility = "visible"
+    el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`
+    el.style.setProperty("--tail", `${at.x - x}px`)
+  })
+  drawTrail(s)
+}
+
+/**
+ * The tower's own history: a line whose height at each year is the height the
+ * tower had, measured in the same scene, ending at the tower itself.
+ */
+const trail = ref("")
+const trailEnd = reactive({ x: 0, y: 0, tower: 0 })
+const TRAIL_LEFT = 20
+function drawTrail(s: StoryScene) {
+  if (beat.value.id !== "years") {
+    trail.value = ""
+    return
+  }
+  const top = s.project(99)
+  if (!top) return
+  if (yearTag.value) {
+    yearTag.value.style.visibility = "visible"
+    yearTag.value.style.transform = `translate(${top.x}px, ${top.y}px) translate(-50%, -100%)`
+  }
+  const right = top.x - 26
+  const left = stage.value!.clientWidth >= 900 ? freeArea().left + 10 : TRAIL_LEFT
+  const points = YEAR_SHARES.filter((r) => r.year <= year.value).map((r) => {
+    const x = left + ((r.year - FIRST_YEAR) / (LAST_YEAR - FIRST_YEAR)) * (right - left)
+    const y = s.project(99, Math.round(r.top1 * 10))?.y ?? 0
+    return [x, y] as const
+  })
+  trail.value = points.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`).join("")
+  const [x, y] = points[points.length - 1]
+  Object.assign(trailEnd, { x, y, tower: top.x })
+}
+
+// --------------------------------------------------------------------- scrolling
+
+function onScroll() {
+  const steps = marks()
+  if (!steps.length) return
+  const line = window.innerHeight * 0.5
+  let index = 0
+  steps.forEach((el, i) => {
+    if (el.getBoundingClientRect().top <= line) index = i
+  })
+  const box = steps[index].getBoundingClientRect()
+  active.value = index
+  progress.value = Math.min(1, Math.max(0, (line - box.top) / box.height))
+}
+
+function go(index: number) {
+  const el = marks()[index]
+  if (!el) {
+    document.getElementById("after-story")?.scrollIntoView({ behavior: motion() })
+    return
+  }
+  const top = el.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.5 + 24
+  window.scrollTo({ top: index === 0 ? 0 : top, behavior: motion() })
+}
+const motion = (): ScrollBehavior => (prefersReducedMotion.value ? "auto" : "smooth")
+
+/** Next on the long step moves through the years; otherwise it moves one step on. */
+function next() {
+  go(active.value + 1)
+}
+
+/** Keyboard users can tab to a link in a card that is not showing: bring it up. */
+function onFocusIn(index: number) {
+  if (live.value && index !== active.value) go(index)
+}
+
+/** Measure what sits above the story, so the scene can start at the top of the screen. */
+function settle() {
+  const el = story.value
+  if (!el) return
+  el.style.setProperty("--story-top", `${el.getBoundingClientRect().top + window.scrollY}px`)
+  el.style.setProperty("--story-head", `${headHeight()}px`)
+}
+
+let resizer: ResizeObserver | null = null
+let watcher: IntersectionObserver | null = null
+let themes: MutationObserver | null = null
+
+function readTheme() {
+  const paper = getComputedStyle(document.body).backgroundColor
+  const [r, g, b] = (paper.match(/[\d.]+/g) ?? ["244", "239", "230"]).map(Number)
+  scene.value?.setTheme({ paper, dark: r * 0.3 + g * 0.6 + b * 0.1 < 110 })
+}
+
+onMounted(async () => {
+  document.documentElement.classList.add("story-open")
+  live.value = true
+  settle()
+  window.addEventListener("scroll", onScroll, { passive: true })
+  await nextTick()
+  onScroll()
+  try {
+    const { StoryScene: Scene } = await import("@/story/scene")
+    if (!canvas.value || !stage.value) return
+    const s = new Scene(
+      canvas.value,
+      EQUAL_SLOTS.map((slot) => slot.component),
+    )
+    scene.value = s
+    s.still = prefersReducedMotion.value
+    readTheme()
+    s.onFrame = placeLabels
+    const fit = () => {
+      settle()
+      s.resize(
+        stage.value!.clientWidth,
+        stage.value!.clientHeight,
+        freeArea(),
+        window.devicePixelRatio,
+      )
+    }
+    fit()
+    show(true)
+    resizer = new ResizeObserver(() => {
+      fit()
+      show(true)
+    })
+    resizer.observe(stage.value)
+    watcher = new IntersectionObserver(([entry]) => s.setPaused(!entry.isIntersecting))
+    watcher.observe(stage.value)
+    themes = new MutationObserver(readTheme)
+    themes.observe(document.documentElement, { attributeFilter: ["class", "data-theme"] })
+  } catch {
+    // No WebGL, or the scene could not load: the bars and the text carry the story.
+    failed.value = true
+  }
+})
+
+onBeforeUnmount(() => {
+  document.documentElement.classList.remove("story-open")
+  window.removeEventListener("scroll", onScroll)
+  resizer?.disconnect()
+  watcher?.disconnect()
+  themes?.disconnect()
+  scene.value?.dispose()
+  scene.value = null
+})
+
+watch([active, year, () => reader.household, () => reader.chosen], async () => {
+  await nextTick()
+  show()
+  placeLabels()
+})
+watch(prefersReducedMotion, (still) => {
+  if (scene.value) scene.value.still = still
+})
+
+const rows = ROW_COINS.map((n, i) => ({
+  row: i + 1,
+  coins: n,
+  from: i === 0 ? null : wealthAtPercentile(i * 10),
+}))
+</script>
+
+<template>
+  <div ref="story" class="story" :class="{ 'is-live': live }">
+    <section class="story-run" aria-labelledby="story-title">
+      <div ref="stage" class="stage">
+        <canvas v-show="!failed" ref="canvas" class="scene" aria-hidden="true"></canvas>
+        <div v-if="failed" class="bars" aria-hidden="true">
+          <i
+            v-for="(h, i) in fallbackBars"
+            :key="i"
+            :class="{ mine: beat.you && i === reader.household }"
+            :style="{ height: `${Math.max(0.6, h)}%` }"
+          ></i>
+        </div>
+
+        <div v-if="scene" ref="labelBox" class="labels" aria-hidden="true">
+          <span
+            v-for="label in labels"
+            :key="label.text"
+            class="label"
+            :class="{ 'label--you': label.tone === 'you' }"
+            >{{ label.text }}</span
+          >
+          <span v-if="beat.id === 'years'" ref="yearTag" class="label"
+            >{{ yearCoins[99] }} coins</span
+          >
+        </div>
+
+        <template v-if="scene && beat.id === 'years'">
+          <svg class="trail" aria-hidden="true">
+            <path :d="trail" />
+            <line :x1="trailEnd.x" :x2="trailEnd.tower" :y1="trailEnd.y" :y2="trailEnd.y" />
+            <circle :cx="trailEnd.x" :cy="trailEnd.y" r="4" />
+          </svg>
+          <p class="year" aria-hidden="true" :style="{ bottom: yearBottom }">{{ year }}</p>
+        </template>
+
+        <header ref="opening" class="opening" :class="{ away: active > 0 || progress > 0.72 }">
+          <p class="kicker">Two minutes, two sources</p>
+          <h1 id="story-title">A hundred households, a thousand coins</h1>
+        </header>
+
+        <ol ref="cardList" class="cards">
+          <li
+            v-for="(b, i) in BEATS"
+            :key="b.id"
+            class="card"
+            :class="{ on: i === active }"
+            @focusin="onFocusIn(i)"
+          >
+            <h2>{{ b.title(reader) }}</h2>
+            <p class="body">{{ b.body(reader) }}</p>
+
+            <ul v-if="b.id === 'made-of'" class="parts" role="list">
+              <li v-for="(c, k) in COMPONENTS" :key="c" :class="`part part--${c}`">
+                {{ PART_NAMES[c] }} <b>{{ COMPONENT_COINS[k] }}</b>
+              </li>
+            </ul>
+
+            <div v-if="b.id === 'you'" class="ask">
+              <p class="ask-out" aria-live="polite">
+                <strong>{{ readerAmount }}</strong>
+                <span>{{ readerLine }}</span>
+              </p>
+              <label class="ask-slide">
+                <span class="sr-only">Your household's total wealth, by place in the line</span>
+                <input
+                  v-model.number="place"
+                  type="range"
+                  min="0"
+                  max="100"
+                  step="0.5"
+                  :aria-valuetext="`${readerAmount}. ${readerLine}`"
+                  @input="onSlide"
+                />
+              </label>
+              <label class="ask-type">
+                <span>Or type it</span>
+                <span class="money"
+                  >£<input
+                    v-model="typed"
+                    type="text"
+                    inputmode="numeric"
+                    autocomplete="off"
+                    placeholder="150,000"
+                    @input="onType"
+                /></span>
+              </label>
+            </div>
+
+            <details class="source">
+              <summary>
+                <span class="source-name">{{ SOURCES[b.source].name }}</span>
+                <span>{{ SOURCES[b.source].period }}, {{ SOURCES[b.source].who }}</span>
+              </summary>
+              <p>
+                {{ b.leavesOut }}
+                <a :href="SOURCES[b.source].url" target="_blank" rel="noopener">Open the source</a>
+                (accessed {{ SOURCES[b.source].accessed }}).
+              </p>
+            </details>
+          </li>
+        </ol>
+
+        <div v-if="live" class="controls">
+          <button type="button" class="step" :disabled="active === 0" @click="go(active - 1)">
+            Back
+          </button>
+          <span class="dots" aria-hidden="true"
+            ><i v-for="(b, i) in BEATS" :key="b.id" :class="{ on: i <= active }"></i
+          ></span>
+          <button type="button" class="step step--next" @click="next">
+            {{ active === BEATS.length - 1 ? "Read on" : active === 0 ? "Start" : "Next" }}
+          </button>
+        </div>
+      </div>
+
+      <div v-if="live" ref="track" class="track" aria-hidden="true">
+        <div
+          v-for="b in BEATS"
+          :key="b.id"
+          :style="{ height: `${b.length * 100}svh` }"
+        ></div>
+      </div>
+    </section>
+
+    <section id="after-story" class="after" aria-labelledby="after-title">
+      <h2 id="after-title">What these numbers do not say</h2>
+      <ul class="limits">
+        <li>
+          <b>How anyone came by it.</b> The coins count what households have. They do not say whether
+          it was earned, saved, inherited or came from rising prices.
+        </li>
+        <li>
+          <b>Where people are in life.</b> Wealth usually builds with age. Median wealth peaks where
+          the head of the household is 65 to 74.
+        </li>
+        <li>
+          <b>How well people live.</b> Income, rent, health, state pensions and public services are
+          not in the coins.
+        </li>
+        <li>
+          <b>Everything at the top.</b> The ONS says the wealthiest households can be
+          under-represented in its survey, and the survey {{ WAS_ACCREDITATION_LOSS }}.
+        </li>
+        <li>
+          <b>What should happen.</b> The numbers describe. What to make of them is up to you.
+        </li>
+      </ul>
+
+      <h2>Every coin in a table</h2>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Coins by row of households">
+        <table>
+          <caption>
+            Household wealth in Great Britain, April 2020 to March 2022, as 1,000 coins. Row starts are
+            ONS figures at 10% and 90% and estimates between published points elsewhere.
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Ten households</th>
+              <th scope="col">Row starts at</th>
+              <th scope="col">Coins</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="r in rows" :key="r.row">
+              <th scope="row">
+                {{ r.row === 1 ? "1 (front)" : r.row === 10 ? "10 (back)" : r.row }}
+              </th>
+              <td>{{ r.from === null ? "Below zero" : pounds(r.from) }}</td>
+              <td>{{ r.coins }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Go further</h2>
+      <ul class="onward">
+        <li><RouterLink to="/tools/wealth-calculator">Work out your place in detail</RouterLink></li>
+        <li><RouterLink to="/charts/wealth-shares">The long history as a chart</RouterLink></li>
+        <li><RouterLink to="/charts/wealth-by-decile">Household wealth by tenth</RouterLink></li>
+        <li><RouterLink to="/methodology">How WealthLens works with sources</RouterLink></li>
+      </ul>
+
+      <p class="credits">
+        Sources:
+        <a :href="SOURCES.ons.url" target="_blank" rel="noopener"
+          >ONS, Household total wealth in Great Britain, April 2020 to March 2022</a
+        >
+        and its
+        <a :href="WAS_ROUND_8.datasetUrl" target="_blank" rel="noopener">data tables 2.1 to 2.5</a>
+        (Open Government Licence v3.0, accessed {{ SOURCES.ons.accessed }});
+        <a :href="SOURCES.wid.url" target="_blank" rel="noopener">World Inequality Database</a>
+        (CC-BY 4.0, accessed {{ SOURCES.wid.accessed }}). Coins are whole, so every stack is rounded to
+        a thousandth of the total.
+      </p>
+    </section>
+  </div>
+</template>
+
+<style scoped>
+.story {
+  --ink: var(--wl-ink);
+  color: var(--wl-ink-body);
+}
+.story h1,
+.story h2 {
+  font-family: var(--wl-serif);
+  font-weight: 600;
+  color: var(--ink);
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+/* ---------- plain page: every card in order (before scripts, or without) ---------- */
+.cards {
+  list-style: none;
+  margin: 0;
+  padding: 0 20px;
+}
+.card {
+  max-width: 34rem;
+  margin: 0 auto 2.5rem;
+}
+.opening {
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: 2.5rem 20px 1rem;
+}
+.kicker {
+  font-family: var(--wl-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--wl-ink-muted);
+  margin: 0 0 0.5rem;
+}
+.opening h1 {
+  font-size: clamp(2rem, 8.4vw, 4.4rem);
+  line-height: 1;
+  margin: 0;
+}
+.scene {
+  display: none;
+}
+
+/* ---------- live scene ---------- */
+.is-live .story-run {
+  position: relative;
+  /* Slide under the site header, so the first screen is whole. */
+  margin-top: calc(-1 * var(--story-top, 0px));
+}
+.is-live .stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  background: var(--wl-bg);
+}
+.is-live .scene {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.is-live .track {
+  /* The stage already takes one screen; the last step scrolls away with it. */
+  margin-top: -50svh;
+}
+.is-live .opening {
+  position: absolute;
+  z-index: 2;
+  top: calc(var(--story-head, 86px) + 14px);
+  left: 0;
+  right: 0;
+  max-width: none;
+  margin: 0;
+  padding: 0 20px;
+  pointer-events: none;
+  transition: opacity 0.5s;
+}
+.is-live .opening.away {
+  opacity: 0;
+}
+
+.is-live .cards {
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  right: 0;
+  bottom: 64px;
+  padding: 0;
+}
+.is-live .card {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 0;
+  max-width: none;
+  margin: 0;
+  padding: 14px 16px 10px;
+  background: var(--wl-card);
+  border: 1px solid var(--ink);
+  border-radius: 2px;
+  opacity: 0;
+  transform: translateY(14px);
+  pointer-events: none;
+  transition:
+    opacity 0.3s,
+    transform 0.4s;
+}
+.is-live .card.on {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+  transition-delay: 0.12s;
+}
+.card h2 {
+  font-size: 1.55rem;
+  line-height: 1.1;
+  margin: 0 0 0.35rem;
+}
+.card .body {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- source line on every card ---------- */
+.source {
+  margin-top: 0.6rem;
+  border-top: 1px solid var(--wl-rule);
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--wl-ink-muted);
+}
+.source summary {
+  cursor: pointer;
+  padding: 0.5rem 0 0.35rem;
+  min-height: 44px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 12px;
+  align-items: center;
+  list-style: none;
+}
+.source summary::-webkit-details-marker {
+  display: none;
+}
+.source summary span {
+  grid-column: 1;
+}
+.source summary::after {
+  content: "What it leaves out";
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  color: var(--ink);
+}
+.source[open] summary::after {
+  content: "Close";
+}
+.source-name {
+  color: var(--ink);
+  font-weight: 600;
+}
+.source p {
+  margin: 0 0 0.4rem;
+  color: var(--wl-ink-body);
+}
+.source a,
+.after a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---------- what coins are made of ---------- */
+.parts {
+  list-style: none;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px 16px;
+  margin: 0.6rem 0 0;
+  padding: 0;
+  font-size: 0.9rem;
+}
+.part {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.part b {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+.part::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--c);
+  border: 1px solid var(--ink);
+}
+.part--property {
+  --c: #2f7467;
+}
+.part--pension {
+  --c: #3b5f8a;
+}
+.part--savings {
+  --c: #d9a63a;
+}
+.part--belongings {
+  --c: #a3978a;
+}
+
+/* ---------- where do you stand ---------- */
+.ask {
+  margin-top: 0.5rem;
+}
+.ask-out {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 10px;
+}
+.ask-out strong {
+  font-family: var(--wl-serif);
+  font-size: 1.7rem;
+  line-height: 1.1;
+  color: var(--wl-red);
+  font-variant-numeric: tabular-nums;
+}
+.ask-out span {
+  font-size: 0.9rem;
+}
+.ask-slide input {
+  display: block;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  appearance: none;
+  background: none;
+  cursor: grab;
+}
+.ask-slide input::-webkit-slider-runnable-track {
+  height: 4px;
+  background: var(--ink);
+}
+.ask-slide input::-moz-range-track {
+  height: 4px;
+  background: var(--ink);
+}
+.ask-slide input::-webkit-slider-thumb {
+  appearance: none;
+  width: 30px;
+  height: 30px;
+  margin-top: -13px;
+  border-radius: 50%;
+  background: var(--wl-red);
+  border: 3px solid var(--wl-card);
+  box-shadow: 0 0 0 1px var(--ink);
+}
+.ask-slide input::-moz-range-thumb {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--wl-red);
+  border: 3px solid var(--wl-card);
+  box-shadow: 0 0 0 1px var(--ink);
+}
+.ask-type {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.9rem;
+}
+.money {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-bottom: 1px solid var(--ink);
+}
+.money input {
+  width: 9.5rem;
+  height: 40px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- labels in the scene ---------- */
+.labels {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+  padding: 3px 8px;
+  margin-top: -8px;
+  background: var(--ink);
+  color: var(--wl-paper);
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+  border-radius: 2px;
+}
+.label::after {
+  content: "";
+  position: absolute;
+  left: calc(50% + var(--tail, 0px));
+  top: 100%;
+  border: 5px solid transparent;
+  border-top-color: var(--ink);
+  transform: translateX(-50%);
+}
+.label--you {
+  z-index: 1;
+  background: var(--wl-red-deep);
+  color: #fff;
+}
+.label--you::after {
+  border-top-color: var(--wl-red-deep);
+}
+.trail {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.trail path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.trail line {
+  stroke: var(--ink);
+  stroke-width: 1;
+  stroke-dasharray: 2 4;
+}
+.trail circle {
+  fill: var(--ink);
+}
+.year {
+  position: absolute;
+  z-index: 1;
+  left: 18px;
+  margin: 0;
+  font-family: var(--wl-serif);
+  font-weight: 600;
+  font-size: clamp(4rem, 20vw, 10rem);
+  line-height: 0.9;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* ---------- controls ---------- */
+.controls {
+  position: absolute;
+  z-index: 4;
+  left: 12px;
+  right: 12px;
+  bottom: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.step {
+  min-height: 46px;
+  min-width: 76px;
+  padding: 0 16px;
+  border: 1px solid var(--ink);
+  border-radius: 2px;
+  background: var(--wl-card);
+  color: var(--ink);
+  font-weight: 600;
+  cursor: pointer;
+}
+.step:disabled {
+  visibility: hidden;
+}
+.step--next {
+  background: var(--ink);
+  color: var(--wl-paper);
+}
+.step:focus-visible,
+.source summary:focus-visible,
+.story a:focus-visible,
+.story input:focus-visible {
+  outline: 3px solid var(--wl-red);
+  outline-offset: 2px;
+}
+.dots {
+  display: flex;
+  gap: 5px;
+}
+.dots i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1px solid var(--ink);
+}
+.dots i.on {
+  background: var(--ink);
+}
+
+/* ---------- bars when the scene cannot run ---------- */
+.is-live .bars {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: 34%;
+  height: 22%;
+  display: flex;
+  align-items: flex-end;
+  gap: 1px;
+}
+.bars i {
+  flex: 1;
+  background: var(--ink);
+}
+.bars i.mine {
+  background: var(--wl-red);
+}
+
+/* ---------- after the story ---------- */
+.after {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 4rem 20px 5rem;
+}
+.after h2 {
+  font-size: clamp(1.7rem, 5vw, 2.3rem);
+  line-height: 1.1;
+  margin: 2.8rem 0 1rem;
+}
+.after h2:first-child {
+  margin-top: 0;
+}
+.limits {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.limits li {
+  padding: 0.8rem 0;
+  border-top: 1px solid var(--wl-rule);
+}
+.limits b {
+  color: var(--ink);
+}
+.table-wrap {
+  overflow-x: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+caption {
+  text-align: left;
+  font-size: 0.85rem;
+  color: var(--wl-ink-muted);
+  padding-bottom: 0.6rem;
+}
+th,
+td {
+  text-align: right;
+  padding: 0.5rem 0.4rem;
+  border-bottom: 1px solid var(--wl-rule);
+  font-weight: 400;
+}
+thead th {
+  font-weight: 600;
+  border-bottom-color: var(--ink);
+}
+th:first-child {
+  text-align: left;
+}
+.onward {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.onward a {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  font-family: var(--wl-serif);
+  font-size: 1.2rem;
+}
+.credits {
+  margin-top: 2.5rem;
+  font-size: 0.85rem;
+  color: var(--wl-ink-muted);
+}
+
+@media (min-width: 900px) {
+  .is-live .opening {
+    left: 48px;
+    right: auto;
+    width: 27rem;
+    padding: 0;
+    top: calc(var(--story-head, 100px) + 36px);
+  }
+  .is-live .opening h1 {
+    font-size: min(3.4rem, 7.4svh);
+  }
+  .is-live .cards {
+    left: 48px;
+    right: auto;
+    width: 26rem;
+    bottom: 96px;
+  }
+  .is-live .card {
+    left: 0;
+    right: 0;
+    padding: 20px 22px 12px;
+  }
+  .card h2 {
+    font-size: 2.1rem;
+  }
+  .card .body {
+    font-size: 1.1rem;
+  }
+  .controls {
+    left: 48px;
+    right: auto;
+    width: 26rem;
+    bottom: 32px;
+  }
+  .year {
+    left: 35rem;
+  }
+  .is-live .bars {
+    left: 34rem;
+    right: 48px;
+    top: 24%;
+    height: 56%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .is-live .card,
+  .is-live .opening {
+    transition: none;
+  }
+}
+</style>
+
+<style>
+/* The scene slides up under the site's top bars; keep those above it. */
+.story-open [data-pulseboard-bar] {
+  position: relative;
+  z-index: 51;
+}
+</style>
