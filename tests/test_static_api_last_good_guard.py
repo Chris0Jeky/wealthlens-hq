@@ -157,7 +157,7 @@ LAST_GOOD = {
 
 GOOD_CSV = (
     "region,gdhi_per_head,year\n"
-    + "".join(f"Area {i},{20000 + i},2024\n" for i in range(11))
+    + "".join(f"Area {i},{20000 + i},2024\n" for i in range(9))
     + "Leicester,16786,2024\nWestminster and City of London,84292,2024\nUnited Kingdom,24836,2024\n"
 )
 BAD_CSV = "region,gdhi_per_head,year\n" + "".join(f"ITL3,{20000 + i},2024\n" for i in range(12))
