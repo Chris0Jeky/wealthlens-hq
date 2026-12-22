@@ -169,16 +169,17 @@ sources:
 
   - id: ons-productivity-pay
     name: ONS Labour Productivity and Average Weekly Earnings
-    url: https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/labourproductivity/timeseries/lzvd/prdy/data
-    access_date: "2026-05-16"
+    url: https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/labourproductivity/timeseries/lzvb/prdy/data
+    access_date: "2026-12-22"
     format: json
     licence: OGL-3.0
     update_pattern: quarterly
     pipeline: fetch_productivity_pay.py
     notes: >
-      Productivity (LZVD output per hour) vs real pay (KAB9 AWE deflated
-      by L55O CPIH). Both indices normalised to 100 in base year 1997.
-      Three ONS time-series endpoints. ONS releases labour-productivity
+      Productivity (LZVB output per hour, index 2024=100) vs real pay (KAB9
+      AWE deflated by L522 CPIH index). Both indices normalised to 100 in base
+      year 2000 (KAB9 starts in 2000). Three ONS time-series endpoints; the
+      official annual extract is committed in the pipeline (static_published). ONS releases labour-productivity
       quarterly (source cadence); WealthLens plots an annual index.
 
   - id: hmrc-tax-receipts

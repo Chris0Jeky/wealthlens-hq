@@ -1,9 +1,10 @@
 <script setup lang="ts">
 /**
- * ProductivityPayChart — Diverging line chart showing the growing gap
- * between productivity growth and real pay growth in the UK since 1970.
+ * ProductivityPayChart — Line chart of UK output per hour (ONS LZVB) against
+ * real average weekly earnings (ONS KAB9 deflated by CPIH L522) since 2000,
+ * both indexed to 100 in 2000.
  *
- * Data source: ONS Labour Productivity / ASHE (illustrative composite)
+ * Data source: ONS series LZVB, KAB9 and L522 (the pay deflation is ours)
  * Columns: year, productivity_index, pay_index, gap_pct
  *
  * Accessibility: WCAG AA high-contrast colors, aria-label, keyboard tooltip.
@@ -112,16 +113,16 @@ const payRange = computed(() => safeMinMax(chartData.value.pay))
  * filtered-and-sorted figures the chart draws, plus the gap-vs-pay percentage
  * carried alongside (see chartData). One row per plotted year, in chart order.
  */
-const tableColumns = ["Year", "Productivity index", "Pay index", "Gap (%)"]
-const tableNumericColumns = ["Productivity index", "Pay index", "Gap (%)"]
+const tableColumns = ["Year", "Output per hour index", "Real earnings index", "Gap (%)"]
+const tableNumericColumns = ["Output per hour index", "Real earnings index", "Gap (%)"]
 const tableRows = computed<Record<string, string | number>[]>(() => {
   const d = chartData.value
   return d.years.map((year, i) => ({
     // Year is a calendar year, deliberately kept OUT of tableNumericColumns so
     // it renders "1997", not "1,997".
     Year: year,
-    "Productivity index": d.productivity[i],
-    "Pay index": d.pay[i],
+    "Output per hour index": d.productivity[i],
+    "Real earnings index": d.pay[i],
     "Gap (%)": d.gap[i],
   }))
 })
@@ -129,7 +130,7 @@ const tableRows = computed<Record<string, string | number>[]>(() => {
 /** Keep the accessible table's provenance consistent with the visible caveat. */
 const tableCaption = computed(
   () =>
-    "UK productivity index vs real-pay index by year (1997 = 100), with the productivity-vs-pay gap (%)." +
+    "UK output-per-hour index vs real average weekly earnings index by year (2000 = 100). Gap (%) is the output-per-hour index divided by the earnings index, minus 1." +
     (dataType.value === "illustrative_fallback"
       ? " Illustrative figures derived from ONS bulletins, not exact time-series values."
       : caveat.value
@@ -144,7 +145,7 @@ const option = computed(() => {
     animation: !prefersReducedMotion,
     textStyle: { color: colors.value.text },
     title: {
-      text: "Productivity vs Pay — The Growing Divergence",
+      text: "Output per hour vs real average weekly earnings",
       left: "center",
       textStyle: {
         fontSize: 16,
@@ -168,7 +169,7 @@ const option = computed(() => {
     legend: {
       inactiveColor: colors.value.muted,
       bottom: 0,
-      data: ["Productivity (index)", "Real Pay (index)"],
+      data: ["Output per hour (index)", "Real earnings (index)"],
       textStyle: { color: colors.value.text },
     },
     grid: {
@@ -193,7 +194,7 @@ const option = computed(() => {
     yAxis: {
       ...axisStyle.value,
       type: "value" as const,
-      name: "Index (1997 = 100)",
+      name: "Index (2000 = 100)",
       nameLocation: "middle" as const,
       nameGap: 50,
       axisLabel: {
@@ -202,7 +203,7 @@ const option = computed(() => {
     },
     series: [
       {
-        name: "Productivity (index)",
+        name: "Output per hour (index)",
         type: "line" as const,
         data: data.productivity,
         smooth: !prefersReducedMotion,
@@ -212,7 +213,7 @@ const option = computed(() => {
         symbolSize: 4,
       },
       {
-        name: "Real Pay (index)",
+        name: "Real earnings (index)",
         type: "line" as const,
         data: data.pay,
         smooth: !prefersReducedMotion,
@@ -254,7 +255,7 @@ const option = computed(() => {
   <div v-else>
     <div
       role="img"
-      :aria-label="`Line chart showing productivity vs real pay divergence from ${yearRange.min} to ${yearRange.max}. Productivity index ranges from ${productivityRange.min.toFixed(0)} to ${productivityRange.max.toFixed(0)}. Real pay index ranges from ${payRange.min.toFixed(0)} to ${payRange.max.toFixed(0)}. ${caveat}`"
+      :aria-label="`Line chart of the UK output-per-hour index and the real average weekly earnings index from ${yearRange.min} to ${yearRange.max}, both 2000 = 100. Output per hour ranges from ${productivityRange.min.toFixed(0)} to ${productivityRange.max.toFixed(0)}. Real earnings range from ${payRange.min.toFixed(0)} to ${payRange.max.toFixed(0)}. ${caveat}`"
       class="w-full"
     >
       <VChart ref="chart" class="w-full" style="height: 480px" :option="option" autoresize />
@@ -268,6 +269,12 @@ const option = computed(() => {
       :caption="tableCaption"
     />
 
+    <p class="text-xs text-[var(--wl-ink-muted)] mt-2 text-center">
+      Output per hour: ONS LZVB. Real earnings: ONS average weekly earnings (KAB9) divided by the
+      CPIH index (L522). The deflation and the 2000 = 100 rebasing are WealthLens calculations, not
+      ONS series. Average weekly earnings count employees only.
+    </p>
+
     <p v-if="caveat" role="note" class="text-xs text-[var(--wl-ink-muted)] mt-2 text-center italic">
       {{ caveat }}
     </p>
@@ -276,13 +283,13 @@ const option = computed(() => {
     <p class="text-sm text-[var(--wl-ink-muted)] mt-4 text-center">
       Source:
       <a
-        href="https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/labourproductivity"
+        href="https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/labourproductivity/timeseries/lzvb/prdy"
         target="_blank"
         rel="noopener"
         class="underline hover:text-[var(--wl-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--wl-red)] rounded"
       >
-        ONS Labour Productivity<span class="sr-only"> (opens in new tab)</span></a
-      >, accessed 2026-05-14
+        ONS output per hour (LZVB)<span class="sr-only"> (opens in new tab)</span></a
+      >, accessed 2026-12-22
     </p>
   </div>
 </template>

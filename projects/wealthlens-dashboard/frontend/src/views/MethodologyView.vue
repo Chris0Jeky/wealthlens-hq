@@ -68,11 +68,11 @@ const DATASET_CITATIONS: Omit<DatasetSource, "updateFrequency">[] = [
   },
   {
     name: "productivity-pay",
-    description: "UK productivity vs. real pay, indexed to 100 at 1997",
-    source: "ONS Labour Productivity (LZVD) & ONS AWE (KAB9) deflated by CPIH (L55O)",
+    description: "UK output per hour vs. real average weekly earnings, indexed to 100 at 2000",
+    source: "ONS output per hour (LZVB) & ONS AWE (KAB9) deflated by CPIH (L522)",
     sourceUrl:
-      "https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/labourproductivity/timeseries/lzvd/prdy",
-    accessDate: "2026-05-16",
+      "https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/labourproductivity/timeseries/lzvb/prdy",
+    accessDate: "2026-12-22",
   },
   {
     name: "gdhi-by-region",

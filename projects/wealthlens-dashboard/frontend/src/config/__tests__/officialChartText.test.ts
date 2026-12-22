@@ -7,7 +7,7 @@ import { describe, it, expect } from "vitest"
 import { readFileSync } from "node:fs"
 import { resolve } from "node:path"
 import { OG_METADATA } from "@/constants/ogMetadata"
-import { simpleChartTitles } from "@/config/chartArticles"
+import { simpleChartTitles, chartConfigs } from "@/config/chartArticles"
 
 const readJson = (name: string) => JSON.parse(readFileSync(resolve("public/data", name), "utf-8"))
 
@@ -94,5 +94,60 @@ describe("wage-stagnation page text matches ONS ASHE Table 1.1a data", () => {
     for (const word of ["2006", "SOC 2010", "SOC 2020", "furloughed", "2023"]) {
       expect(wage.notes).toContain(word)
     }
+  })
+})
+
+describe("productivity-pay page text matches the ONS LZVB / KAB9 / L522 data", () => {
+  const pp = readJson("productivity-pay.json").data as Array<{
+    year: number
+    productivity_index: number
+    pay_index: number
+    gap_pct: number
+  }>
+  const meta = readJson("productivity-pay-metadata.json")
+  const at = (year: number) => pp.find((r) => r.year === year)!
+  const config = chartConfigs["productivity-pay"]
+  const pageText = JSON.stringify(config)
+
+  it("starts in 2000 at 100 for both series and is not marked illustrative", () => {
+    expect(pp[0]).toMatchObject({ year: 2000, productivity_index: 100, pay_index: 100 })
+    expect(meta.data_type).toBe("static_published")
+    expect(meta.description).toContain("2000")
+    expect(pageText).not.toMatch(/1997|LZVD|L55O|illustrative/i)
+  })
+
+  it("the stat cards and lede state the data's own 2025 values", () => {
+    const last = pp[pp.length - 1]
+    expect(last.year).toBe(2025)
+    const values = config.stats.map((s) => s.value)
+    expect(values).toContain(String(Math.round(last.productivity_index)))
+    expect(values).toContain(String(Math.round(last.pay_index)))
+    expect(values).toContain((last.productivity_index - last.pay_index).toFixed(1))
+    expect(config.lede).toContain(`${Math.round(last.productivity_index - 100)}%`)
+    expect(config.lede).toContain(`${Math.round(last.pay_index - 100)}%`)
+  })
+
+  it("the 2008, 2018, 2010 and 2025 statements in the article hold in the data", () => {
+    const text = JSON.stringify(config.article)
+    const pct = (a: number, b: number) => ((a / b - 1) * 100).toFixed(1)
+    expect(text).toContain(
+      `${pct(at(2018).pay_index, at(2008).pay_index).replace("-", "")}% below 2008`,
+    )
+    expect(text).toContain(`${pct(at(2025).pay_index, at(2008).pay_index)}% above 2008`)
+    expect(text).toContain(`${at(2025).gap_pct}% in 2025`)
+    expect(at(2010).productivity_index).toBeGreaterThan(at(2010).pay_index)
+    for (let y = 2001; y <= 2009; y++) {
+      expect(at(y).pay_index).toBeGreaterThan(at(y).productivity_index)
+    }
+    for (let y = 2010; y <= 2025; y++) {
+      expect(at(y).productivity_index).toBeGreaterThan(at(y).pay_index)
+    }
+  })
+
+  it("the Open Graph subtitle uses the same rounded growth figures", () => {
+    const last = pp[pp.length - 1]
+    const sub = OG_METADATA["productivity-pay"].subtitle
+    expect(sub).toContain(`about ${Math.round(last.productivity_index - 100)}%`)
+    expect(sub).toContain(`about ${Math.round(last.pay_index - 100)}%`)
   })
 })

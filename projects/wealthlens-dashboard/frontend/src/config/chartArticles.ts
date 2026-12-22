@@ -261,72 +261,73 @@ export const chartConfigs: Record<string, ChartConfig> = {
       { label: "Home", to: "/" },
       { label: "The data", to: "/" },
       { label: "Work & Pay", to: "#" },
-      { label: "Workers produce more than ever — their pay hasn't kept up" },
+      { label: "Output per hour and real pay since 2000" },
     ],
     pills: [
       { text: "Work & Pay", accent: true },
-      { text: "Historical · 1970–2023" },
+      { text: "Historical · 2000–2025" },
       { text: "United Kingdom" },
-      { text: "Updated 16 May 2026" },
+      { text: "Updated 22 December 2026" },
     ],
-    headline: "Workers produce more than ever —",
-    headlineEmphasis: "their pay hasn't kept up.",
-    lede: "Since 1997, UK output per hour has risen by roughly <strong>32%</strong> while real pay has grown by only around <strong>11%</strong>. The gap widened sharply after the 2008 financial crisis and never closed.",
+    headline: "Output per hour has risen faster than real pay",
+    headlineEmphasis: "since 2000.",
+    lede: "From 2000 to 2025, ONS output per hour rose by about <strong>34%</strong> and real average weekly earnings by about <strong>24%</strong>. Real earnings were ahead of output per hour until 2009; output per hour has been ahead in every year since 2010.",
     meta: [
       {
         label: "Source",
-        value: "ONS Labour Productivity / AWE",
+        value: "ONS output per hour (LZVB) and AWE (KAB9)",
         href: "https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/labourproductivity",
       },
-      { label: "Series", value: "UK · Output per hour (LZVD) & real AWE" },
-      { label: "Coverage", value: "1970 — 2023" },
-      { label: "Updated", value: "16 May 2026" },
+      { label: "Series", value: "UK · Output per hour (LZVB) & real AWE (KAB9 / CPIH L522)" },
+      { label: "Coverage", value: "2000 — 2025" },
+      { label: "Updated", value: "22 December 2026" },
       { label: "Licence", value: "OGL v3.0" },
-      { label: "Base year", value: "1997 = 100" },
+      { label: "Base year", value: "2000 = 100" },
       { label: "Chart ID", value: "WL-P-001" },
     ],
     stats: [
       {
-        label: "Productivity (2023)",
-        value: "132",
+        label: "Output per hour (2025)",
+        value: "134",
         unit: "",
-        description: "Output-per-hour index in 2023 (base 1997 = 100)",
+        description: "ONS LZVB output-per-hour index in 2025 (2000 = 100)",
         headline: true,
       },
       {
-        label: "Real pay (2023)",
-        value: "111",
+        label: "Real earnings (2025)",
+        value: "124",
         unit: "",
-        description: "Real pay index — barely moved since 2008",
+        description: "Average weekly earnings deflated by CPIH, 2025 (2000 = 100); our calculation",
       },
       {
-        label: "Gap opened since 1997",
-        value: "~21",
-        unit: "pp",
-        description: "Productivity gained 32 index points; pay gained only 11",
+        label: "Difference in 2025",
+        value: "10.6",
+        unit: "points",
+        description: "Output-per-hour index minus real-earnings index, both 2000 = 100",
       },
       {
-        label: "Lost decade",
-        value: "2008–18",
-        unit: "",
-        description: "Real pay was lower in 2018 than in 2008 — unprecedented in modern UK history",
+        label: "2018 against 2008",
+        value: "-2.6",
+        unit: "%",
+        description:
+          "Real average weekly earnings in 2018 compared with 2008; in 2025 they were 4.7% above 2008",
       },
     ],
     toolbar: {
-      title: "Productivity vs real pay (index, 1997 = 100)",
+      title: "Output per hour vs real average weekly earnings (index, 2000 = 100)",
       unit: "",
       series: [
-        { label: "Productivity", color: "#1a56db", bold: true },
-        { label: "Real Pay", color: "var(--wl-red)" },
+        { label: "Output per hour", color: "#1a56db", bold: true },
+        { label: "Real earnings", color: "var(--wl-red)" },
       ],
       ranges: ["50y", "25y", "10y"],
       defaultRange: "50y",
     },
     source: {
-      name: "ONS Labour Productivity (LZVD) & ONS AWE (KAB9) deflated by CPIH",
-      url: "https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/labourproductivity/timeseries/lzvd/prdy",
+      name: "ONS output per hour (LZVB) & ONS AWE (KAB9) deflated by CPIH (L522)",
+      url: "https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/labourproductivity/timeseries/lzvb/prdy",
       licence: "OGL v3.0",
-      accessed: "2026-05-16",
+      accessed: "2026-12-22",
       chartId: "WL-P-001",
     },
     article: {
@@ -334,34 +335,34 @@ export const chartConfigs: Record<string, ChartConfig> = {
         {
           heading: "What this chart shows",
           paragraphs: [
-            "Two indices, both set to 100 in 1997: <em>output per hour worked</em> (a standard productivity measure) and <em>average weekly earnings deflated by CPIH</em> (a measure of real pay). When the lines diverge, workers are producing more value but receiving a smaller share of it as wages.",
+            "Two indices, both set to 100 in 2000, the first full year of the ONS average weekly earnings series (KAB9): <em>output per hour worked</em> for the whole economy (LZVB) and <em>average weekly earnings deflated by CPIH</em> (KAB9 divided by L522). The deflation and the rebasing are our calculation, not an ONS series. The chart shows how the two indices moved; it does not show why, or where any difference went.",
           ],
         },
         {
           heading: "",
           paragraphs: [
-            'From 1970 to the late 1990s, productivity and pay roughly tracked each other. After 2000, productivity continued to climb while real pay growth slowed. The 2008 financial crisis broke the link entirely: productivity stagnated (the UK\'s "productivity puzzle") while real pay <em>fell</em>, and had still not recovered its 2008 level by 2023.',
+            "Real average weekly earnings were above output per hour in every year from 2001 to 2009. The two were level in 2010 (115.6 for earnings, 115.9 for output per hour). Output per hour has been higher in every year since, by 8.6% in 2025. Real average weekly earnings in 2018 were 2.6% below 2008, and in 2025 they were 4.7% above 2008. The ONS output-per-hour index jumps to 136.8 in 2020 before falling back; it is shown as published.",
           ],
         },
         {
-          heading: "Why it",
-          headingEmphasis: "matters",
+          heading: "How to read",
+          headingEmphasis: "it",
           paragraphs: [
-            "If pay had kept pace with productivity since 1997, the average UK worker would earn significantly more today. The gap represents value created by labour that flows instead to profits, rents, and capital income. It is a structural driver of wealth inequality — and it hits hardest in regions and sectors where workers have the least bargaining power.",
+            "The two measures cover different things. Average weekly earnings count employees only, while output per hour covers the whole economy, and changes in hours worked, the mix of jobs and non-wage pay such as pensions affect each differently. The chart therefore cannot show how output was shared between wages, profits and other income.",
           ],
         },
       ],
       pullQuote: {
-        text: "Since 1997, UK productivity rose by roughly <strong>32%</strong> while real pay rose by only <strong>11%</strong>. Workers are producing more than ever — they just aren't being paid for it.",
+        text: "Between 2000 and 2025, ONS output per hour rose by about <strong>34%</strong> and real average weekly earnings by about <strong>24%</strong>.",
       },
     },
     methodology: `
-      <p>The productivity series uses ONS output per hour worked for the whole economy (series LZVD), seasonally adjusted, rebased to 1997 = 100.</p>
-      <p>The pay series uses ONS Average Weekly Earnings total pay (series KAB9), deflated to real terms using the CPIH all-items index (series L55O), then rebased to 1997 = 100.</p>
+      <p>The productivity series is ONS output per hour worked for the whole economy (series LZVB, index 2024 = 100), seasonally adjusted, annual, rebased to 2000 = 100.</p>
+      <p>The pay series is ONS Average Weekly Earnings, whole economy, seasonally adjusted total pay excluding arrears (series KAB9, pounds, annual), divided by the ONS CPIH all-items index (series L522, 2015 = 100, annual), then rebased to 2000 = 100. KAB9 starts in 2000, so 2000 is the base year.</p>
       <ul>
-        <li>Both series are annual averages.</li>
-        <li>The gap percentage is calculated as: (productivity_index - pay_index) / pay_index × 100.</li>
-        <li>When live ONS API data is unavailable, the pipeline uses illustrative values derived from published ONS bulletins.</li>
+        <li>The deflation and rebasing are WealthLens calculations, not ONS-published series.</li>
+        <li>The gap percentage is calculated as: (productivity_index - pay_index) / pay_index × 100, so it is the productivity index relative to the pay index, not a difference in percentage points.</li>
+        <li>The values are the ONS annual figures read on 22 December 2026 (LZVB released 17 November 2026, KAB9 15 December 2026, L522 16 December 2026) and committed as the pipeline's official extract; the pipeline uses a live fetch when the ONS endpoint answers.</li>
       </ul>
       <p><strong>Known caveats:</strong> AWE covers employees only (not self-employed); CPIH vs CPI choice affects the deflator; composition effects (changing mix of part-time/full-time, sectors) can shift AWE independently of individual pay growth.</p>
     `,

@@ -70,16 +70,16 @@ const gb = (n: number) => Number(n).toLocaleString("en-GB")
 
 /**
  * Representative rows taken VERBATIM from the real productivity-pay dataset
- * (1997, 2008, 2020 rows of the pipeline output — see
+ * (2000, 2008, 2025 rows of the pipeline output — see
  * automation/data-pipelines/fetch_productivity_pay.py), deliberately supplied
  * OUT of year order so the test proves the table reproduces the chart's
  * ascending-year sort, not input order. Using real rows keeps the fixture from
  * misleading a reader about what the dataset actually contains.
  */
 const PRODUCTIVITY_ROWS = [
-  { year: 2020, productivity_index: 128.0, pay_index: 114.0, gap_pct: 12.3 },
-  { year: 1997, productivity_index: 100.0, pay_index: 100.0, gap_pct: 0.0 },
-  { year: 2008, productivity_index: 124.0, pay_index: 116.0, gap_pct: 6.9 },
+  { year: 2025, productivity_index: 134.3, pay_index: 123.7, gap_pct: 8.6 },
+  { year: 2000, productivity_index: 100.0, pay_index: 100.0, gap_pct: 0.0 },
+  { year: 2008, productivity_index: 113.5, pay_index: 118.1, gap_pct: -3.9 },
 ]
 
 describe("ProductivityPayChart accessible data table", () => {
@@ -112,7 +112,7 @@ describe("ProductivityPayChart accessible data table", () => {
     const wrapper = mount(ProductivityPayChart)
     expect(wrapper.text()).toContain("View data as table")
     const headers = wrapper.findAll("thead th").map((th) => th.text())
-    expect(headers).toEqual(["Year", "Productivity index", "Pay index", "Gap (%)"])
+    expect(headers).toEqual(["Year", "Output per hour index", "Real earnings index", "Gap (%)"])
   })
 
   it("populates the table with VERBATIM per-row figures in ascending-year order", () => {
@@ -124,9 +124,9 @@ describe("ProductivityPayChart accessible data table", () => {
     // Year is NOT a numeric column → rendered as a plain string (no separators);
     // the index/gap columns are locale-formatted. Per-CELL assertions so a column
     // swap or a lost sort fails here.
-    expect(cells(0)).toEqual(["1997", gb(100.0), gb(100.0), gb(0.0)])
-    expect(cells(1)).toEqual(["2008", gb(124.0), gb(116.0), gb(6.9)])
-    expect(cells(2)).toEqual(["2020", gb(128.0), gb(114.0), gb(12.3)])
+    expect(cells(0)).toEqual(["2000", gb(100.0), gb(100.0), gb(0.0)])
+    expect(cells(1)).toEqual(["2008", gb(113.5), gb(118.1), gb(-3.9)])
+    expect(cells(2)).toEqual(["2025", gb(134.3), gb(123.7), gb(8.6)])
   })
 
   it("renders a missing gap_pct as em-dash, never a fabricated '0'", () => {
@@ -141,7 +141,7 @@ describe("ProductivityPayChart accessible data table", () => {
       .findAll("tbody tr")[0]
       .findAll("td")
       .map((td) => td.text())
-    // Columns: Year, Productivity index, Pay index, Gap (%)
+    // Columns: Year, Output per hour index, Real earnings index, Gap (%)
     expect(cells).toEqual(["2015", gb(124.0), gb(113.5), "—"])
     expect(wrapper.text()).not.toContain("NaN")
   })
@@ -172,7 +172,9 @@ describe("ProductivityPayChart accessible data table", () => {
     await flushPromises()
     const caption = wrapper.find("table caption").text()
     // Always describes the table content...
-    expect(caption).toContain("UK productivity index vs real-pay index by year")
+    expect(caption).toContain(
+      "UK output-per-hour index vs real average weekly earnings index by year",
+    )
     // ...and adds the provenance hedge because this dataset is illustrative.
     expect(caption).toContain("Illustrative figures derived from ONS bulletins")
   })
@@ -187,7 +189,9 @@ describe("ProductivityPayChart accessible data table", () => {
       // The table still renders (a11y is unconditional)...
       expect(wrapper.text()).toContain("View data as table")
       // ...but the caption carries no illustrative wording on genuine data.
-      expect(caption).toContain("UK productivity index vs real-pay index by year")
+      expect(caption).toContain(
+        "UK output-per-hour index vs real average weekly earnings index by year",
+      )
       expect(caption.toLowerCase()).not.toContain("illustrative")
       expect(wrapper.find('[role="note"]').exists()).toBe(false)
     },

@@ -54,10 +54,11 @@ export const OG_METADATA: Record<string, OgMetadataEntry> = {
     sourceAccessDate: "2026-12-22",
   },
   "productivity-pay": {
-    title: "The Productivity-Pay Gap",
-    subtitle: "UK productivity has outpaced real pay growth since the late 1990s",
-    source: "ONS Labour Productivity and AWE",
-    sourceAccessDate: "2026-05-16",
+    title: "Output per Hour and Real Pay",
+    subtitle:
+      "Since 2000, output per hour rose about 34% and real average weekly earnings about 24% (2025)",
+    source: "ONS output per hour (LZVB) and AWE (KAB9) deflated by CPIH (L522)",
+    sourceAccessDate: "2026-12-22",
   },
   "gdhi-by-region": {
     title: "Regional Disposable Income",

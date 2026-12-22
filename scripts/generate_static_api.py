@@ -83,10 +83,10 @@ DATASET_META: dict[str, dict[str, Any]] = {
         "access_date": "2026-05-14",
     },
     "productivity-pay": {
-        "description": "UK productivity vs. real pay, indexed to 100 at 1997",
-        "source": "ONS Labour Productivity & AWE",
-        "source_url": "https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/labourproductivity/timeseries/lzvd/prdy",
-        "access_date": "2026-05-16",
+        "description": "UK output per hour vs. real average weekly earnings, indexed to 100 at 2000",
+        "source": "ONS output per hour (LZVB) and average weekly earnings (KAB9), deflated by CPIH (L522)",
+        "source_url": "https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/labourproductivity/timeseries/lzvb/prdy",
+        "access_date": "2026-12-22",
     },
     "gdhi-by-region": {
         "description": "Gross disposable household income per head by region",
