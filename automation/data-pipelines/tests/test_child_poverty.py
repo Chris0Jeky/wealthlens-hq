@@ -58,9 +58,18 @@ def test_reads_ahc_rates_and_counts_at_published_precision():
     assert (frame.above_national_avg == (frame.child_poverty_pct > frame.national_avg_pct)).all()
 
 
+def test_the_rates_quoted_on_the_page():
+    """The chart article quotes these; change them together (src/config/chartArticles.ts)."""
+    frame = cp.parse_workbook(FIXTURE.read_bytes()).set_index("region")
+    assert frame.national_avg_pct.iloc[0] == 28
+    assert (frame.child_poverty_pct.idxmax(), frame.child_poverty_pct.max()) == ("London", 38)
+    assert (frame.child_poverty_pct.idxmin(), frame.child_poverty_pct.min()) == ("Northern Ireland", 19)
+    assert frame.loc["West Midlands", "child_poverty_pct"] == 32
+
+
 @pytest.mark.parametrize(("old", "new"), [
     (b"After Housing Costs", b"Before Housing Costs"),
-    (b"21/22-23/24", b"period unavailable"),
+    (b"22/23-24/25", b"period unavailable"),
     (b"North East", b"Unrecognised region"),
     (b"Percentage of children", b"Composition of children"),
     (b"Number of children (millions)", b"Different units"),

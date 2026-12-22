@@ -26,15 +26,15 @@ PROCESSED_DIR = DATA_DIR / "processed"
 CHART_DIR = ROOT / "projects" / "wealthlens-dashboard" / "charts"
 SOURCE_URL = (
     "https://www.gov.uk/government/statistics/"
-    "households-below-average-income-for-financial-years-ending-1995-to-2024"
+    "households-below-average-income-for-financial-years-ending-1995-to-2025"
 )
 DOWNLOAD_URL = (
-    "https://assets.publishing.service.gov.uk/media/6836dae29411f0341f323689/"
-    "HBAI_2324_ods_table_pack.zip"
+    "https://assets.publishing.service.gov.uk/media/69c2902a7e02b81c0d1c7762/"
+    "hbai-data_tables-2025.zip"
 )
-WORKBOOK = "children-hbai-timeseries-1994-95-2023-24-tables.ods"
-PERIOD = "2021/22 to 2023/24 (three-year average)"
-PERIOD_COLUMN = "21/22-23/241"  # Final 1 is DWP's note marker, not part of the year.
+WORKBOOK = "children-hbai-timeseries-1994-95-2024-25-tables.ods"
+PERIOD = "2022/23 to 2024/25 (three-year average)"
+PERIOD_COLUMN = "22/23-24/25"
 ACCESS_DATE = date.today().isoformat()
 SOURCE = "DWP Households Below Average Income (HBAI), tables 4.16ts and 4.17ts"
 MEASURE = "Children below 60% of contemporary median equivalised disposable household income after housing costs"

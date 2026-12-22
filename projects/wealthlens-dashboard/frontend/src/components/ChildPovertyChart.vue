@@ -165,7 +165,7 @@ const tableRows = computed(() => {
 const tableCaption = computed(
   () =>
     "Child poverty rate (%) by UK region after housing costs (AHC), " +
-    "2021/22 to 2023/24 (three-year average). Counts are survey estimates rounded " +
+    "2022/23 to 2024/25 (three-year average). Counts are survey estimates rounded " +
     "to the nearest hundred thousand. The UK reference covers the same period. " +
     (caveat.value
       ? caveat.value
@@ -297,7 +297,7 @@ const option = computed(() => {
   <div v-else>
     <div
       role="img"
-      :aria-label="`Bar chart showing child poverty rates across ${chartData.regions.length} UK regions. Rates range from ${povertyRange.min}% to ${povertyRange.max}%.${Number.isFinite(chartData.nationalAvg) ? ` The national average is ${chartData.nationalAvg}%.` : ''} Regions above the national average are highlighted in red. After housing costs, 2021/22 to 2023/24 (three-year average). ${caveat}`"
+      :aria-label="`Bar chart showing child poverty rates across ${chartData.regions.length} UK regions. Rates range from ${povertyRange.min}% to ${povertyRange.max}%.${Number.isFinite(chartData.nationalAvg) ? ` The national average is ${chartData.nationalAvg}%.` : ''} Regions above the national average are highlighted in red. After housing costs, 2022/23 to 2024/25 (three-year average). ${caveat}`"
       class="w-full"
     >
       <VChart
@@ -331,7 +331,7 @@ const option = computed(() => {
         class="underline hover:text-[var(--wl-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--wl-red)] rounded"
       >
         {{ metadata.source }}<span class="sr-only"> (opens in new tab)</span></a
-      >, accessed {{ metadata.access_date }}. After housing costs, 2021/22 to 2023/24 (three-year
+      >, accessed {{ metadata.access_date }}. After housing costs, 2022/23 to 2024/25 (three-year
       average).
     </p>
   </div>

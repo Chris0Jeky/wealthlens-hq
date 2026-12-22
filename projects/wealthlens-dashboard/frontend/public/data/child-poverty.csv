@@ -1,13 +1,13 @@
 region,child_poverty_pct,children_in_poverty,national_avg_pct,above_national_avg,data_type
-West Midlands,36.0,500000,30.0,True,live_ons
-North West,35.0,600000,30.0,True,live_ons
-London,35.0,700000,30.0,True,live_ons
-Yorkshire and The Humber,32.0,400000,30.0,True,live_ons
-Wales,31.0,200000,30.0,True,live_ons
-North East,31.0,200000,30.0,True,live_ons
-East Midlands,29.0,300000,30.0,False,live_ons
-South West,27.0,300000,30.0,False,live_ons
-South East,25.0,500000,30.0,False,live_ons
-Northern Ireland,24.0,100000,30.0,False,live_ons
-East of England,23.0,300000,30.0,False,live_ons
-Scotland,23.0,200000,30.0,False,live_ons
+London,38.0,800000,28.0,True,live_ons
+North West,32.0,500000,28.0,True,live_ons
+West Midlands,32.0,400000,28.0,True,live_ons
+Wales,32.0,200000,28.0,True,live_ons
+North East,30.0,200000,28.0,True,live_ons
+Yorkshire and The Humber,29.0,400000,28.0,True,live_ons
+East Midlands,25.0,300000,28.0,False,live_ons
+East of England,24.0,300000,28.0,False,live_ons
+South East,23.0,500000,28.0,False,live_ons
+South West,21.0,200000,28.0,False,live_ons
+Scotland,21.0,200000,28.0,False,live_ons
+Northern Ireland,19.0,100000,28.0,False,live_ons
