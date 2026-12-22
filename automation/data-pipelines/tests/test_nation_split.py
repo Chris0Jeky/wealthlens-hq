@@ -15,6 +15,8 @@ _VIEW = Path(__file__).resolve().parents[3] / "projects/wealthlens-dashboard/fro
 
 def test_method_page_model_columns_match_the_live_population() -> None:
     """The page's model totals and counts are those of the committed simulator files."""
+    # The page and docs/NATION_SPLIT.md name these two values in words.
+    assert (dashboards._POP_HOUSEHOLDS, dashboards._POP_SEED) == (2_000, 20)
     population = generate_population(SynthConfig(n_households=dashboards._POP_HOUSEHOLDS, seed=dashboards._POP_SEED))
     rows = re.findall(
         r'nation: "(\w+)", onsBn: (\d+), modelBn: (\d+), gap: (-?\d+), households: (\d+), aboveMillion: (\d+)',

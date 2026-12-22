@@ -2,7 +2,8 @@
 
 Supports docs/NATION_SPLIT.md, which explains why the site shows no split by nation.
 Every curve here matches a nation's published total and quartile points exactly. Only
-the top tenth, which ONS does not publish by nation, is allowed to vary.
+the top quarter, whose shape ONS does not publish by nation, is allowed to vary. The
+results are the extremes of this one family of curves, not bounds.
 
 Source: ONS Total Wealth in Great Britain, Tables 2.7 and 2.8, April 2020 to March 2022,
 released 24 January 2025, accessed 2026-12-22.
@@ -65,7 +66,7 @@ def revenue_for(nation: Nation, p90: float) -> float | None:
 
 
 def revenue_range(nation: Nation) -> tuple[float, float]:
-    """Lowest and highest revenue in £ over every top tenth that fits the published figures."""
+    """Lowest and highest revenue in £ over the curves tried."""
     starts = np.arange(nation.p75 * 1.05, nation.p75 * 3.2, 5_000)
     fits = [r for r in (revenue_for(nation, float(p90)) for p90 in starts) if r is not None]
     return min(fits), max(fits)

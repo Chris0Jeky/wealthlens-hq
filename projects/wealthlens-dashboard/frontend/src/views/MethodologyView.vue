@@ -413,10 +413,10 @@ const datasets: DatasetSource[] = DATASET_CITATIONS.map((d) => ({
           <strong>The figure that is needed is not published.</strong> A tax above £1 million
           depends on how many households have more than £1 million, and how much more. ONS publishes
           that share for Great Britain only (14%). For each nation it publishes the total and the
-          points that split households into quarters. We drew many wealth curves that match all of
-          those exactly. Before any change in behaviour, a 1% tax above £1 million raises between
-          £0.7bn and £1.3bn in Wales, and between £1.6bn and £2.6bn in Scotland, depending only on
-          the curve chosen. More synthetic households would not narrow that.
+          points that split households into quarters. Many wealth curves fit all of those exactly.
+          In the ones we tried, a 1% tax above £1 million raises from £0.7bn to £1.3bn in Wales and
+          from £1.6bn to £2.6bn in Scotland, before any change in behaviour. Other curves could go
+          further either way. More synthetic households would not settle which is right.
         </p>
         <p class="section-body">
           The survey interviewed 820 households in Wales and 1,229 in Scotland. ONS says a £1

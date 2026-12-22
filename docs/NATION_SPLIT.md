@@ -16,6 +16,10 @@ households the split settles on the household shares, which is not a finding abo
 | Scotland | 1,042 | 797 | 23% low | 1,287 | 23% high |
 | Wales | 574 | 743 | 29% high | 684 | 19% high |
 
+ONS gives a 95% margin for each total: £11,606bn to £12,298bn for England, £947bn to £1,136bn for
+Scotland and £508bn to £639bn for Wales ([quality indicators](https://www.ons.gov.uk/peoplepopulationandcommunity/personalandhouseholdfinances/incomeandwealth/datasets/wealthingreatbritainwave5qualityindicators),
+Table 1.1, accessed 2026-12-22). The live file's Scotland and Wales totals fall outside theirs.
+
 The Great Britain headline does hold: the live £18.9bn sits beside a mean of £18.9bn over 200 other
 seeds at 2,000 households (nine in ten between £14.6bn and £24.6bn) and £19.2bn over four seeds at
 50,000.
@@ -42,8 +46,10 @@ not be read: the only copy found, at the Scottish web archive, answered with a b
 ## How much the missing figure matters
 
 Each curve below matches a nation's published total and all three quartile points exactly. Only the
-unpublished top varies: the start of the top tenth moves in steps of £5,000, and the Pareto exponent
-above it (kept between 1.5 and 4) is solved so that the total still matches. Revenue is 1% of
+top quarter varies: the start of the top tenth moves in steps of £5,000, wealth rises in equal
+proportions from the 75th percentile to that point, and the Pareto exponent above it (kept between
+1.5 and 4) is solved so that the total still matches. These are the extremes of one family of curves,
+not bounds: other shapes that fit the same figures could fall outside them. Revenue is 1% of
 household wealth above £1m, before any change in behaviour.
 
 | Nation | Lowest | Highest | Highest over lowest |
