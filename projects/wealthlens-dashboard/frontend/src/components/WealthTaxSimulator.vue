@@ -171,7 +171,7 @@ function onSliderChange() {
           :aria-pressed="activePreset === preset.name"
           @click="applyPreset(preset)"
         >
-          {{ preset.name }}
+          <span class="sim__preset-name">{{ preset.name }}</span>
           <span class="sim__preset-desc">{{ preset.description }}</span>
         </button>
       </div>
@@ -425,9 +425,20 @@ function onSliderChange() {
   gap: 8px;
 }
 
+.sim__presets-row .wl-btn {
+  height: auto;
+  min-height: 44px;
+  padding-block: 6px;
+  text-align: left;
+}
+
+.sim__preset-name {
+  flex-shrink: 0;
+}
+
 .sim__preset-desc {
   display: block;
-  font-size: 10px;
+  font-size: 12px;
   opacity: 0.7;
   margin-top: 2px;
 }
@@ -566,7 +577,7 @@ function onSliderChange() {
   display: flex;
   justify-content: space-between;
   font-family: var(--wl-mono);
-  font-size: 10px;
+  font-size: 12px;
   color: var(--wl-ink-faint);
 }
 
@@ -640,7 +651,7 @@ function onSliderChange() {
 
 .sim__stat-label {
   font-family: var(--wl-mono);
-  font-size: 10px;
+  font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.12em;
   color: var(--wl-ink-muted);

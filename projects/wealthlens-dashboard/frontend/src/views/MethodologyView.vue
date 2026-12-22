@@ -8,6 +8,7 @@
 
 import { DATASET_PROVENANCE } from "@/constants/datasetProvenance"
 import { usePageMeta } from "@/composables/usePageMeta"
+import { datasetTitle } from "@/utils/chartConstants"
 import { SITE_URL } from "@/constants/site"
 import childPovertySource from "../../public/data/child-poverty-metadata.json"
 
@@ -116,7 +117,7 @@ const DATASET_CITATIONS: Omit<DatasetSource, "updateFrequency">[] = [
       "https://www.bankofengland.co.uk/boeapps/database/_iadb-fromshowcolumns.asp?csv.x=yes&SeriesCodes=IUMABEDR&CSVF=TN&UsingCodes=Y&VFD=N&Datefrom=01%2FJan%2F2000&Dateto=01%2FDec%2F2099&VPD=Y",
       "https://www.ons.gov.uk/generator?format=csv&uri=/economy/inflationandpriceindices/timeseries/d7g7/mm23",
     ],
-    accessDate: "2026-11-25",
+    accessDate: __WL_BOE_SNAPSHOT__.accessed,
   },
   {
     name: "child-poverty",
@@ -246,7 +247,7 @@ const datasets: DatasetSource[] = DATASET_CITATIONS.map((d) => ({
         </p>
         <div class="sources-grid">
           <article v-for="ds in datasets" :key="ds.name" class="source-card">
-            <h3 class="source-card__name">{{ ds.name }}</h3>
+            <h3 class="source-card__name">{{ datasetTitle(ds.name) }}</h3>
             <p class="source-card__desc">{{ ds.description }}</p>
             <dl class="source-card__meta">
               <div class="source-card__row">

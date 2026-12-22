@@ -473,7 +473,7 @@ onBeforeUnmount(() => {
   position: absolute;
   top: 8px;
   right: 0;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--wl-ink-muted);
 }
 
@@ -533,7 +533,7 @@ onBeforeUnmount(() => {
   top: 6px;
   right: 8px;
   white-space: nowrap;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--wl-ink);
   background: var(--wl-paper);
@@ -582,7 +582,7 @@ onBeforeUnmount(() => {
   align-items: flex-end;
 }
 .wealth-scroller__marker-label {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;

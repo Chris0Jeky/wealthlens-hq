@@ -230,7 +230,7 @@ onBeforeUnmount(() => {
 
 .share-bar__label {
   font-family: var(--wl-mono);
-  font-size: 10px;
+  font-size: 12px;
   color: var(--wl-ink-muted);
   text-transform: uppercase;
   letter-spacing: 0.14em;

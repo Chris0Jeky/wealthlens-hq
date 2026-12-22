@@ -23,9 +23,10 @@ describe("DatasetCard", () => {
     })
   }
 
-  it("renders the name prop", () => {
+  it("shows a readable title, never the slug", () => {
     const wrapper = factory()
-    expect(wrapper.text()).toContain(defaultProps.name)
+    expect(wrapper.text()).toContain("Wealth Shares — Top 1% and Top 10%")
+    expect(wrapper.text()).not.toContain(defaultProps.name)
   })
 
   it("renders the description prop", () => {
@@ -36,7 +37,7 @@ describe("DatasetCard", () => {
   it("uses a semantic article element with aria-label", () => {
     const wrapper = mount(DatasetCard, { props: defaultProps })
     expect(wrapper.element.tagName).toBe("ARTICLE")
-    expect(wrapper.attributes("aria-label")).toBe(`Dataset: ${defaultProps.name}`)
+    expect(wrapper.attributes("aria-label")).toBe("Dataset: Wealth Shares — Top 1% and Top 10%")
   })
 
   it("renders view-chart link with aria-label when chart is available", () => {
@@ -46,7 +47,7 @@ describe("DatasetCard", () => {
     })
     const links = wrapper.findAllComponents(RouterLinkStub)
     const chartLink = links.find(
-      (l) => l.attributes("aria-label") === `View ${defaultProps.name} chart`,
+      (l) => l.attributes("aria-label") === "View chart: Wealth Shares — Top 1% and Top 10%",
     )
     expect(chartLink).toBeDefined()
     expect(chartLink!.exists()).toBe(true)
@@ -56,7 +57,7 @@ describe("DatasetCard", () => {
     const wrapper = factory()
     const heading = wrapper.find("h3")
     expect(heading.exists()).toBe(true)
-    expect(heading.text()).toBe(defaultProps.name)
+    expect(heading.text()).toBe("Wealth Shares — Top 1% and Top 10%")
   })
 
   it("shows chart link when hasChart is true", () => {
@@ -95,7 +96,9 @@ describe("DatasetCard", () => {
   it("download link has accessible label", () => {
     const wrapper = factory()
     const downloadLink = wrapper.find("a[download]")
-    expect(downloadLink.attributes("aria-label")).toBe("Download wealth-shares as CSV")
+    expect(downloadLink.attributes("aria-label")).toBe(
+      "Download CSV: Wealth Shares — Top 1% and Top 10%",
+    )
   })
 
   it("respects hasChart prop override", () => {

@@ -15,7 +15,7 @@ export type CadenceState = "current" | "due" | "suspended" | "unknown"
 
 export interface CadenceAssessment {
   state: CadenceState
-  /** Short badge label ("Current", "Update due", "Source suspended", "Unknown"). */
+  /** Short badge label ("Current", "Update due", "Accreditation suspended", "Unknown"). */
   label: string
   /** One-line tooltip detail explaining what the state means for THIS series. */
   detail: string
@@ -37,7 +37,7 @@ const INTERVAL_DAYS: ReadonlyArray<[RegExp, number]> = [
 
 /**
  * Release interval for a provenance updateFrequency label.
- * Returns "suspended" when the source has stopped publishing, or null for
+ * Returns "suspended" when the source has lost its accreditation for now, or null for
  * a label we cannot map (a unit test pins all current labels, so null can
  * only happen for a future, unmapped one).
  */
@@ -67,9 +67,9 @@ export function assessFreshness(
   if (cadence === "suspended") {
     return {
       state: "suspended",
-      label: "Source suspended",
+      label: "Accreditation suspended",
       detail:
-        "The source has paused publication — the last published round remains the best available official data.",
+        "The survey still runs, but its accredited official statistics status is suspended. This is the latest published round.",
     }
   }
 

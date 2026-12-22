@@ -122,16 +122,6 @@ const year = new Date().getFullYear()
               GitHub
             </a>
           </li>
-          <li>
-            <a href="https://bsky.app/profile/wealthlens.uk" target="_blank" rel="noopener me">
-              Bluesky
-            </a>
-          </li>
-          <li>
-            <a href="https://mastodon.social/@wealthlens" target="_blank" rel="noopener me">
-              Mastodon
-            </a>
-          </li>
         </ul>
       </div>
     </div>

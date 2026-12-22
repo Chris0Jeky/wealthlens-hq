@@ -22,7 +22,7 @@ describe("cadenceIntervalDays", () => {
     expect(cadenceIntervalDays("Quarterly")).toBe(92)
     expect(cadenceIntervalDays("Annual")).toBe(366)
     expect(cadenceIntervalDays("Annual (irregular)")).toBe(366)
-    expect(cadenceIntervalDays("Biennial (suspended)")).toBe("suspended")
+    expect(cadenceIntervalDays("Biennial (accreditation suspended)")).toBe("suspended")
     expect(cadenceIntervalDays("Whenever")).toBeNull()
   })
 })
@@ -55,14 +55,14 @@ describe("assessFreshness (docs/product/freshness-grammar.md)", () => {
   })
 
   it("a suspended source is SUSPENDED regardless of age — the WAS case", () => {
-    // wealth-by-decile: "Biennial (suspended)" — the survey stopped
-    // publishing; age arithmetic is meaningless.
+    // wealth-by-decile: the survey still runs (ONS has collected Round 9), but its
+    // accreditation is suspended, which matters more to a reader than the age.
     const recent = assessFreshness("wealth-by-decile", daysBefore(10), NOW)
     const ancient = assessFreshness("wealth-by-decile", daysBefore(2000), NOW)
     expect(recent.state).toBe("suspended")
     expect(ancient.state).toBe("suspended")
-    expect(ancient.label).toBe("Source suspended")
-    expect(ancient.detail).toContain("best available official data")
+    expect(ancient.label).toBe("Accreditation suspended")
+    expect(ancient.detail).toContain("The survey still runs")
   })
 
   it("missing or malformed dates are UNKNOWN", () => {

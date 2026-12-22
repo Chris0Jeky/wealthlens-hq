@@ -79,7 +79,7 @@ describe("BoE article and embed citations", () => {
       String(peak),
       String(lowest),
       String(peakCpi),
-      String(rows.at(-1)!.bank_rate),
+      String(Number(rows.at(-1)!.bank_rate.toFixed(2))),
     ])
     // Card and lede periods must be the contiguous months the data shows at those values.
     expect([month(peakRows[0].date), month(peakRows.at(-1)!.date)]).toEqual(["2023-09", "2024-07"])

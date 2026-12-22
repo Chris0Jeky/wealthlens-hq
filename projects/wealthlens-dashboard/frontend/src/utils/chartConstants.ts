@@ -71,3 +71,14 @@ export const SUPPORTED_CHART_NAMES: ReadonlySet<string> = new Set<ChartName>(
 export function isValidChart(name: string): name is ChartName {
   return SUPPORTED_CHART_NAMES.has(name)
 }
+
+/** Charted datasets that are not on the home page's dataset cards, so not in CHARTS. */
+const OTHER_TITLES: Readonly<Record<string, string>> = {
+  "wage-stagnation": "Median Weekly Pay",
+  "inheritance-tax": "Inheritance Tax",
+}
+
+/** The name to show readers for a dataset; the slug itself is for addresses and files. */
+export function datasetTitle(name: string): string {
+  return isValidChart(name) ? CHART_METADATA[name].title : (OTHER_TITLES[name] ?? name)
+}

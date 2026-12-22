@@ -166,19 +166,14 @@ describe("HomeView", () => {
       expect(items.length).toBe(10)
     })
 
-    it("displays correct dataset names", () => {
+    it("names each dataset in words, not by its slug", () => {
       const wrapper = mount(HomeView, createMountOptions())
-      const text = wrapper.text()
-      expect(text).toContain("wealth-shares")
-      expect(text).toContain("housing-affordability")
-      expect(text).toContain("cgt-concentration")
-      expect(text).toContain("wealth-by-decile")
-      expect(text).toContain("productivity-pay")
-      expect(text).toContain("gdhi-by-region")
-      expect(text).toContain("tax-composition")
-      expect(text).toContain("boe-rates")
-      expect(text).toContain("child-poverty")
-      expect(text).toContain("generational-wealth")
+      const headings = wrapper
+        .findAll('[aria-labelledby="datasets-heading"] h3')
+        .map((heading) => heading.text())
+      expect(headings).toHaveLength(10)
+      expect(headings).toContain("Bank of England Rates")
+      expect(headings.filter((heading) => /^[a-z]+(-[a-z]+)+$/.test(heading))).toEqual([])
     })
 
     it("uses metadata description when available", () => {
@@ -261,7 +256,7 @@ describe("HomeView", () => {
 
       const items = wrapper.findAll('[aria-labelledby="datasets-heading"] [role="listitem"]')
       expect(items).toHaveLength(1)
-      expect(items[0].text()).toContain("housing-affordability")
+      expect(items[0].text()).toContain("Housing Affordability")
     })
   })
 

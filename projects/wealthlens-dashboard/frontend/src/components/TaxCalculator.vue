@@ -475,7 +475,7 @@ function formatGBP(value: number): string {
 
 .calc__rate-label {
   font-family: var(--wl-mono);
-  font-size: 10px;
+  font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.12em;
   color: var(--wl-ink-muted);
@@ -517,7 +517,7 @@ function formatGBP(value: number): string {
 
 .calc__table th {
   font-family: var(--wl-mono);
-  font-size: 10px;
+  font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.1em;
   color: var(--wl-ink-muted);
@@ -613,24 +613,26 @@ function formatGBP(value: number): string {
   }
 
   .calc__input-row {
-    flex-direction: column;
+    flex-wrap: wrap;
     max-width: 100%;
   }
 
   .calc__currency {
-    border-right: 1px solid var(--wl-ink);
     border-bottom: none;
-    border-radius: var(--wl-radius) var(--wl-radius) 0 0;
-    justify-content: center;
-    padding: 8px;
+    border-radius: var(--wl-radius) 0 0 0;
   }
 
   .calc__input {
-    border-left: 1px solid var(--wl-ink);
+    flex: 1 1 0;
+    min-width: 0;
     border-right: 1px solid var(--wl-ink);
+    border-bottom: none;
+    border-radius: 0 var(--wl-radius) 0 0;
   }
 
   .calc__btn {
+    flex: 1 0 100%;
+    justify-content: center;
     border-radius: 0 0 var(--wl-radius) var(--wl-radius);
     height: 48px;
   }

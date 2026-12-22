@@ -4,6 +4,7 @@ import { describe, it, expect } from "vitest"
 import { mount } from "@vue/test-utils"
 import { createRouter, createMemoryHistory } from "vue-router"
 import MethodologyView from "../MethodologyView.vue"
+import { datasetTitle } from "@/utils/chartConstants"
 
 function mountWithRouter() {
   const router = createRouter({
@@ -41,7 +42,7 @@ describe("MethodologyView", () => {
       "inheritance-tax",
     ]
     for (const name of expectedDatasets) {
-      expect(wrapper.text()).toContain(name)
+      expect(wrapper.text()).toContain(datasetTitle(name))
     }
   })
 
@@ -49,7 +50,7 @@ describe("MethodologyView", () => {
     const wrapper = mountWithRouter()
     const card = wrapper
       .findAll(".source-card")
-      .find((entry) => entry.text().includes("child-poverty"))!
+      .find((entry) => entry.text().includes("Child Poverty"))!
     expect(card.text()).toContain(
       "DWP Households Below Average Income (HBAI), tables 4.16ts and 4.17ts",
     )
@@ -70,7 +71,7 @@ describe("MethodologyView", () => {
     const wrapper = mountWithRouter()
     const card = wrapper
       .findAll(".source-card")
-      .find((entry) => entry.text().includes("boe-rates"))!
+      .find((entry) => entry.text().includes("Bank of England Rates"))!
     expect(card.text()).toContain(metadata.access_date)
     wrapper.unmount()
   })

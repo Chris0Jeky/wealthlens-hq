@@ -17,11 +17,6 @@ usePageMeta({
     <p class="text-[var(--wl-ink-muted)] mb-6">
       The page you're looking for doesn't exist or has been moved.
     </p>
-    <router-link
-      to="/"
-      class="inline-flex items-center px-4 py-2 bg-[var(--wl-red)] text-white rounded hover:bg-[var(--wl-red-deep)] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--wl-red)]"
-    >
-      &larr; Back to dashboard
-    </router-link>
+    <router-link to="/" class="wl-btn wl-btn--red"> &larr; Back to dashboard </router-link>
   </div>
 </template>

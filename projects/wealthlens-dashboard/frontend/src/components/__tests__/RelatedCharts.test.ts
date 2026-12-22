@@ -66,7 +66,7 @@ describe("RelatedCharts", () => {
     const wrapper = mountRelated()
     const heading = wrapper.find("#related-heading")
     expect(heading.exists()).toBe(true)
-    expect(heading.text()).toContain("More from the wealth pillar")
+    expect(heading.text()).toContain("More charts")
   })
 
   it("has an accessible section with aria-labelledby", () => {
