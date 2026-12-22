@@ -133,7 +133,9 @@ describe("productivity-pay page text matches the ONS LZVB / KAB9 / L522 data", (
     expect(text).toContain(
       `${pct(at(2018).pay_index, at(2008).pay_index).replace("-", "")}% below 2008`,
     )
-    expect(text).toContain(`${pct(at(2025).pay_index, at(2008).pay_index)}% above 2008`)
+    // Rounded: dividing the rounded indices gives 4.7%, the ONS values themselves 4.8%.
+    expect((at(2025).pay_index / at(2008).pay_index - 1) * 100).toBeCloseTo(4.75, 0)
+    expect(text).toContain("about 5% above 2008")
     expect(text).toContain(`${at(2025).gap_pct}% in 2025`)
     expect(at(2010).productivity_index).toBeGreaterThan(at(2010).pay_index)
     for (let y = 2001; y <= 2009; y++) {
@@ -247,6 +249,22 @@ describe("remaining chart text ties to the data files and drops unsupported clai
     expect(og.subtitle).toContain("1.5%")
     expect(og.subtitle).toContain("54.5%")
     expect(og.subtitle).not.toMatch(/78%|5,000/)
+  })
+
+  it("generational-wealth lists every value dated outside the survey's years", () => {
+    const method = chartConfigs["generational-wealth"].methodology
+    const outside = rowsOf("generational-wealth.json").filter(
+      (r) => Number(r.year_measured) < 2006 || Number(r.year_measured) > 2021,
+    )
+    expect(outside).toHaveLength(6)
+    for (const r of outside) expect(method).toContain(String(r.year_measured))
+    expect(method).not.toContain("which provides the underlying")
+  })
+
+  it("no toolbar title repeats the unit shown beside it", () => {
+    for (const { toolbar } of Object.values(chartConfigs)) {
+      if (toolbar.unit) expect(toolbar.title).not.toContain(`(${toolbar.unit.charAt(0)}`)
+    }
   })
 
   it("generational-wealth states that the figures are unmatched and drops the causal claims", () => {

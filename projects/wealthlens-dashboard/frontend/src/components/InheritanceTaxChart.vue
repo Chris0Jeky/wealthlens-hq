@@ -187,6 +187,11 @@ const activeView = ref<"trend" | "bands">("trend")
 const donutOption = computed(() => {
   if (!data.value) return {}
   const { taxed_pct, not_taxed_pct, not_reporting_pct, year } = data.value.summary
+  const shares: Record<string, number> = {
+    Taxed: taxed_pct,
+    "Not taxed": not_taxed_pct,
+    "Not reporting": not_reporting_pct,
+  }
 
   return {
     animation: !prefersReducedMotion,
@@ -212,6 +217,9 @@ const donutOption = computed(() => {
       bottom: 0,
       data: ["Taxed", "Not taxed", "Not reporting"],
       textStyle: { color: colors.value.text },
+      // The two small slices sit side by side, so labels beside the ring overlap.
+      // The shares go here instead.
+      formatter: (name: string) => `${name} ${shares[name]}%`,
     },
     series: [
       {
@@ -219,26 +227,12 @@ const donutOption = computed(() => {
         type: "pie" as const,
         radius: ["45%", "75%"],
         center: ["50%", "50%"],
-        avoidLabelOverlap: true,
         itemStyle: {
           borderRadius: 4,
           borderColor: colors.value.card,
           borderWidth: 2,
         },
-        label: {
-          color: colors.value.text,
-          show: true,
-          fontSize: 14,
-          fontWeight: "bold",
-          formatter: "{b}\n{c}%",
-        },
-        emphasis: {
-          label: {
-            show: true,
-            fontSize: 16,
-            fontWeight: "bold",
-          },
-        },
+        label: { show: false },
         data: [
           {
             value: taxed_pct,

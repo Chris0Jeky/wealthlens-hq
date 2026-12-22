@@ -296,7 +296,7 @@ export const chartConfigs: Record<string, ChartConfig> = {
         value: "-2.6",
         unit: "%",
         description:
-          "Real average weekly earnings in 2018 compared with 2008; in 2025 they were 4.7% above 2008",
+          "Real average weekly earnings in 2018 compared with 2008; in 2025 they were about 5% above 2008",
       },
     ],
     toolbar: {
@@ -327,7 +327,7 @@ export const chartConfigs: Record<string, ChartConfig> = {
         {
           heading: "",
           paragraphs: [
-            "Real average weekly earnings were above output per hour in every year from 2001 to 2009. The two were level in 2010 (115.6 for earnings, 115.9 for output per hour). Output per hour has been higher in every year since, by 8.6% in 2025. Real average weekly earnings in 2018 were 2.6% below 2008, and in 2025 they were 4.7% above 2008. The ONS output-per-hour index jumps to 136.8 in 2020 before falling back; it is shown as published.",
+            "Real average weekly earnings were above output per hour in every year from 2001 to 2009. The two were almost level in 2010 (115.6 for earnings, 115.9 for output per hour). Output per hour has been higher in every year since, by 8.6% in 2025. Real average weekly earnings in 2018 were 2.6% below 2008, and in 2025 they were about 5% above 2008. Output per hour jumps to 136.8 in 2020 before falling back; ONS publishes the same jump (104.1 on its own scale, where 2024 is 100).",
           ],
         },
         {
@@ -348,7 +348,7 @@ export const chartConfigs: Record<string, ChartConfig> = {
       <ul>
         <li>The deflation and rebasing are WealthLens calculations, not ONS-published series.</li>
         <li>The gap percentage is calculated as: (productivity_index - pay_index) / pay_index × 100, so it is the productivity index relative to the pay index, not a difference in percentage points.</li>
-        <li>The values are the ONS annual figures read on 22 December 2026 (LZVB released 17 November 2026, KAB9 15 December 2026, L522 16 December 2026) and committed as the pipeline's official extract; the pipeline uses a live fetch when the ONS endpoint answers.</li>
+        <li>The values are the ONS annual figures read on 22 December 2026 (LZVB released 17 November 2026, KAB9 15 December 2026, L522 16 December 2026) and committed as the pipeline's official extract. If ONS revises them, this page keeps these values until its text is updated too.</li>
       </ul>
       <p><strong>Known caveats:</strong> AWE covers employees only (not self-employed); CPIH vs CPI choice affects the deflator; composition effects (changing mix of part-time/full-time, sectors) can shift AWE independently of individual pay growth.</p>
     `,
@@ -439,7 +439,7 @@ export const chartConfigs: Record<string, ChartConfig> = {
       },
     ],
     toolbar: {
-      title: "GDHI per head by region (£, 2024)",
+      title: "GDHI per head by region, 2024",
       unit: "£",
       series: [
         { label: "Above UK average", color: "#1a56db", bold: true },
@@ -578,7 +578,7 @@ export const chartConfigs: Record<string, ChartConfig> = {
       },
     ],
     toolbar: {
-      title: "UK tax revenue composition (£ billion)",
+      title: "Cash receipts from five UK taxes",
       unit: "£bn",
       series: [
         { label: "Income Tax", color: "#1a56db", bold: true },
@@ -608,7 +608,7 @@ export const chartConfigs: Record<string, ChartConfig> = {
         {
           heading: "",
           paragraphs: [
-            "In 2025-26, Income Tax and NICs raised £527.8bn and CGT, IHT and SDLT raised £47.9bn, about 11 times less. In 2023-24 the same two groups raised £454.4bn and £33.6bn, about 14 times less. CGT receipts moved most from year to year: £14.5bn in 2023-24, £13.7bn in 2024-25 and £24.3bn in 2025-26.",
+            "In 2025-26, Income Tax and NICs raised £527.8bn and CGT, IHT and SDLT raised £47.9bn, about 11 times less. In 2023-24 the same two groups raised £454.4bn and £33.6bn, about 14 times less. CGT receipts moved most in proportion: £14.5bn in 2023-24, £13.7bn in 2024-25 and £24.3bn in 2025-26.",
           ],
         },
         {
@@ -727,7 +727,7 @@ export const chartConfigs: Record<string, ChartConfig> = {
       },
     ],
     toolbar: {
-      title: "Monthly-average Bank Rate vs CPI annual inflation (%)",
+      title: "Monthly-average Bank Rate vs CPI annual inflation",
       unit: "%",
       series: [
         { label: "Monthly-average Bank Rate", color: "#1a56db", bold: true },
@@ -841,7 +841,7 @@ export const chartConfigs: Record<string, ChartConfig> = {
     ],
     stats: [],
     toolbar: {
-      title: "Child poverty rate by UK region after housing costs (%)",
+      title: "Child poverty rate by UK region after housing costs",
       unit: "%",
       series: [
         { label: "Above UK average", color: "#b91c1c", bold: true },
@@ -970,7 +970,7 @@ export const chartConfigs: Record<string, ChartConfig> = {
       },
     ],
     toolbar: {
-      title: "Median household wealth at equivalent ages (£, 2022 prices)",
+      title: "Median household wealth at the same ages, 2022 prices",
       unit: "£",
       series: [
         { label: "Baby Boomers", color: "#1a56db", bold: true },
@@ -992,7 +992,7 @@ export const chartConfigs: Record<string, ChartConfig> = {
         {
           heading: "What this chart shows",
           paragraphs: [
-            "Median total household wealth at equivalent age milestones (30, 40, 50, 60) for three generations: Baby Boomers (born 1946–64), Generation X (born 1965–80), and Millennials (born 1981–96). All values are adjusted to 2022 real terms so that generational comparisons are like-for-like. Faded bars indicate projected or estimated values where that generation has not yet reached the milestone.",
+            "Median total household wealth at equivalent age milestones (30, 40, 50, 60) for three generations: Baby Boomers (born 1946–64), Generation X (born 1965–80), and Millennials (born 1981–96). All values are adjusted to 2022 real terms so that generational comparisons are like-for-like. Faded bars are estimates or projections: values dated before the survey began in 2006 or after its latest wave ended in March 2022.",
           ],
         },
         {
@@ -1014,14 +1014,14 @@ export const chartConfigs: Record<string, ChartConfig> = {
       },
     },
     methodology: `
-      <p>The source cited for these figures is the Resolution Foundation and the ONS Wealth and Assets Survey (WAS). On 22 December 2026 the figures could not be found in the Resolution Foundation intergenerational audit reports of 2022 and 2023, and the cited link is a general publications index, so this page cannot point to a published table. The figures are shown as committed in the data file and have not been verified. The WAS wave 8, the latest, covers April 2020 to March 2022 (ONS bulletin, 24 January 2025): the 2024 value (Boomers at 60), the 2025 and 2026 values, and the 1994 and 2004 values (the survey began in 2006) are therefore not survey measurements for those years.</p>
+      <p>The source cited for these figures is the Resolution Foundation and the ONS Wealth and Assets Survey (WAS). On 22 December 2026 the figures could not be found in the Resolution Foundation intergenerational audit reports of 2022 and 2023, and the cited link is a general publications index, so this page cannot point to a published table. The figures are shown as committed in the data file and have not been verified. The WAS wave 8, the latest, covers April 2020 to March 2022 (ONS bulletin, 24 January 2025): the 2024 value (Boomers at 60), the 2025 and 2026 values, and the 1994, 2004 and 2005 values (Boomers at 30 and 40, and £53,000 for Generation X at 30; the survey began in 2006) are therefore not survey measurements for those years.</p>
       <ul>
         <li><strong>Measure:</strong> Median total household wealth (financial + physical + property + private pension, net of debts).</li>
         <li><strong>Age milestones:</strong> 30, 40, 50, 60 — chosen to enable like-for-like generational comparison.</li>
         <li><strong>Adjustment:</strong> All values in 2022 real terms (deflated by CPI/CPIH to remove inflation effects).</li>
         <li><strong>Projected values:</strong> Two values are flagged as projected in the data (Generation X at 50 and Millennials at 40). Other values dated before 2006 or after March 2022 are also estimates, as described above.</li>
       </ul>
-      <p><strong>Known caveats:</strong> the ONS Wealth and Assets Survey, which provides the underlying wealth figures, lost accredited official statistics status in June 2025 (declining response rates, OSR Report 396), so its figures are no longer National Statistics. "Household" wealth divides differently for different living arrangements (single vs. couple). Pension wealth is included but valued differently across defined-benefit (Boomers) and defined-contribution (younger) schemes. The WAS sample begins in 2006, so values dated 1994 and 2004 are estimates and their method is not documented on this page. Inheritance received is included in current wealth but not separately tracked.</p>
+      <p><strong>Known caveats:</strong> the ONS Wealth and Assets Survey, which is cited for these figures, lost accredited official statistics status in June 2025 (declining response rates, OSR Report 396), so its figures are no longer National Statistics. "Household" wealth divides differently for different living arrangements (single vs. couple). Pension wealth is said to be included but is valued differently across defined-benefit (Boomers) and defined-contribution (younger) schemes. The WAS sample begins in 2006, so values dated 1994, 2004 and 2005 are estimates and their method is not documented on this page. Inheritance received is included in current wealth but not separately tracked.</p>
     `,
     related: [
       {

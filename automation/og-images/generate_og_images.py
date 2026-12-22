@@ -112,7 +112,7 @@ def generate_landing_og() -> Path:
     _draw_rule(draw, 380, w)
 
     # Sources (accessed 2026-12-22): World Inequality Database shweal992j, top 10% of
-    # adults, 2024 (57.1%); ONS house price to earnings ratio, Table 1c, England 2025
+    # adults, 2025 (57.1%); ONS house price to earnings ratio, Table 1c, England 2025
     # (7.63); HMRC NS_Table cash receipts 2025-26, Income Tax + NICs share of the five
     # taxes shown (91.7%); the same table, CGT + IHT + SDLT 2025-26 (£47.9bn).
     stats = [
@@ -254,7 +254,7 @@ def main() -> None:
         {
             "title": "Top 1% Wealth Share Since 1820",
             "stat_value": "21%",
-            "stat_label": "Top 1% of adults, share of net personal wealth (WID, 2024)",
+            "stat_label": "Top 1% of adults, share of net personal wealth (WID, 2025)",
             "filename": "og-wealth-shares.png",
         },
         {

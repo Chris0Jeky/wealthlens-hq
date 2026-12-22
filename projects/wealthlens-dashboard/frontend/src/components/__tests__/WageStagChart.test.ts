@@ -47,7 +47,6 @@ vi.mock("echarts/components", () => ({
   TitleComponent: {},
   LegendComponent: {},
   MarkPointComponent: {},
-  MarkLineComponent: {},
 }))
 
 import WageStagChart from "@/components/WageStagChart.vue"
@@ -151,37 +150,35 @@ describe("WageStagChart", () => {
       expect(point.label.position).toBe("top")
     })
 
-    it("displays the gap annotation", () => {
+    it("states the 2008 and latest figures in words", () => {
       const wrapper = mount(WageStagChart)
 
-      // 2008 value 520 grown at 1.5% a year for 16 years is 660; 660 - 504 = 156.
-      expect(wrapper.text()).toContain("£156 a week below an assumed 1.5% a year growth path")
-      expect(wrapper.text()).toContain("assumption, not a forecast")
-      expect(wrapper.text()).not.toContain("lost")
+      expect(wrapper.text()).toContain(
+        "In 2024 prices, median weekly pay was £520.00 in 2008 and £504.00 in 2024.",
+      )
     })
 
-    it("shades only the actual-to-counterfactual gap", () => {
+    it("states only the latest figure when the data has no 2008 row", () => {
+      mockRows.value = [
+        { year: 2012, real_weekly: 480 },
+        { year: 2024, real_weekly: 504 },
+      ]
+      const wrapper = mount(WageStagChart)
+
+      expect(wrapper.text()).toContain("In 2024 prices, median weekly pay was £504.00 in 2024.")
+      expect(wrapper.text()).not.toContain("£0")
+    })
+
+    it("draws only the ONS-based series, with straight lines and no assumed path", () => {
       const wrapper = mount(WageStagChart)
       const option = wrapper.findComponent({ name: "VChart" }).props("option") as {
-        series: Array<{
-          name: string
-          stack?: string
-          areaStyle?: unknown
-          data: Array<number | null>
-        }>
+        series: Array<{ name: string; smooth?: boolean; data: number[] }>
       }
 
-      const actual = option.series.find((series) => series.name === "Actual earnings")
-      const gap = option.series.find((series) => series.name === "Gap to assumed path")
-      const counterfactual = option.series.find(
-        (series) => series.name === "Assumed 1.5% a year from 2008",
-      )
-
-      expect(actual?.stack).toBe("lost-wage-gap")
-      expect(gap?.stack).toBe("lost-wage-gap")
-      expect(gap?.areaStyle).toBeDefined()
-      expect(counterfactual?.areaStyle).toBeUndefined()
-      expect(gap?.data).toEqual([null, 0, 156])
+      expect(option.series).toHaveLength(1)
+      expect(option.series[0].data).toEqual([462, 520, 504])
+      expect(option.series[0].smooth).toBeFalsy()
+      expect(wrapper.text()).not.toMatch(/assum|1\.5%|lost/i)
     })
 
     it("displays the source citation", () => {
@@ -189,16 +186,17 @@ describe("WageStagChart", () => {
 
       expect(wrapper.text()).toContain("ONS ASHE Table 1.1a")
       expect(wrapper.text()).toContain("2026-12-22")
-      expect(wrapper.find("a").attributes("href")).toBe(
+      expect(wrapper.findAll("a").map((a) => a.attributes("href"))).toEqual([
         "https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/earningsandworkinghours/datasets/allemployeesashetable1",
-      )
+        "https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7bt/mm23",
+      ])
     })
 
     it("displays the disclaimer", () => {
       const wrapper = mount(WageStagChart)
 
       expect(wrapper.text()).toContain("ONS does not publish this real series")
-      expect(wrapper.text()).toContain("The dashed line is an assumption")
+      expect(wrapper.text()).toContain("The pay axis starts at £500, not at zero")
     })
 
     it("has an accessible aria-label describing the chart", () => {
@@ -208,8 +206,8 @@ describe("WageStagChart", () => {
       expect(imgDiv.exists()).toBe(true)
       const label = imgDiv.attributes("aria-label")
       expect(label).toContain("Line chart showing UK median gross weekly pay in 2024 prices")
-      expect(label).toContain("In 2008 it was £520 a week")
-      expect(label).toContain("illustration and not a forecast")
+      expect(label).toContain("from 2000 to 2024")
+      expect(label).toContain("£520.00 in 2008 and £504.00 in 2024")
     })
   })
 
@@ -230,7 +228,7 @@ describe("WageStagChart", () => {
 
   /**
    * Accessible data-table fallback (WCAG 1.1.1) — the a11y slice addition.
-   * Asserts the table mirrors the chart's plotted "actual earnings" series
+   * Asserts the table mirrors the chart's plotted series
    * EXACTLY: same filtered, year-sorted rows; verbatim figures; correct
    * per-row cell mapping; registered ONS ASHE source in the caption.
    */

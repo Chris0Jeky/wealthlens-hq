@@ -24,7 +24,7 @@ export interface OgMetadataEntry {
 export const OG_METADATA: Record<string, OgMetadataEntry> = {
   "wealth-shares": {
     title: "Who Owns the UK?",
-    subtitle: "The top 10% of adults hold 57% of net personal wealth (WID, 2024)",
+    subtitle: "The top 10% of adults hold 57% of net personal wealth (WID, 2025)",
     source: "World Inequality Database (WID)",
     sourceAccessDate: "2026-12-22",
   },
@@ -65,9 +65,10 @@ export const OG_METADATA: Record<string, OgMetadataEntry> = {
   },
   "gdhi-by-region": {
     title: "Regional Disposable Income",
-    subtitle: "Disposable income varies sharply across UK regions",
+    subtitle:
+      "In 2024, disposable income per head ranged from £16,786 (Leicester) to £84,292 (Westminster and City of London)",
     source: "ONS Regional Gross Disposable Household Income",
-    sourceAccessDate: "2026-05-16",
+    sourceAccessDate: "2026-12-22",
   },
   "tax-composition": {
     title: "Cash Receipts from Five Taxes",

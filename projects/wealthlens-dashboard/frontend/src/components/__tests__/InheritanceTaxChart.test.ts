@@ -80,7 +80,7 @@ const MOCK_IHT_DATA = {
   by_estate_size: [
     { band: "£300k-£500k", estates: 4770, tax_paid_m: 137 },
     { band: "£500k-£1m", estates: 11400, tax_paid_m: 981 },
-    { band: "Over £5m", estates: 710, tax_paid_m: 1845 },
+    { band: "£5m and over", estates: 710, tax_paid_m: 1845 },
   ],
 }
 
@@ -305,7 +305,7 @@ describe("InheritanceTaxChart", () => {
     const cellTexts = (rowIdx: number) => bodyRows[rowIdx].findAll("td").map((td) => td.text())
     expect(cellTexts(0)).toEqual(["£300k-£500k", "4,770", "137"])
     expect(cellTexts(1)).toEqual(["£500k-£1m", "11,400", "981"])
-    expect(cellTexts(2)).toEqual(["Over £5m", "710", "1,845"])
+    expect(cellTexts(2)).toEqual(["£5m and over", "710", "1,845"])
   })
 
   it("describes the band view with a data-driven aria-label (first and last band)", async () => {
@@ -323,7 +323,7 @@ describe("InheritanceTaxChart", () => {
     // aria-label logic (wrong band picked, broken interpolation) fails here.
     const label = wrapper.find("[role='img']").attributes("aria-label")
     expect(label).toContain('"£300k-£500k" band covers 4,770 taxed estates owing £137m')
-    expect(label).toContain('"Over £5m" band covers 710 taxed estates owing £1,845m')
+    expect(label).toContain('"£5m and over" band covers 710 taxed estates owing £1,845m')
   })
 
   it("falls back to a generic band aria-label when no estate-size bands exist", async () => {

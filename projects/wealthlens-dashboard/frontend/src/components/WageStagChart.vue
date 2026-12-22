@@ -5,11 +5,8 @@
  * Displays:
  * - Solid line: ONS ASHE median gross weekly pay, all employees, UK, converted
  *   to 2024 prices with ONS CPI D7BT (the conversion is ours, not an ONS series)
- * - Dashed line: an ASSUMED path of 1.5% a year growth from 2008, drawn only as
- *   a labelled illustration (not a forecast, not an ONS figure)
- * - Shaded area between the assumed path and actual pay
  * - Mark point: 2008
- * - Annotation: the 2024-prices gap to the assumed path, in pounds per week
+ * - Annotation: weekly pay in 2008 and in the latest year, in 2024 prices
  *
  * Data source: ONS Annual Survey of Hours and Earnings (ASHE), Table 1.1a, and CPI D7BT
  * Accessibility: WCAG AA high-contrast colors, aria-label, keyboard tooltip.
@@ -24,7 +21,6 @@ import {
   TitleComponent,
   LegendComponent,
   MarkPointComponent,
-  MarkLineComponent,
 } from "echarts/components"
 import VChart from "vue-echarts"
 import { useResponsiveChartOption } from "@/composables/useResponsiveChartOption"
@@ -50,30 +46,30 @@ use([
   TitleComponent,
   LegendComponent,
   MarkPointComponent,
-  MarkLineComponent,
 ])
 
 const { rows, loading, error } = useChartData("wage-stagnation")
 
 /**
  * Respect prefers-reduced-motion (WCAG 2.3.3).
- * Disables ECharts smooth lines and animations when the user has
- * requested reduced motion in their OS settings.
+ * Disables ECharts animations when the user has requested reduced
+ * motion in their OS settings.
  */
 const prefersReducedMotion =
   typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches
 
 // WCAG AA high-contrast colors against white background
 // #1a56db (blue) contrast ratio ~6.2:1 — actual earnings line
-// #dc2626 (red)  contrast ratio ~4.8:1 — counterfactual line
-// rgba(220,38,38,0.08) — shaded area below counterfactual line (subtle)
 const COLOR_ACTUAL = "#1a56db"
-const COLOR_COUNTERFACTUAL = "#dc2626"
-const COLOR_GAP_FILL = "rgba(220, 38, 38, 0.08)"
 
-/** Start year of the assumed-growth illustration. */
-const PEAK_YEAR = 2008
-const ANNUAL_GROWTH = 0.015
+/** The year the page compares the latest figure with. */
+const COMPARISON_YEAR = 2008
+
+/** The pay axis starts here, not at zero; the note under the chart says so. */
+const AXIS_START = 500
+
+/** Pounds and pence, as ONS publishes weekly pay. */
+const pounds = (value: number) => `£${value.toFixed(2)}`
 
 /** Sorted actual data from the store. */
 const actualData = computed(() => {
@@ -98,42 +94,13 @@ const hasData = computed(() => actualData.value.length > 0)
 /** All years for the x-axis. */
 const years = computed(() => actualData.value.map((d) => d.year))
 
-/** The 2008 value the assumed 1.5% path starts from (0 when 2008 is absent). */
-const peakValue = computed(() => actualData.value.find((d) => d.year === PEAK_YEAR)?.value ?? 0)
+/** Pay in 2008, or undefined when the data has no 2008 row. */
+const comparisonValue = computed(
+  () => actualData.value.find((d) => d.year === COMPARISON_YEAR)?.value,
+)
 
 /** Actual values aligned with years. */
 const actualValues = computed(() => actualData.value.map((d) => d.value))
-
-/**
- * Counterfactual series: 1.5% annual growth (observed 2000-2008 real wage CAGR) from the 2008 peak.
- * Null for years before 2008 (so ECharts doesn't draw a line there).
- */
-const counterfactualValues = computed(() => {
-  return years.value.map((year) => {
-    if (year < PEAK_YEAR) return null
-    const elapsed = year - PEAK_YEAR
-    return Math.round(peakValue.value * Math.pow(1 + ANNUAL_GROWTH, elapsed))
-  })
-})
-
-/** Difference between counterfactual and actual, used to shade only the gap. */
-const gapValues = computed(() => {
-  return counterfactualValues.value.map((counterfactual, index) => {
-    if (counterfactual == null) return null
-    return Math.max(0, counterfactual - actualValues.value[index])
-  })
-})
-
-/** The gap in pounds per week between the assumed path and actual pay in the latest year. */
-const weeklyGap = computed(() => {
-  const data = actualData.value
-  if (data.length === 0) return 0
-  const latest = data[data.length - 1]
-  const assumedLatest = Math.round(
-    peakValue.value * Math.pow(1 + ANNUAL_GROWTH, latest.year - PEAK_YEAR),
-  )
-  return Math.round(assumedLatest - latest.value)
-})
 
 /** Latest actual value for aria-label. */
 const latestValue = computed(() => {
@@ -147,12 +114,19 @@ const latestYear = computed(() => {
   return data.length > 0 ? data[data.length - 1].year : 2024
 })
 
+/** The two figures the chart is for, in words: pay in 2008 and in the latest year. */
+const payStatement = computed(() => {
+  const latest = `${pounds(latestValue.value)} in ${latestYear.value}`
+  return comparisonValue.value === undefined
+    ? `In 2024 prices, median weekly pay was ${latest}.`
+    : `In 2024 prices, median weekly pay was ${pounds(comparisonValue.value)} in ${COMPARISON_YEAR} and ${latest}.`
+})
+
 /**
  * Accessible data-table fallback (WCAG 1.1.1). Mirrors the solid
- * "actual earnings" series the chart plots (2024 prices) using the same
+ * series the chart plots (2024 prices) using the same
  * already-loaded, filtered, year-sorted figures (`actualData`), plus the ONS
- * nominal median it was converted from. The assumed-path and gap series are
- * illustration, not source data, so the table leaves them out.
+ * nominal median it was converted from.
  */
 const tableColumns = [
   "Year",
@@ -206,17 +180,11 @@ const option = computed(() => {
         let html = `<strong>${escapeHtml(String(params[0].axisValue))}</strong><br/>`
         for (const p of params) {
           if (p.value == null) continue
-          const val = `£${p.value}`
+          const val = pounds(p.value)
           html += `${escapeHtml(String(p.seriesName))}: ${escapeHtml(val)}/week<br/>`
         }
         return html
       },
-    },
-    legend: {
-      inactiveColor: colors.value.muted,
-      bottom: 0,
-      data: ["Actual earnings", "Assumed 1.5% a year from 2008"],
-      textStyle: { color: colors.value.text },
     },
     grid: {
       left: "3%",
@@ -242,7 +210,7 @@ const option = computed(() => {
       name: "£ per week",
       nameLocation: "middle" as const,
       nameGap: 50,
-      min: 440,
+      min: AXIS_START,
       axisLabel: {
         color: colors.value.text,
         formatter: "£{value}",
@@ -250,65 +218,35 @@ const option = computed(() => {
     },
     series: [
       {
-        name: "Actual earnings",
+        name: "Median weekly pay, 2024 prices",
         type: "line" as const,
-        stack: "lost-wage-gap",
         data: actualValues.value,
-        smooth: !prefersReducedMotion,
         lineStyle: { width: 3, color: markColor(COLOR_ACTUAL) },
         itemStyle: { color: markColor(COLOR_ACTUAL) },
         symbol: "circle",
         symbolSize: 4,
         markPoint: {
-          data: [
-            {
-              name: "2008",
-              coord: [years.value.indexOf(PEAK_YEAR), peakValue.value],
-              symbol: "circle",
-              symbolSize: 10,
-              itemStyle: { color: markColor(COLOR_ACTUAL) },
-              label: {
-                show: true,
-                formatter: "2008",
-                position: "top",
-                distance: 6,
-                color: colors.value.text,
-                fontSize: 11,
-              },
-            },
-          ],
+          data:
+            comparisonValue.value === undefined
+              ? []
+              : [
+                  {
+                    name: "2008",
+                    coord: [years.value.indexOf(COMPARISON_YEAR), comparisonValue.value],
+                    symbol: "circle",
+                    symbolSize: 10,
+                    itemStyle: { color: markColor(COLOR_ACTUAL) },
+                    label: {
+                      show: true,
+                      formatter: "2008",
+                      position: "top",
+                      distance: 6,
+                      color: colors.value.text,
+                      fontSize: 11,
+                    },
+                  },
+                ],
         },
-        areaStyle: undefined,
-      },
-      {
-        name: "Gap to assumed path",
-        type: "line" as const,
-        stack: "lost-wage-gap",
-        data: gapValues.value,
-        smooth: !prefersReducedMotion,
-        lineStyle: { opacity: 0 },
-        itemStyle: { opacity: 0 },
-        symbol: "none",
-        areaStyle: {
-          color: COLOR_GAP_FILL,
-        },
-        silent: true,
-        tooltip: { show: false },
-        z: -1,
-      },
-      {
-        name: "Assumed 1.5% a year from 2008",
-        type: "line" as const,
-        data: counterfactualValues.value,
-        smooth: !prefersReducedMotion,
-        lineStyle: {
-          width: 2,
-          color: markColor(COLOR_COUNTERFACTUAL),
-          type: "dashed" as const,
-        },
-        itemStyle: { color: markColor(COLOR_COUNTERFACTUAL) },
-        symbol: "none",
-        z: 1,
       },
     ],
   }
@@ -343,7 +281,7 @@ const option = computed(() => {
   <div v-else>
     <div
       role="img"
-      :aria-label="`Line chart showing UK median gross weekly pay in 2024 prices from 2000 to ${latestYear}. In 2008 it was £${peakValue} a week. In ${latestYear} it was £${latestValue} a week. A dashed line shows an assumed 1.5% a year growth path from 2008, which is an illustration and not a forecast; ${latestYear} pay was £${weeklyGap} a week below that path.`"
+      :aria-label="`Line chart showing UK median gross weekly pay in 2024 prices from ${years[0]} to ${latestYear}. ${payStatement}`"
       class="w-full"
     >
       <VChart
@@ -363,18 +301,19 @@ const option = computed(() => {
       caption="UK median gross weekly pay, all employees, by year (£), nominal and in 2024 prices. The 2024-prices column is a WealthLens conversion using ONS CPI D7BT. Source: ONS Annual Survey of Hours and Earnings (ASHE), Table 1.1a."
     />
 
-    <!-- Gap annotation -->
-    <p class="text-center text-lg font-semibold text-[var(--wl-red)] mt-4" aria-hidden="true">
-      £{{ weeklyGap }} a week below an assumed 1.5% a year growth path (assumption, not a forecast)
+    <!-- The comparison the chart is for, in words -->
+    <p class="text-center text-base font-semibold text-[var(--wl-ink)] mt-4" aria-hidden="true">
+      {{ payStatement }}
     </p>
 
     <!-- Disclaimer -->
     <p class="text-xs text-[var(--wl-ink-muted)] mt-2 text-center italic">
       Median gross weekly pay, all employees, UK. The 2024-prices values are converted by WealthLens
-      with ONS CPI index D7BT; ONS does not publish this real series. The dashed line is an
-      assumption added for illustration. Annual ASHE releases are joined, with method changes at
-      2006, 2011 and 2021, furloughed employees included in 2020 and 2021, and ONS noting that 2023
-      onwards may not be directly comparable with earlier years.
+      with ONS CPI index D7BT; ONS does not publish this real series. The pay axis starts at £{{
+        AXIS_START
+      }}, not at zero. Annual ASHE releases are joined, with method changes at 2006, 2011 and 2021,
+      furloughed employees included in 2020 and 2021, and ONS noting that 2023 onwards may not be
+      directly comparable with earlier years.
     </p>
 
     <!-- Source citation — visible text, not just tooltip (WCAG AA) -->
@@ -387,6 +326,15 @@ const option = computed(() => {
         class="underline hover:text-[var(--wl-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--wl-red)] rounded"
       >
         ONS ASHE Table 1.1a<span class="sr-only"> (opens in new tab)</span></a
+      >
+      and
+      <a
+        href="https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7bt/mm23"
+        target="_blank"
+        rel="noopener"
+        class="underline hover:text-[var(--wl-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--wl-red)] rounded"
+      >
+        ONS CPI index D7BT<span class="sr-only"> (opens in new tab)</span></a
       >, accessed 2026-12-22
     </p>
   </div>

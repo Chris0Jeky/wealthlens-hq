@@ -49,6 +49,6 @@
     { "band": "£500k-£1m", "estates": 11400, "tax_paid_m": 981 },
     { "band": "£1m-£2m", "estates": 10700, "tax_paid_m": 2130 },
     { "band": "£2m-£5m", "estates": 2810, "tax_paid_m": 1943 },
-    { "band": "Over £5m", "estates": 710, "tax_paid_m": 1845 }
+    { "band": "£5m and over", "estates": 710, "tax_paid_m": 1845 }
   ]
 }

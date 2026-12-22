@@ -56,6 +56,32 @@ describe("TabGroup", () => {
     expect(buttons[2].attributes("tabindex")).toBe("-1")
   })
 
+  it("moves focus and selection with the arrow, Home and End keys, wrapping at the ends", async () => {
+    const wrapper = mount(TabGroup, {
+      props: { tabs, activeId: "chart" },
+      attachTo: document.body,
+    })
+    const press = async (from: string, key: string) => {
+      await wrapper.find(`#tab-${from}`).trigger("keydown", { key })
+      return document.activeElement?.id
+    }
+    expect(await press("chart", "ArrowRight")).toBe("tab-table")
+    expect(await press("chart", "ArrowLeft")).toBe("tab-metadata")
+    expect(await press("metadata", "ArrowRight")).toBe("tab-chart")
+    expect(await press("chart", "End")).toBe("tab-metadata")
+    expect(await press("metadata", "Home")).toBe("tab-chart")
+    expect(wrapper.emitted("update:activeId")).toEqual([
+      ["table"],
+      ["metadata"],
+      ["chart"],
+      ["metadata"],
+      ["chart"],
+    ])
+    await press("chart", "a")
+    expect(wrapper.emitted("update:activeId")).toHaveLength(5)
+    wrapper.unmount()
+  })
+
   it("links tab to panel via aria-controls", () => {
     const wrapper = mount(TabGroup, { props: { tabs, activeId: "chart" } })
     const tab = wrapper.find("#tab-chart")

@@ -208,7 +208,6 @@ const option = computed(() => {
         name: "Output per hour (index)",
         type: "line" as const,
         data: data.productivity,
-        smooth: !prefersReducedMotion,
         lineStyle: { width: 2.5, color: markColor(COLOR_PRODUCTIVITY) },
         itemStyle: { color: markColor(COLOR_PRODUCTIVITY) },
         symbol: "circle",
@@ -218,7 +217,6 @@ const option = computed(() => {
         name: "Real earnings (index)",
         type: "line" as const,
         data: data.pay,
-        smooth: !prefersReducedMotion,
         lineStyle: { width: 2.5, color: markColor(COLOR_PAY) },
         itemStyle: { color: markColor(COLOR_PAY) },
         symbol: "circle",
@@ -297,6 +295,23 @@ const option = computed(() => {
         class="underline hover:text-[var(--wl-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--wl-red)] rounded"
       >
         ONS output per hour (LZVB)<span class="sr-only"> (opens in new tab)</span></a
+      >,
+      <a
+        href="https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/earningsandworkinghours/timeseries/kab9/emp"
+        target="_blank"
+        rel="noopener"
+        class="underline hover:text-[var(--wl-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--wl-red)] rounded"
+      >
+        average weekly earnings (KAB9)<span class="sr-only"> (opens in new tab)</span></a
+      >
+      and
+      <a
+        href="https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/l522/mm23"
+        target="_blank"
+        rel="noopener"
+        class="underline hover:text-[var(--wl-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--wl-red)] rounded"
+      >
+        CPIH (L522)<span class="sr-only"> (opens in new tab)</span></a
       >, accessed 2026-12-22
     </p>
   </div>
