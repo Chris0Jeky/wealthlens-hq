@@ -185,17 +185,14 @@ def process(xlsx_path: Path | None) -> pd.DataFrame:
     if parsed is not None:
         df = parsed
     else:
-        # Fall back to the older generic parser.
-        header_row = _find_decile_header_row(df_raw)
-        if header_row is not None:
-            df = _parse_decile_data(df_raw, header_row)
-        else:
-            logger.warning("Could not locate decile data. Dumping first 20 rows:")
-            for i in range(min(20, len(df_raw))):
-                vals = [str(v)[:50] for v in df_raw.iloc[i].values if pd.notna(v)]
-                logger.debug("Row %d: %s", i, vals)
-            logger.warning("Falling back to hard-coded data.")
-            df = _build_fallback_data()
+        # No guessing: a layout we do not recognise must never be published.
+        # The documented fallback is the committed Table 2.2 extract.
+        logger.warning("Could not parse Table 2.2 deciles. Dumping first 20 rows:")
+        for i in range(min(20, len(df_raw))):
+            vals = [str(v)[:50] for v in df_raw.iloc[i].values if pd.notna(v)]
+            logger.debug("Row %d: %s", i, vals)
+        logger.warning("Falling back to hard-coded data.")
+        df = _build_fallback_data()
 
     out_path = PROCESSED_DIR / "ons_wealth_by_decile.csv"
     df.to_csv(out_path, index=False)
@@ -227,19 +224,31 @@ def _parse_table_2_2(df_raw: pd.DataFrame) -> pd.DataFrame | None:
     if agg_row is None:
         return None
 
-    # The last data column holds the most recent survey wave.  However,
-    # openpyxl often reads trailing empty columns as NaN-filled, so we
-    # walk backwards from the rightmost column to find the first one that
-    # contains any actual numeric data.
-    last_col = len(df_raw.columns) - 1
-    for col_idx in range(len(df_raw.columns) - 1, 0, -1):
-        col_values = df_raw.iloc[:, col_idx]
-        if col_values.notna().any():
-            last_col = col_idx
+    # The block ends where column 0 carries the next component label
+    # ("Aggregate property wealth (net)", ...).  Scanning a fixed number of rows
+    # instead runs into the next block and double-counts deciles.
+    block_end = len(df_raw)
+    for i in range(agg_row + 1, len(df_raw)):
+        if is_present(df_raw.iloc[i, 0]) and str(df_raw.iloc[i, 0]).strip():
+            block_end = i
             break
 
+    # The last data column holds the most recent survey wave: the rightmost
+    # column with a finite value on the first decile row of this block.
+    last_col = None
+    for col_idx in range(len(df_raw.columns) - 1, 1, -1):
+        if to_finite_float(df_raw.iloc[agg_row, col_idx]) is not None:
+            last_col = col_idx
+            break
+    if last_col is None:
+        return None
+
+    if agg_row > 0 and is_present(df_raw.iloc[agg_row - 1, last_col]):
+        period = " ".join(str(df_raw.iloc[agg_row - 1, last_col]).split())
+        logger.info("Reading wave column %d: %s", last_col, period)
+
     records: list[dict[str, object]] = []
-    for i in range(agg_row, min(agg_row + 12, len(df_raw))):
+    for i in range(agg_row, block_end):
         label = str(df_raw.iloc[i, 1]).strip() if is_present(df_raw.iloc[i, 1]) else ""
         if "decile" not in label.lower():
             continue
@@ -256,10 +265,10 @@ def _parse_table_2_2(df_raw: pd.DataFrame) -> pd.DataFrame | None:
             "total_wealth_bn": round(wealth_m / 1000, 1),
         })
 
-    if len(records) != 10:
-        logger.warning("Expected 10 decile rows, found %d.", len(records))
-        # Partial decile data is unreliable — reject so the caller can fall
-        # back to the next parser or hard-coded data.
+    if len(records) != 10 or len({r["decile"] for r in records}) != 10:
+        logger.warning("Expected 10 distinct decile rows, found %d.", len(records))
+        # Partial decile data is unreliable: reject so the caller uses the
+        # documented hard-coded fallback.
         return None
 
     return pd.DataFrame(records)
@@ -281,47 +290,6 @@ def _shorten_decile_label(label: str) -> str:
         short += " (richest)"
 
     return short
-
-
-def _find_decile_header_row(df_raw: pd.DataFrame) -> int | None:
-    """Scan the first 20 rows for a row containing decile labels."""
-    for i in range(min(20, len(df_raw))):
-        row_vals = [str(v).lower() for v in df_raw.iloc[i].values if pd.notna(v)]
-        row_str = " ".join(row_vals)
-        if "decile" in row_str or ("1st" in row_str and "10th" in row_str):
-            return i
-    return None
-
-
-def _parse_decile_data(df_raw: pd.DataFrame, header_row: int) -> pd.DataFrame:
-    """Parse decile wealth data from the raw XLSX starting at header_row.
-
-    This is the legacy parser for older XLSX layouts where data runs down
-    columns 0 (label) and 1 (value).
-    """
-    records: list[dict[str, object]] = []
-    for i in range(header_row + 1, min(header_row + 15, len(df_raw))):
-        label = str(df_raw.iloc[i, 0]).strip()
-        if not label or label == "nan":
-            continue
-
-        val: object = df_raw.iloc[i, 1] if len(df_raw.columns) > 1 else None
-        wealth_bn = to_finite_float(val)
-        if wealth_bn is None:
-            for col_idx in range(2, min(6, len(df_raw.columns))):
-                cell: object = df_raw.iloc[i, col_idx]
-                wealth_bn = to_finite_float(cell)
-                if wealth_bn is not None:
-                    break
-            else:
-                continue
-
-        records.append({"decile": label, "total_wealth_bn": wealth_bn})
-
-    if not records:
-        return _build_fallback_data()
-
-    return pd.DataFrame(records)
 
 
 def _build_fallback_data() -> pd.DataFrame:
