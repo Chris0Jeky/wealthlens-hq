@@ -21,7 +21,7 @@ usePageMeta({
 /**
  * Total household wealth by nation: ONS Table 2.7 (April 2020 to March 2022) beside the
  * synthetic population behind the committed simulator files (2,000 households, seed 20).
- * automation/data-pipelines/tests/test_nation_split.py recomputes the model columns.
+ * automation/data-pipelines/tests/test_simulator_dashboards.py recomputes the model columns.
  */
 const NATION_GAPS = [
   { nation: "England", onsBn: 11952, modelBn: 11764, gap: -2, households: 1741, aboveMillion: 215 },

@@ -12,6 +12,7 @@ path via its own ``sys.path`` shim when imported.
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -20,10 +21,14 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from generate_simulator_dashboards import (
+    _POP_HOUSEHOLDS,
+    _POP_SEED,
     OUT_DIR,
     SCENARIOS,
     build_payloads,
 )
+from nation_split_range import NATIONS
+from wealthlens_sim.synth import SynthConfig, generate_population
 
 
 def _assert_json_close(actual: object, expected: object, path: str = "") -> None:
@@ -89,3 +94,25 @@ def test_headline_revenue_is_plausibly_scaled() -> None:
     for scenario_id, payload in build_payloads().items():
         central = payload["total_revenue_gbp_bn"]["central"]
         assert 0 <= central < 200, f"{scenario_id} headline {central} £bn looks implausible"
+
+
+def test_method_page_nation_table_matches_the_live_population() -> None:
+    """The nation table on /methodology is the population behind the committed files."""
+    # The page and docs/NATION_SPLIT.md name these two values in words.
+    assert (_POP_HOUSEHOLDS, _POP_SEED) == (2_000, 20)
+    population = generate_population(SynthConfig(n_households=_POP_HOUSEHOLDS, seed=_POP_SEED))
+    view = OUT_DIR.parents[1] / "frontend" / "src" / "views" / "MethodologyView.vue"
+    rows = re.findall(
+        r'nation: "(\w+)", onsBn: (\d+), modelBn: (\d+), gap: (-?\d+), '
+        r"households: (\d+), aboveMillion: (\d+)",
+        view.read_text(encoding="utf-8"),
+    )
+    assert {row[0] for row in rows} == set(NATIONS)
+    for nation, ons_bn, model_bn, gap, households, above in rows:
+        members = [h for h in population.households if h.nation.value == nation.lower()]
+        model_total = sum(h.total_net_wealth * h.weight for h in members)
+        assert int(ons_bn) == round(NATIONS[nation].total / 1e9)
+        assert int(model_bn) == round(model_total / 1e9)
+        assert int(gap) == round(100 * (model_total / NATIONS[nation].total - 1))
+        assert int(households) == len(members)
+        assert int(above) == sum(h.total_net_wealth > 1_000_000 for h in members)
