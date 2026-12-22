@@ -201,7 +201,7 @@ describe("HomeView", () => {
 
     it("uses fallback descriptions when metadata unavailable", () => {
       const wrapper = mount(HomeView, createMountOptions())
-      expect(wrapper.text()).toContain("UK productivity and real pay indexed over time")
+      expect(wrapper.text()).toContain("Output per hour (UK) and real average weekly earnings (Great Britain) since 2000")
     })
   })
 
