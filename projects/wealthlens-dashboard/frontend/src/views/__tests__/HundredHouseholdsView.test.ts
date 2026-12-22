@@ -252,6 +252,22 @@ describe("HundredHouseholdsView", () => {
       wrapper.unmount()
     })
 
+    it("never goes back past the first step", async () => {
+      const wrapper = await mountStory()
+      layOut(wrapper)
+      await goTo(STEP + 24)
+      const width = window.innerWidth
+      window.innerWidth = width + 400
+      window.dispatchEvent(new Event("resize"))
+      const back = wrapper.findAll(".controls button")[0]
+      await back.trigger("click")
+      await back.trigger("click")
+      expect(pressed()).toBe(0)
+      expect(document.activeElement?.id).not.toBe("after-title")
+      window.innerWidth = width
+      wrapper.unmount()
+    })
+
     it("takes the keyboard out of a card that leaves, and on to what follows", async () => {
       const wrapper = await mountStory()
       layOut(wrapper)

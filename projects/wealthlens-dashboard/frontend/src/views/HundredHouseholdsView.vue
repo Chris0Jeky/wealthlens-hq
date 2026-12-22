@@ -409,7 +409,7 @@ function press(by: 1 | -1) {
   const here = STOPS[from]
   // Part-way through the years, Back first returns to the last year it stopped at.
   const past = !onTheWay() && here.year !== undefined && reading().at > here.at + AT_STOP
-  const index = by === -1 && past ? from : from + by
+  const index = Math.max(0, by === -1 && past ? from : from + by)
   goToStop(index)
   const stop = STOPS[index]
   if (!stop) return
