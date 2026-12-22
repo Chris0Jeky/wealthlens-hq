@@ -182,8 +182,8 @@ const datasets: DatasetSource[] = DATASET_CITATIONS.map((d) => ({
           <li class="pipeline-step">
             <strong class="step-label">Fetch</strong>
             <span class="step-desc">
-              Automated Python scripts download raw data files from government and academic sources
-              (ONS, HMRC, WID, BoE, Resolution Foundation).
+              Python scripts download data files from official and academic sources (ONS, HMRC, Bank
+              of England, WID). A few tables are copied from the official publication by hand.
             </span>
           </li>
           <li class="pipeline-step">
@@ -196,24 +196,23 @@ const datasets: DatasetSource[] = DATASET_CITATIONS.map((d) => ({
           <li class="pipeline-step">
             <strong class="step-label">Process</strong>
             <span class="step-desc">
-              Raw data is cleaned, normalised, and written to standardised CSV files. Beyond
-              standard normalisation (e.g. rebasing to an index or converting to real terms), no
-              modelling or extrapolation is applied; where live data is temporarily unavailable the
-              pipeline substitutes clearly-labelled illustrative values.
+              Raw data is cleaned and written to standard CSV files. Calculations are limited to
+              steps such as rebasing to an index or adjusting for prices. Wealth by generation is
+              the exception: some of its values are estimates, and the chart says which. If a source
+              cannot be reached, the last good data is used.
             </span>
           </li>
           <li class="pipeline-step">
             <strong class="step-label">Serve</strong>
             <span class="step-desc">
-              The FastAPI backend reads processed CSVs and exposes them as paginated JSON endpoints
-              with full metadata and source citations.
+              This site publishes the files as JSON with their source details. Developers can also
+              run the FastAPI backend, which serves the same data.
             </span>
           </li>
           <li class="pipeline-step">
             <strong class="step-label">Render</strong>
             <span class="step-desc">
-              The Vue 3 frontend fetches data from the API and renders interactive, accessible,
-              mobile-responsive charts.
+              The Vue 3 frontend reads those files and draws the charts.
             </span>
           </li>
         </ol>

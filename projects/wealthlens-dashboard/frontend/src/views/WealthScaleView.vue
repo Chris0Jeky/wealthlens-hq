@@ -46,7 +46,7 @@ usePageMeta({
       <p class="scale-page__description">
         Scroll horizontally to explore how wealth is distributed across households in Great Britain.
         Each pixel you scroll represents £1,000. The median household sits at about 294 pixels from
-        the left, but the wealthiest individual would be tens of millions of pixels away.
+        the left, but the richest family would be 38 million pixels away.
       </p>
       <p class="scale-page__instructions">
         <strong>How to use:</strong> Scroll horizontally, swipe on mobile, or use arrow keys
