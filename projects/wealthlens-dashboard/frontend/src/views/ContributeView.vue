@@ -89,7 +89,7 @@ usePageMeta({
             <ul class="way-card__links">
               <li>
                 <a
-                  href="https://github.com/Chris0Jeky/wealthlens-hq/issues/new?labels=data"
+                  href="https://github.com/Chris0Jeky/wealthlens-hq/issues/new?labels=data-pipeline"
                   target="_blank"
                   rel="noopener"
                   class="way-card__link"
@@ -109,7 +109,7 @@ usePageMeta({
             <ul class="way-card__links">
               <li>
                 <a
-                  href="https://github.com/Chris0Jeky/wealthlens-hq/issues/new?labels=design"
+                  href="https://github.com/Chris0Jeky/wealthlens-hq/issues/new?labels=frontend"
                   target="_blank"
                   rel="noopener"
                   class="way-card__link"
@@ -129,7 +129,7 @@ usePageMeta({
             <ul class="way-card__links">
               <li>
                 <a
-                  href="https://github.com/Chris0Jeky/wealthlens-hq/issues/new?labels=content"
+                  href="https://github.com/Chris0Jeky/wealthlens-hq/issues/new?labels=docs"
                   target="_blank"
                   rel="noopener"
                   class="way-card__link"
@@ -149,7 +149,7 @@ usePageMeta({
             <ul class="way-card__links">
               <li>
                 <a
-                  href="https://github.com/Chris0Jeky/wealthlens-hq/issues/new?labels=research"
+                  href="https://github.com/Chris0Jeky/wealthlens-hq/issues/new?labels=enhancement"
                   target="_blank"
                   rel="noopener"
                   class="way-card__link"
@@ -191,16 +191,16 @@ usePageMeta({
           <li class="started-steps__item">
             <span class="started-steps__num">3</span>
             <div>
-              <strong>Pick a good first issue</strong>
+              <strong>Pick something to work on</strong>
               <p>
-                Look for issues labelled
+                Look through the
                 <a
-                  href="https://github.com/Chris0Jeky/wealthlens-hq/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22"
+                  href="https://github.com/Chris0Jeky/wealthlens-hq/issues"
                   target="_blank"
                   rel="noopener"
-                  >good first issue</a
+                  >open issues</a
                 >
-                on GitHub.
+                on GitHub, or choose from the list below and open an issue to say what you plan.
               </p>
             </div>
           </li>

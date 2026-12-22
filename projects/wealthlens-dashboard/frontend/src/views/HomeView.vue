@@ -74,7 +74,7 @@ const FALLBACK_DESCRIPTIONS: Record<string, string> = {
   "wealth-by-decile": "Total net wealth by decile group in Great Britain (ONS WAS)",
   "productivity-pay": "Output per hour and real average weekly earnings since 2000 (ONS)",
   "gdhi-by-region": "Gross disposable household income by UK region (ONS)",
-  "tax-composition": "Breakdown of UK tax receipts by source over time (HMRC)",
+  "tax-composition": "Cash receipts from five UK taxes (HMRC)",
   "boe-rates":
     "Monthly-average official Bank Rate (BoE IUMABEDR) and CPI annual rate (ONS D7G7, MM23)",
   "child-poverty": "Children in relative poverty by UK region and nation (DWP)",

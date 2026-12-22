@@ -103,7 +103,7 @@ const deciles = computed(() => {
         </thead>
         <tbody>
           <tr v-for="n in nations" :key="n.key" class="border-t border-wl-rule">
-            <th scope="row" class="py-1 font-normal text-wl-ink">{{ n.name }}</th>
+            <th scope="row" class="py-1 text-left font-normal text-wl-ink">{{ n.name }}</th>
             <td class="py-1 text-right tabular-nums text-wl-ink">{{ fmt(n.iv.central) }}</td>
             <td class="py-1 text-right tabular-nums text-wl-ink-muted">
               {{ fmtRange(n.iv) }}
@@ -130,7 +130,7 @@ const deciles = computed(() => {
         </thead>
         <tbody>
           <tr v-for="d in deciles" :key="d.key" class="border-t border-wl-rule">
-            <th scope="row" class="py-1 font-normal text-wl-ink">{{ d.label }}</th>
+            <th scope="row" class="py-1 text-left font-normal text-wl-ink">{{ d.label }}</th>
             <td class="py-1 text-right">
               <div class="flex items-center justify-end gap-2">
                 <span
