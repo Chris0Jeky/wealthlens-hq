@@ -20,7 +20,7 @@ jobs:
     timeout-minutes: 25
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.retry.outputs.page_url }}
     defaults:
       run:
         working-directory: projects/wealthlens-dashboard/frontend
@@ -91,6 +91,19 @@ jobs:
         with:
           path: projects/wealthlens-dashboard/frontend/dist
 
+      # deploy-pages looks for the artifact once. On 2026-12-22 it looked within a second of
+      # the upload and failed three good builds with "Found 0 artifact(s)", so a failed first
+      # try is repeated once. The job fails only if the second try fails too.
       - name: Deploy to GitHub Pages
         id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
+
+      - name: Wait before the second try
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 30
+
+      - name: Deploy to GitHub Pages, second try
+        id: retry
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
