@@ -17,6 +17,7 @@ import SkeletonLoader from "@/components/SkeletonLoader.vue"
 // disagreed on the wealth-shares / wealth-by-decile cadence).
 import { DATASET_PROVENANCE } from "@/constants/datasetProvenance"
 import { usePageMeta } from "@/composables/usePageMeta"
+import { datasetTitle } from "@/utils/chartConstants"
 import { SITE_URL } from "@/constants/site"
 import childPovertySource from "../../public/data/child-poverty-metadata.json"
 
@@ -40,6 +41,7 @@ const filteredDatasets = computed(() => {
   return allMetadata.value.filter(
     (ds) =>
       ds.name.toLowerCase().includes(q) ||
+      datasetTitle(ds.name).toLowerCase().includes(q) ||
       ds.description.toLowerCase().includes(q) ||
       ds.source.toLowerCase().includes(q),
   )
@@ -68,13 +70,6 @@ onMounted(async () => {
     loading.value = false
   }
 })
-
-function formatDatasetName(name: string): string {
-  return name
-    .split("-")
-    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-    .join(" ")
-}
 </script>
 
 <template>
@@ -151,21 +146,20 @@ function formatDatasetName(name: string): string {
               class="border-b border-[var(--wl-rule)] hover:bg-[var(--wl-bg-alt)]"
             >
               <td class="py-3 px-4 font-medium text-[var(--wl-ink)]">
-                {{ formatDatasetName(ds.name) }}
+                {{ datasetTitle(ds.name) }}
               </td>
               <td class="py-3 px-4 text-[var(--wl-ink-body)]">
                 {{ ds.description }}
               </td>
               <td class="py-3 px-4">
-                <ExternalLink
-                  v-for="source in ds.sources?.length
+                <span
+                  v-for="(source, i) in ds.sources?.length
                     ? ds.sources
                     : [{ name: ds.source, url: ds.source_url }]"
                   :key="source.url"
-                  :href="source.url"
+                  ><template v-if="i > 0"> and </template
+                  ><ExternalLink :href="source.url">{{ source.name }}</ExternalLink></span
                 >
-                  {{ source.name }}
-                </ExternalLink>
               </td>
               <td class="py-3 px-4 text-[var(--wl-ink-body)]">
                 {{ DATASET_PROVENANCE[ds.name]?.licence ?? "Unknown" }}
@@ -195,22 +189,21 @@ function formatDatasetName(name: string): string {
           class="border border-[var(--wl-rule)] rounded-lg p-4"
         >
           <h3 class="font-semibold text-[var(--wl-ink)] mb-1">
-            {{ formatDatasetName(ds.name) }}
+            {{ datasetTitle(ds.name) }}
           </h3>
           <p class="text-sm text-[var(--wl-ink-body)] mb-3">{{ ds.description }}</p>
           <dl class="text-sm space-y-2">
             <div class="flex gap-2">
               <dt class="font-medium text-[var(--wl-ink)] min-w-[5rem]">Source:</dt>
               <dd>
-                <ExternalLink
-                  v-for="source in ds.sources?.length
+                <span
+                  v-for="(source, i) in ds.sources?.length
                     ? ds.sources
                     : [{ name: ds.source, url: ds.source_url }]"
                   :key="source.url"
-                  :href="source.url"
+                  ><template v-if="i > 0"> and </template
+                  ><ExternalLink :href="source.url">{{ source.name }}</ExternalLink></span
                 >
-                  {{ source.name }}
-                </ExternalLink>
               </dd>
             </div>
             <div class="flex gap-2">

@@ -41,7 +41,7 @@ late).
 |---|---|---|---|
 | **Current** | `age ≤ interval × 1.25` | green · "Current" | No newer upstream release is expected to exist yet. Fully-current annual data stays green all year. |
 | **Update due** | `age > interval × 1.25` | amber · "Update due" | The source has likely published since we last ingested — *our copy* may lag. It does not mean the figures are wrong; they remain the newest we hold. |
-| **Source suspended** | cadence declares `(suspended)` | grey · "Source suspended" | The source itself has stopped publishing (e.g. the Wealth and Assets Survey lost accreditation in June 2025 and is suspended). Age arithmetic is meaningless: there is nothing newer to be behind. The last published round remains the best available official data. |
+| **Accreditation suspended** | cadence declares `(accreditation suspended)` | grey · "Accreditation suspended" | The survey still runs, but its accredited official statistics status is suspended (Wealth and Assets Survey, June 2025; ONS had collected Round 9 by December 2026). A reader needs to know that before the age. The badge says so and names the copy as the latest published round. |
 | **Unknown** | no parsable date, or a cadence we can't map | grey · "Unknown" | We won't guess. The date line (if any) still shows. |
 
 There is deliberately **no red state**. Red screamed "don't trust this",
@@ -62,15 +62,15 @@ we parse that one label rather than adding a second cadence copy:
 | Quarterly | 92 days |
 | Annual / Annual (irregular) | 366 days |
 | Biennial | 731 days |
-| …contains "(suspended)" | — (Suspended state) |
+| …contains "suspended" | — (Suspended state) |
 | anything unmapped | — (Unknown state; a unit test pins all 12 current labels so this can only happen to a future label) |
 
 ## The suspended-WAS case, spelled out
 
 `wealth-by-decile` (and the WAS-derived generational series) sit on a
-survey that is **suspended**. Under the old ladder they showed "Expired"
+survey whose **accreditation is suspended**. Under the old ladder they showed "Expired"
 forever — implying the site was neglecting an available update. Under this
-grammar they show "Source suspended", the tooltip names the situation, and
+grammar they show "Accreditation suspended", the tooltip names the situation, and
 the WAS accreditation caveat (already enforced on every WAS chart) carries
 the detail. That is the true state of the world: the data is as current as
 UK official statistics allow.

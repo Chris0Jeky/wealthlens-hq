@@ -28,7 +28,7 @@ defineProps<{
 
 <template>
   <section class="related" aria-labelledby="related-heading">
-    <h3 id="related-heading" class="related__heading">&darr; More from the wealth pillar</h3>
+    <h3 id="related-heading" class="related__heading">&darr; More charts</h3>
     <div class="related__grid">
       <router-link v-for="(chart, i) in charts" :key="i" :to="chart.to" class="related__card">
         <div class="related__domain">{{ chart.domain }}</div>
@@ -113,7 +113,7 @@ defineProps<{
 
 .related__domain {
   font-family: var(--wl-mono);
-  font-size: 10px;
+  font-size: 12px;
   color: var(--wl-red);
   text-transform: uppercase;
   letter-spacing: 0.12em;

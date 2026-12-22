@@ -292,11 +292,6 @@ usePageMeta({
             >
             for bugs, feature requests, or data suggestions.
           </li>
-          <li>
-            <strong>Email</strong> —
-            <a href="mailto:contribute@wealthlens.uk">contribute@wealthlens.uk</a>
-            for partnership enquiries or private matters.
-          </li>
         </ul>
 
         <div class="contribute-cta">

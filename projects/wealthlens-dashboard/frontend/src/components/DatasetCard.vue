@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue"
-import { SUPPORTED_CHART_NAMES } from "@/utils/chartConstants"
+import { datasetTitle, SUPPORTED_CHART_NAMES } from "@/utils/chartConstants"
 import { csvDownloadUrl, hasCsvDownload } from "@/constants/downloads"
 import FreshnessIndicator from "@/components/FreshnessIndicator.vue"
 import type { DatasetFreshnessEntry } from "@/types/api"
@@ -34,11 +34,11 @@ const csvAvailable = computed(() => hasCsvDownload(props.name))
 
 <template>
   <article
-    :aria-label="`Dataset: ${name}`"
+    :aria-label="`Dataset: ${datasetTitle(name)}`"
     class="rounded-lg border border-[var(--wl-rule)] p-6 hover:shadow-md transition-shadow"
   >
-    <div class="flex items-center justify-between mb-2">
-      <h3 class="text-lg font-semibold">{{ name }}</h3>
+    <div class="flex items-start justify-between gap-3 mb-2">
+      <h3 class="text-lg font-semibold">{{ datasetTitle(name) }}</h3>
       <FreshnessIndicator v-if="freshness" :dataset="name" :freshness="freshness" />
     </div>
     <p class="text-sm text-[var(--wl-ink-muted)] mb-3">{{ description }}</p>
@@ -52,7 +52,7 @@ const csvAvailable = computed(() => hasCsvDownload(props.name))
       <router-link
         v-if="chartAvailable"
         :to="`/charts/${name}`"
-        :aria-label="`View ${name} chart`"
+        :aria-label="`View chart: ${datasetTitle(name)}`"
         class="inline-flex items-center text-sm font-medium text-[var(--wl-red)] hover:text-[var(--wl-red-deep)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--wl-red)] rounded"
       >
         View Chart &rarr;
@@ -63,7 +63,7 @@ const csvAvailable = computed(() => hasCsvDownload(props.name))
         :href="downloadUrl"
         download
         class="inline-flex items-center text-sm text-[var(--wl-ink-muted)] hover:text-[var(--wl-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--wl-red)] rounded"
-        :aria-label="`Download ${name} as CSV`"
+        :aria-label="`Download CSV: ${datasetTitle(name)}`"
       >
         &#x2913; CSV
       </a>

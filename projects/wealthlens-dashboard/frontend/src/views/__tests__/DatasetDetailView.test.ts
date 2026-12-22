@@ -102,7 +102,7 @@ describe("DatasetDetailView", () => {
     const wrapper = mountView()
     await flushPromises()
 
-    expect(wrapper.text()).toContain("wealth-shares")
+    expect(wrapper.find("h1").text()).toBe("Wealth Shares — Top 1% and Top 10%")
     expect(wrapper.text()).toContain("World Inequality Database")
     expect(wrapper.text()).toContain("2026-05-14")
   })

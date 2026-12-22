@@ -1231,7 +1231,7 @@ function getOrdinal(n: number): string {
 }
 .calc__bar-marker--both {
   font-family: var(--wl-mono);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--wl-ink);
   top: -18px;
@@ -1266,7 +1266,7 @@ function getOrdinal(n: number): string {
 .calc__bar-range {
   flex: 1;
   font-family: var(--wl-mono);
-  font-size: 9px;
+  font-size: 12px;
   color: var(--wl-ink-faint);
   text-align: center;
   line-height: 1.3;
@@ -1289,7 +1289,7 @@ function getOrdinal(n: number): string {
   justify-content: space-between;
   margin-top: 8px;
   font-family: var(--wl-mono);
-  font-size: 10px;
+  font-size: 12px;
   color: var(--wl-ink-muted);
   text-transform: uppercase;
   letter-spacing: 0.1em;
@@ -1339,7 +1339,7 @@ function getOrdinal(n: number): string {
 
 .calc__stat-label {
   font-family: var(--wl-mono);
-  font-size: 10px;
+  font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.12em;
   color: var(--wl-ink-muted);
@@ -1414,25 +1414,26 @@ function getOrdinal(n: number): string {
   }
 
   .calc__input-row {
-    flex-direction: column;
+    flex-wrap: wrap;
     max-width: 100%;
   }
 
   .calc__currency {
-    border-right: 1px solid var(--wl-ink);
     border-bottom: none;
-    border-radius: var(--wl-radius) var(--wl-radius) 0 0;
-    justify-content: center;
-    padding: 8px;
+    border-radius: var(--wl-radius) 0 0 0;
   }
 
   .calc__input {
-    border-left: 1px solid var(--wl-ink);
+    flex: 1 1 0;
+    min-width: 0;
     border-right: 1px solid var(--wl-ink);
-    border-radius: 0;
+    border-bottom: none;
+    border-radius: 0 var(--wl-radius) 0 0;
   }
 
   .calc__btn {
+    flex: 1 0 100%;
+    justify-content: center;
     border-radius: 0 0 var(--wl-radius) var(--wl-radius);
     height: 48px;
   }

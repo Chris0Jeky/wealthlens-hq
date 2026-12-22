@@ -46,9 +46,10 @@ defineProps<{
 
 <style scoped>
 .stat-strip {
-  max-width: 1320px;
+  /* The dark background is only for the 1px rules between cells, so no padding. */
+  width: calc(100% - 64px);
+  max-width: 1256px;
   margin: 0 auto 32px;
-  padding: 0 32px;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 1px;
@@ -80,7 +81,7 @@ defineProps<{
 
 .stat-strip__label {
   font-family: var(--wl-mono);
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--wl-ink-muted);
@@ -119,7 +120,7 @@ defineProps<{
 @media (max-width: 768px) {
   .stat-strip {
     grid-template-columns: repeat(2, 1fr);
-    padding: 0 16px;
+    width: calc(100% - 32px);
   }
 }
 

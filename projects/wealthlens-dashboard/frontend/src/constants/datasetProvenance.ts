@@ -20,7 +20,7 @@
  *   cautious "OGL-equivalent"): the Bank states its database content is
  *   "subject to the terms of the UK Open Government Licence" — only third-party
  *   exchange-rate series are excluded, which this chart does not use.
- * - `wealth-by-decile` is "Biennial (suspended)": the Wealth and Assets Survey
+ * - `wealth-by-decile` is "Biennial (accreditation suspended)": the Wealth and Assets Survey
  *   had its accredited official statistics status suspended (June 2025).
  * - `inheritance-tax` + `wage-stagnation` are served from static/hand-curated
  *   JSON (outside the CSV metadata pipeline). Since #463 they are appended to
@@ -43,7 +43,7 @@ export const DATASET_PROVENANCE: Record<string, DatasetProvenance> = {
   "housing-affordability": { licence: "Open Government Licence v3.0", updateFrequency: "Annual" },
   "wealth-by-decile": {
     licence: "Open Government Licence v3.0",
-    updateFrequency: "Biennial (suspended)",
+    updateFrequency: "Biennial (accreditation suspended)",
   },
   "cgt-concentration": { licence: "Open Government Licence v3.0", updateFrequency: "Annual" },
   "productivity-pay": { licence: "Open Government Licence v3.0", updateFrequency: "Quarterly" },

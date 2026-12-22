@@ -41,19 +41,9 @@ onErrorCaptured((err: Error) => {
     <p class="text-xs text-[var(--wl-ink-faint)] mb-4 font-mono">
       Error ID: {{ errorId }} · Attempt {{ retryCount + 1 }}/{{ MAX_RETRIES + 1 }}
     </p>
-    <button
-      v-if="retryCount < MAX_RETRIES"
-      class="px-4 py-2 bg-[var(--wl-red)] text-white rounded hover:bg-[var(--wl-red-deep)] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--wl-red)]"
-      @click="reset"
-    >
+    <button v-if="retryCount < MAX_RETRIES" class="wl-btn wl-btn--red" @click="reset">
       Try again
     </button>
-    <router-link
-      v-else
-      to="/"
-      class="inline-flex items-center px-4 py-2 bg-[var(--wl-red)] text-white rounded hover:bg-[var(--wl-red-deep)] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--wl-red)]"
-    >
-      &larr; Back to dashboard
-    </router-link>
+    <router-link v-else to="/" class="wl-btn wl-btn--red"> &larr; Back to dashboard </router-link>
   </div>
 </template>

@@ -7,6 +7,9 @@
  */
 declare const __WL_DATA_VINTAGE__: string
 
+/** Latest month, coverage and access date of the Bank Rate series (scripts/boe-snapshot.ts). */
+declare const __WL_BOE_SNAPSHOT__: import("./scripts/boe-snapshot").BoeSnapshot
+
 /**
  * First 16 hex chars of the SHA-256 of public/observatory.js (LF-normalised, the
  * digest observatory.lock.json pins), injected at build time by vite.config.ts /

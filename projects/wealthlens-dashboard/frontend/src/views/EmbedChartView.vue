@@ -137,15 +137,10 @@ usePageMeta({
       <span class="embed-source">
         <template v-if="source">
           Source:
-          <a
-            v-for="link in source.links"
-            :key="link.url"
-            :href="link.url"
-            target="_blank"
-            rel="noopener"
+          <template v-for="(link, i) in source.links" :key="link.url"
+            ><template v-if="i > 0"> and </template
+            ><a :href="link.url" target="_blank" rel="noopener">{{ link.name }}</a></template
           >
-            {{ link.name }}
-          </a>
           <template v-if="source.accessed"> · accessed {{ source.accessed }}</template>
           <template v-if="provenance"> · {{ provenance.licence }}</template>
         </template>

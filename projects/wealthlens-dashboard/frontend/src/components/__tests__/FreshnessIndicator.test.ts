@@ -51,14 +51,14 @@ describe("FreshnessIndicator", () => {
       expect(wrapper.find('[data-testid="freshness-label"]').text()).toBe("Update due")
     })
 
-    it("a suspended source shows Source suspended with a grey dot — the WAS case", () => {
+    it("a suspended source says its accreditation is suspended, with a grey dot — the WAS case", () => {
       const wrapper = factory("wealth-by-decile", {
         last_updated: daysBefore(800),
         age_hours: 800 * 24,
         status: "expired",
       })
       expect(wrapper.find('[data-testid="freshness-dot"]').classes()).toContain("bg-gray-400")
-      expect(wrapper.find('[data-testid="freshness-label"]').text()).toBe("Source suspended")
+      expect(wrapper.find('[data-testid="freshness-label"]').text()).toBe("Accreditation suspended")
     })
 
     it("shows Unknown for a missing date", () => {

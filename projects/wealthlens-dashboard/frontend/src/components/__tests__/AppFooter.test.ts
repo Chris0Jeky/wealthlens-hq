@@ -41,10 +41,9 @@ describe("AppFooter", () => {
     expect(ghLink.attributes("rel")).toBe("noopener")
   })
 
-  it("renders social links (Bluesky, Mastodon)", () => {
+  it("links to no profile that does not exist (wealthlens.uk is not registered)", () => {
     const wrapper = mountFooter()
-    expect(wrapper.text()).toContain("Bluesky")
-    expect(wrapper.text()).toContain("Mastodon")
+    expect(wrapper.html()).not.toMatch(/bsky\.app|mastodon|wealthlens\.uk/i)
   })
 
   it('has role="contentinfo" on footer element', () => {

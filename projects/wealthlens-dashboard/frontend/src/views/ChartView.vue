@@ -385,15 +385,10 @@ usePageMeta({
           <div class="chart-source-bar__left">
             <span>
               Source:
-              <a
-                v-for="link in config.source.links ?? [config.source]"
-                :key="link.url"
-                :href="link.url"
-                target="_blank"
-                rel="noopener"
+              <template v-for="(link, i) in config.source.links ?? [config.source]" :key="link.url"
+                ><template v-if="i > 0"> and </template
+                ><a :href="link.url" target="_blank" rel="noopener">{{ link.name }}</a></template
               >
-                {{ link.name }}
-              </a>
             </span>
             <span aria-hidden="true">&middot;</span>
             <span>{{ config.source.licence }}</span>
@@ -670,7 +665,7 @@ usePageMeta({
 
 .pill {
   font-family: var(--wl-mono);
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.12em;
   padding: 4px 10px;
   background: var(--wl-bg);
@@ -734,7 +729,7 @@ usePageMeta({
 }
 .meta-card__heading {
   margin: 0 0 16px;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.16em;
   color: var(--wl-ink-muted);
@@ -881,7 +876,7 @@ usePageMeta({
 }
 .article-body__pull-label {
   font-family: var(--wl-mono);
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.16em;
   color: var(--wl-red);
   text-transform: uppercase;
@@ -992,7 +987,7 @@ usePageMeta({
   font-weight: 500;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  font-size: 10px;
+  font-size: 12px;
 }
 
 /* ============================================================ */

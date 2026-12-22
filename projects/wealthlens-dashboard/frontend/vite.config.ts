@@ -2,6 +2,7 @@ import { defineConfig } from "vite"
 import vue from "@vitejs/plugin-vue"
 import tailwindcss from "@tailwindcss/vite"
 import { resolve } from "path"
+import { readBoeSnapshot } from "./scripts/boe-snapshot"
 import { readDataVintage } from "./scripts/data-vintage"
 import { readObservatoryVersion } from "./scripts/observatory-version.mjs"
 
@@ -12,6 +13,7 @@ export default defineConfig({
     // Newest dataset last_updated, baked at build time (masthead honesty —
     // replaces the fabricated new Date() "UPDATED {today}" claim, F4).
     __WL_DATA_VINTAGE__: JSON.stringify(readDataVintage()),
+    __WL_BOE_SNAPSHOT__: JSON.stringify(readBoeSnapshot()),
     // Locked-digest prefix of public/observatory.js; versions the adapter URL so
     // the service worker cannot pin stale bytes after regeneration (#604).
     __WL_OBSERVATORY_VERSION__: JSON.stringify(readObservatoryVersion()),

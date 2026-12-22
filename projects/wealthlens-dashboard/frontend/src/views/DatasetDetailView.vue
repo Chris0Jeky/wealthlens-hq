@@ -4,6 +4,7 @@ import { useRoute } from "vue-router"
 import { useDataStore, type DatasetRow } from "@/stores/data"
 import { usePageMeta } from "@/composables/usePageMeta"
 import { SITE_URL } from "@/constants/site"
+import { datasetTitle, SUPPORTED_CHART_NAMES } from "@/utils/chartConstants"
 
 const route = useRoute()
 const store = useDataStore()
@@ -23,16 +24,9 @@ const rows = ref<DatasetRow[]>([])
 const loading = ref(true)
 const error = ref<string | null>(null)
 
-const chartTitles: Record<string, string> = {
-  "wealth-shares": "Wealth Shares",
-  "housing-affordability": "Housing Affordability",
-  "wealth-by-decile": "Wealth by Decile",
-  "cgt-concentration": "CGT Concentration",
-}
+const hasChart = computed(() => SUPPORTED_CHART_NAMES.has(datasetName.value))
 
-const hasChart = computed(() => datasetName.value in chartTitles)
-
-const pageTitle = computed(() => chartTitles[datasetName.value] ?? datasetName.value)
+const pageTitle = computed(() => datasetTitle(datasetName.value))
 
 usePageMeta({
   title: computed(() => `${pageTitle.value} — Data Source`),
@@ -77,12 +71,14 @@ onMounted(async () => {
 
     <div v-else-if="error" class="py-10 text-center" role="alert">
       <p class="text-red-600 font-medium">{{ error }}</p>
-      <p class="text-gray-500 text-sm mt-2">Make sure the backend API is running on port 8000.</p>
+      <p class="text-gray-500 text-sm mt-2">
+        The data did not load. Check your connection, then reload the page.
+      </p>
     </div>
 
     <template v-else-if="metadata">
       <header class="mb-8">
-        <h1 class="text-2xl font-bold mb-2">{{ metadata.name }}</h1>
+        <h1 class="text-2xl font-bold mb-2">{{ pageTitle }}</h1>
         <p class="text-gray-600">{{ metadata.description }}</p>
       </header>
 
@@ -119,10 +115,7 @@ onMounted(async () => {
       </section>
 
       <div v-if="hasChart" class="mb-8">
-        <router-link
-          :to="`/charts/${datasetName}`"
-          class="inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors text-sm font-medium"
-        >
+        <router-link :to="`/charts/${datasetName}`" class="wl-btn wl-btn--red">
           View Chart &rarr;
         </router-link>
       </div>
