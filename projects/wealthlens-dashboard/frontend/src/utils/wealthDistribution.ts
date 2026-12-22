@@ -115,6 +115,7 @@ const LAST = QUANTILE_POINTS[QUANTILE_POINTS.length - 1]
  * publishes nothing, so the 99th-percentile value is returned: treat it as "at least".
  */
 export function wealthAtPercentile(percentile: number): number {
+  if (Number.isNaN(percentile)) return Number.NaN
   if (percentile <= 0) return 0
   if (percentile <= FIRST.percentile) return (FIRST.wealth * percentile) / FIRST.percentile
   if (percentile >= LAST.percentile) return LAST.wealth
@@ -127,10 +128,13 @@ export function wealthAtPercentile(percentile: number): number {
 
 /**
  * Share of households (0 to 100) with less than `wealth`, interpolated between
- * published points. Zero or negative wealth returns 0. Anything at or above the
+ * published points. Zero or negative wealth returns 0 (below the lowest published
+ * point, about £3,500 at the 2.9th percentile, the line to £0 is not measured), and
+ * NaN returns NaN rather than a rank. Anything at or above the
  * published 99th percentile returns 99: ONS publishes nothing finer.
  */
 export function percentileOfWealth(wealth: number): number {
+  if (Number.isNaN(wealth)) return Number.NaN
   if (!(wealth > 0)) return 0
   if (wealth <= FIRST.wealth) return (FIRST.percentile * wealth) / FIRST.wealth
   if (wealth >= LAST.wealth) return LAST.percentile

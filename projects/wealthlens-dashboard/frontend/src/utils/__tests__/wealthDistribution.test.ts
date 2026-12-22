@@ -53,7 +53,8 @@ describe("wealthDistribution", () => {
   it("clamps at both ends and round-trips in between", () => {
     expect(percentileOfWealth(-5_000)).toBe(0)
     expect(percentileOfWealth(0)).toBe(0)
-    expect(percentileOfWealth(Number.NaN)).toBe(0)
+    expect(percentileOfWealth(Number.NaN)).toBeNaN()
+    expect(wealthAtPercentile(Number.NaN)).toBeNaN()
     expect(percentileOfWealth(50_000_000)).toBe(99)
     expect(wealthAtPercentile(100)).toBe(3_121_500)
     for (const p of [1, 7, 22, 48, 61, 83, 95]) {

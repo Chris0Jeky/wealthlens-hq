@@ -8,6 +8,11 @@ import {
   DECILE_DATA,
   COMPARISON_STATS,
   WEALTH_SHARES,
+  DECILE_BOUNDARY_PUBLISHED,
+  formatPercentile,
+  describePercentileGap,
+  isBelowLowestPublished,
+  LOWEST_PUBLISHED_PERCENT,
   INTERPOLATION_NOTE,
   PENSION_VALUATION_NOTE,
 } from "@/utils/wealthPosition"
@@ -26,29 +31,42 @@ describe("getDecile", () => {
     expect(getDecile(0)).toBe(1)
   })
 
-  it("puts the published 10th percentile in decile 1 and a pound more in decile 2", () => {
-    expect(getDecile(16_500)).toBe(1)
-    expect(getDecile(16_501)).toBe(2)
+  it("puts the published 10th percentile at the start of decile 2", () => {
+    expect(getDecile(16_499)).toBe(1)
+    expect(getDecile(16_500)).toBe(2)
   })
 
-  it("puts the published median at the top of decile 5", () => {
-    expect(getDecile(293_700)).toBe(5)
-    expect(getDecile(293_701)).toBe(6)
+  it("puts the published median at the start of decile 6", () => {
+    expect(getDecile(293_699)).toBe(5)
+    expect(getDecile(293_700)).toBe(6)
   })
 
-  it("puts the published 90th percentile at the top of decile 9", () => {
-    expect(getDecile(1_200_500)).toBe(9)
-    expect(getDecile(1_200_501)).toBe(10)
+  it("puts the published 90th percentile at the start of the top 10%", () => {
+    expect(getDecile(1_200_499)).toBe(9)
+    expect(getDecile(1_200_500)).toBe(10)
+  })
+
+  it("classifies from the unrounded curve: £104,100 is below the 30th percentile (£104,307)", () => {
+    expect(getDecile(104_100)).toBe(3)
+    expect(getDecile(104_306)).toBe(3)
+    expect(getDecile(104_307)).toBe(4)
+  })
+
+  it("returns null for NaN and infinite input instead of throwing or a decile", () => {
+    expect(getDecile(Number.NaN)).toBeNull()
+    expect(getDecile(Number.POSITIVE_INFINITY)).toBeNull()
+    expect(getDecile(Number.NEGATIVE_INFINITY)).toBeNull()
   })
 
   it("returns 10 for very large wealth", () => {
     expect(getDecile(100_000_000)).toBe(10)
   })
 
-  it("assigns each boundary to its decile and the next pound to the next", () => {
+  it("puts every published edge in the upper decile and the pound below it in the lower", () => {
     DECILE_BOUNDARIES.forEach((boundary, i) => {
-      expect(getDecile(boundary)).toBe(i + 1)
-      expect(getDecile(boundary + 1)).toBe(i + 2)
+      if (!DECILE_BOUNDARY_PUBLISHED[i]) return
+      expect(getDecile(boundary - 1)).toBe(i + 1)
+      expect(getDecile(boundary)).toBe(i + 2)
     })
   })
 })
@@ -66,6 +84,7 @@ describe("getPercentile", () => {
     expect(getPercentile(662_100)).toBe(75)
     expect(getPercentile(1_200_500)).toBe(90)
     expect(getPercentile(3_121_500)).toBe(99)
+    expect(getPercentile(3_121_499)).toBe(98)
   })
 
   it("never claims more than the 99th percentile", () => {
@@ -75,8 +94,55 @@ describe("getPercentile", () => {
   it("increases monotonically with wealth", () => {
     const values = [-5000, 0, 5000, 50_000, 200_000, 500_000, 1_000_000, 2_000_000, 9_000_000]
     for (let i = 1; i < values.length; i++) {
-      expect(getPercentile(values[i])).toBeGreaterThanOrEqual(getPercentile(values[i - 1]))
+      expect(getPercentile(values[i])!).toBeGreaterThanOrEqual(getPercentile(values[i - 1])!)
     }
+  })
+})
+
+describe("getPercentile: top and bottom of the line", () => {
+  it("says 99 only from the published 99th percentile point", () => {
+    expect(getPercentile(3_000_000)).toBe(98)
+    expect(formatPercentile(3_000_000, getPercentile(3_000_000)!)).toBe("98")
+    expect(formatPercentile(3_121_500, getPercentile(3_121_500)!)).toBe("at least 99")
+  })
+
+  it("returns null for NaN and infinite input", () => {
+    expect(getPercentile(Number.NaN)).toBeNull()
+    expect(getPercentile(Number.POSITIVE_INFINITY)).toBeNull()
+  })
+
+  it("flags wealth below the lowest published point and words it as the lowest 3%", () => {
+    for (const w of [-5_000, 0, 1_000, 3_499]) {
+      expect(isBelowLowestPublished(w)).toBe(true)
+      expect(formatPercentile(w, getPercentile(w)!)).toBe("under 3")
+    }
+    expect(isBelowLowestPublished(3_500)).toBe(false)
+    expect(LOWEST_PUBLISHED_PERCENT).toBe(3)
+  })
+})
+
+describe("describePercentileGap", () => {
+  it("gives a number of points when both are measured", () => {
+    expect(describePercentileGap(70_500, 293_700)).toBe("25 points")
+  })
+
+  it("does not say 0 points for £3,121,500 against £50 million", () => {
+    const text = describePercentileGap(3_121_500, 50_000_000)
+    expect(text).toContain("unknown")
+    expect(text).not.toMatch(/\b0 points/)
+  })
+
+  it("gives a lower bound when only one is in the top 1%", () => {
+    expect(describePercentileGap(293_700, 5_000_000)).toMatch(/^at least 49 points/)
+    expect(describePercentileGap(5_000_000, 293_700)).toMatch(/^at least 49 points/)
+  })
+
+  it("does not invent a gap between two amounts below the lowest published point", () => {
+    expect(describePercentileGap(-1_000, 2_000)).toMatch(/^under 3 points/)
+  })
+
+  it("returns null for NaN", () => {
+    expect(describePercentileGap(Number.NaN, 1)).toBeNull()
   })
 })
 
@@ -207,7 +273,7 @@ describe("DECILE_DATA medians", () => {
   })
 
   it("marks interpolated edges with ~ and leaves published edges bare", () => {
-    expect(DECILE_DATA[0].rangeLabel).toBe("up to £16,500")
+    expect(DECILE_DATA[0].rangeLabel).toBe("under £16,500")
     expect(DECILE_DATA[1].rangeLabel).toBe("£16,500 – ~£46,000")
     expect(DECILE_DATA[9].rangeLabel).toBe("£1,200,500+")
   })

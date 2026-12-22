@@ -15,6 +15,7 @@
  */
 import {
   MEAN_HOUSEHOLD_WEALTH,
+  QUANTILE_POINTS,
   WAS_ROUND_8,
   percentileOfWealth,
   wealthAtPercentile,
@@ -45,6 +46,14 @@ export const DECILE_BOUNDARY_PUBLISHED: readonly boolean[] = DECILE_BOUNDARIES.m
   PUBLISHED_PERCENTILES.includes((i + 1) * 10),
 )
 
+/**
+ * The nine decile edges on the unrounded curve. Households are classified against
+ * these, never against the rounded figures above, which are for display only.
+ */
+const DECILE_EDGES: readonly number[] = Array.from({ length: 9 }, (_, i) =>
+  wealthAtPercentile((i + 1) * 10),
+)
+
 /** One sentence for the UI wherever interpolated edges are shown. */
 export const INTERPOLATION_NOTE =
   "Figures marked ~ are not published by ONS: they are interpolated between the points ONS does publish and rounded to the nearest £1,000."
@@ -56,9 +65,9 @@ export const INTERPOLATION_NOTE =
 export interface DecileInfo {
   /** Decile number 1-10 */
   decile: number
-  /** Lower boundary (exclusive), null for decile 1 */
+  /** Lower boundary (inclusive: a household exactly on it is in this decile), null for decile 1 */
   lowerBound: number | null
-  /** Upper boundary (inclusive), null for decile 10 */
+  /** Upper boundary (exclusive: a household exactly on it is in the next decile), null for decile 10 */
   upperBound: number | null
   /** Median wealth for this decile (interpolated unless ONS publishes it) */
   median: number
@@ -78,7 +87,7 @@ export const DECILE_DATA: readonly DecileInfo[] = Array.from({ length: 10 }, (_,
   const upperBound = i === 9 ? null : DECILE_BOUNDARIES[i]
   const medianPercentile = i * 10 + 5
   let rangeLabel: string
-  if (i === 0) rangeLabel = `up to ${edgeLabel(0)}`
+  if (i === 0) rangeLabel = `under ${edgeLabel(0)}`
   else if (i === 9) rangeLabel = `${edgeLabel(8)}+`
   else rangeLabel = `${edgeLabel(i - 1)} – ${edgeLabel(i)}`
   return {
@@ -145,18 +154,20 @@ export const MAX_DISPLAYABLE_WEALTH = 100_000_000_000
 /**
  * Returns the decile (1-10) for a given total net household wealth.
  * Decile 1 is the least wealthy 10%, decile 10 is the wealthiest 10%.
- * A household exactly on an edge belongs to the lower decile.
+ * A household exactly on an edge belongs to the upper decile, so exactly the
+ * published 90th percentile (£1,200,500) is the start of the top 10%. Edges come
+ * from the unrounded curve; the rounded edges shown in the UI are display only.
  *
  * @param wealth - Total net household wealth in GBP
- * @returns Decile number from 1 to 10
+ * @returns Decile number from 1 to 10, or null when `wealth` is not a finite number
  */
-export function getDecile(wealth: number): number {
-  for (let i = 0; i < DECILE_BOUNDARIES.length; i++) {
-    if (wealth <= DECILE_BOUNDARIES[i]) {
-      return i + 1
-    }
+export function getDecile(wealth: number): number | null {
+  if (!Number.isFinite(wealth)) return null
+  let decile = 1
+  for (const edge of DECILE_EDGES) {
+    if (wealth >= edge) decile++
   }
-  return 10
+  return decile
 }
 
 /**
@@ -164,14 +175,59 @@ export function getDecile(wealth: number): number {
  * share of households with less wealth, from the published ONS points with
  * straight-line interpolation between them (see wealthDistribution.ts).
  *
- * ONS publishes nothing finer than the 99th percentile, so anything at or
- * above £3,121,500 returns 99 and means "at least 99".
+ * ONS publishes nothing finer than the 99th percentile, so 99 is returned only
+ * from £3,121,500 upwards and means "at least 99". Below that the result stops at 98.
  *
  * @param wealth - Total net household wealth in GBP
- * @returns Percentile from 0 to 99
+ * @returns Percentile from 0 to 99, or null when `wealth` is not a finite number
  */
-export function getPercentile(wealth: number): number {
-  return Math.min(99, Math.max(0, Math.round(percentileOfWealth(wealth))))
+export function getPercentile(wealth: number): number | null {
+  if (!Number.isFinite(wealth)) return null
+  if (wealth >= WAS_ROUND_8.p99) return 99
+  return Math.min(98, Math.max(0, Math.round(percentileOfWealth(wealth))))
+}
+
+/**
+ * Whether `wealth` is below the lowest figure ONS publishes (about £3,500, the
+ * 2.9th percentile). Below it the line to £0 is not measured, so no rank is shown.
+ */
+export function isBelowLowestPublished(wealth: number): boolean {
+  return Number.isFinite(wealth) && wealth < QUANTILE_POINTS[0].wealth
+}
+
+/** Whole percent of households below the lowest published point (about 3). */
+export const LOWEST_PUBLISHED_PERCENT = Math.round(QUANTILE_POINTS[0].percentile)
+
+/**
+ * Percentile text for display: "at least 99" at or above the 99th percentile
+ * point, "under 3" below the lowest published point, otherwise the number.
+ */
+export function formatPercentile(wealth: number, percentile: number): string {
+  if (percentile >= 99) return "at least 99"
+  if (isBelowLowestPublished(wealth)) return `under ${LOWEST_PUBLISHED_PERCENT}`
+  return String(percentile)
+}
+
+/**
+ * Plain-words gap between two households' percentiles. A number only when both
+ * are measured: at or above the 99th percentile point, or below the lowest
+ * published point, the gap is a bound or unknown and is said in words.
+ */
+export function describePercentileGap(wealthA: number, wealthB: number): string | null {
+  const a = getPercentile(wealthA)
+  const b = getPercentile(wealthB)
+  if (a === null || b === null) return null
+  const topA = a >= 99
+  const topB = b >= 99
+  if (topA && topB) return "unknown: both are in the top 1%, where ONS publishes nothing finer"
+  if (topA || topB) {
+    const other = topA ? b : a
+    return `at least ${99 - other} points (one is in the top 1%, where ONS publishes nothing finer)`
+  }
+  if (isBelowLowestPublished(wealthA) && isBelowLowestPublished(wealthB)) {
+    return `under ${LOWEST_PUBLISHED_PERCENT} points (both are below the lowest figure ONS publishes)`
+  }
+  return `${Math.abs(a - b)} points`
 }
 
 /**
@@ -185,7 +241,7 @@ export function getContext(decile: number): string {
   const median = formatGBP(COMPARISON_STATS.medianGB)
   switch (decile) {
     case 1:
-      return `You are in the bottom 10% of households in Great Britain by total net wealth, which means ${formatGBP(DECILE_BOUNDARIES[0])} or less. Some households here owe more than they own.`
+      return `You are in the bottom 10% of households in Great Britain by total net wealth, which means less than ${formatGBP(DECILE_BOUNDARIES[0])}. Some households here owe more than they own.`
     case 5:
       return `You are around the middle of household wealth in Great Britain. The median household has ${median} in total net wealth.`
     case 10:
