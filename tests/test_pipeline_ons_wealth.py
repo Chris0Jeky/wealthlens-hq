@@ -165,6 +165,23 @@ def test_parse_table_2_2_uses_latest_column() -> None:
     assert result.iloc[-1]["total_wealth_bn"] == pytest.approx(5523.2, abs=0.1)
 
 
+@pytest.mark.parametrize(
+    "heading", ["April 2020 to March 2022 [note 2]", "(2) April 2020\nto\nMarch 2022", "Apr 2020 to Mar 2022 (provisional)"]
+)
+def test_parse_table_2_2_note_markers_do_not_hide_the_published_wave(heading: str) -> None:
+    df_raw = _build_mock_table_2_2()
+    df_raw.iloc[2, 3] = heading
+    result = fetch_ons_wealth._parse_table_2_2(df_raw)
+    assert result is not None
+    assert result.iloc[-1]["total_wealth_bn"] == pytest.approx(5523.2)
+
+
+def test_parse_table_2_2_refuses_a_workbook_without_the_published_wave() -> None:
+    """The older edition ends in March 2020: read under this chart's title it would be wrong."""
+    df_raw = _build_mock_table_2_2().iloc[:, :3]
+    assert fetch_ons_wealth._parse_table_2_2(df_raw) is None
+
+
 def test_parse_table_2_2_converts_millions_to_billions() -> None:
     df_raw = _build_mock_table_2_2()
     result = fetch_ons_wealth._parse_table_2_2(df_raw)

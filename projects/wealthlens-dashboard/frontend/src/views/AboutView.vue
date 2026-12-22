@@ -103,7 +103,7 @@ usePageMeta({
               >gov.uk &mdash; Capital Gains Tax Statistics</a
             >
           </p>
-          <p class="text-sm text-gray-500">Accessed: 2026-05-14</p>
+          <p class="text-sm text-gray-500">Accessed: 2026-12-22</p>
         </li>
       </ul>
     </section>

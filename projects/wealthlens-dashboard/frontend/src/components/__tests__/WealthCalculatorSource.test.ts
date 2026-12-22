@@ -3,7 +3,7 @@ import { mount } from "@vue/test-utils"
 import WealthCalculator from "@/components/WealthCalculator.vue"
 
 const SOURCE_URL =
-  "https://www.ons.gov.uk/peoplepopulationandcommunity/personalandhouseholdfinances/incomeandwealth/bulletins/totalwealthingreatbritain/april2018tomarch2020"
+  "https://www.ons.gov.uk/peoplepopulationandcommunity/personalandhouseholdfinances/incomeandwealth/bulletins/totalwealthingreatbritain/april2020tomarch2022"
 
 /**
  * The header shows WAS-derived copy before any calculation, so the ONS
@@ -32,8 +32,15 @@ describe("WealthCalculator: WAS source citation", () => {
     expect(anchor.attributes("target")).toBe("_blank")
 
     const text = header.text()
-    expect(text).toContain("Accessed 2026-05-16")
-    expect(text).toContain("ONS Wealth and Assets Survey, Round 7, April 2018 to March 2020")
+    expect(text).toContain("Accessed 2026-12-22")
+    expect(text).toContain("ONS Wealth and Assets Survey, April 2020 to March 2022")
+    expect(text).toContain("households in Great Britain")
+    // Issue 630 and the June-2025 caveat both stay in front of the figures.
+    expect(text).toContain("lost accredited official statistics status in June 2025")
+    // This round values pensions differently, so earlier rounds are not comparable.
+    expect(text).toContain("changed how pensions are valued")
+    expect(text).toContain("not comparable with earlier rounds")
+    expect(text).not.toContain("Round 7")
 
     const anchorEl = anchor.element
     expect(wrapper.get("#panel-single").element.contains(anchorEl)).toBe(false)

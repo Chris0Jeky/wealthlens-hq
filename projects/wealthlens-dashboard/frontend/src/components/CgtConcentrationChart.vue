@@ -542,7 +542,7 @@ const curveAriaLabel = computed(() => {
         class="underline hover:text-[var(--wl-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--wl-red)] rounded"
       >
         HMRC Capital Gains Tax Statistics<span class="sr-only"> (opens in new tab)</span></a
-      >, accessed 2026-05-14
+      >, accessed 2026-12-22
     </p>
   </div>
 </template>

@@ -64,7 +64,7 @@ const DATASET_CITATIONS: Omit<DatasetSource, "updateFrequency">[] = [
     description: "Capital gains by size of gain",
     source: "HMRC",
     sourceUrl: "https://www.gov.uk/government/statistics/capital-gains-tax-statistics",
-    accessDate: "2026-05-14",
+    accessDate: "2026-12-22",
   },
   {
     name: "productivity-pay",
@@ -80,7 +80,7 @@ const DATASET_CITATIONS: Omit<DatasetSource, "updateFrequency">[] = [
     source: "ONS Regional GDHI",
     sourceUrl:
       "https://www.ons.gov.uk/economy/regionalaccounts/grossdisposablehouseholdincome/datasets/regionalgrossdisposablehouseholdincomegdhi",
-    accessDate: "2026-05-16",
+    accessDate: "2026-12-22",
   },
   {
     name: "tax-composition",

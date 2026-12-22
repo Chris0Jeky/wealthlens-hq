@@ -275,42 +275,43 @@ describe("WealthCalculator — compare presets", () => {
 
     const inputA = wrapper.find("#compare-input-a")
     const inputB = wrapper.find("#compare-input-b")
-    expect((inputA.element as HTMLInputElement).value).toContain("302,500")
-    // Top-10% side is a representative top-decile household (£2.5M = decile-10
-    // median), not the £1.48M ENTRY threshold (which is decile 9, boundary-inclusive).
-    expect((inputB.element as HTMLInputElement).value).toContain("2,500,000")
+    expect((inputA.element as HTMLInputElement).value).toContain("293,700")
+    // Top-10% side is a representative top-decile household (the interpolated
+    // decile-10 median), not the £1,200,500 ENTRY threshold (decile 9, boundary-inclusive).
+    expect((inputB.element as HTMLInputElement).value).toContain("1,731,000")
   })
 
-  it("Renter vs Homeowner preset populates both fields", async () => {
+  it("Bottom 10% vs Median preset populates both fields", async () => {
     const wrapper = mountCalc()
     await wrapper.find("#tab-compare").trigger("click")
 
     const presetBtn = wrapper
       .findAll('[aria-label="Comparison presets"] button')
-      .find((b) => b.text().includes("Renter vs Homeowner"))
+      .find((b) => b.text().includes("Bottom 10% vs Median"))
     expect(presetBtn).toBeDefined()
     await presetBtn!.trigger("click")
 
     const inputA = wrapper.find("#compare-input-a")
     const inputB = wrapper.find("#compare-input-b")
-    expect((inputA.element as HTMLInputElement).value).toContain("5,000")
-    expect((inputB.element as HTMLInputElement).value).toContain("302,500")
+    // The middle of the bottom tenth, so the household shown really is in it.
+    expect((inputA.element as HTMLInputElement).value).toBe("7,000")
+    expect((inputB.element as HTMLInputElement).value).toContain("293,700")
   })
 
-  it("With vs Without Pension preset populates both fields", async () => {
+  it("Bottom 25% vs Top 25% preset uses the published quartiles", async () => {
     const wrapper = mountCalc()
     await wrapper.find("#tab-compare").trigger("click")
 
     const presetBtn = wrapper
       .findAll('[aria-label="Comparison presets"] button')
-      .find((b) => b.text().includes("With vs Without Pension"))
+      .find((b) => b.text().includes("Bottom 25% vs Top 25%"))
     expect(presetBtn).toBeDefined()
     await presetBtn!.trigger("click")
 
     const inputA = wrapper.find("#compare-input-a")
     const inputB = wrapper.find("#compare-input-b")
-    expect((inputA.element as HTMLInputElement).value).toContain("302,500")
-    expect((inputB.element as HTMLInputElement).value).toContain("175,000")
+    expect((inputA.element as HTMLInputElement).value).toContain("70,500")
+    expect((inputB.element as HTMLInputElement).value).toContain("662,100")
   })
 })
 
@@ -323,7 +324,7 @@ describe("WealthCalculator — single mode still works", () => {
     await wrapper.find("#tab-single").trigger("click")
 
     // Use single mode
-    await wrapper.find("#wealth-input").setValue("302500")
+    await wrapper.find("#wealth-input").setValue("293700")
     await wrapper.find(".calc__btn:not(.calc__btn--compare)").trigger("click")
 
     const results = wrapper.find('[aria-label="Your wealth position"]')
@@ -342,7 +343,7 @@ describe("WealthCalculator: WAS accreditation caveat", () => {
 
   it("references the caveat from the single-mode decile bar", async () => {
     const wrapper = mountCalc()
-    await wrapper.find("#wealth-input").setValue("302500")
+    await wrapper.find("#wealth-input").setValue("293700")
     await wrapper.find(".calc__btn:not(.calc__btn--compare)").trigger("click")
 
     const describedById = wrapper.find('[role="img"]').attributes("aria-describedby")
@@ -356,7 +357,7 @@ describe("WealthCalculator: WAS accreditation caveat", () => {
   it("references the same caveat from the compare-mode decile bar", async () => {
     const wrapper = mountCalc()
     await wrapper.find("#tab-compare").trigger("click")
-    await wrapper.find("#compare-input-a").setValue("302500")
+    await wrapper.find("#compare-input-a").setValue("293700")
     await wrapper.find("#compare-input-b").setValue("175000")
     await wrapper.find(".calc__btn--compare").trigger("click")
 
@@ -368,4 +369,88 @@ describe("WealthCalculator: WAS accreditation caveat", () => {
     expect(caveat.exists()).toBe(true)
     expect(caveat.text()).toContain("accredited official statistics status")
   })
+})
+
+describe("WealthCalculator: presets and wording", () => {
+  async function calculate(wrapper: ReturnType<typeof mountCalc>) {
+    await wrapper.find(".calc__btn:not(.calc__btn--compare)").trigger("click")
+  }
+
+  it("every single-mode preset enters exactly the figure on its label", async () => {
+    const wrapper = mountCalc()
+    const buttons = wrapper.findAll('[aria-label="Quick presets"] button')
+    const expected: Record<string, string> = {
+      Renter: "5,000",
+      Homeowner: "100,000",
+      Median: "293,700",
+      "Net debt": "-5,000",
+    }
+    for (const b of buttons) {
+      const key = Object.keys(expected).find((k) => b.text().startsWith(k))!
+      await b.trigger("click")
+      expect((wrapper.find("#wealth-input").element as HTMLInputElement).value).toBe(expected[key])
+    }
+  })
+
+  it("the Median preset reports the 50th percentile start of the 6th decile, not a rounded figure", async () => {
+    const wrapper = mountCalc()
+    const median = wrapper.findAll('[aria-label="Quick presets"] button')[2]
+    expect(median.text()).toContain("£293,700")
+    await median.trigger("click")
+    await calculate(wrapper)
+    expect(wrapper.find(".calc__position-sub").text()).toContain("50%")
+    expect(wrapper.find(".calc__decile-num").text()).toBe("6th")
+  })
+
+  it("help text names property net of mortgages, pensions, debts and physical assets once", () => {
+    const text = wrapper_help()
+    expect(text).toContain("minus the mortgages")
+    expect(text).toContain("contents, vehicles and collectables")
+    expect(text).toContain("state pension is not included")
+    expect(text).not.toMatch(/property equity/i)
+    expect(text).not.toMatch(/then subtract/i)
+  })
+
+  it("shows lowest-3% wording, not 0%, for zero and negative amounts", async () => {
+    for (const v of ["0", "-5000"]) {
+      const wrapper = mountCalc()
+      await wrapper.find("#wealth-input").setValue(v)
+      await calculate(wrapper)
+      const sub = wrapper.find(".calc__position-sub").text()
+      expect(sub).toContain("lowest 3%")
+      expect(sub).not.toMatch(/approximately\s+0%/)
+    }
+  })
+
+  it("says 98, not at least 99, for £3,000,000", async () => {
+    const wrapper = mountCalc()
+    await wrapper.find("#wealth-input").setValue("3000000")
+    await calculate(wrapper)
+    const sub = wrapper.find(".calc__position-sub").text()
+    expect(sub).toContain("98%")
+    expect(sub).not.toContain("at least 99")
+  })
+
+  it("puts exactly £1,200,500 in the 10th decile", async () => {
+    const wrapper = mountCalc()
+    await wrapper.find("#wealth-input").setValue("1200500")
+    await calculate(wrapper)
+    expect(wrapper.find(".calc__decile-num").text()).toBe("10th")
+  })
+
+  it("does not show 0 points when comparing £3,121,500 with £50 million", async () => {
+    const wrapper = mountCalc()
+    await wrapper.find("#tab-compare").trigger("click")
+    await wrapper.find("#compare-input-a").setValue("3121500")
+    await wrapper.find("#compare-input-b").setValue("50000000")
+    await wrapper.find(".calc__btn--compare").trigger("click")
+    const stats = wrapper.findAll(".calc__stat")
+    const gap = stats.find((s) => s.text().includes("Percentile difference"))!
+    expect(gap.text()).toContain("unknown")
+    expect(gap.text()).not.toMatch(/\b0 points/)
+  })
+
+  function wrapper_help(): string {
+    return mountCalc().find("#wealth-input-help").text()
+  }
 })

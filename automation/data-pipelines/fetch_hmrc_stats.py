@@ -7,6 +7,7 @@ Shows concentration of capital gains among top taxpayers.
 from __future__ import annotations
 
 import logging
+import re
 import sys
 from datetime import date
 from pathlib import Path
@@ -26,16 +27,23 @@ CHART_DIR = ROOT / "projects" / "wealthlens-dashboard" / "charts"
 # Table 2: taxpayer numbers/gains by size of gain
 TABLE2_URL = (
     "https://assets.publishing.service.gov.uk/media/"
-    "6878ac562bad77c3dae4dcef/Table_2_2025_Size_of_gain.ods"
+    "6a7b240b423b0bdba0290eca/Table_2_2026_Size_of_gain.ods"
 )
 
 # Table 1: overall trends by year
 TABLE1_URL = (
     "https://assets.publishing.service.gov.uk/media/"
-    "6878ac497ea209168636386e/Table_1_2025_Taxpayer_numbers_gains_and_tax_liabilities.ods"
+    "6a7b23f1bbafcd1db3b6e420/Table_1_2026_Taxpayer_numbers_gains_and_tax_liabilities.ods"
 )
 
 ACCESS_DATE = date.today().isoformat()
+
+# HMRC labels the closing totals row "Total" (older editions said "All"). It is a
+# total, never a gain band: treating it as a band doubles the denominator.
+_TOTAL_LABELS = frozenset({"all", "total"})
+
+# Note markers HMRC adds to a label, such as "[note 1]" or "(provisional)".
+_NOTE_MARKER = re.compile(r"\([^)]*\)|\[[^\]]*\]")
 
 logger = logging.getLogger(__name__)
 REQUEST_TIMEOUT_SECONDS = 60
@@ -83,6 +91,9 @@ def process(paths: dict[str, Path]) -> pd.DataFrame:
         target_sheet = next(s for s in xl.sheet_names if str(s) != "Contents")
 
     logger.info("Reading sheet: '%s'", target_sheet)
+    # The sheet name carries the tax year it covers (e.g. "2_1a_2024-25").
+    year_match = re.search(r"(\d{4}-\d{2})", str(target_sheet))
+    tax_year = year_match.group(1) if year_match else ""
     df_raw = pd.read_excel(table2_path, sheet_name=target_sheet, header=None, engine="odf")
 
     # Find the header row containing "Range" or "Number"
@@ -99,15 +110,22 @@ def process(paths: dict[str, Path]) -> pd.DataFrame:
             logger.debug("%d: %s", i, [str(v)[:40] for v in df_raw.iloc[i].values if pd.notna(v)])
         sys.exit(1)
 
-    # Columns: 0=band lower limit, 1=num individuals (thousands), 2=gains (£m), 3=tax (£m)
+    # Find the columns by their headings, so a reordered table can never publish
+    # tax as gains: "Number of individuals", "Amounts of gains ...", "Amounts of tax ...".
+    headings = [str(v).lower() if pd.notna(v) else "" for v in df_raw.iloc[header_row]]
+    count_col = next((c for c, h in enumerate(headings) if c > 0 and "number" in h), None)
+    gains_col = next((c for c, h in enumerate(headings) if c > 0 and "gains" in h and "tax" not in h), None)
+    if count_col is None or gains_col is None:
+        logger.error("HMRC Table 2 headings not recognised, refusing to publish: %s", headings)
+        sys.exit(1)
     records = []
     for i in range(header_row + 1, len(df_raw)):
         band_raw = str(df_raw.iloc[i, 0]).strip()
         if not band_raw or band_raw == "nan":
             continue
 
-        gains_raw: object = df_raw.iloc[i, 2]
-        count_raw: object = df_raw.iloc[i, 1]
+        gains_raw: object = df_raw.iloc[i, gains_col]
+        count_raw: object = df_raw.iloc[i, count_col]
 
         # Parse gains — skip rows with "[Less than 1]" or similar.
         # to_finite_float also rejects a blank (NaN) cell so it can't leak past
@@ -127,7 +145,7 @@ def process(paths: dict[str, Path]) -> pd.DataFrame:
 
         # Build readable band label
         band_lower: float = 0.0
-        if band_raw.lower() == "all":
+        if _NOTE_MARKER.sub("", band_raw).strip().lower() in _TOTAL_LABELS:
             label = "All"
         else:
             band_lower_parsed = to_finite_float(band_raw)
@@ -156,9 +174,28 @@ def process(paths: dict[str, Path]) -> pd.DataFrame:
         logger.error("No data extracted from HMRC Table 2.")
         sys.exit(1)
 
-    # Use the "All" row total if available, otherwise sum
+    # Use the "All" row total if available, otherwise sum. With no total and a suppressed
+    # count the number of taxpayers is unknown (NaN), and so is every share of it.
     total_gains = float(totals["total_gains_millions"].iloc[0]) if not totals.empty else df["total_gains_millions"].sum()
-    total_taxpayers = float(totals["num_taxpayers_thousands"].iloc[0]) if not totals.empty else df["num_taxpayers_thousands"].sum()
+    total_taxpayers = float(totals["num_taxpayers_thousands"].iloc[0]) if not totals.empty else float(df["num_taxpayers_thousands"].sum(skipna=False))
+
+    # Fail closed: the bands must add up to the published total, otherwise a total
+    # or sub-total row has been read as a band (or columns have moved).
+    band_gains = float(df["total_gains_millions"].sum())
+    if total_gains <= 0 or abs(band_gains / total_gains - 1) > 0.02:
+        logger.error(
+            "HMRC Table 2 bands sum to %.0f but the total is %.0f; refusing to publish.",
+            band_gains, total_gains,
+        )
+        sys.exit(1)
+    # A band with a blank gains cell is dropped above; its taxpayers would go missing too.
+    band_taxpayers = float(df["num_taxpayers_thousands"].sum(skipna=False))
+    if pd.notna(band_taxpayers) and abs(band_taxpayers / total_taxpayers - 1) > 0.02:
+        logger.error(
+            "HMRC Table 2 bands hold %.0fk taxpayers but the total is %.0fk; refusing to publish.",
+            band_taxpayers, total_taxpayers,
+        )
+        sys.exit(1)
 
     df["share_of_gains_pct"] = (df["total_gains_millions"] / total_gains * 100).round(1)
     df["share_of_taxpayers_pct"] = (df["num_taxpayers_thousands"] / total_taxpayers * 100).round(1)
@@ -166,14 +203,22 @@ def process(paths: dict[str, Path]) -> pd.DataFrame:
     # Sort by band (ascending) for the chart, cumulative from top for analysis
     df = df.sort_values("band_lower").reset_index(drop=True)
 
-    # Cumulative from top (reverse order)
+    # Cumulative from top, summed from the published amounts and rounded once. A
+    # suppressed count makes every total below it unknown (NaN), not smaller.
     df_rev = df.sort_values("band_lower", ascending=False)
-    df["cumul_gains_from_top_pct"] = df_rev["share_of_gains_pct"].cumsum().values[::-1]
-    df["cumul_taxpayers_from_top_pct"] = df_rev["share_of_taxpayers_pct"].cumsum().values[::-1]
+    cumul_gains = df_rev["total_gains_millions"].cumsum() / total_gains * 100
+    cumul_taxpayers = df_rev["num_taxpayers_thousands"].cumsum(skipna=False) / total_taxpayers * 100
+    df["cumul_gains_from_top_pct"] = cumul_gains.round(1)
+    df["cumul_taxpayers_from_top_pct"] = cumul_taxpayers.round(1)
 
+    if tax_year:
+        df["tax_year"] = tax_year
     out_path = PROCESSED_DIR / "hmrc_cgt_concentration.csv"
     df.to_csv(out_path, index=False)
-    logger.info("Processed: %d bands, total gains £%s m, %s k taxpayers", len(df), f"{total_gains:,.0f}", f"{total_taxpayers:,.0f}")
+    logger.info(
+        "Processed: %d bands, tax year %s, total gains £%s m, %s k taxpayers",
+        len(df), tax_year or "unknown", f"{total_gains:,.0f}", f"{total_taxpayers:,.0f}",
+    )
 
     # Log the headline stat
     top_bands = df[df["band_lower"] >= 1_000_000]
@@ -189,6 +234,11 @@ def build_chart(df: pd.DataFrame) -> None:
     CHART_DIR.mkdir(parents=True, exist_ok=True)
 
     fig = go.Figure()
+    year_note = (
+        f" · Tax year {df['tax_year'].iloc[0]}"
+        if "tax_year" in df.columns and len(df)
+        else ""
+    )
 
     # Bar chart: share of gains vs share of taxpayers per band
     fig.add_trace(go.Bar(
@@ -199,7 +249,7 @@ def build_chart(df: pd.DataFrame) -> None:
             "#d62728" if pct > 20 else "#ff7f0e" if pct > 10 else "#1f77b4"
             for pct in df["share_of_gains_pct"]
         ],
-        text=[f"{pct:.0f}%" if pd.notna(pct) else "n/a" for pct in df["share_of_gains_pct"]],
+        text=[f"{pct:.1f}%" if pd.notna(pct) else "n/a" for pct in df["share_of_gains_pct"]],
         textposition="outside",
         textfont=dict(size=12),
         hovertemplate=(
@@ -219,7 +269,7 @@ def build_chart(df: pd.DataFrame) -> None:
         y=df["share_of_taxpayers_pct"],
         name="Share of taxpayers",
         marker_color="#aec7e8",
-        text=[f"{pct:.0f}%" if pd.notna(pct) else "n/a" for pct in df["share_of_taxpayers_pct"]],
+        text=[f"{pct:.1f}%" if pd.notna(pct) else "n/a" for pct in df["share_of_taxpayers_pct"]],
         textposition="outside",
         textfont=dict(size=11),
         hovertemplate="%{x}<br>Share of taxpayers: %{y:.1f}%<extra></extra>",
@@ -254,7 +304,7 @@ def build_chart(df: pd.DataFrame) -> None:
             dict(
                 text=(
                     f"Source: HMRC Capital Gains Tax Statistics · "
-                    f"OGL v3.0 · Accessed {ACCESS_DATE}<br>"
+                    f"OGL v3.0{year_note} · Accessed {ACCESS_DATE}<br>"
                     f"A small number of taxpayers with very large gains "
                     f"account for the vast majority of total capital gains."
                 ),

@@ -3,8 +3,9 @@
  * WealthCalculator — "Where Do You Fit in UK Wealth?"
  *
  * Interactive calculator that lets users enter their estimated net
- * household wealth and see where they rank in the UK wealth distribution.
- * Uses ONS Wealth and Assets Survey Round 7 (2018-2020) decile data.
+ * household wealth and see where they rank among households in Great Britain.
+ * Uses ONS Wealth and Assets Survey Round 8 (April 2020 to March 2022), read
+ * through utils/wealthPosition and utils/wealthDistribution.
  *
  * Supports two modes:
  * - "single": Enter one value and see your position (default)
@@ -12,9 +13,9 @@
  *
  * All calculation is client-side. No personal data is stored or transmitted.
  *
- * Source: ONS Wealth and Assets Survey, Round 7, April 2018 to March 2020
- * URL: https://www.ons.gov.uk/peoplepopulationandcommunity/personalandhouseholdfinances/incomeandwealth/bulletins/totalwealthingreatbritain/april2018tomarch2020
- * Accessed: 2026-05-16
+ * Source: ONS Wealth and Assets Survey, April 2020 to March 2022
+ * URL: https://www.ons.gov.uk/peoplepopulationandcommunity/personalandhouseholdfinances/incomeandwealth/bulletins/totalwealthingreatbritain/april2020tomarch2022
+ * Accessed: 2026-12-22
  */
 import { ref, computed, useId } from "vue"
 import { WAS_ACCREDITATION_LOSS } from "@/constants/wasCaveat"
@@ -23,8 +24,14 @@ import {
   getPercentile,
   getContext,
   formatGBP,
+  formatPercentile,
+  describePercentileGap,
+  isBelowLowestPublished,
+  LOWEST_PUBLISHED_PERCENT,
   DECILE_DATA,
   COMPARISON_STATS,
+  INTERPOLATION_NOTE,
+  PENSION_VALUATION_NOTE,
   MAX_DISPLAYABLE_WEALTH,
 } from "@/utils/wealthPosition"
 
@@ -184,12 +191,20 @@ interface ComparePreset {
 }
 
 const COMPARE_PRESETS: readonly ComparePreset[] = [
-  // Top-10% side uses a representative top-decile household (decile-10 median,
-  // £2.5M) rather than the £1.48M ENTRY threshold — a household exactly at the
-  // threshold is in decile 9 (boundaries are inclusive of the lower decile).
-  { label: "Median vs Top 10%", valueA: 302_500, valueB: 2_500_000 },
-  { label: "Renter vs Homeowner", valueA: 5_000, valueB: 302_500 },
-  { label: "With vs Without Pension", valueA: 302_500, valueB: 175_000 },
+  // Every value is a figure from the Round 8 curve, so no preset rests on an
+  // invented number. The 10% sides use the middle of that tenth (interpolated), not
+  // its edge: the edge of the bottom tenth already belongs to the next one.
+  { label: "Median vs Top 10%", valueA: COMPARISON_STATS.medianGB, valueB: DECILE_DATA[9].median },
+  {
+    label: "Bottom 10% vs Median",
+    valueA: DECILE_DATA[0].median,
+    valueB: COMPARISON_STATS.medianGB,
+  },
+  {
+    label: "Bottom 25% vs Top 25%",
+    valueA: COMPARISON_STATS.medianBottom50,
+    valueB: COMPARISON_STATS.medianTop50,
+  },
 ] as const
 
 /** Apply a comparison preset */
@@ -254,16 +269,16 @@ function getOrdinal(n: number): string {
         <em>UK wealth?</em>
       </h1>
       <p class="calc__lede">
-        Enter your estimated total household net wealth — property equity, pensions, savings and
-        investments, minus any mortgages and debts — and see where you rank among UK households.
+        Enter your estimated total household net wealth, which is everything your household owns
+        minus everything it owes, and see where you rank among households in Great Britain.
       </p>
       <p class="calc__privacy">
         All calculation happens in your browser. The figures you enter are never stored or
         transmitted.
       </p>
       <p class="calc__staleness">
-        Based on ONS Wealth and Assets Survey Round 7 (April 2018 to March 2020). More recent data
-        may show different thresholds.
+        Based on the ONS Wealth and Assets Survey, April 2020 to March 2022, which covers households
+        in Great Britain. {{ PENSION_VALUATION_NOTE }}
       </p>
       <!-- Provenance caveat mandated by research/methodology/was-caveats.md: every
            rank this tool reports comes from WAS decile data, so it MUST flag the
@@ -330,8 +345,10 @@ function getOrdinal(n: number): string {
       <section class="calc__input-section" aria-label="Wealth input">
         <label for="wealth-input" class="calc__label"> Your total household net wealth </label>
         <p id="wealth-input-help" class="calc__help">
-          Add up: property equity + pension value + savings + investments, then subtract mortgages +
-          debts. This is about
+          Add up four things, counting each once: the value of your home and other property minus
+          the mortgages on it; private pension pots; savings and investments minus what you owe in
+          loans, credit cards and overdrafts; and what you own in contents, vehicles and
+          collectables. The state pension is not included. This is about
           <strong>household</strong> wealth, not individual.
         </p>
 
@@ -366,8 +383,11 @@ function getOrdinal(n: number): string {
           <button class="wl-btn wl-btn--ghost wl-btn--sm" @click="applyPreset(100_000)">
             Homeowner, &pound;100k equity
           </button>
-          <button class="wl-btn wl-btn--ghost wl-btn--sm" @click="applyPreset(302_500)">
-            UK median (&pound;302,500)
+          <button
+            class="wl-btn wl-btn--ghost wl-btn--sm"
+            @click="applyPreset(COMPARISON_STATS.medianGB)"
+          >
+            Median ({{ formatGBP(COMPARISON_STATS.medianGB) }})
           </button>
           <button class="wl-btn wl-btn--ghost wl-btn--sm" @click="applyPreset(-5_000)">
             Net debt (-&pound;5k)
@@ -393,13 +413,13 @@ function getOrdinal(n: number): string {
             decile
           </p>
           <p class="calc__position-sub">
-            Wealthier than approximately
+            Wealthier than at least
             <span class="wl-num">99%</span>
-            of UK households
+            of households in Great Britain
           </p>
           <p class="calc__cap-note">
             The value entered exceeds the range of available survey data. At this level, you are
-            firmly in the wealthiest 10% of UK households.
+            firmly in the wealthiest 10% of households in Great Britain.
           </p>
         </div>
 
@@ -411,10 +431,16 @@ function getOrdinal(n: number): string {
             <span class="calc__decile-num">{{ decileOrdinal }}</span>
             decile
           </p>
-          <p class="calc__position-sub">
+          <p v-if="isBelowLowestPublished(parsedWealth)" class="calc__position-sub">
+            Among the lowest
+            <span class="wl-num">{{ LOWEST_PUBLISHED_PERCENT }}%</span>
+            of households in Great Britain: fewer than about {{ LOWEST_PUBLISHED_PERCENT }} in 100
+            households have less
+          </p>
+          <p v-else class="calc__position-sub">
             Wealthier than approximately
-            <span class="wl-num">{{ percentile }}%</span>
-            of UK households
+            <span class="wl-num">{{ formatPercentile(parsedWealth, percentile) }}%</span>
+            of households in Great Britain
           </p>
         </div>
 
@@ -451,6 +477,7 @@ function getOrdinal(n: number): string {
             <span>Least wealthy</span>
             <span>Most wealthy</span>
           </div>
+          <p class="calc__bar-note">{{ INTERPOLATION_NOTE }}</p>
         </div>
 
         <!-- Comparison stats -->
@@ -464,15 +491,15 @@ function getOrdinal(n: number): string {
               </span>
             </div>
             <div class="calc__stat">
-              <span class="calc__stat-label">Median UK household</span>
+              <span class="calc__stat-label">Median household</span>
               <span class="calc__stat-value wl-num">
-                {{ formatGBP(COMPARISON_STATS.medianUK) }}
+                {{ formatGBP(COMPARISON_STATS.medianGB) }}
               </span>
             </div>
             <div class="calc__stat">
               <span class="calc__stat-label">Bottom 50% median</span>
               <span class="calc__stat-value wl-num">
-                ~{{ formatGBP(COMPARISON_STATS.medianBottom50) }}
+                {{ formatGBP(COMPARISON_STATS.medianBottom50) }}
               </span>
             </div>
             <div class="calc__stat">
@@ -661,6 +688,7 @@ function getOrdinal(n: number): string {
             <span>Least wealthy</span>
             <span>Most wealthy</span>
           </div>
+          <p class="calc__bar-note">{{ INTERPOLATION_NOTE }}</p>
           <!-- Marker legend -->
           <div class="calc__bar-marker-legend">
             <span class="calc__marker-key calc__marker-key--a">A = Amount A</span>
@@ -698,11 +726,15 @@ function getOrdinal(n: number): string {
             </div>
             <div class="calc__stat calc__stat--a">
               <span class="calc__stat-label">Percentile (A)</span>
-              <span class="calc__stat-value wl-num"> {{ percentileA }}% </span>
+              <span class="calc__stat-value wl-num">
+                {{ formatPercentile(parsedA, percentileA) }}%
+              </span>
             </div>
             <div class="calc__stat calc__stat--b">
               <span class="calc__stat-label">Percentile (B)</span>
-              <span class="calc__stat-value wl-num"> {{ percentileB }}% </span>
+              <span class="calc__stat-value wl-num">
+                {{ formatPercentile(parsedB, percentileB) }}%
+              </span>
             </div>
             <div class="calc__stat">
               <span class="calc__stat-label">Wealth difference</span>
@@ -713,11 +745,7 @@ function getOrdinal(n: number): string {
             <div class="calc__stat">
               <span class="calc__stat-label">Percentile difference</span>
               <span class="calc__stat-value wl-num">
-                {{
-                  percentileA !== null && percentileB !== null
-                    ? `${Math.abs(percentileA - percentileB)} points`
-                    : "—"
-                }}
+                {{ describePercentileGap(parsedA, parsedB) ?? "—" }}
               </span>
             </div>
           </div>
@@ -789,6 +817,14 @@ function getOrdinal(n: number): string {
   letter-spacing: 0.04em;
   margin: 6px 0 0;
   line-height: 1.5;
+}
+
+.calc__bar-note {
+  font-family: var(--wl-mono);
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--wl-ink-muted);
+  margin: 6px 0 0;
 }
 
 .calc__staleness {
