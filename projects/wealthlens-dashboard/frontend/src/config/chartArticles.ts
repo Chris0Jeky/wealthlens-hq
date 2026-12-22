@@ -192,7 +192,7 @@ export const chartConfigs: Record<string, ChartConfig> = {
         {
           heading: "",
           paragraphs: [
-            "In this series the top 10% held more than 90% of net personal wealth until 1948 (91.1% that year, 89.8% in 1949). Their share was 58.4% in 1980 and 51.6% in 1990, the lowest value in the series. It was 57.1% in 2025. Between 1990 and 2025 it moved up and down: 54.0% in 1992, 52.6% in 1995, 55.8% in 2000, 54.6% in 2010, 56.6% in 2015. Before 1895 the file holds only three points (1820, 1850 and 1880), so the line there is a straight join, not annual data.",
+            "In this series the top 10% held more than 89% of net personal wealth in every year with data up to 1949 (89.8% that year). Their share was 58.4% in 1980 and 51.6% in 1990 and 1991, the lowest value in the series. It was 57.1% in 2025. Between 1990 and 2025 it moved up and down: 54.0% in 1992, 52.6% in 1995, 55.8% in 2000, 54.6% in 2010, 56.6% in 2015. Before 1895 the file holds only three points (1820, 1850 and 1880), so the line there is a straight join, not annual data.",
           ],
         },
         {
@@ -204,7 +204,7 @@ export const chartConfigs: Record<string, ChartConfig> = {
         },
       ],
       pullQuote: {
-        text: "In every year from 1820 to 2025, the top 10% of adults held more than <strong>51%</strong> of net personal wealth. The share was 51.6% in 1990 and 57.1% in 2025.",
+        text: "In every year with data from 1820 to 2025, the top 10% of adults held more than <strong>51%</strong> of net personal wealth. The share was 51.6% in 1990 and 57.1% in 2025.",
       },
     },
     methodology: `

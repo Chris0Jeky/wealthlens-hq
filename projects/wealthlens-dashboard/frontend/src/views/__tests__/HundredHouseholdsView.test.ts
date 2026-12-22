@@ -79,7 +79,7 @@ describe("HundredHouseholdsView", () => {
     const wrapper = await mountStory()
     const slider = wrapper.find('input[type="range"]')
     await slider.setValue("90")
-    expect(wrapper.find(".ask-out").text()).toContain("£1.2 million")
+    expect(wrapper.find(".ask-out").text()).toContain("£1,200,500")
     expect(wrapper.find(".ask-out").text()).toContain("About 90 in every 100")
 
     const typed = wrapper.find('.ask-type input[type="text"]')
@@ -114,9 +114,106 @@ describe("HundredHouseholdsView", () => {
     const typed = wrapper.find('.ask-type input[type="text"]')
     await typed.setValue("3,100,000")
     expect(wrapper.find(".ask-out").text()).toContain("About 98 in every 100")
+    expect((wrapper.find('input[type="range"]').element as HTMLInputElement).value).toBe("98.5")
     await typed.setValue("3,121,500")
     expect(wrapper.find(".ask-out").text()).toContain("wealthiest 1 in 100")
+    await wrapper.find('input[type="range"]').setValue("99")
+    expect(wrapper.find(".ask-out").text()).toContain("£3,121,500 or more")
     wrapper.unmount()
+  })
+
+  describe("moving through the steps", () => {
+    const STEP = 1000 // height given to every step, so 0.0064 of the years is 6.4 pixels
+    const YEARS = BEATS.findIndex((b) => b.id === "years")
+    let at = 0
+    /** Lay the steps out one under another and let the test scroll them. */
+    function layOut(wrapper: Awaited<ReturnType<typeof mountStory>>) {
+      const half = window.innerHeight * 0.5
+      wrapper.findAll(".track > div").forEach((el, i) => {
+        el.element.getBoundingClientRect = () =>
+          ({
+            top: half + i * STEP - at,
+            bottom: half + (i + 1) * STEP - at,
+            height: STEP,
+          }) as DOMRect
+      })
+      vi.spyOn(window, "scrollY", "get").mockImplementation(() => at)
+    }
+    const goTo = async (y: number) => {
+      at = y
+      window.dispatchEvent(new Event("scroll"))
+      await flushPromises()
+    }
+    const pressed = () => {
+      const calls = vi.mocked(window.scrollTo).mock.calls as unknown as [{ top: number }][]
+      return Math.round(calls[calls.length - 1][0].top)
+    }
+    const yearAt = (y: number) => Math.round(YEARS * STEP + (0.1 + ((y - 1900) / 125) * 0.8) * STEP)
+    beforeEach(() => {
+      at = 0
+    })
+    afterEach(() => {
+      vi.restoreAllMocks()
+    })
+
+    it("stops at every named year, forwards and back", async () => {
+      const wrapper = await mountStory()
+      layOut(wrapper)
+      const [back, next] = wrapper.findAll(".controls button")
+      await goTo(yearAt(1949))
+      await next.trigger("click")
+      expect(pressed()).toBe(yearAt(1950))
+      await goTo(yearAt(1950))
+      await next.trigger("click")
+      expect(pressed()).toBe(yearAt(1984))
+      await goTo(yearAt(1984))
+      await goTo(yearAt(1930))
+      await back.trigger("click")
+      expect(pressed()).toBe(yearAt(1900))
+      wrapper.unmount()
+    })
+
+    it("counts from where the page is once it moves away from a button's target", async () => {
+      const wrapper = await mountStory()
+      layOut(wrapper)
+      const next = wrapper.findAll(".controls button")[1]
+      await goTo(4 * STEP + 24)
+      await next.trigger("click")
+      expect(pressed()).toBe(5 * STEP + 24)
+      await goTo(4 * STEP + 300) // on its way, then the Home key
+      await goTo(0)
+      await next.trigger("click")
+      expect(pressed()).toBe(STEP + 24)
+      wrapper.unmount()
+    })
+
+    it("keeps the step when a phone is turned", async () => {
+      const wrapper = await mountStory()
+      layOut(wrapper)
+      await goTo(3 * STEP + 200)
+      const width = window.innerWidth
+      window.innerWidth = width + 400
+      window.dispatchEvent(new Event("resize"))
+      await flushPromises()
+      expect(pressed()).toBe(3 * STEP + 200)
+      window.innerWidth = width
+      wrapper.unmount()
+    })
+
+    it("takes the keyboard out of a card that leaves, and on to what follows", async () => {
+      const wrapper = await mountStory()
+      layOut(wrapper)
+      window.HTMLElement.prototype.scrollIntoView = vi.fn()
+      await goTo(3 * STEP + 24)
+      wrapper.find<HTMLInputElement>('.ask-type input[type="text"]').element.focus()
+      await goTo(4 * STEP + 24)
+      const next = wrapper.findAll(".controls button")[1]
+      expect(document.activeElement).toBe(next.element)
+      await goTo((BEATS.length - 1) * STEP + 24)
+      await next.trigger("click")
+      expect(document.activeElement?.id).toBe("after-title")
+      wrapper.unmount()
+    })
   })
 
   it("keeps controls in hidden cards out of the tab order", async () => {

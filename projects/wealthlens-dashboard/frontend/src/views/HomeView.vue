@@ -188,7 +188,7 @@ onMounted(async () => {
           <span class="wl-btn wl-btn--red">Start the story</span>
         </span>
       </router-link>
-      <p class="lead-source">
+      <p class="story-source">
         Source: ONS Wealth and Assets Survey, April 2020 to March 2022, households in Great Britain.
       </p>
     </section>
@@ -375,10 +375,6 @@ section {
   outline-offset: 3px;
 }
 
-.story-lead .lead-source {
-  margin: 10px 0 0;
-}
-
 @media (min-width: 760px) {
   .story-link {
     grid-template-columns: 1.6fr 1fr;
@@ -432,11 +428,15 @@ section {
   margin-bottom: 12px;
 }
 
-.lead-source {
+.lead-source,
+.story-source {
   font-family: var(--wl-mono);
   font-size: 12px;
   color: var(--wl-ink-muted);
   margin-bottom: 22px;
+}
+.story-source {
+  margin: 10px 0 0;
 }
 
 .lead-source a {

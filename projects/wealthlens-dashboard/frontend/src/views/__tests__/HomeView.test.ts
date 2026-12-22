@@ -71,7 +71,7 @@ describe("HomeView", () => {
       const wrapper = mount(HomeView, createMountOptions())
       const source = wrapper.find(".lead-source")
       expect(source.text()).toContain("World Inequality Database")
-      expect(source.text()).toContain("accessed 14 May 2026")
+      expect(source.text()).toContain("accessed 22 December 2026")
       expect(source.text()).toContain("CC-BY 4.0")
     })
 

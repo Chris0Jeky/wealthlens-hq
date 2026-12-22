@@ -122,7 +122,8 @@ function onType() {
   unread.value = wealth === null && !/^[-£\s]*$/.test(typed.value)
   if (wealth === null) return
   const p = percentileOfWealth(wealth)
-  place.value = p
+  // The slider moves in half steps; round down so it never shows a place not yet reached.
+  place.value = Math.floor(p * 2 + 1e-6) / 2
   stand(p, wealth)
 }
 
@@ -289,15 +290,20 @@ function drawTrail(s: StoryScene) {
 function onScroll() {
   const steps = marks()
   if (!steps.length) return
+  checkHeading()
   const line = window.innerHeight * 0.5
   let index = 0
   steps.forEach((el, i) => {
     if (el.getBoundingClientRect().top <= line) index = i
   })
   const box = steps[index].getBoundingClientRect()
+  passed = index === steps.length - 1 && box.bottom < line
   active.value = index
   progress.value = Math.min(1, Math.max(0, (line - box.top) / box.height))
 }
+
+/** True once the reader has scrolled on to what follows the story. */
+let passed = false
 
 const motion = (): ScrollBehavior => (prefersReducedMotion.value ? "auto" : "smooth")
 
@@ -317,38 +323,68 @@ const firstStop = (index: number) => STOPS.findIndex((s) => s.beat === index)
 /** The stop a button is on its way to, so a quick second press counts from there. */
 let heading: number | null = null
 let headingUntil = 0
+/** Pixels still to go, to notice when the page moves some other way (Home key, scroll bar). */
+let gap = Infinity
 /** Read out after a button press; scrolling by hand stays quiet. */
 const said = ref("")
 
+const onTheWay = () => heading !== null && performance.now() < headingUntil
+
+/** How close counts as standing on a stop. One year is 0.0064 of the long step. */
+const AT_STOP = 0.002
+
 function currentStop(): number {
-  if (heading !== null && performance.now() < headingUntil) return heading
+  if (heading !== null && onTheWay()) return heading
   let found = 0
   STOPS.forEach((s, i) => {
-    const here = s.beat === active.value && s.at <= progress.value + 0.01
+    const here = s.beat === active.value && s.at <= progress.value + AT_STOP
     if (s.beat < active.value || here || i === firstStop(active.value)) found = i
   })
   return found
 }
 
+/** Where the page has to be scrolled for a point `at` (0 to 1) of a step. */
+function scrollFor(beatIndex: number, at: number): number | null {
+  const el = marks()[beatIndex]
+  if (!el) return null
+  if (beatIndex === 0 && at === 0) return 0
+  const box = el.getBoundingClientRect()
+  return box.top + window.scrollY - window.innerHeight * 0.5 + Math.max(24, at * box.height)
+}
+
+const afterTitle = useTemplateRef<HTMLElement>("afterTitle")
 function goToStop(index: number) {
   const stop = STOPS[index]
-  const el = stop && marks()[stop.beat]
-  if (!el) {
-    heading = null
+  const top = stop ? scrollFor(stop.beat, stop.at) : null
+  if (top === null) {
+    letGo()
+    afterTitle.value?.focus({ preventScroll: true })
     document.getElementById("after-story")?.scrollIntoView({ behavior: motion() })
     return
   }
   heading = index
   headingUntil = performance.now() + (prefersReducedMotion.value ? 0 : 1200)
-  const box = el.getBoundingClientRect()
-  const into = Math.max(24, stop.at * box.height)
-  const top = box.top + window.scrollY - window.innerHeight * 0.5 + into
-  window.scrollTo({ top: stop.beat === 0 ? 0 : top, behavior: motion() })
+  gap = Infinity
+  window.scrollTo({ top, behavior: motion() })
+}
+
+/** Forget the button's target once the page arrives, or moves away from it. */
+function checkHeading() {
+  const stop = heading === null ? undefined : STOPS[heading]
+  const top = stop ? scrollFor(stop.beat, stop.at) : null
+  if (top === null) return
+  const left = Math.abs(top - window.scrollY)
+  if (left < 2 || left > gap + 40) letGo()
+  gap = Math.min(gap, left)
 }
 
 const nextButton = useTemplateRef<HTMLButtonElement>("nextButton")
 function press(by: 1 | -1) {
-  const index = currentStop() + by
+  const from = currentStop()
+  const here = STOPS[from]
+  // Part-way through the years, Back first returns to the last year it stopped at.
+  const past = !onTheWay() && here.year !== undefined && progress.value > here.at + AT_STOP
+  const index = by === -1 && past ? from : from + by
   goToStop(index)
   const stop = STOPS[index]
   if (!stop) return
@@ -371,12 +407,29 @@ const tab = (index: number) => (live.value && index !== active.value ? -1 : unde
 const roomy = () =>
   window.matchMedia?.("(min-height: 440px), (min-width: 600px) and (min-height: 300px)").matches ??
   true
+let size = { width: 0, height: 0 }
 async function onResize() {
-  if (live.value === roomy()) return
-  live.value = roomy()
-  document.documentElement.classList.toggle("story-open", live.value)
-  await nextTick()
+  const before = size
+  size = { width: window.innerWidth, height: window.innerHeight }
+  // A phone's address bar sliding away also counts as a resize: leave the scroll alone then.
+  const turned = size.width !== before.width || Math.abs(size.height - before.height) > 120
+  const stop = heading !== null && onTheWay() ? STOPS[heading] : null
+  const kept = stop ?? { beat: active.value, at: progress.value }
+  const relaid = live.value !== roomy()
+  if (relaid) {
+    live.value = roomy()
+    document.documentElement.classList.toggle("story-open", live.value)
+    await nextTick()
+  }
   settle()
+  // Past the story, or above its first step, the browser keeps the place well enough.
+  if ((turned || relaid) && !passed && (kept.beat > 0 || kept.at > 0)) {
+    letGo()
+    if (live.value) {
+      const top = scrollFor(kept.beat, kept.at)
+      if (top !== null) window.scrollTo({ top, behavior: "instant" })
+    } else cardAt(kept.beat)?.scrollIntoView({ behavior: "instant" })
+  }
   onScroll()
 }
 
@@ -402,6 +455,7 @@ onMounted(async () => {
   // The prerendered page keeps every card in reading order (see scripts/prerender.ts).
   if (isPrerendering()) return
   live.value = roomy()
+  size = { width: window.innerWidth, height: window.innerHeight }
   document.documentElement.classList.toggle("story-open", live.value)
   settle()
   window.addEventListener("resize", onResize)
@@ -476,6 +530,16 @@ watch([active, year, () => reader.household, () => reader.chosen], async () => {
   show()
   placeLabels()
 })
+// A card that leaves must not keep the keyboard: typing would still change the reader's place.
+watch(
+  active,
+  (index) => {
+    const held = document.activeElement
+    if (live.value && held && cardList.value?.contains(held) && !cardAt(index)?.contains(held))
+      nextButton.value?.focus({ preventScroll: true })
+  },
+  { flush: "post" },
+)
 watch(prefersReducedMotion, (still) => {
   if (scene.value) scene.value.still = still
 })
@@ -612,7 +676,7 @@ const yearRows = [1900, 1925, 1950, 1975, 1984, 2000, LAST_YEAR].map((y) => {
           <span class="dots" aria-hidden="true"
             ><i v-for="(b, i) in BEATS" :key="b.id" :class="{ on: i <= active }"></i
           ></span>
-          <button type="button" ref="nextButton" class="step step--next" @click="press(1)">
+          <button ref="nextButton" type="button" class="step step--next" @click="press(1)">
             {{ active === BEATS.length - 1 ? "Read on" : active === 0 ? "Start" : "Next" }}
           </button>
         </div>
@@ -625,7 +689,7 @@ const yearRows = [1900, 1925, 1950, 1975, 1984, 2000, LAST_YEAR].map((y) => {
     </section>
 
     <section id="after-story" class="after" aria-labelledby="after-title">
-      <h2 id="after-title">What these numbers do not say</h2>
+      <h2 id="after-title" ref="afterTitle" tabindex="-1">What these numbers do not say</h2>
       <ul class="limits">
         <li>
           <b>How anyone came by it.</b> The coins count what households have. They do not say
@@ -1027,7 +1091,8 @@ const yearRows = [1900, 1925, 1950, 1975, 1984, 2000, LAST_YEAR].map((y) => {
 .ask-unread {
   margin: 0;
   font-size: 0.85rem;
-  color: var(--wl-red-deep);
+  font-weight: 600;
+  color: var(--ink);
 }
 .money {
   display: inline-flex;
@@ -1370,6 +1435,18 @@ th:first-child {
   .controls {
     left: 12px;
     width: 19rem;
+  }
+  .is-live .bars {
+    left: 22rem;
+    right: 12px;
+    top: calc(var(--story-head, 86px) + 16px);
+    bottom: 12px;
+    height: auto;
+    gap: 0;
+  }
+  .year--bars {
+    top: calc(var(--story-head, 86px) + 12px);
+    bottom: auto;
   }
   .is-live .cards {
     bottom: 62px;

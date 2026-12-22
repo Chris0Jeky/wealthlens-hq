@@ -375,6 +375,7 @@ export class StoryScene {
     this.shadowPlane.material.dispose()
     this.coins.dispose()
     this.pegs.dispose()
+    this.sun.dispose() // and its shadow map
     this.renderer.dispose()
   }
 

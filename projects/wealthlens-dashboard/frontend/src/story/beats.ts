@@ -84,7 +84,8 @@ export interface Beat {
 const range = (from: number, to: number) =>
   Array.from({ length: to - from + 1 }, (_, i) => from + i)
 
-const PUBLISHED_POINTS: readonly number[] = [WAS_ROUND_8.median, WAS_ROUND_8.p75]
+const { p10, p25, median, p75, p90, p99 } = WAS_ROUND_8
+const PUBLISHED_POINTS: readonly number[] = [p10, p25, median, p75, p90, p99]
 
 /**
  * £1.2 million, £503,000, £16,500: as many figures as the source can carry. The points
@@ -93,10 +94,11 @@ const PUBLISHED_POINTS: readonly number[] = [WAS_ROUND_8.median, WAS_ROUND_8.p75
 export function pounds(value: number): string {
   const abs = Math.abs(value)
   const sign = value < 0 ? "-" : ""
+  if (PUBLISHED_POINTS.includes(abs)) return `${sign}£${abs.toLocaleString("en-GB")}`
   if (abs >= 1e12) return `${sign}£${(abs / 1e12).toFixed(1)} trillion`
   if (abs >= 1e9) return `${sign}£${(abs / 1e9).toFixed(1)} billion`
   if (abs >= 1e6) return `${sign}£${(abs / 1e6).toFixed(1).replace(/\.0$/, "")} million`
-  const step = abs >= 100_000 && !PUBLISHED_POINTS.includes(abs) ? 1000 : 100
+  const step = abs >= 100_000 ? 1000 : 100
   return `${sign}£${(Math.round(abs / step) * step).toLocaleString("en-GB")}`
 }
 
@@ -200,7 +202,7 @@ export const BEATS: readonly Beat[] = [
     length: 1,
     title: () => "The front row shares one coin.",
     body: () =>
-      `Each of these ten households has less than ${pounds(WAS_ROUND_8.p10)}. Taken together, most of what they have is belongings, and they owe more than they hold in savings and investments.`,
+      `Each of these ten households has ${pounds(WAS_ROUND_8.p10)} or less. Taken together, most of what they have is belongings, and they owe more than they hold in savings and investments.`,
     source: "ons",
     leavesOut:
       "Some are only starting out: where the head of the household is 16 to 24, median wealth is £15,200. Low wealth is not always low income.",
@@ -234,7 +236,7 @@ export const BEATS: readonly Beat[] = [
   {
     id: "back",
     length: 1,
-    title: () => `The back row starts at about ${pounds(WAS_ROUND_8.p90)}.`,
+    title: () => `The back row starts at ${pounds(WAS_ROUND_8.p90)}.`,
     body: () =>
       "For the ten households here, property and private pensions make up about three quarters of what they own.",
     source: "ons",
@@ -245,14 +247,14 @@ export const BEATS: readonly Beat[] = [
     you: true,
     focus: range(90, 99),
     shot: () => ({ at: [4.7, 8, 28], fit: [8.8, 7.4], turn: -14, tilt: 13 }),
-    labels: () => [{ household: 90, text: `About ${pounds(WAS_ROUND_8.p90)} to stand here` }],
+    labels: () => [{ household: 90, text: `${pounds(WAS_ROUND_8.p90)} to stand here` }],
   },
   {
     id: "one",
     length: 1.2,
     title: () => "Then there is the last one.",
     body: () =>
-      `The hundredth household stands on ${TOP_1_COINS} coins, a tenth of everything. That is about as much as the first fifty households have together. The wealthiest 1% begin at about ${pounds(WAS_ROUND_8.p99)}.`,
+      `The hundredth household stands on ${TOP_1_COINS} coins, a tenth of everything. That is about as much as the first fifty households have together. The wealthiest 1% begin at ${pounds(WAS_ROUND_8.p99)}.`,
     source: "ons",
     leavesOut:
       "The stack is an average for the top 1%. The spread inside it is wide, and a survey reaches few of the very wealthiest.",
@@ -305,10 +307,10 @@ export const BEATS: readonly Beat[] = [
     length: 1.2,
     title: () => "A survey can miss the very top.",
     body: () =>
-      `So here is a second count. The World Inequality Database combines records of what people left when they died with national accounts and estimates. It counts adults, not households, and splits what a couple has between them. In ${LAST_YEAR} its top one in a hundred holds ${adultsNow} of the 1,000 coins.`,
+      `So here is a second count. The World Inequality Database estimates shares from published studies of top wealth and from national financial accounts. It counts adults, not households, and splits what a couple has between the two. In ${LAST_YEAR} its top one in a hundred holds ${adultsNow} of the 1,000 coins.`,
     source: "wid",
     leavesOut:
-      "The gap between the two counts is not what the survey missed: this one is people, another year and another method, and its latest years are estimates. It gives the shares of the top one and the top ten, so everyone else is drawn level, in one colour.",
+      "The gap between the two counts is not what the survey missed: this one is people, another year and another method. It gives the shares of the top one and the top ten, so everyone else is drawn level, in one colour.",
     coins: "years",
     pegs: true,
     shot: () => ({ at: [4.5, 6, 106], fit: [11, 22.5], turn: -34, tilt: 10 }),
@@ -322,7 +324,7 @@ export const BEATS: readonly Beat[] = [
       `The same picture, year by year. In 1900 the last one stands on ${adults1900} coins. By 1984 it is ${adults1984}. From then to ${LAST_YEAR} it stays between ${since1984.low} and ${since1984.high}.`,
     source: "wid",
     leavesOut:
-      "Each year is a new hundred, not the same people. Shares can fall while everyone gets richer, and rise while everyone gets poorer. Early years are rougher estimates, and 1915 to 1918 and 1942 to 1945 have no data.",
+      "Each year is a new hundred, not the same people. Shares can fall while everyone gets richer, and rise while everyone gets poorer. The database calls its figures before 1980 approximate, and 1915 to 1918 and 1942 to 1945 have no data.",
     coins: "years",
     pegs: true,
     shot: () => ({ at: [4.5, 5, 345], fit: [16, 69], turn: -34, tilt: 9, aside: 0.62 }),
