@@ -10,7 +10,7 @@ import { usePageMeta } from "@/composables/usePageMeta"
 import { SITE_URL } from "@/constants/site"
 
 usePageMeta({
-  title: "Where do you fit in UK wealth?",
+  title: "Where do you fit in British wealth?",
   description:
     "Enter your household wealth and see where you stand among households in Great Britain, using ONS data for April 2020 to March 2022. A source-cited calculator from WealthLens UK.",
   url: `${SITE_URL}/tools/wealth-calculator`,

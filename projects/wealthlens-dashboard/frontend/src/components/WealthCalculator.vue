@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * WealthCalculator — "Where Do You Fit in UK Wealth?"
+ * WealthCalculator — "Where do you fit in British wealth?"
  *
  * Interactive calculator that lets users enter their estimated net
  * household wealth and see where they rank among households in Great Britain.
@@ -266,7 +266,7 @@ function getOrdinal(n: number): string {
       <p class="wl-eyebrow">Interactive tool</p>
       <h1 class="calc__title">
         Where do you fit in
-        <em>UK wealth?</em>
+        <em>British wealth?</em>
       </h1>
       <p class="calc__lede">
         Enter your estimated total household net wealth, which is everything your household owns

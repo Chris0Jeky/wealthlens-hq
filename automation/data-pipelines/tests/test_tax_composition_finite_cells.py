@@ -96,3 +96,16 @@ def test_the_chart_html_never_shows_a_year_the_page_does_not_describe(
     html = (tmp_path / "tax_composition.html").read_text(encoding="utf-8")
     assert "2025-26" in html
     assert "2026-27" not in html
+
+
+@pytest.mark.parametrize("content", [b"<html>Service unavailable</html>", b"PK\x03\x04 cut short"])
+def test_a_download_that_is_not_a_workbook_publishes_the_extract(
+    content: bytes, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """An error page or a cut-off file must fall back, not stop the publish (real reader, no mock)."""
+    monkeypatch.setattr(tc, "PROCESSED_DIR", tmp_path)
+    broken = tmp_path / "NS_Table.ods"
+    broken.write_bytes(content)
+    tc.process(broken)
+    meta = json.loads((tmp_path / "tax_composition.meta.json").read_text(encoding="utf-8"))
+    assert meta["data_type"] == "static_published"

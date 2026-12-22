@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import json
 import logging
+import zipfile
 from datetime import date
 from pathlib import Path
 
@@ -133,7 +134,7 @@ def _try_parse_live(table_path: Path) -> pd.DataFrame | None:
     """
     try:
         df_raw = pd.read_excel(table_path, sheet_name=RECEIPTS_SHEET, header=None)
-    except (ValueError, TypeError, KeyError, PermissionError, OSError, ImportError) as exc:
+    except (ValueError, TypeError, KeyError, OSError, ImportError, zipfile.BadZipFile) as exc:
         logger.warning("Could not read sheet '%s': %s", RECEIPTS_SHEET, exc)
         return None
 

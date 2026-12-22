@@ -1,16 +1,16 @@
 # WAS Caveats and Methodology Notes
 
-Last updated: 2026-05-14
+Last updated: 2026-12-22
 
 This file documents known issues with the ONS Wealth and Assets Survey that must be addressed in any WealthLens chart sourced from WAS data.
 
-## Accreditation Withdrawal (June 2025)
+## Accreditation Suspended (June 2025)
 
-The Office for Statistics Regulation (OSR) withdrew the WAS's accredited official statistics status in June 2025 (Assessment Report 396). The primary reason was a collapse in response rate from 66% in earlier rounds to 41% in Round 8 (April 2020 - March 2022), raising questions about the representativeness of the sample.
+The Office for Statistics Regulation (OSR) suspended the WAS's accredited official statistics status in June 2025 (Assessment Report 396), at ONS's request, for Round 8 and later releases until ONS asks for re-assessment. The main concern was the fall in response, from 66% in Wave 4 (July 2012 - June 2014) to 43% in Round 8 (April 2020 - March 2022). ONS first published 41% for Round 8 and corrected it on 13 October 2026 (survey guide, Table 2, https://www.ons.gov.uk/peoplepopulationandcommunity/personalandhouseholdfinances/debt/methodologies/wealthandassetssurveyqmi, accessed 2026-12-22).
 
 **What this means for WealthLens:**
 - WAS data is still published and usable, but it no longer carries the "National Statistics" quality mark.
-- Any chart sourced from WAS must carry a visible caveat: "Source: ONS Wealth and Assets Survey. Note: WAS lost accredited official statistics status in June 2025 due to response-rate decline."
+- Any chart sourced from WAS must carry a visible caveat: "Source: ONS Wealth and Assets Survey. Note: the survey had its accredited official statistics status suspended in June 2025 (declining response rates)."
 - Do not present WAS figures as definitive without noting this limitation.
 
 ## DB Pension Methodology Change (December 2024)
@@ -36,7 +36,7 @@ The WAS systematically undercounts the wealthiest households. Estimates suggest 
 
 ## Key References
 
-- OSR Assessment Report 396 (June 2025) — accreditation withdrawal
+- OSR Assessment Report 396 (June 2025) — accreditation suspended
 - Vermeulen (2018) "How fat is the top tail of the wealth distribution?" *Review of Income and Wealth*
 - Tippet & Wildauer (2024) PEGFA Greenwich — reconstructed Sunday Times Rich List 1989-2024
 - Crawford, Innes & O'Dea (2016) IFS WAS foundational paper, *Fiscal Studies* 37(1)
@@ -46,7 +46,7 @@ The WAS systematically undercounts the wealthiest households. Estimates suggest 
 
 Use this text (or a shortened version) on any WAS-sourced chart:
 
-> Source: ONS Wealth and Assets Survey, Round 8 (April 2020 - March 2022). The WAS lost accredited official statistics status in June 2025 due to declining response rates. The survey is known to undercount top-tail wealth by an estimated £800bn. See our methodology notes for details.
+> Source: ONS Wealth and Assets Survey, Round 8 (April 2020 - March 2022). The survey had its accredited official statistics status suspended in June 2025 (declining response rates). The survey is known to undercount top-tail wealth by an estimated £800bn. See our methodology notes for details.
 
 ## Measurement Units to Always State
 

@@ -46,7 +46,7 @@ usePageMeta({
       <p class="scale-page__description">
         Scroll horizontally to explore how wealth is distributed across households in Great Britain.
         Each pixel you scroll represents £1,000. The median household sits at about 294 pixels from
-        the left, but the wealthiest individual would be tens of millions of pixels away.
+        the left, but the richest family would be 38 million pixels away.
       </p>
       <p class="scale-page__instructions">
         <strong>How to use:</strong> Scroll horizontally, swipe on mobile, or use arrow keys
@@ -62,8 +62,8 @@ usePageMeta({
       <p>
         Illustrative. Household figures are from the ONS Wealth and Assets Survey, April 2020 to
         March 2022, which covers households in Great Britain. ONS publishes no figure above the 99th
-        percentile. The wealthiest-individual figure (~£37bn) is from the Sunday Times Rich List
-        2024 (the ONS survey does not publish individual net worths). Individual circumstances vary.
+        percentile. The £38 billion is the Sunday Times Rich List's estimate for the family at the
+        top of its 2026 list (15 May 2026), as reported in the press. Individual circumstances vary.
         Wealth includes property, pensions, financial assets, and physical possessions minus debts.
       </p>
     </aside>
@@ -72,6 +72,11 @@ usePageMeta({
     <SourceCitation
       source="ONS, Total wealth in Great Britain: April 2020 to March 2022"
       source-url="https://www.ons.gov.uk/peoplepopulationandcommunity/personalandhouseholdfinances/incomeandwealth/bulletins/totalwealthingreatbritain/april2020tomarch2022"
+      access-date="2026-12-22"
+    />
+    <SourceCitation
+      source="Business Today, report on the Sunday Times Rich List 2026, 15 May 2026"
+      source-url="https://www.businesstoday.in/latest/trends/story/hinduja-group-retains-uk-rich-list-crown-for-fifth-year-as-ps38-billion-fortune-holds-firm-531799-2026-05-15"
       access-date="2026-12-22"
     />
   </div>

@@ -65,12 +65,12 @@ function formatGBP(value: number): string {
     <header class="calc__header">
       <p class="wl-eyebrow">Interactive tool</p>
       <h1 class="calc__title">
-        What's your real
-        <em>tax rate?</em>
+        Tax and National Insurance
+        <em>on your pay</em>
       </h1>
       <p class="calc__lede">
-        Enter your annual gross salary to see your effective income tax and National Insurance rates
-        — and how they compare to capital gains tax rates paid on investment profits.
+        Enter your annual gross salary to see how much goes in income tax and National Insurance,
+        and what capital gains tax on the same amount would be.
       </p>
       <p class="calc__privacy">
         All calculation happens in your browser. The figures you enter are never stored or
@@ -153,7 +153,7 @@ function formatGBP(value: number): string {
             </span>
           </div>
           <div class="calc__rate-card">
-            <span class="calc__rate-label">Take-home pay</span>
+            <span class="calc__rate-label">After tax and NI</span>
             <span class="calc__rate-value wl-num">
               {{ formatGBP(results.takeHomePay) }}
             </span>
@@ -239,23 +239,24 @@ function formatGBP(value: number): string {
 
       <!-- Capital gains comparison -->
       <div class="calc__comparison">
-        <h2 class="calc__comparison-heading">The income vs. capital gains gap</h2>
+        <h2 class="calc__comparison-heading">Earnings and capital gains compared</h2>
         <div class="calc__comparison-card">
           <p class="calc__comparison-text">
-            If this {{ formatGBP(parsedSalary ?? 0) }} were received as
-            <strong>capital gains</strong> instead of earned income, you'd pay an effective rate of
-            just
+            If this {{ formatGBP(parsedSalary ?? 0) }} were a <strong>capital gain</strong> and your
+            only income, the tax would be
             <span class="calc__comparison-rate wl-num">
               {{ formatPercent(results.capitalGainsComparison.effectiveRate) }}
             </span>
-            — compared to your combined income tax + NI rate of
+            of it. As salary, income tax and your National Insurance take
             <span class="calc__comparison-rate wl-num">
               {{ formatPercent(results.combinedRate) }} </span
             >.
           </p>
           <p class="calc__comparison-note">
             Capital gains tax (2026-27): 18% basic rate / 24% higher rate, with a £3,000 annual
-            exempt amount. This comparison uses general asset rates (not carried interest).
+            exempt amount, at the general rates (not carried interest). Your employer also pays
+            National Insurance on a salary, which is not counted here. Nor are VAT, council tax,
+            pension contributions or student loan repayments.
           </p>
         </div>
       </div>
@@ -282,7 +283,7 @@ function formatGBP(value: number): string {
           <a href="https://www.gov.uk/capital-gains-tax/rates" target="_blank" rel="noopener">
             CGT rates
           </a>
-          &middot; Accessed 2026-05-17
+          &middot; Accessed 2026-12-22
         </p>
       </div>
 

@@ -23,7 +23,7 @@ import childPovertySource from "../../public/data/child-poverty-metadata.json"
 usePageMeta({
   title: "Data Sources",
   description:
-    "Every dataset behind WealthLens UK with its source, licence, update pattern, and access date — official statistics from the ONS, HMRC, WID, DWP, and the Bank of England.",
+    "Every dataset behind WealthLens UK with its source, licence, update pattern, and access date: official statistics from the ONS, HMRC, DWP and the Bank of England, and research data.",
   url: `${SITE_URL}/data-sources`,
 })
 
@@ -88,12 +88,10 @@ function formatDatasetName(name: string): string {
     <section class="mb-8 max-w-3xl" aria-labelledby="transparency-heading">
       <h2 id="transparency-heading" class="sr-only">Our commitment to data transparency</h2>
       <p class="text-[var(--wl-ink-body)] leading-relaxed">
-        WealthLens UK is committed to full data transparency. We source datasets directly from
-        official government publications, academic databases, and reputable research organisations,
-        and we do not editorialise the figures. Where values are rounded or composited for clarity,
-        or a live source is temporarily unavailable, the dataset is clearly labelled illustrative
-        (see each chart's methodology). Each source is linked below so you can verify the data
-        yourself.
+        Most of these datasets are official statistics, and one comes from an academic database.
+        Each source is linked below so you can check the data yourself. One cannot be checked that
+        way: the figures for wealth by generation could not be matched to a published table.
+        Rounding and any calculation of our own are explained in each chart's methodology.
       </p>
     </section>
 

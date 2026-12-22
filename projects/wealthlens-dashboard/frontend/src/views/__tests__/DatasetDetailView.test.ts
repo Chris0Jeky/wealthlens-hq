@@ -7,7 +7,7 @@ const mockRoute = { params: { name: "wealth-shares" } }
 
 const mockMetadata = {
   name: "wealth-shares",
-  description: "Top 1%/10% wealth shares in GB",
+  description: "Top 1%/10% wealth shares in the UK",
   source: "World Inequality Database",
   source_url: "https://wid.world/",
   access_date: "2026-05-14",

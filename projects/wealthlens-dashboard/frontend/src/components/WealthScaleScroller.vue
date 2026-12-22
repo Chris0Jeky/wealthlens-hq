@@ -350,10 +350,10 @@ onBeforeUnmount(() => {
         <div
           class="wealth-scroller__end-indicator"
           :style="{ left: `${TOTAL_WIDTH_PX - 200}px` }"
-          aria-label="Wealth continues far beyond this point. The richest individual has approximately £37 billion, which would be 37 million pixels from the start of the scale."
+          aria-label="Wealth continues far beyond this point. The richest family in the 2026 Sunday Times Rich List, at an estimated £38 billion, would be 38 million pixels from the start of the scale."
         >
           <span class="wealth-scroller__end-text">
-            &rarr; The wealthiest individual (~£37bn) would be 37,000,000px from the start
+            &rarr; The richest family (£38bn) would be 38,000,000px from the start
           </span>
         </div>
       </div>
@@ -379,7 +379,8 @@ onBeforeUnmount(() => {
       Note: the Wealth and Assets Survey {{ WAS_ACCREDITATION_LOSS }}, and household surveys
       under-record wealth at the very top, so the true spread at the top is likely wider than shown.
       The survey covers households in Great Britain, April 2020 to March 2022. ONS publishes no
-      figure above the 99th percentile. {{ PENSION_VALUATION_NOTE }}
+      figure above the 99th percentile; the £38 billion family fortune is an estimate from the
+      Sunday Times Rich List, May 2026. {{ PENSION_VALUATION_NOTE }}
     </p>
 
     <!-- Screen reader summary -->

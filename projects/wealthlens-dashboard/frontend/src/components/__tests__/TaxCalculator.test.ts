@@ -5,7 +5,7 @@ import TaxCalculator from "@/components/TaxCalculator.vue"
 describe("TaxCalculator", () => {
   it("renders the page title", () => {
     const wrapper = mount(TaxCalculator)
-    expect(wrapper.find("h1").text()).toContain("tax rate")
+    expect(wrapper.find("h1").text()).toContain("Tax and National Insurance")
   })
 
   it("renders the salary input with label", () => {
@@ -60,7 +60,7 @@ describe("TaxCalculator", () => {
     await wrapper.find("#salary-input").setValue("80000")
     await wrapper.find("button.calc__btn").trigger("click")
     expect(wrapper.find(".calc__comparison").exists()).toBe(true)
-    expect(wrapper.find(".calc__comparison-text").text()).toContain("capital gains")
+    expect(wrapper.find(".calc__comparison-text").text()).toContain("capital gain")
     expect(wrapper.find(".calc__comparison-note").text()).toContain("2026-27")
   })
 

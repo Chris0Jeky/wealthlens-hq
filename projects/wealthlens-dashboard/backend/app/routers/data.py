@@ -79,7 +79,7 @@ DATASETS: dict[str, str] = {
 # Source citations — every dataset must document where the data came from.
 DATASET_META: dict[str, dict[str, Any]] = {
     "wealth-shares": {
-        "description": "Top 1%/10% wealth shares in GB",
+        "description": "Top 1%/10% wealth shares in the UK",
         "source": "World Inequality Database",
         "source_url": "https://wid.world/",
         "access_date": "2026-05-14",

@@ -118,11 +118,11 @@ describe("WealthScaleScroller", () => {
     expect(container.text()).toContain("Top 1%")
   })
 
-  it("renders the end indicator mentioning richest individual", () => {
+  it("renders the end indicator naming the richest family", () => {
     const wrapper = mount(WealthScaleScroller)
     const endIndicator = wrapper.find(".wealth-scroller__end-indicator")
     expect(endIndicator.exists()).toBe(true)
-    expect(endIndicator.text()).toContain("37,000,000px")
+    expect(endIndicator.text()).toContain("38,000,000px")
   })
 
   it("renders a progress bar", () => {
@@ -251,7 +251,9 @@ describe("WealthScaleScroller: WAS accreditation caveat", () => {
   // (research/methodology/was-caveats.md; region CLAUDE.md).
   it("renders the caveat and references it from the scroll region", () => {
     const wrapper = mount(WealthScaleScroller)
-    expect(wrapper.text()).toContain("lost accredited official statistics status in June 2025")
+    expect(wrapper.text()).toContain(
+      "had its accredited official statistics status suspended in June 2025",
+    )
 
     const ids = (
       wrapper.find(".wealth-scroller__container").attributes("aria-describedby") ?? ""

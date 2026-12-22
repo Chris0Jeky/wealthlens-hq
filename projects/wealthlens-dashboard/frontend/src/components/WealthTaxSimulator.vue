@@ -3,17 +3,14 @@
  * WealthTaxSimulator — interactive wealth tax revenue calculator.
  *
  * Allows users to configure progressive wealth tax bands with sliders
- * and see estimated annual revenue, affected taxpayers, and spending
- * comparisons. Uses a simplified Pareto model for illustration.
+ * and see estimated annual revenue and affected taxpayers. Scales the
+ * published estimates in the paper below, for illustration.
  *
  * Sources:
- * - ONS Wealth and Assets Survey, Round 7, April 2018 to March 2020
- *   URL: https://www.ons.gov.uk/peoplepopulationandcommunity/personalandhouseholdfinances/incomeandwealth/bulletins/totalwealthingreatbritain/april2018tomarch2020
- *   Accessed: 2026-05-16
  * - Advani, Hughson and Tarrant (2021), Revenue and distributional
  *   modelling for a UK wealth tax
  *   URL: https://doi.org/10.1111/1475-5890.12280
- *   Accessed: 2026-05-17
+ *   Accessed: 2026-12-22
  * - Wealth Tax Commission (2020), A wealth tax for the UK
  *   URL: https://www.ukwealth.tax/
  *   Accessed: 2026-05-17
@@ -29,6 +26,7 @@ import {
   formatThreshold,
   getSpendingComparison,
   PRESET_SCENARIOS,
+  SOURCE_REVENUE,
   SIMULATOR_SOURCES,
   UK_GDP_YEAR,
   type WealthTaxBand,
@@ -93,6 +91,9 @@ const results = computed(() => simulateWealthTax(taxBands.value))
 /** Spending comparison text */
 const spendingText = computed(() => getSpendingComparison(results.value.annualRevenue))
 
+/** True when the unrounded result is above the low-avoidance benchmark in the source's Table 1. */
+const beyondSource = computed(() => results.value.annualRevenue > SOURCE_REVENUE)
+
 /** Whether the add-band button should be shown */
 const canAddBand = computed(() => bands.value.length < MAX_BANDS)
 
@@ -145,8 +146,10 @@ function onSliderChange() {
         <em>Revenue Simulator</em>
       </h1>
       <p class="sim__lede">
-        How much could a UK wealth tax raise? Adjust the thresholds and rates below to explore
-        different scenarios. The model uses ONS wealth distribution data and a Pareto approximation.
+        How much could an annual wealth tax raise? Set the thresholds and rates below. The tool
+        scales the estimates of Advani, Hughson and Tarrant (2021) for a tax on each adult's wealth.
+        They combined the ONS Wealth and Assets Survey of Great Britain for 2016 to 2018 with the
+        Sunday Times Rich List 2020, and allowed for a low level of avoidance.
       </p>
       <p class="sim__privacy">
         All calculation happens in your browser. The figures you enter are never stored or
@@ -264,8 +267,12 @@ function onSliderChange() {
         <p class="wl-eyebrow">Estimated annual revenue</p>
         <p class="sim__revenue">{{ formatRevenue(results.annualRevenue) }}</p>
         <p class="sim__comparison">
-          Illustrative gross estimate: it scales linearly with the rate and assumes no behavioural
-          response or avoidance, so treat it as an upper bound.
+          Illustrative estimate, before the cost of running the tax. Avoidance stays at the level
+          the source assumes for its £10 billion estimates, whatever rate you set.
+        </p>
+        <p v-if="beyondSource" class="sim__comparison" data-testid="beyond-source">
+          This is above the £10 billion that the source's Table 1 estimates raise with low
+          avoidance. Higher rates would bring more avoidance, so the figure is likely too high.
         </p>
         <p v-if="spendingText" class="sim__comparison">
           {{ spendingText }}
@@ -275,7 +282,7 @@ function onSliderChange() {
       <!-- Stats grid -->
       <div class="sim__stat-grid">
         <div class="sim__stat">
-          <span class="sim__stat-label">Taxpayers affected</span>
+          <span class="sim__stat-label">Adults who would pay</span>
           <span class="sim__stat-value wl-num">
             {{ formatTaxpayers(results.affectedTaxpayers) }}
           </span>
@@ -318,8 +325,12 @@ function onSliderChange() {
              already corrects the top tail. Referenced by the results region via
              aria-describedby. -->
         <p :id="caveatId" class="sim__disclaimer-text sim__caveat">
-          Note: the wealth-distribution estimates behind these figures draw on the Wealth and Assets
-          Survey, which {{ WAS_ACCREDITATION_LOSS }}.
+          Note: the source uses the 2016 to 2018 round of the Wealth and Assets Survey, which
+          {{ WAS_ACCREDITATION_LOSS }}, from its 2020 to 2022 round onwards. The survey leaves out
+          Northern Ireland, Scotland north of the Caledonian Canal, and people in institutions such
+          as care homes. The authors corrected for wealth missing at the top, counted children's
+          wealth with their parents', and left out people on the Rich List they judged not to live
+          in the UK.
         </p>
       </div>
 

@@ -245,8 +245,8 @@ usePageMeta({
             party-political positions.
           </li>
           <li>
-            <strong>Accessible by default</strong> — charts meet WCAG AA, content is plain-language,
-            mobile-first.
+            <strong>Accessible by default</strong> — we build charts to meet WCAG AA, content is
+            plain-language, mobile-first.
           </li>
           <li>
             <strong>Independent and non-partisan</strong> — we serve the public interest, not any

@@ -10,7 +10,6 @@ import {
   getSpendingComparison,
   PRESET_SCENARIOS,
   SIMULATOR_SOURCES,
-  SPENDING_COMPARISONS,
   TOTAL_HOUSEHOLDS,
   UK_GDP,
   WEALTH_THRESHOLDS,
@@ -63,7 +62,7 @@ describe("simulateWealthTax", () => {
 
   it("uses the cited 2023 GDP for the default 1% above £2m scenario", () => {
     const result = simulateWealthTax([{ threshold: 2_000_000, rate: 0.01 }])
-    expect(result.annualRevenue).toBe(17_540_000_000)
+    expect(result.annualRevenue).toBe(17_543_859_649)
     expect(result.revenueAsPercentGDP).toBe(0.63)
   })
 
@@ -130,14 +129,14 @@ describe("estimateTaxpayersAbove", () => {
 
   it("uses empirical low-threshold anchors instead of the fallback", () => {
     expect(estimateTaxpayersAbove(250_000)).toBe(15_537_000)
-    expect(estimateTaxpayersAbove(500_000)).toBe(8_246_000)
-    expect(estimateTaxpayersAbove(1_000_000)).toBe(3_004_000)
+    expect(estimateTaxpayersAbove(500_000)).toBe(8_240_000)
+    expect(estimateTaxpayersAbove(1_000_000)).toBe(3_035_000)
   })
 })
 
 describe("estimateWealthAbove", () => {
   it("uses the empirical first threshold anchor at GBP250k", () => {
-    expect(estimateWealthAbove(250_000)).toBe(12_217_000_000_000)
+    expect(estimateWealthAbove(250_000)).toBe(12_217_583_333_333)
   })
 })
 
@@ -213,15 +212,43 @@ describe("getSpendingComparison", () => {
     expect(getSpendingComparison(0)).toBeNull()
   })
 
-  it("returns a string for significant revenue", () => {
-    const result = getSpendingComparison(20_000_000_000)
-    expect(typeof result).toBe("string")
-    expect(result!.length).toBeGreaterThan(0)
+  it("states revenue as a share of NHS England's 2023-24 budget", () => {
+    expect(getSpendingComparison(16_880_000_000)).toBe(
+      "For scale: about 10% of NHS England's 2023-24 resource budget of £168.8 billion.",
+    )
   })
 
-  it("mentions a relevant spending item", () => {
-    const result = getSpendingComparison(10_000_000_000)
-    expect(result).not.toBeNull()
+  it("does not round a small share down to zero", () => {
+    expect(getSpendingComparison(500_000_000)).toContain("less than 1%")
+  })
+})
+
+describe("agreement with Advani, Hughson and Tarrant (2021), Table 1", () => {
+  it.each([
+    [250_000, 0.0012],
+    [500_000, 0.0017],
+    [1_000_000, 0.0031],
+    [2_000_000, 0.0057],
+    [5_000_000, 0.009],
+    [10_000_000, 0.0112],
+  ])("raises £10bn from a flat tax above £%i at the published rate", (threshold, rate) => {
+    expect(simulateWealthTax([{ threshold, rate }]).annualRevenue / 1e9).toBeCloseTo(10, 3)
+  })
+
+  it("gives the £32 billion that /simulator quotes for 1% above £1m", () => {
+    const { annualRevenue } = simulateWealthTax([{ threshold: 1_000_000, rate: 0.01 }])
+    expect(formatRevenue(annualRevenue)).toBe("£32.3 billion")
+  })
+
+  it("comes within 5% of £10bn for the paper's progressive schedule, which it was not fitted to", () => {
+    const { annualRevenue } = simulateWealthTax([
+      { threshold: 1_000_000, rate: 0.001 },
+      { threshold: 2_000_000, rate: 0.0025 },
+      { threshold: 5_000_000, rate: 0.005 },
+      { threshold: 10_000_000, rate: 0.0065 },
+    ])
+    expect(annualRevenue).toBeGreaterThan(9.5e9)
+    expect(annualRevenue).toBeLessThan(10.5e9)
   })
 })
 
@@ -235,10 +262,6 @@ describe("source metadata", () => {
     for (const source of SIMULATOR_SOURCES.references) {
       expect(source.url).toMatch(/^https:\/\//)
       expect(source.accessDate).toMatch(/^\d{4}-\d{2}-\d{2}$/)
-    }
-    for (const comparison of SPENDING_COMPARISONS) {
-      expect(comparison.sourceUrl).toMatch(/^https:\/\//)
-      expect(comparison.accessDate).toMatch(/^\d{4}-\d{2}-\d{2}$/)
     }
   })
 })

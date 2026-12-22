@@ -146,12 +146,23 @@ const liveSummary = computed(() => {
             class="mt-2 text-xs text-wl-ink-muted"
           >
             Scored over
-            {{ dashboard.households_scored.toLocaleString() }} synthetic households.
+            {{ dashboard.households_scored.toLocaleString() }} synthetic households in Great
+            Britain.
           </p>
-          <RevenueBreakdown
-            :by-decile="dashboard.revenue_by_decile ?? []"
-            :by-nation="dashboard.revenue_by_nation"
-          />
+          <p class="mt-2 text-sm text-wl-ink-muted">
+            Compare the
+            <router-link to="/tools/wealth-tax-simulator" class="underline"
+              >wealth tax simulator</router-link
+            >
+            on this site. For 1% above £1 million, this page gives about £19 billion and that tool
+            about £32 billion. They model different taxes with different data. Here the £1 million
+            allowance is for each household, and the households are synthetic. There it is for each
+            adult, and the study behind the tool adds the Sunday Times Rich List to survey data.
+          </p>
+          <!-- revenue_by_nation is not shown: 2,000 synthetic households are too few to
+               split. In the current files Wales comes out at three times Scotland, though it
+               has about half as many households. -->
+          <RevenueBreakdown :by-decile="dashboard.revenue_by_decile ?? []" />
           <ProvenancePanel
             :assumptions="dashboard.provenance?.assumptions_consumed ?? []"
             :population-sources="dashboard.population_provenance ?? []"

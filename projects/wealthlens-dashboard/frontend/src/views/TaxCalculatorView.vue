@@ -10,9 +10,9 @@ import { usePageMeta } from "@/composables/usePageMeta"
 import { SITE_URL } from "@/constants/site"
 
 usePageMeta({
-  title: "What's your real tax rate?",
+  title: "Tax and National Insurance on your pay",
   description:
-    "Estimate how much of your income actually goes in tax — an interactive effective-tax-rate calculator from WealthLens UK.",
+    "See how much of a salary goes in income tax and National Insurance in 2026-27, for England, Wales and Northern Ireland.",
   url: `${SITE_URL}/tools/tax-calculator`,
 })
 </script>

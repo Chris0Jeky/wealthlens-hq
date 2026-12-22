@@ -34,7 +34,8 @@ usePageMeta({
     <section class="mb-10">
       <h2 class="text-xl font-semibold mb-3">Data Sources</h2>
       <p class="text-gray-700 leading-relaxed mb-4">
-        All data is sourced from official government and academic publications. Key datasets are
+        Most data comes from official statistics and one series from an academic database. The
+        figures for wealth by generation could not be matched to a published table. Key datasets are
         cited below; the
         <RouterLink to="/data-sources" class="text-blue-600 underline">Data Sources</RouterLink>
         page documents our data sources with their URLs and access dates.
@@ -42,9 +43,7 @@ usePageMeta({
       <ul class="space-y-4">
         <li class="border-l-4 border-blue-500 pl-4">
           <p class="font-medium">World Inequality Database (WID.world)</p>
-          <p class="text-sm text-gray-600">
-            Provides: Top 1% and top 10% wealth shares in Great Britain
-          </p>
+          <p class="text-sm text-gray-600">Provides: Top 1% and top 10% wealth shares in the UK</p>
           <p class="text-sm text-gray-600">
             URL:
             <a
@@ -55,7 +54,7 @@ usePageMeta({
               >https://wid.world/</a
             >
           </p>
-          <p class="text-sm text-gray-500">Accessed: 2026-05-14</p>
+          <p class="text-sm text-gray-500">Accessed: 2026-12-22</p>
         </li>
         <li class="border-l-4 border-blue-500 pl-4">
           <p class="font-medium">ONS — Housing Affordability</p>
@@ -112,12 +111,10 @@ usePageMeta({
     <section class="mb-10">
       <h2 class="text-xl font-semibold mb-3">Methodology</h2>
       <p class="text-gray-700 leading-relaxed">
-        Data is sourced directly from official government and academic publications. Raw datasets
-        are downloaded and processed into clean CSV files via reproducible Python scripts. The
-        backend API serves this processed data to the frontend, which renders interactive charts.
-        Most charts present the published figures as-is; where a chart applies inflation adjustment
-        (real terms), clearly-marked projections, or an illustrative composite while live data is
-        unavailable, that is stated in the chart's own methodology section.
+        Python scripts download the source files and turn them into clean CSV files. This site
+        publishes those files as JSON, and the charts read them. Most charts show the published
+        figures as they are. Where a chart adjusts for inflation, sets a series to 100 in a base
+        year or includes estimates, its own methodology section says so.
       </p>
     </section>
 

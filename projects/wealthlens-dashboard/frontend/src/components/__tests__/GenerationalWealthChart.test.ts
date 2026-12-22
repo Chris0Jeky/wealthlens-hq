@@ -308,7 +308,9 @@ describe("GenerationalWealthChart accessible data table", () => {
     // only in article prose — the chrome-free /embed shell renders the component
     // alone (research/methodology/was-caveats.md; region CLAUDE.md).
     const wrapper = mount(GenerationalWealthChart)
-    expect(wrapper.text()).toContain("lost accredited official statistics status in June 2025")
+    expect(wrapper.text()).toContain(
+      "had its accredited official statistics status suspended in June 2025",
+    )
     // The figures are not confirmed as survey figures, so their status is not claimed either.
     expect(wrapper.text()).toContain("cited for these figures but not confirmed as their source")
     expect(wrapper.text()).not.toContain("no longer accredited National Statistics")

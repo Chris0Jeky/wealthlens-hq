@@ -377,14 +377,14 @@ const option = computed(() => {
     </p>
 
     <!-- Provenance caveat mandated by research/methodology/was-caveats.md: any
-         WAS-sourced chart MUST flag that the survey lost accredited official
-         statistics status (June 2025, OSR Report 396, on a response-rate fall).
+         WAS-sourced chart MUST flag that the survey had its accredited official
+         statistics status suspended (June 2025, OSR Report 396, on a response-rate fall).
          Rendered inline (not article-only prose) so the chrome-free /embed shell,
          which strips the article, still carries the disclosure. -->
     <p :id="caveatId" class="text-xs text-[var(--wl-ink-muted)] mt-2 text-center max-w-2xl mx-auto">
       Note: the Wealth and Assets Survey, which is cited for these figures but not confirmed as
-      their source, lost accredited official statistics status in June 2025 (declining response
-      rates, OSR Report 396). Household surveys also under-record wealth at the very top.
+      their source, had its accredited official statistics status suspended in June 2025 (declining
+      response rates, OSR Report 396). Household surveys also under-record wealth at the very top.
     </p>
   </div>
 </template>

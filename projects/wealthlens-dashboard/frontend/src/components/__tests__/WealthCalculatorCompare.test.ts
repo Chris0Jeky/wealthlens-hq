@@ -338,7 +338,9 @@ describe("WealthCalculator: WAS accreditation caveat", () => {
   // aria-describedby (research/methodology/was-caveats.md; region CLAUDE.md).
   it("renders the caveat before any calculation", () => {
     const wrapper = mountCalc()
-    expect(wrapper.text()).toContain("lost accredited official statistics status in June 2025")
+    expect(wrapper.text()).toContain(
+      "had its accredited official statistics status suspended in June 2025",
+    )
   })
 
   it("references the caveat from the single-mode decile bar", async () => {
