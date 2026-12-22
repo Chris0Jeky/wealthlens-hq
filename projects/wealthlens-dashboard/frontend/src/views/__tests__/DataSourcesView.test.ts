@@ -197,8 +197,8 @@ describe("DataSourcesView", () => {
     for (const entry of entries) {
       expect(entry.text()).toContain(childPovertySource.source)
       expect(entry.text()).toContain("after housing costs")
-      expect(entry.text()).toContain("2021/22 to 2023/24 (three-year average)")
-      expect(entry.text()).toContain("2026-10-22")
+      expect(entry.text()).toContain("2022/23 to 2024/25 (three-year average)")
+      expect(entry.text()).toContain("2026-12-22")
       expect(entry.find("a").attributes("href")).toBe(childPovertySource.download_url)
       expect(entry.text()).not.toContain("Children in Low Income Families")
     }

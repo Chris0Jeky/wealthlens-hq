@@ -142,13 +142,13 @@ DATASET_META: dict[str, dict[str, Any]] = {
         "access_date": "",
     },
     "child-poverty": {
-        "description": "HBAI regional relative low income after housing costs, 2021/22 to 2023/24 (three-year average)",
+        "description": "HBAI regional relative low income after housing costs, 2022/23 to 2024/25 (three-year average)",
         "source": "DWP Households Below Average Income (HBAI), tables 4.16ts and 4.17ts",
-        "source_url": "https://www.gov.uk/government/statistics/households-below-average-income-for-financial-years-ending-1995-to-2024",
-        "access_date": "2026-10-22",
-        "download_url": "https://assets.publishing.service.gov.uk/media/6836dae29411f0341f323689/HBAI_2324_ods_table_pack.zip",
+        "source_url": "https://www.gov.uk/government/statistics/households-below-average-income-for-financial-years-ending-1995-to-2025",
+        "access_date": "2026-12-22",
+        "download_url": "https://assets.publishing.service.gov.uk/media/69c2902a7e02b81c0d1c7762/hbai-data_tables-2025.zip",
         "tables": ["4.16ts", "4.17ts"],
-        "period": "2021/22 to 2023/24 (three-year average)",
+        "period": "2022/23 to 2024/25 (three-year average)",
         "measure": "Children below 60% of contemporary median equivalised disposable household income after housing costs",
     },
     "generational-wealth": {

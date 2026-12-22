@@ -823,22 +823,22 @@ export const chartConfigs: Record<string, ChartConfig> = {
     ],
     pills: [
       { text: "Poverty", accent: true },
-      { text: "Regional · 2021/22 to 2023/24" },
+      { text: "Regional · 2022/23 to 2024/25" },
       { text: "United Kingdom" },
       { text: "Three-year average" },
     ],
     headline: "Child poverty varies",
     headlineEmphasis: "across UK regions.",
-    lede: "Official survey estimates of relative low income after housing costs, averaged over 2021/22 to 2023/24. Rates and counts come from DWP's Households Below Average Income (HBAI) regional tables. They replace legacy figures whose provenance could not be verified.",
+    lede: "Official survey estimates of relative low income after housing costs, averaged over 2022/23 to 2024/25. The rate was highest in London, at <strong>38%</strong> of children, and lowest in Northern Ireland, at <strong>19%</strong>. For the UK it was <strong>28%</strong>.",
     meta: [
       {
         label: "Source",
         value: "DWP Households Below Average Income",
-        href: "https://www.gov.uk/government/statistics/households-below-average-income-for-financial-years-ending-1995-to-2024",
+        href: "https://www.gov.uk/government/statistics/households-below-average-income-for-financial-years-ending-1995-to-2025",
       },
       { label: "Tables", value: "4.16ts (rates), 4.17ts (counts)" },
-      { label: "Coverage", value: "2021/22 to 2023/24, three-year average" },
-      { label: "Accessed", value: "2026-10-22" },
+      { label: "Coverage", value: "2022/23 to 2024/25, three-year average" },
+      { label: "Accessed", value: "2026-12-22" },
       { label: "Licence", value: "OGL v3.0" },
       { label: "Measure", value: "Relative low income after housing costs" },
       { label: "Chart ID", value: "WL-PV-001" },
@@ -855,10 +855,10 @@ export const chartConfigs: Record<string, ChartConfig> = {
       defaultRange: "All",
     },
     source: {
-      name: "DWP HBAI, tables 4.16ts and 4.17ts, 2021/22 to 2023/24 (three-year average)",
-      url: "https://www.gov.uk/government/statistics/households-below-average-income-for-financial-years-ending-1995-to-2024",
+      name: "DWP HBAI, tables 4.16ts and 4.17ts, 2022/23 to 2024/25 (three-year average)",
+      url: "https://www.gov.uk/government/statistics/households-below-average-income-for-financial-years-ending-1995-to-2025",
       licence: "OGL v3.0",
-      accessed: "2026-10-22",
+      accessed: "2026-12-22",
       chartId: "WL-PV-001",
     },
     article: {
@@ -872,20 +872,27 @@ export const chartConfigs: Record<string, ChartConfig> = {
         {
           heading: "How to interpret the estimates",
           paragraphs: [
+            "Regional rates move a lot between periods. In this release, London was 33% for 2021/22 to 2023/24 and 38% for the period shown here. The West Midlands went from 36% to 32%.",
             "HBAI uses the Family Resources Survey. Regional estimates are averaged across years to reduce sampling variability. Rates are published as whole percentages; counts are rounded to the nearest hundred thousand. Independently rounded regional counts may not sum to the UK total. Differences between regions are subject to sampling uncertainty.",
+          ],
+        },
+        {
+          heading: "Why DWP revised its rates",
+          paragraphs: [
+            "In its March 2026 release DWP began using benefit records in place of survey answers for the main benefits, from 2021/22 onwards, and made smaller updates. For 2021/22 to 2023/24, the UK rate was 30% in the release before and is 28% in this one. DWP says income data up to 2020/21 and from 2021/22 are not comparable, and that the uncertainty from the change is greatest below UK level.",
           ],
         },
       ],
     },
     methodology: `
-      <p>Source: DWP Households Below Average Income, FYE 1995 to FYE 2024 release, tables 4.16ts and 4.17ts, accessed 2026-10-22. This pinned release includes the correction to 2022/23 cost-of-living support. It is not presented as the latest release.</p>
+      <p>Source: DWP Households Below Average Income, FYE 1995 to FYE 2025 release (26 March 2026), tables 4.16ts and 4.17ts, accessed 2026-12-22. The page stays on this release until it is updated by hand.</p>
       <ul>
         <li><strong>Measure:</strong> Below 60% of contemporary median equivalised disposable household income after housing costs.</li>
-        <li><strong>Period:</strong> 2021/22 to 2023/24, three-year average for both regional observations and the UK reference.</li>
+        <li><strong>Period:</strong> 2022/23 to 2024/25, three-year average for both regional observations and the UK reference.</li>
         <li><strong>Children:</strong> Under 16, or aged 16 to 19, unmarried and in full-time non-advanced education.</li>
         <li><strong>Precision:</strong> Published whole percentages and counts rounded to the nearest hundred thousand. Counts are read from the official table, never inferred from rounded rates.</li>
       </ul>
-      <p>The former figures were hard-coded fallback data with unverified provenance. Their citation to the 2014 to 2023 Children in Low Income Families release could not substantiate an AHC measure: that release covers before housing costs. The replacement HBAI figures use a different source and period.</p>
+      <p>Until October 2026 this page showed hard-coded fallback data with unverified provenance. Its citation to the 2014 to 2023 Children in Low Income Families release could not substantiate an AHC measure: that release covers before housing costs. The replacement HBAI figures use a different source and period.</p>
     `,
     related: [
       {

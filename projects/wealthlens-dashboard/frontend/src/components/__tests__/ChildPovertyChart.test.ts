@@ -144,7 +144,7 @@ describe("ChildPovertyChart accessible data table", () => {
     await flushPromises()
     const caption = wrapper.find("table caption").text()
     expect(caption).toContain("after housing costs (AHC)")
-    expect(caption).toContain("2021/22 to 2023/24 (three-year average)")
+    expect(caption).toContain("2022/23 to 2024/25 (three-year average)")
     expect(caption).toContain(
       "Source: DWP Households Below Average Income (HBAI), tables 4.16ts and 4.17ts",
     )
@@ -152,7 +152,7 @@ describe("ChildPovertyChart accessible data table", () => {
     expect(caption).not.toContain("Children in Low Income Families")
     expect(wrapper.find("[role='note']").exists()).toBe(false)
     expect(wrapper.find("a").attributes("href")).toBe(childPovertySource.download_url)
-    expect(wrapper.text()).toContain("accessed 2026-10-22")
+    expect(wrapper.text()).toContain("accessed 2026-12-22")
     expect(wrapper.find("[role='img']").attributes("aria-label")).toContain("three-year average")
   })
 
@@ -325,11 +325,11 @@ describe("child-poverty article provenance", () => {
   it("uses the generated measure and citation without retaining legacy headline claims", () => {
     const article = chartConfigs["child-poverty"]
     expect(article.source.url).toContain("households-below-average-income")
-    expect(article.source.accessed).toBe("2026-10-22")
+    expect(article.source.accessed).toBe("2026-12-22")
     expect(article.source.name).toContain("4.16ts and 4.17ts")
-    expect(article.methodology).toContain("2021/22 to 2023/24, three-year average")
+    expect(article.methodology).toContain("2022/23 to 2024/25, three-year average")
     expect(article.stats).toEqual([])
-    expect(article.lede).not.toContain("38%")
+    expect(article.lede).toContain("London, at <strong>38%</strong>")
     expect(article.lede).not.toContain("3.3 million")
   })
 })

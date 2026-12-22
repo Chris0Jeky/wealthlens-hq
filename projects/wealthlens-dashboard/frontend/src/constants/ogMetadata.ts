@@ -85,9 +85,9 @@ export const OG_METADATA: Record<string, OgMetadataEntry> = {
   },
   "child-poverty": {
     title: "Child Poverty by Region",
-    subtitle: "After housing costs, 2021/22 to 2023/24 average",
+    subtitle: "After housing costs, 2022/23 to 2024/25 average",
     source: "DWP HBAI, tables 4.16ts and 4.17ts",
-    sourceAccessDate: "2026-10-22",
+    sourceAccessDate: "2026-12-22",
   },
   "generational-wealth": {
     title: "The Generational Wealth Gap",

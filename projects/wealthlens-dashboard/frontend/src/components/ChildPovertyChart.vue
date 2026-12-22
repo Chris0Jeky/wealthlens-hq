@@ -161,15 +161,14 @@ const tableRows = computed(() => {
   })
 })
 
-/** Visible and screen-reader copy share the same measure and provenance. */
-const tableCaption = computed(
-  () =>
-    "Child poverty rate (%) by UK region after housing costs (AHC), " +
-    "2021/22 to 2023/24 (three-year average). Counts are survey estimates rounded " +
-    "to the nearest hundred thousand. The UK reference covers the same period. " +
-    (caveat.value
-      ? caveat.value
-      : `Source: ${metadata.value?.source}, ${childPovertySource.download_url}, accessed ${metadata.value?.access_date}.`),
+/** Visible and screen-reader copy share the measure and provenance, named only when verified. */
+const tableCaption = computed(() =>
+  caveat.value
+    ? `Child poverty rate (%) by UK region. ${caveat.value}`
+    : `Child poverty rate (%) by UK region after housing costs (AHC), ${childPovertySource.period}. ` +
+      "Counts are survey estimates rounded to the nearest hundred thousand. " +
+      "The UK reference covers the same period. " +
+      `Source: ${metadata.value?.source}, ${childPovertySource.download_url}, accessed ${metadata.value?.access_date}.`,
 )
 
 const option = computed(() => {
@@ -297,7 +296,7 @@ const option = computed(() => {
   <div v-else>
     <div
       role="img"
-      :aria-label="`Bar chart showing child poverty rates across ${chartData.regions.length} UK regions. Rates range from ${povertyRange.min}% to ${povertyRange.max}%.${Number.isFinite(chartData.nationalAvg) ? ` The national average is ${chartData.nationalAvg}%.` : ''} Regions above the national average are highlighted in red. After housing costs, 2021/22 to 2023/24 (three-year average). ${caveat}`"
+      :aria-label="`Bar chart showing child poverty rates across ${chartData.regions.length} UK regions. Rates range from ${povertyRange.min}% to ${povertyRange.max}%.${Number.isFinite(chartData.nationalAvg) ? ` The national average is ${chartData.nationalAvg}%.` : ''} Regions above the national average are highlighted in red. ${caveat || `After housing costs, ${childPovertySource.period}.`}`"
       class="w-full"
     >
       <VChart
@@ -331,8 +330,7 @@ const option = computed(() => {
         class="underline hover:text-[var(--wl-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--wl-red)] rounded"
       >
         {{ metadata.source }}<span class="sr-only"> (opens in new tab)</span></a
-      >, accessed {{ metadata.access_date }}. After housing costs, 2021/22 to 2023/24 (three-year
-      average).
+      >, accessed {{ metadata.access_date }}. After housing costs, {{ childPovertySource.period }}.
     </p>
   </div>
 </template>
