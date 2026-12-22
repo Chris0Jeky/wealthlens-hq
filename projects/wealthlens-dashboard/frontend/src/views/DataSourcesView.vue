@@ -23,7 +23,7 @@ import childPovertySource from "../../public/data/child-poverty-metadata.json"
 usePageMeta({
   title: "Data Sources",
   description:
-    "Every dataset behind WealthLens UK with its source, licence, update pattern, and access date — official statistics from the ONS, HMRC, WID, DWP, and the Bank of England.",
+    "Every dataset behind WealthLens UK with its source, licence, update pattern, and access date: official statistics from the ONS, HMRC, DWP and the Bank of England, and research data.",
   url: `${SITE_URL}/data-sources`,
 })
 

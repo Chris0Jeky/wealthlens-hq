@@ -211,7 +211,7 @@ export const chartConfigs: Record<string, ChartConfig> = {
       <p>The data are from the World Inequality Database (WID.world), variable shweal992j: net personal wealth, equal-split adults, for the United Kingdom (WID country code GB), percentile groups p90p100 (top 10%) and p99p100 (top 1%). Downloaded from WID on 22 December 2026.</p>
       <p>WID's own notes for this series cite Alvaredo, Atkinson and Morelli (2016), "Top wealth shares in the UK over more than a century", and Blanchet and Martinez-Toledano (2021), distributional financial accounts, and describe the values for 1800 to 1979 as approximated. This page does not add method details beyond WID's notes.</p>
       <p>The unit is the adult, not the household: WID splits the wealth of a couple equally between its adults. Before 1895 the file holds only 1820, 1850 and 1880, drawn as separate dots. It has no figures for 1915 to 1918 or 1942 to 1945.</p>
-      <p><strong>Known caveats:</strong> values for 1800 to 1979 are approximated, according to WID. The ONS Wealth and Assets Survey lost accredited official statistics status in June 2025. This page has not traced which sources feed each period of the series beyond WID's own notes.</p>
+      <p><strong>Known caveats:</strong> values for 1800 to 1979 are approximated, according to WID. The ONS Wealth and Assets Survey had its accredited official statistics status suspended in June 2025. This page has not traced which sources feed each period of the series beyond WID's own notes.</p>
     `,
     related: [
       {
@@ -264,7 +264,10 @@ export const chartConfigs: Record<string, ChartConfig> = {
         value: "ONS output per hour (LZVB) and AWE (KAB9)",
         href: "https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/labourproductivity",
       },
-      { label: "Series", value: "UK · Output per hour (LZVB) & real AWE (KAB9 / CPIH L522)" },
+      {
+        label: "Series",
+        value: "Output per hour, UK (LZVB); real AWE, Great Britain (KAB9 / CPIH L522)",
+      },
       { label: "Coverage", value: "2000 — 2025" },
       { label: "Updated", value: "22 December 2026" },
       { label: "Licence", value: "OGL v3.0" },
@@ -334,7 +337,7 @@ export const chartConfigs: Record<string, ChartConfig> = {
           heading: "How to read",
           headingEmphasis: "it",
           paragraphs: [
-            "The two measures cover different things. Average weekly earnings count employees only, while output per hour covers the whole economy, and changes in hours worked, the mix of jobs and non-wage pay such as pensions affect each differently. The chart therefore cannot show how output was shared between wages, profits and other income.",
+            "The two measures cover different things. Average weekly earnings count employees in Great Britain only, while output per hour covers the whole UK economy, and changes in hours worked, the mix of jobs and non-wage pay such as pensions affect each differently. The chart therefore cannot show how output was shared between wages, profits and other income.",
           ],
         },
       ],
@@ -350,7 +353,7 @@ export const chartConfigs: Record<string, ChartConfig> = {
         <li>The gap percentage is calculated as: (productivity_index - pay_index) / pay_index × 100, so it is the productivity index relative to the pay index, not a difference in percentage points.</li>
         <li>The values are the ONS annual figures read on 22 December 2026 (LZVB released 17 November 2026, KAB9 15 December 2026, L522 16 December 2026) and committed as the pipeline's official extract. If ONS revises them, this page keeps these values until its text is updated too.</li>
       </ul>
-      <p><strong>Known caveats:</strong> AWE covers employees only (not self-employed); CPIH vs CPI choice affects the deflator; composition effects (changing mix of part-time/full-time, sectors) can shift AWE independently of individual pay growth.</p>
+      <p><strong>Known caveats:</strong> AWE covers employees in Great Britain only (not the self-employed, and not Northern Ireland); CPIH vs CPI choice affects the deflator; composition effects (changing mix of part-time/full-time, sectors) can shift AWE independently of individual pay growth.</p>
     `,
     related: [
       {
@@ -1021,7 +1024,7 @@ export const chartConfigs: Record<string, ChartConfig> = {
         <li><strong>Adjustment:</strong> All values in 2022 real terms (deflated by CPI/CPIH to remove inflation effects).</li>
         <li><strong>Projected values:</strong> Two values are flagged as projected in the data (Generation X at 50 and Millennials at 40). Other values dated before 2006 or after March 2022 are also estimates, as described above.</li>
       </ul>
-      <p><strong>Known caveats:</strong> the ONS Wealth and Assets Survey, which is cited for these figures, lost accredited official statistics status in June 2025 (declining response rates, OSR Report 396), so its figures are no longer National Statistics. "Household" wealth divides differently for different living arrangements (single vs. couple). Pension wealth is said to be included but is valued differently across defined-benefit (Boomers) and defined-contribution (younger) schemes. The WAS sample begins in 2006, so values dated 1994, 2004 and 2005 are estimates and their method is not documented on this page. Inheritance received is included in current wealth but not separately tracked.</p>
+      <p><strong>Known caveats:</strong> the ONS Wealth and Assets Survey, which is cited for these figures, had its accredited official statistics status suspended in June 2025 (declining response rates, OSR Report 396), so its latest figures are not accredited. "Household" wealth divides differently for different living arrangements (single vs. couple). Pension wealth is said to be included but is valued differently across defined-benefit (Boomers) and defined-contribution (younger) schemes. The WAS sample begins in 2006, so values dated 1994, 2004 and 2005 are estimates and their method is not documented on this page. Inheritance received is included in current wealth but not separately tracked.</p>
     `,
     related: [
       {

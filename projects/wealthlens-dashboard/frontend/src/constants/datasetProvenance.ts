@@ -21,7 +21,7 @@
  *   "subject to the terms of the UK Open Government Licence" — only third-party
  *   exchange-rate series are excluded, which this chart does not use.
  * - `wealth-by-decile` is "Biennial (suspended)": the Wealth and Assets Survey
- *   lost accredited-official-statistics status (June 2025) and is suspended.
+ *   had its accredited official statistics status suspended (June 2025).
  * - `inheritance-tax` + `wage-stagnation` are served from static/hand-curated
  *   JSON (outside the CSV metadata pipeline). Since #463 they are appended to
  *   the generated all-metadata the Data Sources page renders, so their entries

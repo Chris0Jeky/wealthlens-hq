@@ -36,7 +36,7 @@ describe("WealthCalculator: WAS source citation", () => {
     expect(text).toContain("ONS Wealth and Assets Survey, April 2020 to March 2022")
     expect(text).toContain("households in Great Britain")
     // Issue 630 and the June-2025 caveat both stay in front of the figures.
-    expect(text).toContain("lost accredited official statistics status in June 2025")
+    expect(text).toContain("had its accredited official statistics status suspended in June 2025")
     // This round values pensions differently, so earlier rounds are not comparable.
     expect(text).toContain("changed how pensions are valued")
     expect(text).toContain("not comparable with earlier rounds")

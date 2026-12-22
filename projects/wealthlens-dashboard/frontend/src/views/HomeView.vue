@@ -72,9 +72,9 @@ const FALLBACK_DESCRIPTIONS: Record<string, string> = {
   "housing-affordability": "House price to earnings ratio by region, 1997-2025 (ONS)",
   "cgt-concentration": "Capital gains concentration by size of gain (HMRC)",
   "wealth-by-decile": "Total net wealth by decile group in Great Britain (ONS WAS)",
-  "productivity-pay": "Gap between productivity growth and median pay in the UK (ONS)",
+  "productivity-pay": "Output per hour and real average weekly earnings since 2000 (ONS)",
   "gdhi-by-region": "Gross disposable household income by UK region (ONS)",
-  "tax-composition": "Breakdown of UK tax receipts by source over time (HMRC/OBR)",
+  "tax-composition": "Breakdown of UK tax receipts by source over time (HMRC)",
   "boe-rates":
     "Monthly-average official Bank Rate (BoE IUMABEDR) and CPI annual rate (ONS D7G7, MM23)",
   "child-poverty": "Children in relative poverty by UK region and nation (DWP)",

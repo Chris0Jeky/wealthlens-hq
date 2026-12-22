@@ -26,9 +26,9 @@ describe("WealthTaxSimulator", () => {
     })
     const presetButtons = wrapper.findAll("[aria-label='Preset scenario buttons'] button")
     expect(presetButtons.length).toBe(3)
-    expect(presetButtons[0].text()).toContain("Modest")
-    expect(presetButtons[1].text()).toContain("Moderate")
-    expect(presetButtons[2].text()).toContain("Ambitious")
+    expect(presetButtons[0].text()).toContain("Above £5m")
+    expect(presetButtons[1].text()).toContain("Above £2m")
+    expect(presetButtons[2].text()).toContain("Above £1m")
   })
 
   it("displays simulation results on initial render", () => {
@@ -60,7 +60,7 @@ describe("WealthTaxSimulator", () => {
       global: { stubs: globalStubs },
     })
 
-    // Click "Ambitious" preset (3 bands)
+    // Click the "Above £1m" preset (3 bands)
     const presetButtons = wrapper.findAll("[aria-label='Preset scenario buttons'] button")
     await presetButtons[2].trigger("click")
 
@@ -68,7 +68,7 @@ describe("WealthTaxSimulator", () => {
     const bands = wrapper.findAll(".sim__band")
     expect(bands.length).toBe(3)
 
-    // The "Ambitious" button should be marked as active/pressed
+    // The the "Above £1m" button should be marked as active/pressed
     expect(presetButtons[2].attributes("aria-pressed")).toBe("true")
   })
 
@@ -159,13 +159,32 @@ describe("WealthTaxSimulator", () => {
     // Get initial revenue text
     const initialRevenue = wrapper.find(".sim__revenue").text()
 
-    // Click "Ambitious" which adds more bands at higher rates
+    // Click the "Above £1m" which adds more bands at higher rates
     const presetButtons = wrapper.findAll("[aria-label='Preset scenario buttons'] button")
     await presetButtons[2].trigger("click")
 
     // Revenue should be different (higher)
     const newRevenue = wrapper.find(".sim__revenue").text()
     expect(newRevenue).not.toBe(initialRevenue)
+  })
+
+  it("warns only when a rate goes beyond the source's highest, 1.12%", async () => {
+    const wrapper = mount(WealthTaxSimulator, {
+      global: { stubs: globalStubs },
+    })
+    const presets = wrapper.findAll("[aria-label='Preset scenario buttons'] button")
+    await presets[0].trigger("click") // 1% above £5m
+    expect(wrapper.find("[data-testid='beyond-source']").exists()).toBe(false)
+    await presets[2].trigger("click") // up to 3%
+    expect(wrapper.find("[data-testid='beyond-source']").text()).toContain("extrapolation")
+  })
+
+  it("says low avoidance is already counted and never calls the figure an upper bound", () => {
+    const wrapper = mount(WealthTaxSimulator, {
+      global: { stubs: globalStubs },
+    })
+    expect(wrapper.text()).toContain("allows for a low level of avoidance")
+    expect(wrapper.text()).not.toContain("upper bound")
   })
 
   it("displays the disclaimer text", () => {
@@ -183,13 +202,10 @@ describe("WealthTaxSimulator", () => {
     })
     const links = wrapper.findAll(".sim__source-detail a")
     expect(links.length).toBeGreaterThanOrEqual(3)
-    // First link should point to ONS
-    expect(links[0].attributes("href")).toContain("ons.gov.uk")
-    // Threshold modelling source should be included
-    expect(links[1].attributes("href")).toContain("doi.org")
-    // Wealth Tax Commission source should be included
-    expect(links[2].attributes("href")).toContain("ukwealth.tax")
-    expect(wrapper.text()).toContain("Accessed 2026-05-17")
+    // The modelling paper comes first: every estimate is scaled from its Table 1
+    expect(links[0].attributes("href")).toContain("doi.org/10.1111/1475-5890.12280")
+    expect(links[1].attributes("href")).toContain("ukwealth.tax")
+    expect(wrapper.text()).toContain("NHS England 2023/24 business plan")
     const gdpSource = wrapper.find(
       '.sim__source-item:has(a[href="https://www.ons.gov.uk/economy/grossdomesticproductgdp/timeseries/ybha/qna"])',
     )
@@ -216,7 +232,9 @@ describe("WealthTaxSimulator: WAS accreditation caveat", () => {
   // aria-describedby (research/methodology/was-caveats.md; region CLAUDE.md).
   it("renders the caveat and references it from the results region", () => {
     const wrapper = mount(WealthTaxSimulator, { global: { stubs: globalStubs } })
-    expect(wrapper.text()).toContain("lost accredited official statistics status in June 2025")
+    expect(wrapper.text()).toContain(
+      "had its accredited official statistics status suspended in June 2025",
+    )
 
     const describedById = wrapper
       .find('[aria-label="Simulation results"]')

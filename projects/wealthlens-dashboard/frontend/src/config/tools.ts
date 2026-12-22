@@ -33,13 +33,13 @@ export const TOOLS: readonly ToolDefinition[] = [
   },
   {
     to: "/tools/tax-calculator",
-    name: "Your real tax rate",
-    blurb: "How much of your income actually goes in tax.",
+    name: "Tax on your pay",
+    blurb: "Income tax and National Insurance on a salary, 2026-27.",
   },
   {
     to: "/tools/wealth-tax-simulator",
     name: "Wealth tax simulator",
-    blurb: "Set thresholds and rates; see what a wealth tax would raise.",
+    blurb: "Set thresholds and rates; see what a wealth tax could raise.",
   },
   {
     to: "/faq",

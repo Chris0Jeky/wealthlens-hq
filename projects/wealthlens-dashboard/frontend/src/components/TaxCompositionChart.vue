@@ -177,7 +177,7 @@ const option = computed(() => {
           total += p.value
           html += `${escapeHtml(String(p.seriesName))}: £${p.value.toFixed(1)}bn<br/>`
         }
-        html += `<strong>Total: £${total.toFixed(1)}bn</strong>`
+        html += `<strong>Total shown: £${total.toFixed(1)}bn</strong>`
         return html
       },
     },

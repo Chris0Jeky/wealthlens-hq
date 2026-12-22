@@ -42,9 +42,7 @@ usePageMeta({
       <ul class="space-y-4">
         <li class="border-l-4 border-blue-500 pl-4">
           <p class="font-medium">World Inequality Database (WID.world)</p>
-          <p class="text-sm text-gray-600">
-            Provides: Top 1% and top 10% wealth shares in Great Britain
-          </p>
+          <p class="text-sm text-gray-600">Provides: Top 1% and top 10% wealth shares in the UK</p>
           <p class="text-sm text-gray-600">
             URL:
             <a

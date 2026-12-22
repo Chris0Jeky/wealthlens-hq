@@ -77,7 +77,9 @@ describe("MethodologyView", () => {
 
   it("contains privacy note", () => {
     const wrapper = mountWithRouter()
-    expect(wrapper.text()).toContain("does not collect personal data")
+    // Must match the About page: usage counts are on by default, so never claim "no data".
+    expect(wrapper.text()).toContain("daily counts of page views are on by default")
+    expect(wrapper.text()).not.toContain("does not collect personal data")
   })
 
   it("has breadcrumb navigation", () => {

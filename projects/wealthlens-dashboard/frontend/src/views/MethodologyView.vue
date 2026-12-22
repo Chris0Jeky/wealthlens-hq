@@ -14,7 +14,7 @@ import childPovertySource from "../../public/data/child-poverty-metadata.json"
 usePageMeta({
   title: "Methodology",
   description:
-    "How WealthLens UK collects, validates, and presents UK wealth inequality data. Every number on this site cites its source with a URL and access date.",
+    "How WealthLens UK collects, validates, and presents UK wealth inequality data. Every published dataset names its source, with a link and access date.",
   url: `${SITE_URL}/methodology`,
 })
 
@@ -38,10 +38,10 @@ interface DatasetSource {
 const DATASET_CITATIONS: Omit<DatasetSource, "updateFrequency">[] = [
   {
     name: "wealth-shares",
-    description: "Top 1%/10% wealth shares in GB",
+    description: "Top 1%/10% wealth shares in the UK",
     source: "World Inequality Database",
     sourceUrl: "https://wid.world/",
-    accessDate: "2026-05-14",
+    accessDate: "2026-12-22",
   },
   {
     name: "housing-affordability",
@@ -68,7 +68,8 @@ const DATASET_CITATIONS: Omit<DatasetSource, "updateFrequency">[] = [
   },
   {
     name: "productivity-pay",
-    description: "UK output per hour vs. real average weekly earnings, indexed to 100 at 2000",
+    description:
+      "UK output per hour and real average weekly earnings in Great Britain, both 100 in 2000",
     source: "ONS output per hour (LZVB) & ONS AWE (KAB9) deflated by CPIH (L522)",
     sourceUrl:
       "https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/labourproductivity/timeseries/lzvb/prdy",
@@ -87,7 +88,7 @@ const DATASET_CITATIONS: Omit<DatasetSource, "updateFrequency">[] = [
     description: "UK tax revenue composition: work taxes vs wealth taxes",
     source: "HMRC Tax and NIC Receipts",
     sourceUrl: "https://www.gov.uk/government/statistics/hmrc-tax-and-nics-receipts-for-the-uk",
-    accessDate: "2026-05-16",
+    accessDate: "2026-12-22",
   },
   {
     name: "boe-rates",
@@ -163,8 +164,8 @@ const datasets: DatasetSource[] = DATASET_CITATIONS.map((d) => ({
       <header class="methodology-header">
         <h1 class="methodology-title">Methodology</h1>
         <p class="methodology-subtitle">
-          How we collect, validate, and present UK wealth inequality data. Every number on this site
-          traces back to a named, dated, publicly available source.
+          How we collect, validate, and present UK wealth inequality data. Every published dataset
+          names its source, with a link and access date. The simulators are models, and say so.
         </p>
       </header>
 
@@ -225,8 +226,9 @@ const datasets: DatasetSource[] = DATASET_CITATIONS.map((d) => ({
         <span class="wl-eyebrow">Provenance</span>
         <h2 id="sources-heading" class="section-heading">Source Citations</h2>
         <p class="section-body">
-          All 12 datasets are sourced from official government and academic publications. Each entry
-          below documents the source name, URL, access date, and update frequency.
+          Of the 12 datasets, ten come from official statistics and one from an academic database.
+          The figures of the last, wealth by generation, could not be matched to a published table.
+          Each entry below gives the source name, URL, access date, and update frequency.
         </p>
         <div class="sources-grid">
           <article v-for="ds in datasets" :key="ds.name" class="source-card">
@@ -310,10 +312,17 @@ const datasets: DatasetSource[] = DATASET_CITATIONS.map((d) => ({
         </p>
         <ul class="limitations-list">
           <li>
-            <strong>Survey sample sizes</strong> — the Wealth and Assets Survey samples
-            approximately 20,000 households. Extreme wealth is systematically underrepresented
-            because the very wealthy are less likely to respond. The WAS also lost accredited
-            official statistics status in June 2025 after its response rate fell from 66% to 41%.
+            <strong>Survey sample sizes</strong> — the latest published round of the Wealth and
+            Assets Survey (April 2020 to March 2022) reached about 15,100 households. Extreme wealth
+            is underrepresented because the very wealthy are less likely to respond. The survey's
+            accredited official statistics status was suspended in June 2025. Its response rate was
+            66% in 2012 to 2014 and 43% in 2020 to 2022 (<a
+              href="https://www.ons.gov.uk/peoplepopulationandcommunity/personalandhouseholdfinances/debt/methodologies/wealthandassetssurveyqmi"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-link"
+              >ONS survey guide, Tables 1 and 2</a
+            >, accessed 2026-12-22).
           </li>
           <li>
             <strong>Time lag</strong> — official statistics are published months or years after the
@@ -346,16 +355,11 @@ const datasets: DatasetSource[] = DATASET_CITATIONS.map((d) => ({
         <span class="wl-eyebrow">Freshness</span>
         <h2 id="schedule-heading" class="section-heading">Update Schedule</h2>
         <p class="section-body">
-          The data pipeline runs automatically every week via GitHub Actions. Each run fetches the
-          latest available data from these sources, validates it, and updates the processed CSV
-          files. If a source has not published new data since the last run, the existing file is
-          retained unchanged.
+          There is no fixed schedule. The data is fetched again each time a new version of the site
+          is published. New data that fails its checks, or that covers a different period from the
+          page text, is not used: the last good file stays until the text is updated with it.
         </p>
-        <p class="section-body">
-          Pipeline run logs are publicly visible in the repository's Actions tab. Failed runs
-          trigger alerts and do not update any data files, ensuring stale-but-correct data is always
-          preferred over fresh-but-broken data.
-        </p>
+        <p class="section-body">The logs of each run are public in the repository's Actions tab.</p>
       </section>
 
       <hr class="wl-rule" />
@@ -398,17 +402,15 @@ const datasets: DatasetSource[] = DATASET_CITATIONS.map((d) => ({
       <section class="methodology-section" aria-labelledby="privacy-heading">
         <span class="wl-eyebrow">Your data</span>
         <h2 id="privacy-heading" class="section-heading">Privacy</h2>
-        <p class="section-body">WealthLens UK does not collect personal data. Specifically:</p>
+        <p class="section-body">What the site does and does not record:</p>
         <ul class="privacy-list">
-          <li>No personal data is collected, stored, or processed.</li>
+          <li>Figures you enter into a calculator stay in your browser.</li>
           <li>No cookies are used for tracking or advertising.</li>
           <li>
-            No third-party tracking scripts are loaded unless privacy-respecting, aggregate
-            analytics are explicitly enabled for a deployment.
-          </li>
-          <li>
-            Analytics, if enabled, are privacy-respecting and aggregated — no individual user
-            profiles are created.
+            While the site is in beta, daily counts of page views are on by default. Timings, error
+            reports and page journeys depend on your region and your choice.
+            <router-link to="/about" class="inline-link">The About page</router-link> says what each
+            covers, how long it is kept and how to change it.
           </li>
           <li>
             All datasets contain only aggregate, publicly available statistics. No individual-level

@@ -1,19 +1,17 @@
 /**
  * Wealth Tax Revenue Simulator — estimates annual revenue from a
- * progressive wealth tax using a simplified Pareto model of UK
- * wealth distribution.
+ * progressive wealth tax on adults in Great Britain. It interpolates
+ * between published thresholds and uses a Pareto tail above £10m.
  *
- * This is a simplified model for illustration. Actual revenue would
- * depend on behavioral responses, avoidance, and implementation details.
+ * This is a simplified model for illustration. It scales Table 1 of the
+ * paper below, which already allows for a low level of avoidance.
  *
  * Sources:
- * - ONS Wealth and Assets Survey, Round 7, April 2018 to March 2020
- *   URL: https://www.ons.gov.uk/peoplepopulationandcommunity/personalandhouseholdfinances/incomeandwealth/bulletins/totalwealthingreatbritain/april2018tomarch2020
- *   Accessed: 2026-05-16
  * - Advani, Hughson and Tarrant (2021), Revenue and distributional
- *   modelling for a UK wealth tax
+ *   modelling for a UK wealth tax, Table 1. Its wealth data is the ONS Wealth
+ *   and Assets Survey for 2016 to 2018 with the Sunday Times Rich List 2020.
  *   URL: https://doi.org/10.1111/1475-5890.12280
- *   Accessed: 2026-05-17
+ *   Accessed: 2026-12-22
  * - Wealth Tax Commission (2020), A wealth tax for the UK
  *   URL: https://www.ukwealth.tax/
  *   Accessed: 2026-05-17
@@ -48,10 +46,10 @@ export interface SimulationResult {
 // ============================================================
 
 /**
- * Total UK personal wealth (approximate, 2020).
- * Source: ONS Wealth and Assets Survey Round 7
+ * Total personal wealth in the paper's data (section 2.1): £14.8 trillion, after its two
+ * corrections for the richest. Used only below £250,000, which the sliders cannot reach.
  */
-export const TOTAL_UK_WEALTH = 15_200_000_000_000 // £15.2 trillion
+export const TOTAL_UK_WEALTH = 14_800_000_000_000
 
 /**
  * UK GDP for calendar year 2023 at current market prices (GBP).
@@ -88,28 +86,35 @@ export const PARETO_XMIN = 250_000
  * Wealth distribution reference points used for estimating affected
  * taxable units and wealth above each threshold.
  *
- * Low-threshold taxpayer counts and taxable-base anchors are from
- * Advani, Hughson and Tarrant's Wealth Tax Commission modelling. The
- * published tables give taxpayers above each threshold and the flat
- * annual rate required to raise GBP10bn before administration costs;
- * taxable bases below are derived as GBP10bn / published rate, then
- * converted to total wealth above threshold by adding the exempt slice.
+ * Advani, Hughson and Tarrant (2021), Table 1, gives the number of adults above each
+ * threshold and the flat annual rate that raises GBP10bn, after a low level of avoidance
+ * and before administration costs. The taxable base is GBP10bn / rate; `wealthAbove` adds
+ * back the exempt slice (threshold x taxpayers).
  *
  * Source URL: https://doi.org/10.1111/1475-5890.12280
- * Accessed: 2026-05-17
+ * Accessed: 2026-12-22
  */
+const TABLE_1: ReadonlyArray<{ threshold: number; taxpayers: number; rateFor10bn: number }> = [
+  { threshold: 250_000, taxpayers: 15_537_000, rateFor10bn: 0.0012 },
+  { threshold: 500_000, taxpayers: 8_240_000, rateFor10bn: 0.0017 },
+  { threshold: 1_000_000, taxpayers: 3_035_000, rateFor10bn: 0.0031 },
+  { threshold: 2_000_000, taxpayers: 631_000, rateFor10bn: 0.0057 },
+  { threshold: 5_000_000, taxpayers: 83_000, rateFor10bn: 0.009 },
+  { threshold: 10_000_000, taxpayers: 22_000, rateFor10bn: 0.0112 },
+]
+
+/** The highest rate in Table 1. Results at higher rates go beyond what the paper modelled. */
+export const HIGHEST_MODELLED_RATE = 0.0112
+
 export const WEALTH_THRESHOLDS: ReadonlyArray<{
   threshold: number
   taxpayersAbove: number
   wealthAbove: number
-}> = [
-  { threshold: 250_000, taxpayersAbove: 15_537_000, wealthAbove: 12_217_000_000_000 },
-  { threshold: 500_000, taxpayersAbove: 8_246_000, wealthAbove: 9_679_000_000_000 },
-  { threshold: 1_000_000, taxpayersAbove: 3_004_000, wealthAbove: 6_230_000_000_000 },
-  { threshold: 2_000_000, taxpayersAbove: 626_000, wealthAbove: 3_006_000_000_000 },
-  { threshold: 5_000_000, taxpayersAbove: 83_000, wealthAbove: 1_514_000_000_000 },
-  { threshold: 10_000_000, taxpayersAbove: 22_000, wealthAbove: 1_113_000_000_000 },
-]
+}> = TABLE_1.map(({ threshold, taxpayers, rateFor10bn }) => ({
+  threshold,
+  taxpayersAbove: taxpayers,
+  wealthAbove: Math.round(10_000_000_000 / rateFor10bn + threshold * taxpayers),
+}))
 
 // ============================================================
 // HELPER FUNCTIONS
@@ -343,69 +348,17 @@ export function formatThreshold(value: number): string {
 // ============================================================
 
 /**
- * Public spending comparisons for context (approximate annual costs).
- * Each estimate keeps a source URL and access date for the repo's
- * data-integrity rule, even though getSpendingComparison only returns
- * the display label.
+ * One dated public figure for scale: NHS England's resource budget for 2023-24.
+ * Source: NHS England, 2023/24 business plan (see SIMULATOR_SOURCES).
  */
-export const SPENDING_COMPARISONS: ReadonlyArray<{
-  label: string
-  annualCost: number
-  sourceUrl: string
-  accessDate: string
-}> = [
-  {
-    label: "NHS England resource budget",
-    annualCost: 168_800_000_000,
-    sourceUrl: "https://www.england.nhs.uk/long-read/our-2023-24-business-plan/",
-    accessDate: "2026-05-17",
-  },
-  {
-    label: "government grant funding for 90,000 social homes",
-    annualCost: 11_800_000_000,
-    sourceUrl:
-      "https://england.shelter.org.uk/media/press_release/investing_in_social_housing_could_add_over_50bn_to_the_economy_",
-    accessDate: "2026-05-17",
-  },
-  {
-    label: "abolishing tuition fees and restoring maintenance grants",
-    annualCost: 8_000_000_000,
-    sourceUrl:
-      "https://ifs.org.uk/articles/labours-higher-education-proposals-will-cost-ps8bn-year-although-increase-deficit-more",
-    accessDate: "2026-05-17",
-  },
-  {
-    label: "expanded free school meals in England",
-    annualCost: 1_000_000_000,
-    sourceUrl:
-      "https://ifs.org.uk/articles/benefits-and-costs-expanding-access-free-school-meals-will-grow-over-time",
-    accessDate: "2026-05-17",
-  },
-]
+export const NHS_ENGLAND_BUDGET = 168_800_000_000
 
-/**
- * Returns the best spending comparison for a given revenue figure.
- * Picks the largest item that the revenue could fully fund.
- */
+/** States a revenue figure as a share of NHS England's 2023-24 budget, or null for none. */
 export function getSpendingComparison(revenue: number): string | null {
-  // Sort by cost descending to find the largest fundable item
-  const sorted = [...SPENDING_COMPARISONS].sort((a, b) => b.annualCost - a.annualCost)
-  for (const item of sorted) {
-    if (revenue >= item.annualCost) {
-      const multiple = revenue / item.annualCost
-      if (multiple >= 1.5) {
-        return `${multiple.toFixed(1)}x the annual cost of ${item.label}`
-      }
-      return `Enough to fund ${item.label}`
-    }
-  }
-  // If less than smallest item, show as fraction of smallest
-  const smallest = SPENDING_COMPARISONS[SPENDING_COMPARISONS.length - 1]
-  if (revenue > 0) {
-    const percent = Math.round((revenue / smallest.annualCost) * 100)
-    return `${percent}% of the cost of ${smallest.label}`
-  }
-  return null
+  if (revenue <= 0) return null
+  const percent = (revenue / NHS_ENGLAND_BUDGET) * 100
+  const share = percent < 1 ? "less than 1%" : `${Math.round(percent)}%`
+  return `For scale: equal to ${share} of NHS England's 2023-24 budget of £168.8 billion.`
 }
 
 // ============================================================
@@ -420,12 +373,12 @@ export interface PresetScenario {
 
 export const PRESET_SCENARIOS: readonly PresetScenario[] = [
   {
-    name: "Modest",
+    name: "Above £5m",
     description: "1% above £5m",
     bands: [{ threshold: 5_000_000, rate: 0.01 }],
   },
   {
-    name: "Moderate",
+    name: "Above £2m",
     description: "1% above £2m, 2% above £10m",
     bands: [
       { threshold: 2_000_000, rate: 0.01 },
@@ -433,7 +386,7 @@ export const PRESET_SCENARIOS: readonly PresetScenario[] = [
     ],
   },
   {
-    name: "Ambitious",
+    name: "Above £1m",
     description: "1% above £1m, 2% above £5m, 3% above £10m",
     bands: [
       { threshold: 1_000_000, rate: 0.01 },
@@ -450,15 +403,10 @@ export const PRESET_SCENARIOS: readonly PresetScenario[] = [
 export const SIMULATOR_SOURCES = {
   references: [
     {
-      label: "ONS Wealth and Assets Survey, Round 7, April 2018 to March 2020",
-      url: "https://www.ons.gov.uk/peoplepopulationandcommunity/personalandhouseholdfinances/incomeandwealth/bulletins/totalwealthingreatbritain/april2018tomarch2020",
-      accessDate: "2026-05-16",
-    },
-    {
       label:
-        "Advani, Hughson and Tarrant (2021), Revenue and distributional modelling for a UK wealth tax",
+        "Advani, Hughson and Tarrant (2021), Revenue and distributional modelling for a UK wealth tax, Table 1",
       url: "https://doi.org/10.1111/1475-5890.12280",
-      accessDate: "2026-05-17",
+      accessDate: "2026-12-22",
     },
     {
       label: "Wealth Tax Commission (2020), A wealth tax for the UK",
@@ -470,7 +418,12 @@ export const SIMULATOR_SOURCES = {
       url: "https://www.ons.gov.uk/economy/grossdomesticproductgdp/timeseries/ybha/qna",
       accessDate: "2026-10-22",
     },
+    {
+      label: "NHS England 2023/24 business plan (resource budget, £168.8 billion)",
+      url: "https://www.england.nhs.uk/long-read/our-2023-24-business-plan/",
+      accessDate: "2026-12-22",
+    },
   ],
   disclaimer:
-    "This is a simplified model for illustration. Actual revenue would depend on behavioral responses, avoidance, and implementation details.",
+    "This is a simplified model for illustration, not a forecast. It scales published estimates for adults in Great Britain, made with wealth data from 2016 to 2018, so amounts today would differ. Revenue would depend on the design of the tax and on how people respond to it.",
 } as const

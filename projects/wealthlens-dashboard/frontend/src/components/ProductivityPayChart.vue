@@ -278,7 +278,8 @@ const option = computed(() => {
     <p class="text-xs text-[var(--wl-ink-muted)] mt-2 text-center">
       Output per hour: ONS LZVB. Real earnings: ONS average weekly earnings (KAB9) divided by the
       CPIH index (L522). The deflation and the 2000 = 100 rebasing are WealthLens calculations, not
-      ONS series. Average weekly earnings count employees only.
+      ONS series. Average weekly earnings count employees in Great Britain only; output per hour
+      covers the UK.
     </p>
 
     <p v-if="caveat" role="note" class="text-xs text-[var(--wl-ink-muted)] mt-2 text-center italic">

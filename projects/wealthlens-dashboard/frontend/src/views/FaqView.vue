@@ -19,12 +19,12 @@ const faqs = [
   {
     question: "Where does the data come from?",
     answer:
-      "All data comes from official government publications: the Office for National Statistics (ONS), HM Revenue & Customs (HMRC), the World Inequality Database (WID.world), and the Bank of England. Every chart cites its primary source with a URL and access date.",
+      "Most of it comes from official statistics: the Office for National Statistics (ONS), HM Revenue & Customs (HMRC), the Department for Work and Pensions (DWP) and the Bank of England. The long-run wealth shares come from the World Inequality Database, an academic project. Every chart names its source with a link and access date. The figures on one chart, wealth by generation, could not be matched to a published table, and that page says so.",
   },
   {
     question: "How often is the data updated?",
     answer:
-      "It depends on the dataset. ONS Wealth and Assets Survey publishes roughly every two years. HMRC statistics are annual. Bank of England rates are updated monthly. Each chart shows when its data was last refreshed.",
+      "It depends on the dataset. Each round of the ONS Wealth and Assets Survey covers two years; the latest, for April 2020 to March 2022, came out in January 2025. HMRC statistics are annual. Bank of England rates are updated monthly. Each chart shows when its data was last refreshed.",
   },
   {
     question: "Why do wealth figures differ between sources?",
@@ -39,7 +39,7 @@ const faqs = [
   {
     question: "Can I use these charts in my own work?",
     answer:
-      "Yes. Dashboard, API, and pipeline code is GPL-3.0-only; simulator code is AGPL-3.0-or-later and all charts are available under CC-BY 4.0. You can embed, screenshot, or adapt any chart as long as you credit WealthLens UK and the original data source.",
+      "Yes, within the licence of the data behind each chart, which the Data Sources page lists. Most official data is under the Open Government Licence, which allows reuse with credit. The generational wealth chart is recorded as CC BY-NC-ND 4.0, which does not allow commercial use or changes. Credit WealthLens UK and the original source. Dashboard, API and pipeline code is GPL-3.0-only; simulator code is AGPL-3.0-or-later.",
   },
   {
     question: "How can I contribute?",
@@ -49,12 +49,12 @@ const faqs = [
   {
     question: "How recent is the data?",
     answer:
-      "It varies by dataset. Our long-run wealth-share series (WID) runs to 2024, and the generational-wealth chart draws on the Resolution Foundation's Intergenerational Audit alongside ONS Wealth and Assets Survey data. The 'Where do you fit?' calculator and the wealth scale use the ONS Wealth and Assets Survey for April 2020 to March 2022 (households in Great Britain), the latest release. ONS publishes only some percentiles, so the other decile edges are interpolated between them. This round changed how pensions are valued, so its thresholds are not comparable with earlier rounds. We refresh charts as new data is published.",
+      "It varies by dataset. Our long-run wealth-share series (WID) runs to 2025. The 'Where do you fit?' calculator and the wealth scale use the ONS Wealth and Assets Survey for April 2020 to March 2022 (households in Great Britain), the latest release. ONS publishes only some percentiles, so the other decile edges are interpolated between them. This round changed how pensions are valued, so its thresholds are not comparable with earlier rounds. We refresh charts as new data is published.",
   },
   {
     question: "What does 'real terms' mean on wage charts?",
     answer:
-      "Real terms means adjusted for inflation (using CPI). A wage figure 'in real terms' shows what the money is actually worth in today's purchasing power, removing the effect of price increases over time.",
+      "Real terms means adjusted for inflation, so that amounts from different years can be compared. The weekly pay chart uses the CPI and shows every year in 2024 prices. The output and pay chart uses the CPIH, which also counts owner-occupiers' housing costs and council tax.",
   },
 ] as const
 
@@ -87,7 +87,7 @@ const glossary: GlossaryEntry[] = [
   {
     term: "Gini coefficient",
     definition:
-      "A measure of inequality from 0 (perfect equality) to 1 (one person owns everything). The UK's total-wealth Gini is approximately 0.63 (ONS Wealth and Assets Survey).",
+      "A measure of inequality from 0 (perfect equality) to 1 (one person owns everything). For household wealth in Great Britain it was 0.59 in April 2020 to March 2022 (ONS Wealth and Assets Survey).",
   },
   {
     term: "CPI (Consumer Price Index)",

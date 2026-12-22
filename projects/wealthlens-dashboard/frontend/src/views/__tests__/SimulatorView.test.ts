@@ -145,12 +145,12 @@ describe("SimulatorView", () => {
     expect(wrapper.text()).not.toContain("Sources & assumptions")
   })
 
-  it("surfaces the revenue breakdown (by nation + decile)", () => {
+  it("surfaces the revenue breakdown by decile, not by nation (too few synthetic households)", () => {
     scenarioList.value = SCENARIOS
     dashboard.value = DASHBOARD
     const wrapper = mount(SimulatorView)
     expect(wrapper.text()).toContain("Where the revenue comes from")
-    expect(wrapper.text()).toContain("England")
+    expect(wrapper.text()).not.toContain("England")
     expect(wrapper.text()).toContain("Decile 10 (wealthiest)")
   })
 

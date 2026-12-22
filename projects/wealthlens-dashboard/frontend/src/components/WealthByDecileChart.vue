@@ -250,15 +250,15 @@ const option = computed(() => {
     </p>
 
     <!-- Provenance caveat mandated by research/methodology/was-caveats.md: any
-         WAS-sourced chart MUST flag that the survey lost accredited official
-         statistics status (June 2025, OSR Report 396, on a response-rate fall
-         66%->41%). Paired with the top-tail under-count note — household surveys
+         WAS-sourced chart MUST flag that the survey had its accredited official
+         statistics status suspended (June 2025, OSR Report 396, on a response-rate fall
+         66%->43%). Paired with the top-tail under-count note — household surveys
          miss the wealthiest few — so the chart is never read as a hard ceiling on
          top-decile wealth; the richest-vs-poorest gap is, if anything, wider. -->
     <p :id="caveatId" class="text-xs text-[var(--wl-ink-muted)] mt-2 text-center max-w-2xl mx-auto">
-      Note: the Wealth and Assets Survey lost accredited official statistics status in June 2025
-      (declining response rates), and household surveys under-record wealth at the very top — so the
-      true gap between the richest and poorest deciles is likely wider than shown.
+      Note: the Wealth and Assets Survey had its accredited official statistics status suspended in
+      June 2025 (declining response rates), and household surveys under-record wealth at the very
+      top — so the true gap between the richest and poorest deciles is likely wider than shown.
     </p>
   </div>
 </template>
