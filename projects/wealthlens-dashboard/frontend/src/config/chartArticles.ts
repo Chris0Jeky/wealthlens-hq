@@ -215,10 +215,10 @@ export const chartConfigs: Record<string, ChartConfig> = {
     `,
     related: [
       {
-        domain: "Wealth · UK",
+        domain: "Wealth · Great Britain",
         title: "Total household wealth by decile",
         finding:
-          "The wealthiest tenth of households held <b>£5.5tn</b> and the least wealthy tenth £13.9bn.",
+          "In April 2020 to March 2022 the wealthiest tenth of households held <b>£5.5tn</b> and the least wealthy tenth £13.9bn.",
         to: "/charts/wealth-by-decile",
         sparkType: "bar",
       },
@@ -656,7 +656,7 @@ export const chartConfigs: Record<string, ChartConfig> = {
         sparkType: "line",
       },
       {
-        domain: "Generations · UK",
+        domain: "Generations · Great Britain",
         title: "Median wealth by generation at key ages",
         finding:
           "On this page's figures, Millennials at 30 had <b>60%</b> less median wealth than Boomers at 30 (figures not matched to a published table).",
@@ -896,14 +896,15 @@ export const chartConfigs: Record<string, ChartConfig> = {
         sparkType: "bar",
       },
       {
-        domain: "Wealth · UK",
+        domain: "Wealth · Great Britain",
         title: "Total household wealth by decile",
-        finding: "The bottom decile holds <b>£13.9bn</b>, 0.1% of the total.",
+        finding:
+          "In April 2020 to March 2022 the least wealthy tenth held <b>£13.9bn</b>, 0.1% of the total.",
         to: "/charts/wealth-by-decile",
         sparkType: "bar",
       },
       {
-        domain: "Generations · UK",
+        domain: "Generations · Great Britain",
         title: "Median wealth by generation at key ages",
         finding:
           "On this page's figures, Millennials at 30 had <b>60%</b> less median wealth than Boomers at 30 (figures not matched to a published table).",

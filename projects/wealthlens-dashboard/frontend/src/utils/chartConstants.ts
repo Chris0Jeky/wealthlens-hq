@@ -28,7 +28,8 @@ const CHARTS = {
   "productivity-pay": {
     name: "productivity-pay",
     title: "Productivity and Pay",
-    description: "UK productivity and real pay indexed over time (ONS Labour Productivity and AWE)",
+    description:
+      "Output per hour (UK) and real average weekly earnings (Great Britain) since 2000 (ONS)",
   },
   "gdhi-by-region": {
     name: "gdhi-by-region",
@@ -38,7 +39,7 @@ const CHARTS = {
   "tax-composition": {
     name: "tax-composition",
     title: "Tax Composition",
-    description: "UK tax revenue composition by source (HMRC and OBR)",
+    description: "Cash receipts from five UK taxes (HMRC)",
   },
   "boe-rates": {
     name: "boe-rates",
@@ -55,7 +56,7 @@ const CHARTS = {
   "generational-wealth": {
     name: "generational-wealth",
     title: "Generational Wealth",
-    description: "Wealth distribution across generations in Great Britain (ONS WAS)",
+    description: "Wealth by generation in Great Britain (not matched to a published table)",
   },
 } as const satisfies Record<string, ChartMeta>
 
