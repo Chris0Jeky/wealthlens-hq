@@ -10,12 +10,11 @@ Note: GDHI is income after taxes and benefits — the amount households
 have available for spending or saving.  Per-head figures divide total
 GDHI by the resident population of each region.  The ONS publishes at
 ITL1 (nations/regions), ITL2 (counties/groups), and ITL3 (local
-authority groups).  This pipeline extracts **ITL3-level** per-head data
-for the most recent year available, to show the full range of regional
-inequality from Kensington & Chelsea to Blackpool.  Parent/aggregate rows (ITL1,
-ITL2, UK total) are filtered out so they do not distort the chart.
-The fallback dataset includes a curated mix of ITL regions plus the UK
-average for context.
+authority groups).  This pipeline publishes a readable selection of the
+most recent year: the UK average, the 12 ITL1 nations and regions, and the
+highest and lowest ITL3 areas, to show the range of regional inequality.
+ITL2 rows and the England aggregate are left out.  The fallback dataset
+includes a curated mix of ITL regions plus the UK average for context.
 """
 
 from __future__ import annotations
@@ -64,6 +63,11 @@ XLSX_FALLBACK_URL = (
 )
 
 ACCESS_DATE = date.today().isoformat()
+
+# ONS level labels in the "ITL" column of the 2023 edition tables.
+ITL_LEVELS = frozenset({"UK", "ITL1", "ITL2", "ITL3"})
+# How many of the highest and of the lowest ITL3 areas go into the published selection.
+EXTREME_ITL3_COUNT = 5
 
 
 def fetch() -> Path | None:
@@ -268,12 +272,16 @@ def _parse_gdhi_per_head(df_raw: pd.DataFrame) -> pd.DataFrame | None:
     latest_year = max(years)
     latest_col = year_cols[years.index(latest_year)]
 
-    # Find the region name column — usually column 1 (after the ITL code)
-    # Scan the data area to determine which column has text region names
-    name_col = _find_name_column(df_raw, year_row)
-
-    # Determine the ITL code column (typically column 0 when name_col > 0)
-    code_col = 0 if name_col > 0 else None
+    # Locate the name / code / level columns from the header row's own labels
+    # ("ITL", "ITL code", "Region name").  Guessing the name column by counting
+    # text cells picks the ITL level column ("ITL3", "ITL2"), which then becomes
+    # the published region name.
+    name_col, code_col, level_col = _find_label_columns(df_raw, year_row)
+    if name_col is None:
+        # Older/unlabelled layouts: fall back to the text-density heuristic.
+        name_col = _find_name_column(df_raw, year_row)
+        code_col = 0 if name_col > 0 else None
+        level_col = None
 
     records: list[dict[str, object]] = []
     for i in range(year_row + 1, len(df_raw)):
@@ -295,12 +303,16 @@ def _parse_gdhi_per_head(df_raw: pd.DataFrame) -> pd.DataFrame | None:
         itl_code = ""
         if code_col is not None and is_present(df_raw.iloc[i, code_col]):
             itl_code = str(df_raw.iloc[i, code_col]).strip()
+        level = ""
+        if level_col is not None and is_present(df_raw.iloc[i, level_col]):
+            level = str(df_raw.iloc[i, level_col]).strip().upper()
 
         records.append({
             "region": region,
             "gdhi_per_head": round(gdhi, 0),
             "year": latest_year,
             "itl_code": itl_code,
+            "level": level,
         })
 
     if not records:
@@ -309,12 +321,13 @@ def _parse_gdhi_per_head(df_raw: pd.DataFrame) -> pd.DataFrame | None:
 
     df = pd.DataFrame(records)
 
-    # Filter to the most granular ITL level available.
-    # ITL codes follow the pattern: TL + 1 char = ITL1, + 2 = ITL2, + 3+ = ITL3.
-    # Keep only the most granular level to avoid parent/child duplication.
-    df = _filter_to_leaf_itl_level(df)
+    if df["level"].isin(ITL_LEVELS).any():
+        df = _select_readable_rows(df)
+    else:
+        # No level column: keep only the most granular ITL level by code length.
+        df = _filter_to_leaf_itl_level(df)
 
-    df = df.drop(columns=["itl_code"])
+    df = df.drop(columns=["itl_code", "level"])
     df = df.sort_values("gdhi_per_head", ascending=False).reset_index(drop=True)
 
     logger.info(
@@ -327,6 +340,50 @@ def _parse_gdhi_per_head(df_raw: pd.DataFrame) -> pd.DataFrame | None:
     )
 
     return df
+
+
+def _find_label_columns(
+    df_raw: pd.DataFrame, header_row: int
+) -> tuple[int | None, int | None, int | None]:
+    """Return (name, code, level) column indexes read from the header labels.
+
+    The 2023 edition header row reads ``ITL | ITL code | Region name | 1997 ...``.
+    ``name`` is None when the header carries no "Region name" label.
+    """
+    name_col = code_col = level_col = None
+    for col in range(len(df_raw.columns)):
+        cell = df_raw.iloc[header_row, col]
+        if not is_present(cell):
+            continue
+        label = " ".join(str(cell).lower().split())
+        if label in ("region name", "region", "area name", "name"):
+            name_col = col
+        elif label == "itl code":
+            code_col = col
+        elif label == "itl":
+            level_col = col
+    return name_col, code_col, level_col
+
+
+def _select_readable_rows(df: pd.DataFrame) -> pd.DataFrame:
+    """Keep a readable selection from the full ITL table.
+
+    The table holds 238 areas (UK, England, 12 ITL1, 46 ITL2, 182 ITL3).  The chart
+    needs a handful: the UK average, the 12 ITL1 nations and regions, and the
+    ``EXTREME_ITL3_COUNT`` highest and lowest ITL3 areas.  All values are the
+    published ones; nothing is estimated.  ITL2 and the England aggregate are dropped
+    (ITL2 mostly repeats its ITL1 or ITL3 neighbour).
+    """
+    uk = df[df["level"] == "UK"]
+    itl1 = df[df["level"] == "ITL1"]
+    itl3 = df[df["level"] == "ITL3"].sort_values("gdhi_per_head", ascending=False)
+    extremes = pd.concat([itl3.head(EXTREME_ITL3_COUNT), itl3.tail(EXTREME_ITL3_COUNT)])
+    picked = pd.concat([uk, itl1, extremes]).drop_duplicates(subset="region")
+    logger.info(
+        "Selected %d rows: %d UK, %d ITL1, %d ITL3 extremes (of %d ITL3).",
+        len(picked), len(uk), len(itl1), len(extremes), len(itl3),
+    )
+    return picked.copy()
 
 
 def _filter_to_leaf_itl_level(df: pd.DataFrame) -> pd.DataFrame:
@@ -480,8 +537,15 @@ def build_chart(df: pd.DataFrame, *, is_fallback: bool = False) -> None:
     highlight_high = {
         "Westminster", "Kensington and Chelsea, and Hammersmith and Fulham",
         "Camden and City of London",
+        # Names as published in the 2023 edition.
+        "Westminster and City of London",
+        "Kensington & Chelsea and Hammersmith & Fulham",
+        "Camden",
     }
-    highlight_low = {"Blackpool", "Nottingham", "Leicester"}
+    highlight_low = {
+        "Blackpool", "Nottingham", "Leicester",
+        "Blackburn with Darwen", "Kingston upon Hull, City of", "Sandwell",
+    }
     uk_avg = {"United Kingdom"}
 
     colours = []
