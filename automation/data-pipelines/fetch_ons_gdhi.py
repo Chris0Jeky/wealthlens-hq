@@ -321,11 +321,9 @@ def _parse_gdhi_per_head(df_raw: pd.DataFrame) -> pd.DataFrame | None:
 
     df = pd.DataFrame(records)
 
-    if df["level"].isin(ITL_LEVELS).any():
-        df = _select_readable_rows(df)
-    else:
-        # No level column: keep only the most granular ITL level by code length.
-        df = _filter_to_leaf_itl_level(df)
+    # Without a level column, keep only the most granular ITL level by code length.
+    has_levels = df["level"].isin(ITL_LEVELS).any()
+    df = _select_readable_rows(df) if has_levels else _filter_to_leaf_itl_level(df)
 
     df = df.drop(columns=["itl_code", "level"])
     df = df.sort_values("gdhi_per_head", ascending=False).reset_index(drop=True)

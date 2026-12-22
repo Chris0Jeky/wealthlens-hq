@@ -24,6 +24,11 @@ from pathlib import Path
 from tempfile import TemporaryDirectory, mkdtemp
 from typing import Any
 
+# Sibling module; the script directory is sys.path[0] when run as a script, and
+# the tests add it explicitly.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from dataset_contracts import contract_problems
+
 ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = ROOT / "projects" / "wealthlens-dashboard" / "data" / "processed"
 OUT_DIR = ROOT / "projects" / "wealthlens-dashboard" / "frontend" / "public" / "data"
@@ -428,6 +433,7 @@ def _generate_static_api(out_dir: Path) -> None:
     available: list[str] = []
     errors: list[str] = []
     regenerated = 0
+    rejected: list[str] = []
     # Normalised metadata for static (committed-JSON) datasets, keyed by slug.
     STATIC_META: dict[str, dict[str, Any]] = {}
 
@@ -448,6 +454,23 @@ def _generate_static_api(out_dir: Path) -> None:
         # Reject empty pipeline output before it can erase a last-good chart.
         if not records:
             raise ValueError(f"Dataset '{slug}' has no rows; refusing to replace public data")
+        # Last-good guard: a dataset that breaks its contract (a misparsed upstream
+        # file) must not overwrite the committed JSON, CSV and metadata. Nothing for
+        # the slug is staged, so promotion leaves all of its public files untouched.
+        problems = contract_problems(slug, records)
+        if problems:
+            reason = "; ".join(problems[:5]).replace("\n", " ")
+            rejected.append(slug)
+            print(
+                f"::warning::static API dataset '{slug}' failed its data contract, "
+                f"keeping the committed last-good files: {reason}"
+            )
+            if (OUT_DIR / f"{slug}.json").exists() and (OUT_DIR / f"{slug}-metadata.json").exists():
+                available.append(slug)
+                errors.append(f"  KEEP {slug}: new data failed its contract; serving committed last-good data")
+            else:
+                errors.append(f"  SKIP {slug}: new data failed its contract and no last-good data exists")
+            continue
         available.append(slug)
         regenerated += 1
 
@@ -593,7 +616,7 @@ def _generate_static_api(out_dir: Path) -> None:
     print(f"\nGenerated static API for {regenerated}/{len(DATASETS)} datasets ({len(available)} listed) in {OUT_DIR}")
     if errors:
         print("\n".join(errors))
-        if not regenerated:
+        if not regenerated and not rejected:
             sys.exit(1)
 
 
