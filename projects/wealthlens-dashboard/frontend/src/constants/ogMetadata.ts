@@ -24,27 +24,30 @@ export interface OgMetadataEntry {
 export const OG_METADATA: Record<string, OgMetadataEntry> = {
   "wealth-shares": {
     title: "Who Owns the UK?",
-    subtitle: "The top 10% hold 57% of all household wealth",
+    subtitle: "The top 10% of adults hold 57% of net personal wealth (WID, 2024)",
     source: "World Inequality Database (WID)",
-    sourceAccessDate: "2026-05-14",
+    sourceAccessDate: "2026-12-22",
   },
   "housing-affordability": {
-    title: "The Housing Crisis in Numbers",
-    subtitle: "House prices are 8.3x average earnings — up from 3.5x in 1997",
-    source: "ONS Housing Affordability Dataset",
-    sourceAccessDate: "2026-05-14",
+    title: "House Price to Earnings Ratios",
+    subtitle:
+      "England and Wales: the median house price was 7.55 times median earnings in 2025 and 3.55 times in 1997 (ONS)",
+    source: "ONS house price to workplace-based earnings ratio, Table 1c (median)",
+    sourceAccessDate: "2026-12-22",
   },
   "wealth-by-decile": {
     title: "Wealth by Decile",
-    subtitle: "The bottom 50% of households hold just 9% of total wealth",
+    subtitle:
+      "The poorest five deciles of households hold 9.8% of total household wealth in Great Britain; the richest decile holds 40.7%",
     source: "ONS Wealth and Assets Survey",
     sourceAccessDate: "2026-05-14",
   },
   "cgt-concentration": {
-    title: "Who Pays Capital Gains Tax?",
-    subtitle: "78% of CGT is paid by just 5,000 individuals each year",
-    source: "HMRC Capital Gains Tax Statistics",
-    sourceAccessDate: "2026-05-14",
+    title: "Capital Gains by Size of Gain",
+    subtitle:
+      "In 2024-25, individuals with gains of £2m or more were 1.5% of those with a CGT liability and made 54.5% of gains (HMRC)",
+    source: "HMRC Capital Gains Tax Statistics, Table 2.1a (2024-25)",
+    sourceAccessDate: "2026-12-22",
   },
   "wage-stagnation": {
     title: "Median Weekly Pay",
@@ -87,7 +90,8 @@ export const OG_METADATA: Record<string, OgMetadataEntry> = {
   },
   "generational-wealth": {
     title: "The Generational Wealth Gap",
-    subtitle: "Median household wealth differs sharply by generation",
+    subtitle:
+      "Median household wealth at the same age differs by generation (figures not matched to a published table)",
     source: "Resolution Foundation and ONS WAS",
     sourceAccessDate: "2026-05-16",
   },

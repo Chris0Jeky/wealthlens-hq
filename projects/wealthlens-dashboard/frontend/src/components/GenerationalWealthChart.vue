@@ -186,6 +186,7 @@ const tableRows = computed(() => {
  */
 const tableCaption =
   "Median total household wealth by generation at key age milestones (2022 real-term £). " +
+  "The figures could not be matched to a published table; values before 2006 and after March 2022 are estimates or projections. " +
   "Projected estimates are flagged in the Projected? column and are not measured figures. " +
   "Source: Resolution Foundation / ONS Wealth and Assets Survey."
 
@@ -332,7 +333,10 @@ const option = computed(() => {
 
     <!-- Note about projected data -->
     <p class="text-sm text-[var(--wl-ink-muted)] mt-2 text-center italic">
-      Faded bars indicate projected or estimated values based on current trends.
+      The figures on this chart could not be matched to a published table. Years before 2006 are
+      estimates, and years after March 2022 (the end of the latest Wealth and Assets Survey wave,
+      April 2020 to March 2022) are estimates or projections. Faded bars mark the values flagged as
+      projected.
     </p>
 
     <!-- Accessible data-table fallback (WCAG 1.1.1 non-text content). -->

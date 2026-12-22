@@ -200,3 +200,70 @@ describe("tax-composition page text matches the HMRC NS_Table data", () => {
     )
   })
 })
+
+describe("remaining chart text ties to the data files and drops unsupported claims", () => {
+  const rowsOf = (name: string) => readJson(name).data as Array<Record<string, number | string>>
+
+  it("wealth-shares text quotes the plotted WID values and drops the invented method lines", () => {
+    const ws = rowsOf("wealth-shares.json")
+    const v = (pct: string, year: number) =>
+      (Number(ws.find((r) => r.percentile === pct && r.year === year)!.value) * 100).toFixed(1)
+    const config = chartConfigs["wealth-shares"]
+    const text = JSON.stringify(config)
+    expect(v("p90p100", 2024)).toBe("57.1")
+    expect(v("p90p100", 1990)).toBe("51.6")
+    expect(config.lede).toContain(`${v("p90p100", 2024)}%`)
+    expect(config.lede).toContain(`${v("p90p100", 1990)}%`)
+    expect(text).toContain(`${v("p99p100", 2024)}%`)
+    expect(text).not.toMatch(/steady|Forbes|Rich List|estate-multiplier|Very high|left-behind/i)
+    expect(OG_METADATA["wealth-shares"].subtitle).toContain("adults")
+  })
+
+  it("housing-affordability OG subtitle matches the England and Wales values in the data", () => {
+    const hs = rowsOf("housing-affordability.json")
+    const ew = (year: number) =>
+      hs.find((r) => r.region === "England and Wales" && r.year === year)!.ratio
+    const og = OG_METADATA["housing-affordability"]
+    expect(og.subtitle).toContain(`${ew(2025)} times`)
+    expect(og.subtitle).toContain(`${ew(1997)} times`)
+    expect(og.title).not.toMatch(/crisis/i)
+  })
+
+  it("wealth-by-decile OG subtitle matches the decile totals", () => {
+    const dec = rowsOf("wealth-by-decile.json")
+    const total = dec.reduce((s, r) => s + Number(r.total_wealth_bn), 0)
+    const bottomHalf = dec.slice(0, 5).reduce((s, r) => s + Number(r.total_wealth_bn), 0)
+    const sub = OG_METADATA["wealth-by-decile"].subtitle
+    expect(sub).toContain(`${((bottomHalf / total) * 100).toFixed(1)}%`)
+    expect(sub).toContain(`${((Number(dec[9].total_wealth_bn) / total) * 100).toFixed(1)}%`)
+  })
+
+  it("cgt-concentration OG text uses the HMRC 2024-25 figures and names the tax year", () => {
+    const og = OG_METADATA["cgt-concentration"]
+    // HMRC Table 2.1a 2024-25: 2m+ is 8k of 551k taxpayers and 64,951 of 119,258 pounds million.
+    expect(((8 / 551) * 100).toFixed(1)).toBe("1.5")
+    expect(((64951 / 119258) * 100).toFixed(1)).toBe("54.5")
+    expect(og.subtitle).toContain("2024-25")
+    expect(og.subtitle).toContain("1.5%")
+    expect(og.subtitle).toContain("54.5%")
+    expect(og.subtitle).not.toMatch(/78%|5,000/)
+  })
+
+  it("generational-wealth states that the figures are unmatched and drops the causal claims", () => {
+    const config = chartConfigs["generational-wealth"]
+    const text = JSON.stringify(config)
+    expect(config.lede).toContain("could not be matched to a published table")
+    expect(config.lede).toContain("before 2006 and after March 2022")
+    expect(text).not.toMatch(
+      /ladder|impossible|structural shift|widens at every|depends almost entirely/i,
+    )
+    expect(OG_METADATA["generational-wealth"].subtitle).toContain(
+      "not matched to a published table",
+    )
+  })
+
+  it("no related card repeats the retired GDHI, 1997-base or 93/7 figures", () => {
+    const text = JSON.stringify(chartConfigs["productivity-pay"].related)
+    expect(text).not.toMatch(/4×|~21 points|1997|93%/)
+  })
+})

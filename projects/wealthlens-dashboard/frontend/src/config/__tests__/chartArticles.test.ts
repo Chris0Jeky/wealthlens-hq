@@ -86,7 +86,7 @@ describe("chartArticles: wealth-shares stat cards match the WID series", () => {
   })
 
   it("postwar-low card matches the series minimum and its year", () => {
-    const card = cardByLabelPrefix("Postwar low")
+    const card = cardByLabelPrefix("Lowest in series")
     expect(card?.value).toBe(String(Math.round(low.value * 100)))
     expect(card?.label).toContain(String(low.year))
   })

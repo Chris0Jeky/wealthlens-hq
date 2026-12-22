@@ -111,10 +111,10 @@ export const chartConfigs: Record<string, ChartConfig> = {
     ],
     headline: "Who owns wealth in the UK?",
     headlineEmphasis: "Same lot, mostly.",
-    lede: "For at least two centuries, the top 10% have held over <strong>half of all UK personal wealth</strong>. The post-war squeeze was real, but partial: concentration bottomed out near 52% around 1990. The slide back has been steady since, and the top 10% now hold over <strong>57%</strong> again, roughly back to early-1980s levels.",
+    lede: "In every year of this series, 1820 to 2024, the top 10% of adults held over <strong>half of net personal wealth</strong>. Their share was lowest in 1990 at 51.6% and was <strong>57.1%</strong> in 2024. In between it rose in some years and fell in others.",
     meta: [
       { label: "Source", value: "WID.world", href: "https://wid.world" },
-      { label: "Series", value: "UK · Net personal wealth" },
+      { label: "Series", value: "UK · Net personal wealth, adults (WID shweal992j)" },
       { label: "Coverage", value: "1820 — 2024" },
       /* Display date: human-readable format is intentional for the meta card */
       { label: "Updated", value: "14 May 2026" },
@@ -136,26 +136,26 @@ export const chartConfigs: Record<string, ChartConfig> = {
         label: "The headline",
         value: "57",
         unit: "%",
-        description: "Share of UK personal wealth owned by the top 10% in 2024",
+        description: "Share of UK net personal wealth held by the top 10% of adults in 2024",
         headline: true,
       },
       {
         label: "Top 1% alone",
         value: "21",
         unit: "%",
-        description: "The wealthiest 1% own over a fifth of all personal wealth",
+        description: "The top 1% of adults held 21.3% of net personal wealth in 2024",
       },
       {
         label: "Bottom 90%",
         value: "43",
         unit: "%",
-        description: "Nine in ten people share less than the top 10% holds alone",
+        description: "The other 90% of adults held 42.9% (100 minus 57.1)",
       },
       {
-        label: "Postwar low (1990)",
+        label: "Lowest in series (1990)",
         value: "52",
         unit: "%",
-        description: "The least concentrated UK wealth has ever been, and still over half",
+        description: "The lowest top 10% share in the 1820 to 2024 series, and still over half",
       },
     ],
     toolbar: {
@@ -186,46 +186,32 @@ export const chartConfigs: Record<string, ChartConfig> = {
         {
           heading: "What this chart shows",
           paragraphs: [
-            "The share of <em>net personal wealth</em> held by the top 10% and the top 1% in the United Kingdom, from 1820 to 2024. Net personal wealth is the sum of all financial assets (savings, investments, pensions) and non-financial assets (mainly housing) — minus debts.",
+            "The share of <em>net personal wealth</em> held by the top 10% and the top 1% of adults in the United Kingdom, from 1820 to 2024, in the World Inequality Database (WID) series shweal992j. WID counts adults, and splits the wealth of a couple equally between its two adults. Net personal wealth is what individuals own, financial and non-financial, minus their debts.",
           ],
         },
         {
           heading: "",
           paragraphs: [
-            "The shape tells a story in three acts. From 1820 to 1914, the UK was the most unequal large economy in the world by some measures — a tiny aristocratic and capitalist class held more than 90% of all personal wealth. Two world wars, progressive taxation, and the postwar welfare settlement compressed this dramatically: the top 10% share fell from 58% in 1980 to an all-time low of around 52% by 1990. Since then the curve has bent the other way.",
+            "In this series the top 10% held more than 90% of net personal wealth until 1948 (91.1% that year, 89.8% in 1949). Their share was 58.3% in 1980 and 51.6% in 1990, the lowest value in the series. It was 57.1% in 2024. Between 1990 and 2024 it moved up and down: 54.0% in 1992, 52.6% in 1995, 55.8% in 2000, 54.6% in 2010, 56.6% in 2015. Before 1895 the file holds only three points (1820, 1850 and 1880), so the line there is a straight join, not annual data.",
           ],
         },
         {
-          heading: "Why it",
-          headingEmphasis: "matters",
+          heading: "What the figures",
+          headingEmphasis: "describe",
           paragraphs: [
-            "Wealth, not income, is the dominant determinant of life outcomes in the UK in 2026. It funds deposits on first homes, university choices, business creation, and old-age security. When wealth is concentrated, opportunity is too — and the rate of inter-generational mobility falls. The \"left-behind town\" isn't a metaphor. It's a balance sheet.",
+            "The series measures how net personal wealth is divided among adults. It does not measure income, and it does not show what any share means for an individual household. Wealth is held as housing, pensions, savings and business assets, and its distribution differs from the distribution of income.",
           ],
         },
       ],
       pullQuote: {
-        text: "In two hundred years of data, the top 10% have <strong>never</strong> held less than 51% of UK personal wealth. The post-war compression was real — but partial. Since the early 1990s, the trend has been steady re-concentration.",
+        text: "In every year from 1820 to 2024, the top 10% of adults held more than <strong>51%</strong> of net personal wealth. The share was 51.6% in 1990 and 57.1% in 2024.",
       },
     },
     methodology: `
-      <p>The data are drawn from the World Inequality Database (WID.world), which harmonises a range of national wealth estimates to produce comparable cross-country series. For the UK, WID combines:</p>
-      <ul>
-        <li>HMRC estate-multiplier estimates (1809 onward)</li>
-        <li>ONS Wealth and Assets Survey microdata (2006 onward)</li>
-        <li>National accounts household balance sheets</li>
-        <li>Forbes/Sunday Times Rich List rich-list calibration at the very top</li>
-      </ul>
-      <p>The series uses <em>net personal wealth</em> — financial &amp; non-financial assets minus debts, on an individual basis (not household). Pension wealth is included where defined-contribution; defined-benefit entitlements are excluded in this series.</p>
-      <table>
-        <thead><tr><th>Year span</th><th>Primary method</th><th>Confidence</th></tr></thead>
-        <tbody>
-          <tr><td>1820 – 1900</td><td>Estate multiplier</td><td>Moderate</td></tr>
-          <tr><td>1900 – 1960</td><td>Estate multiplier + tax tabulations</td><td>High</td></tr>
-          <tr><td>1960 – 2006</td><td>Tax tabulations + survey</td><td>High</td></tr>
-          <tr><td>2006 – 2024</td><td>WAS microdata + admin</td><td>Very high</td></tr>
-        </tbody>
-      </table>
-      <p><strong>Known caveats:</strong> wealth at the very top is historically under-counted; offshore holdings are largely invisible to estate records; pension reform changes mean pre-2006 and post-2006 series are not strictly comparable for the bottom 50%. The ONS Wealth and Assets Survey microdata feeding the modern (2006 onward) UK leg lost accredited official statistics status in June 2025; WID's series mitigates this by calibrating the top tail against rich-list data, which household surveys miss.</p>
+      <p>The data are from the World Inequality Database (WID.world), variable shweal992j: net personal wealth, equal-split adults, for the United Kingdom (WID country code GB), percentile groups p90p100 (top 10%) and p99p100 (top 1%). Bulk file downloaded from WID and checked against this page's data on 22 December 2026 (page values are within 0.5 percentage points of the current WID file, which WID has since revised and extended to 2025).</p>
+      <p>WID's own notes for this series cite Alvaredo, Atkinson and Morelli (2016), "Top wealth shares in the UK over more than a century", and Blanchet and Martinez-Toledano (2021), distributional financial accounts, and describe the values for 1800 to 1979 as approximated. This page does not add method details beyond WID's notes.</p>
+      <p>The unit is the adult, not the household: WID splits the wealth of a couple equally between its adults. Before 1895 the file holds only 1820, 1850 and 1880, so the line is a straight join.</p>
+      <p><strong>Known caveats:</strong> values for 1800 to 1979 are approximated, according to WID. The ONS Wealth and Assets Survey lost accredited official statistics status in June 2025. This page has not traced which sources feed each period of the series beyond WID's own notes.</p>
     `,
     related: [
       {
@@ -244,7 +230,7 @@ export const chartConfigs: Record<string, ChartConfig> = {
         sparkType: "bar",
       },
       {
-        domain: "Housing · UK",
+        domain: "Housing · England and Wales",
         title: "House price to earnings ratio, 1997–2025",
         finding: "London's ratio peaked at <b>12.9×</b> in 2021 (10.6× in 2025).",
         to: "/charts/housing-affordability",
@@ -370,21 +356,23 @@ export const chartConfigs: Record<string, ChartConfig> = {
       {
         domain: "Income · UK",
         title: "Gross Disposable Household Income by region",
-        finding: "London GDHI per head is <b>4×</b> higher than the lowest areas.",
+        finding:
+          "In 2024, GDHI per head ranged from <b>£16,786</b> (Leicester) to <b>£84,292</b> (Westminster and City of London).",
         to: "/charts/gdhi-by-region",
         sparkType: "bar",
       },
       {
         domain: "Tax · UK",
         title: "UK tax revenue — work vs wealth",
-        finding: "<b>93%</b> of selected tax revenue comes from taxes on work.",
+        finding:
+          "In 2025-26, Income Tax and NICs were <b>91.7%</b> of receipts from five selected taxes.",
         to: "/charts/tax-composition",
         sparkType: "bar",
       },
       {
         domain: "Wealth · UK",
         title: "Who owns wealth in the UK?",
-        finding: "Top 10% hold <b>57%</b> of all personal wealth.",
+        finding: "The top 10% of adults hold <b>57%</b> of net personal wealth (WID, 2024).",
         to: "/charts/wealth-shares",
         sparkType: "line",
       },
@@ -519,7 +507,7 @@ export const chartConfigs: Record<string, ChartConfig> = {
         sparkType: "bar",
       },
       {
-        domain: "Housing · UK",
+        domain: "Housing · England and Wales",
         title: "House price to earnings ratio by region",
         finding: "London's ratio peaked at <b>12.9×</b> in 2021 (10.6× in 2025).",
         to: "/charts/housing-affordability",
@@ -657,14 +645,15 @@ export const chartConfigs: Record<string, ChartConfig> = {
       {
         domain: "Wealth · UK",
         title: "Who owns wealth in the UK?",
-        finding: "Top 10% hold <b>57%</b> of all personal wealth.",
+        finding: "The top 10% of adults hold <b>57%</b> of net personal wealth (WID, 2024).",
         to: "/charts/wealth-shares",
         sparkType: "line",
       },
       {
         domain: "Generations · UK",
         title: "Median wealth by generation at key ages",
-        finding: "Millennials hold <b>60%</b> less wealth at 30 than boomers did.",
+        finding:
+          "On this page's figures, Millennials at 30 had <b>60%</b> less median wealth than Boomers at 30 (figures not matched to a published table).",
         to: "/charts/generational-wealth",
         sparkType: "bar",
       },
@@ -793,7 +782,7 @@ export const chartConfigs: Record<string, ChartConfig> = {
     `,
     related: [
       {
-        domain: "Housing · UK",
+        domain: "Housing · England and Wales",
         title: "House price to earnings ratio, 1997–2025",
         finding: "London's ratio peaked at <b>12.9×</b> in 2021 (10.6× in 2025).",
         to: "/charts/housing-affordability",
@@ -802,14 +791,14 @@ export const chartConfigs: Record<string, ChartConfig> = {
       {
         domain: "Work & Pay · UK",
         title: "Productivity vs pay — the growing divergence",
-        finding: "Real pay was lower in 2018 than in 2008.",
+        finding: "Real average weekly earnings in 2018 were <b>2.6%</b> below 2008.",
         to: "/charts/productivity-pay",
         sparkType: "line",
       },
       {
         domain: "Income · UK",
         title: "Gross Disposable Household Income by region",
-        finding: "GDHI per head ranges from <b>£14k</b> to <b>£79k</b>.",
+        finding: "In 2024, GDHI per head ranged from <b>£16,786</b> to <b>£84,292</b>.",
         to: "/charts/gdhi-by-region",
         sparkType: "bar",
       },
@@ -896,21 +885,22 @@ export const chartConfigs: Record<string, ChartConfig> = {
       {
         domain: "Income · UK",
         title: "Gross Disposable Household Income by region",
-        finding: "GDHI per head in Blackpool is just <b>£14,200</b>.",
+        finding: "In 2024, GDHI per head was <b>£16,786</b> in Leicester, the lowest area.",
         to: "/charts/gdhi-by-region",
         sparkType: "bar",
       },
       {
         domain: "Wealth · UK",
         title: "Total household wealth by decile",
-        finding: "The bottom decile holds just <b>£13.9bn</b> — 0.1% of the total.",
+        finding: "The bottom decile holds <b>£13.9bn</b>, 0.1% of the total.",
         to: "/charts/wealth-by-decile",
         sparkType: "bar",
       },
       {
         domain: "Generations · UK",
         title: "Median wealth by generation at key ages",
-        finding: "Millennials hold <b>60%</b> less wealth at 30 than boomers did.",
+        finding:
+          "On this page's figures, Millennials at 30 had <b>60%</b> less median wealth than Boomers at 30 (figures not matched to a published table).",
         to: "/charts/generational-wealth",
         sparkType: "bar",
       },
@@ -925,17 +915,17 @@ export const chartConfigs: Record<string, ChartConfig> = {
       { label: "Home", to: "/" },
       { label: "The data", to: "/" },
       { label: "Generations", to: "#" },
-      { label: "The wealth ladder is pulling up behind younger generations" },
+      { label: "Median wealth by generation at key ages" },
     ],
     pills: [
       { text: "Generations", accent: true },
       { text: "Age-comparison · 1994–2026" },
       { text: "Great Britain" },
-      { text: "Updated 16 May 2026" },
+      { text: "Figures not matched to a published table" },
     ],
-    headline: "The wealth ladder is pulling up",
-    headlineEmphasis: "behind younger generations.",
-    lede: "At age 30, Baby Boomers had median household wealth of <strong>£68,000</strong> (in 2022 real terms). Millennials at the same age: just <strong>£27,000</strong> — a 60% shortfall. The gap widens at every subsequent age milestone.",
+    headline: "Median household wealth",
+    headlineEmphasis: "by generation and age.",
+    lede: "In this chart, Baby Boomers at age 30 had median household wealth of <strong>£68,000</strong> (2022 prices) and Millennials at 30 had <strong>£27,000</strong>, 60% less. <strong>These figures could not be matched to a published table.</strong> Values for years before 2006 and after March 2022 are estimates or projections.",
     meta: [
       {
         label: "Source",
@@ -943,7 +933,7 @@ export const chartConfigs: Record<string, ChartConfig> = {
         href: "https://www.resolutionfoundation.org/publications/",
       },
       { label: "Series", value: "Median household wealth by generation" },
-      { label: "Coverage", value: "1994 — 2026 (measured & projected)" },
+      { label: "Coverage", value: "1994 to 2026 (estimates before 2006 and after March 2022)" },
       { label: "Updated", value: "16 May 2026" },
       { label: "Licence", value: "CC BY-NC-ND 4.0" },
       { label: "Generations", value: "3 (Boomers, Gen X, Millennials)" },
@@ -961,13 +951,14 @@ export const chartConfigs: Record<string, ChartConfig> = {
         label: "Millennials at 30",
         value: "27k",
         unit: "£",
-        description: "60% less than Boomers at the same age",
+        description: "60% less than Boomers at 30 (£68k)",
       },
       {
         label: "Boomers at 60",
         value: "395k",
         unit: "£",
-        description: "Approaching retirement with nearly £400k median wealth",
+        description:
+          "Median household wealth at 60, dated 2024: an estimate, after the latest survey wave",
       },
       {
         label: "Gen X at 40",
@@ -1005,41 +996,41 @@ export const chartConfigs: Record<string, ChartConfig> = {
         {
           heading: "",
           paragraphs: [
-            'The pattern is consistent: each younger generation arrives at each age milestone with significantly less wealth than the generation before. At age 30, the decline from Boomers to Millennials is 60%. At age 40, Gen X had 27% less than Boomers. This is not simply a "they\'ll catch up" story — the gap reflects structural differences in housing costs, pension access, wage growth, and student debt that compound over a lifetime.',
+            "In these figures each younger generation had less median household wealth than the one before at the same age. At 30, Millennials had 60% less than Boomers (£27,000 against £68,000). At 40, Generation X had 27% less than Boomers (£116,000 against £159,000), and Millennials are shown at £82,000, 48% less, as a projection. In pounds, the Boomer-Millennial gap is £41,000 at 30 and £77,000 at 40; as a share of Boomer wealth it is 60% at 30 and 48% at 40. The chart does not show why these differences arise.",
           ],
         },
         {
-          heading: "Why it",
-          headingEmphasis: "matters",
+          heading: "What the figures",
+          headingEmphasis: "do not show",
           paragraphs: [
-            "Wealth at key life stages determines access to home ownership, financial security, and retirement adequacy. If Millennials and Gen Z cannot accumulate wealth at the same rate as their parents did, the UK faces a future where prosperity depends almost entirely on inheritance rather than work. This makes inter-generational mobility impossible without structural policy change — and makes the distribution of inherited wealth a defining political question of the coming decades.",
+            "The chart compares medians at the same age. It does not show the causes of the differences, the role of inheritance, or what younger generations will hold later. Pensions, housing and earnings may all matter, but this page does not measure them. Values dated before 2006 or after March 2022 are estimates or projections, not survey measurements.",
           ],
         },
       ],
       pullQuote: {
-        text: "At age 30, Boomers had <strong>£68,000</strong>. Millennials at 30 had <strong>£27,000</strong>. That's not a lifestyle choice — it's a structural shift in who gets to build wealth and when.",
+        text: "At age 30, Baby Boomers had median household wealth of <strong>£68,000</strong> (2022 prices); Millennials at the same age had <strong>£27,000</strong>. These figures could not be matched to a published table.",
       },
     },
     methodology: `
-      <p>Wealth figures are compiled from the Resolution Foundation's "Intergenerational Audit for the UK" (2024) and the ONS Wealth and Assets Survey (WAS), waves 1–8 (2006–2024).</p>
+      <p>The source cited for these figures is the Resolution Foundation and the ONS Wealth and Assets Survey (WAS). On 22 December 2026 the figures could not be found in the Resolution Foundation intergenerational audit reports of 2022 and 2023, and the cited link is a general publications index, so this page cannot point to a published table. The figures are shown as committed in the data file and have not been verified. The WAS wave 8, the latest, covers April 2020 to March 2022 (ONS bulletin, 24 January 2025): the 2024 value (Boomers at 60), the 2025 and 2026 values, and the 1994 and 2004 values (the survey began in 2006) are therefore not survey measurements for those years.</p>
       <ul>
         <li><strong>Measure:</strong> Median total household wealth (financial + physical + property + private pension, net of debts).</li>
         <li><strong>Age milestones:</strong> 30, 40, 50, 60 — chosen to enable like-for-like generational comparison.</li>
         <li><strong>Adjustment:</strong> All values in 2022 real terms (deflated by CPI/CPIH to remove inflation effects).</li>
-        <li><strong>Projected values:</strong> Where a generation has not yet reached a milestone (e.g. Millennials at 40), values are projected from current wealth trajectories and are clearly marked.</li>
+        <li><strong>Projected values:</strong> Two values are flagged as projected in the data (Generation X at 50 and Millennials at 40). Other values dated before 2006 or after March 2022 are also estimates, as described above.</li>
       </ul>
-      <p><strong>Known caveats:</strong> the ONS Wealth and Assets Survey, which provides the underlying wealth figures, lost accredited official statistics status in June 2025 (declining response rates, OSR Report 396), so its figures are no longer National Statistics. "Household" wealth divides differently for different living arrangements (single vs. couple). Pension wealth is included but valued differently across defined-benefit (Boomers) and defined-contribution (younger) schemes. The WAS sample begins in 2006, so Boomer wealth at age 30 (circa 1994) is estimated from other sources. Inheritance received is included in current wealth but not separately tracked.</p>
+      <p><strong>Known caveats:</strong> the ONS Wealth and Assets Survey, which provides the underlying wealth figures, lost accredited official statistics status in June 2025 (declining response rates, OSR Report 396), so its figures are no longer National Statistics. "Household" wealth divides differently for different living arrangements (single vs. couple). Pension wealth is included but valued differently across defined-benefit (Boomers) and defined-contribution (younger) schemes. The WAS sample begins in 2006, so values dated 1994 and 2004 are estimates and their method is not documented on this page. Inheritance received is included in current wealth but not separately tracked.</p>
     `,
     related: [
       {
         domain: "Wealth · UK",
         title: "Who owns wealth in the UK?",
-        finding: "Top 10% hold <b>57%</b> of all personal wealth.",
+        finding: "The top 10% of adults hold <b>57%</b> of net personal wealth (WID, 2024).",
         to: "/charts/wealth-shares",
         sparkType: "line",
       },
       {
-        domain: "Housing · UK",
+        domain: "Housing · England and Wales",
         title: "House price to earnings ratio, 1997–2025",
         finding: "London's ratio peaked at <b>12.9×</b> in 2021 (10.6× in 2025).",
         to: "/charts/housing-affordability",
@@ -1048,7 +1039,8 @@ export const chartConfigs: Record<string, ChartConfig> = {
       {
         domain: "Tax · UK",
         title: "UK tax revenue — work vs wealth",
-        finding: "<b>93%</b> of selected tax revenue comes from taxes on work.",
+        finding:
+          "In 2025-26, Income Tax and NICs were <b>91.7%</b> of receipts from five selected taxes.",
         to: "/charts/tax-composition",
         sparkType: "bar",
       },
