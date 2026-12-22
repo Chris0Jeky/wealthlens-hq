@@ -85,7 +85,7 @@ DATASET_META: dict[str, dict[str, Any]] = {
         "description": "Capital gains by size of gain",
         "source": "HMRC",
         "source_url": "https://www.gov.uk/government/statistics/capital-gains-tax-statistics",
-        "access_date": "2026-05-14",
+        "access_date": "2026-12-22",
     },
     "productivity-pay": {
         "description": "UK productivity vs. real pay, indexed to 100 at 1997",
@@ -97,7 +97,7 @@ DATASET_META: dict[str, dict[str, Any]] = {
         "description": "Gross disposable household income per head by region",
         "source": "ONS Regional GDHI",
         "source_url": "https://www.ons.gov.uk/economy/regionalaccounts/grossdisposablehouseholdincome/datasets/regionalgrossdisposablehouseholdincomegdhi",
-        "access_date": "2026-05-16",
+        "access_date": "2026-12-22",
     },
     "tax-composition": {
         "description": "UK tax revenue composition: work taxes vs wealth taxes",
