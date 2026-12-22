@@ -2,21 +2,21 @@
 
 Completed tasks go here with completion date.
 
-## 2026-12-22 — The two-minute story, and every live chart checked against its source
+## 2026-12-22 — The two-minute story, and a review of every chart's source
 
 - [x] #803 — the story at `/story`: British household wealth as 1,000 coins shared among 100 households
-- [x] #800 — three misread official files (capital gains, regional income, wealth by decile), and a guard that keeps the last good data when a new file fails its checks
+- [x] #800 — fixed three parsers (capital gains, regional income, wealth by decile), replaced the illustrative regional income figures with published ONS values, and added a guard that keeps the last good data when a new file fails its checks
 - [x] #802 — the wealth calculator and wealth scale use the published ONS figures for April 2020 to March 2022
 - [x] #804 — phone layout for all 12 charts
 - [x] #806 — official figures for inheritance tax, weekly pay, output and pay, and tax receipts; wealth by generation marked as not matched to a published table
-- [x] #807 — the wealth tax simulator matches its source paper; Methodology, FAQ, About and Data Sources say what the site does
+- [x] #807 — the wealth tax simulator uses the benchmarks in its source paper's Table 1, for illustrative estimates; Methodology, FAQ, About and Data Sources say what the site does
 - [x] #808 — neutral related-chart titles, working Contribute links
-- [x] #809 — child poverty on DWP's March 2026 release, which revised the years shown
+- [x] #809 — child poverty moved to DWP's March 2026 release and the 2022/23 to 2024/25 average; that release also revised the period shown before
 
 Left open:
 
 - Wealth by generation: keep it or take it off is a decision for Chris (inbox item `wlh-generational-chart-unmatched-20261222`).
-- The policy scenario explorer uses 2,000 synthetic households, too few to split by nation, so that table is hidden until the population is larger.
+- The policy scenario explorer leaves out the split by nation: estimates from 2,000 synthetic households are unreliable at that level.
 - DWP plans revised figures for 2018/19 to 2020/21. They do not change the period on the child poverty chart.
 
 ## 2026-06-05 — Session 3 endless-loop (11 PRs merged, then wrapped)
