@@ -78,12 +78,12 @@ export const GREAT_BRITAIN: PlaceWealth = toPlace([
   15_130,
 ])
 
-/** Whether the survey can place a region's median above or below Great Britain's. */
+/** Where a region's median stands against Great Britain's, when the margins allow it. */
 export type Verdict = "more" | "less" | "unclear"
 
 /**
- * "more" or "less" only when the two 95% margins do not overlap. That is a stricter
- * test than most, so a difference reported here is a safe one.
+ * "more" or "less" only when the two 95% margins do not overlap. Overlap does not prove
+ * the two are alike, so "unclear" means these figures do not settle it, nothing more.
  */
 export function comparedWithBritain(place: PlaceWealth): Verdict {
   if (place.low > GREAT_BRITAIN.high) return "more"

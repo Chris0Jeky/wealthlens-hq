@@ -88,6 +88,13 @@ describe("MiddleHouseholdView", () => {
     expect(wrapper.text()).not.toContain("266,900")
   })
 
+  it("takes a tap on the resting handle as a guess of the number under it", async () => {
+    const wrapper = mountView()
+    await press(wrapper, "Wales")
+    await wrapper.find("input[type=range]").trigger("click")
+    expect(wrapper.find("output").text()).toBe("£500,000")
+  })
+
   it("scores a guess against the margin, not only the exact figure", async () => {
     expect((await answerFor("Wales", 300_000)).text()).toContain(
       "You guessed £300,000. That is inside the survey's margin.",
@@ -99,10 +106,14 @@ describe("MiddleHouseholdView", () => {
 
   it("says when the survey cannot separate a place from Great Britain", async () => {
     const london = (await answerFor("London")).text()
-    expect(london).toContain("The survey cannot tell whether the middle household in London has")
+    expect(london).toContain(
+      "The two margins overlap, so these figures do not show whether the middle household in London has",
+    )
     expect(london).toContain("ONS advises caution when comparing London")
     const northEast = (await answerFor("North East")).text()
-    expect(northEast).toContain("in the North East has £113,800 less than Great Britain's")
+    expect(northEast).toContain(
+      "The survey puts the middle household in the North East £113,800 below Great Britain's.",
+    )
     expect(northEast).not.toContain("advises caution")
   })
 

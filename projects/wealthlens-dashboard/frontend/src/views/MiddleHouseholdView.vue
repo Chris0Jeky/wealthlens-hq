@@ -92,6 +92,11 @@ function choose(name: string) {
   void show(found ? "guess" : "uncovered")
 }
 
+/** On click as well as input: tapping the handle where it rests is a guess too. */
+function takeGuess(event: Event) {
+  guess.value = Number((event.target as HTMLInputElement).value)
+}
+
 async function reveal() {
   arrived.value = false
   copied.value = ""
@@ -113,10 +118,10 @@ const verdict = computed(() => {
   const { inText, median } = place.value
   const result = comparedWithBritain(place.value)
   if (result === "unclear") {
-    return `The survey cannot tell whether the middle household in ${inText} has more or less than Great Britain's.`
+    return `The two margins overlap, so these figures do not show whether the middle household in ${inText} has more or less than Great Britain's.`
   }
   const gap = pounds(Math.abs(median - GREAT_BRITAIN.median))
-  return `The middle household in ${inText} has ${gap} ${result} than Great Britain's.`
+  return `The survey puts the middle household in ${inText} ${gap} ${result === "more" ? "above" : "below"} Great Britain's.`
 })
 
 const answerPicture = computed(
@@ -196,7 +201,8 @@ const unitedKingdom = income("United Kingdom")
         aria-label="Your guess"
         aria-describedby="mh-wealth"
         :aria-valuetext="guess === null ? 'No guess yet' : pounds(guess)"
-        @input="guess = Number(($event.target as HTMLInputElement).value)"
+        @input="takeGuess"
+        @click="takeGuess"
       />
       <p class="mh-ends" aria-hidden="true"><span>£0</span><span>£1m</span></p>
       <button type="button" class="mh-go" @click="reveal">
