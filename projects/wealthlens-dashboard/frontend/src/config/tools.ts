@@ -22,6 +22,11 @@ export const TOOLS: readonly ToolDefinition[] = [
     blurb: "All household wealth as 1,000 coins, and your place in it. Two minutes.",
   },
   {
+    to: "/tools/middle-household",
+    name: "The household in the middle",
+    blurb: "Guess what it has where you live, then see the figure. One minute.",
+  },
+  {
     to: "/tools/wealth-scale",
     name: "The wealth scale",
     blurb: "1 pixel = £1,000. Scroll household wealth in Great Britain, drawn to scale.",

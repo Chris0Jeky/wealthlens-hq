@@ -41,6 +41,7 @@ describe("buildPrerenderRoutes", () => {
       "/simulator",
       "/tools",
       "/tools/wealth-calculator",
+      "/tools/middle-household",
       "/tools/wealth-scale",
       "/tools/wealth-tax-simulator",
       "/tools/tax-calculator",
