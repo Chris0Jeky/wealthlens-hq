@@ -1,6 +1,6 @@
-import { describe, it, expect } from "vitest"
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
 import { mount } from "@vue/test-utils"
-import { defineComponent, h } from "vue"
+import { defineComponent, h, nextTick } from "vue"
 import AppHeader from "@/components/AppHeader.vue"
 import i18n from "@/i18n"
 
@@ -105,5 +105,72 @@ describe("AppHeader", () => {
     await menu.trigger("keydown", { key: "Escape" })
     expect(wrapper.find("#mobile-menu").exists()).toBe(false)
     expect(btn.attributes("aria-expanded")).toBe("false")
+  })
+})
+
+describe("AppHeader menu breakpoint", () => {
+  type Listener = (e: { matches: boolean }) => void
+  let listeners: Listener[]
+
+  beforeEach(() => {
+    listeners = []
+    vi.stubGlobal(
+      "matchMedia",
+      vi.fn(() => ({
+        matches: false,
+        addEventListener: (_: string, l: Listener) => listeners.push(l),
+        removeEventListener: (_: string, l: Listener) => {
+          listeners = listeners.filter((x) => x !== l)
+        },
+      })),
+    )
+  })
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    document.body.innerHTML = ""
+  })
+
+  function mountAttached() {
+    return mount(AppHeader, {
+      attachTo: document.body,
+      global: { plugins: [i18n], stubs: { RouterLink: RouterLinkStub } },
+    })
+  }
+
+  it("closes the menu and moves focus to the matching visible link when the window widens", async () => {
+    const wrapper = mountAttached()
+    await wrapper.find(".hamburger").trigger("click")
+    const mobileLink = wrapper
+      .findAll("a.mobile-link")
+      .find((a) => a.attributes("href") === "/tools")!
+    ;(mobileLink.element as HTMLElement).focus()
+    expect(document.activeElement).toBe(mobileLink.element)
+
+    listeners.forEach((l) => l({ matches: false })) // now wider than the breakpoint
+    await nextTick()
+    await nextTick()
+
+    expect(wrapper.find("#mobile-menu").exists()).toBe(false)
+    const active = document.activeElement as HTMLElement
+    expect(active.closest(".nav-links")).not.toBeNull()
+    expect(active.getAttribute("href")).toBe("/tools")
+    wrapper.unmount()
+  })
+
+  it("moves focus to the menu button when the window narrows under a desktop link", async () => {
+    const wrapper = mountAttached()
+    ;(wrapper.find(".nav-links a").element as HTMLElement).focus()
+    listeners.forEach((l) => l({ matches: true }))
+    await nextTick()
+    expect(document.activeElement).toBe(wrapper.find(".hamburger").element)
+    wrapper.unmount()
+  })
+
+  it("stops listening when unmounted", () => {
+    const wrapper = mountAttached()
+    expect(listeners).toHaveLength(1)
+    wrapper.unmount()
+    expect(listeners).toHaveLength(0)
   })
 })

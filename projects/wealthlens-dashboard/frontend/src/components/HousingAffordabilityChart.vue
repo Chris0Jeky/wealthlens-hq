@@ -19,12 +19,14 @@ import {
   LegendComponent,
 } from "echarts/components"
 import VChart from "vue-echarts"
+import { useResponsiveChartOption } from "@/composables/useResponsiveChartOption"
 import { useChartTheme } from "@/composables/useChartTheme"
 import { useChartData } from "@/composables/useChartData"
 import type { EChartsExportable } from "@/composables/useChartExport"
 import { escapeHtml, safeMinMax, toNumberOrNaN, warnIfSignificantDataLoss } from "@/utils/chart"
 import AccessibleDataTable from "@/components/AccessibleDataTable.vue"
 
+const responsive = useResponsiveChartOption()
 const { colors, axisStyle, markColor } = useChartTheme()
 
 // Register only the ECharts modules we need (tree-shaking)
@@ -341,7 +343,13 @@ const option = computed(() => {
       :aria-label="`Line chart showing house-price-to-earnings ratios by region from ${yearRange.min} to ${yearRange.max}. Ratios range from ${ratioRange.min.toFixed(1)} to ${ratioRange.max.toFixed(1)} across ${regionData.regionNames.length} regions.`"
       class="w-full"
     >
-      <VChart ref="chart" class="w-full" style="height: 480px" :option="option" autoresize />
+      <VChart
+        ref="chart"
+        class="w-full"
+        style="height: 480px"
+        :option="responsive(option)"
+        autoresize
+      />
     </div>
 
     <!-- Note when regions are truncated -->

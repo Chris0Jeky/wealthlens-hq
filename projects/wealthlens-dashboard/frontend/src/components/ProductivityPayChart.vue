@@ -20,6 +20,7 @@ import {
   LegendComponent,
 } from "echarts/components"
 import VChart from "vue-echarts"
+import { useResponsiveChartOption } from "@/composables/useResponsiveChartOption"
 import { useChartTheme } from "@/composables/useChartTheme"
 import { useChartData } from "@/composables/useChartData"
 import type { EChartsExportable } from "@/composables/useChartExport"
@@ -27,6 +28,7 @@ import { useDataStore } from "@/stores/data"
 import { escapeHtml, safeMinMax, toNumberOrNaN, warnIfSignificantDataLoss } from "@/utils/chart"
 import AccessibleDataTable from "@/components/AccessibleDataTable.vue"
 
+const responsive = useResponsiveChartOption()
 const { colors, axisStyle, markColor } = useChartTheme()
 
 // Register only the ECharts modules we need (tree-shaking)
@@ -258,7 +260,13 @@ const option = computed(() => {
       :aria-label="`Line chart of the UK output-per-hour index and the real average weekly earnings index from ${yearRange.min} to ${yearRange.max}, both 2000 = 100. Output per hour ranges from ${productivityRange.min.toFixed(0)} to ${productivityRange.max.toFixed(0)}. Real earnings range from ${payRange.min.toFixed(0)} to ${payRange.max.toFixed(0)}. ${caveat}`"
       class="w-full"
     >
-      <VChart ref="chart" class="w-full" style="height: 480px" :option="option" autoresize />
+      <VChart
+        ref="chart"
+        class="w-full"
+        style="height: 480px"
+        :option="responsive(option)"
+        autoresize
+      />
     </div>
 
     <!-- Accessible data-table fallback (WCAG 1.1.1 non-text content). -->

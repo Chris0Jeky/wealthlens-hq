@@ -86,3 +86,12 @@ describe("ExportButton", () => {
     expect(wrapper.find('[role="menu"]').exists()).toBe(false)
   })
 })
+
+describe("ExportButton SVG availability", () => {
+  it("offers PNG only when the chart cannot produce a real SVG", async () => {
+    const wrapper = mount(ExportButton, { props: { svg: false } })
+    await wrapper.find("button").trigger("click")
+    const items = wrapper.findAll('[role="menuitem"]')
+    expect(items.map((i) => i.text())).toEqual(["Download PNG"])
+  })
+})

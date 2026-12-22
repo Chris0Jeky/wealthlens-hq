@@ -30,6 +30,7 @@ import {
   LegendComponent,
 } from "echarts/components"
 import VChart from "vue-echarts"
+import { useResponsiveChartOption } from "@/composables/useResponsiveChartOption"
 import { useChartTheme } from "@/composables/useChartTheme"
 import TabGroup, { type Tab } from "@/components/TabGroup.vue"
 import AccessibleDataTable from "@/components/AccessibleDataTable.vue"
@@ -37,6 +38,7 @@ import type { DatasetRow } from "@/stores/data"
 import { escapeHtml } from "@/utils/chart"
 import { fetchWithRetry } from "@/utils/fetchWithRetry"
 
+const responsive = useResponsiveChartOption({ keepTitle: true })
 const { colors, axisStyle, markColor } = useChartTheme()
 
 // Register only the ECharts modules we need (tree-shaking)
@@ -513,10 +515,20 @@ const bandAriaLabel = computed(() => {
           <!-- Dual panel layout -->
           <div class="iht-panels">
             <div class="iht-panel">
-              <VChart class="w-full" style="height: 360px" :option="donutOption" autoresize />
+              <VChart
+                class="w-full"
+                style="height: 360px"
+                :option="responsive(donutOption)"
+                autoresize
+              />
             </div>
             <div class="iht-panel">
-              <VChart class="w-full" style="height: 360px" :option="barOption" autoresize />
+              <VChart
+                class="w-full"
+                style="height: 360px"
+                :option="responsive(barOption)"
+                autoresize
+              />
             </div>
           </div>
         </div>
@@ -530,7 +542,12 @@ const bandAriaLabel = computed(() => {
 
       <template #bands>
         <div role="img" :aria-label="bandAriaLabel" class="w-full">
-          <VChart class="w-full" style="height: 420px" :option="bandOption" autoresize />
+          <VChart
+            class="w-full"
+            style="height: 420px"
+            :option="responsive(bandOption)"
+            autoresize
+          />
         </div>
 
         <!-- Accessible data-table fallback (WCAG 1.1.1 non-text content). -->

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, nextTick } from "vue"
+import { ref, nextTick, onMounted, onBeforeUnmount } from "vue"
 import { RouterLink } from "vue-router"
 
 const mobileMenuOpen = ref(false)
@@ -24,6 +24,44 @@ function closeMenu(returnFocus = false) {
     nextTick(() => hamburgerBtn.value?.focus())
   }
 }
+
+/** Must match the CSS breakpoint where the menu replaces the desktop links. */
+const MENU_BREAKPOINT_QUERY = "(max-width: 1140px)"
+let menuQuery: MediaQueryList | null = null
+
+/**
+ * Crossing the breakpoint hides either the menu or the desktop links with CSS,
+ * which would strand keyboard focus on a hidden element. Close the menu and move
+ * focus to the visible counterpart of whatever had it.
+ */
+function onBreakpointChange(event: MediaQueryListEvent) {
+  const active = document.activeElement as HTMLElement | null
+  if (event.matches) {
+    // Now the compact menu: desktop links and buttons are hidden.
+    if (active?.closest(".nav-links, .nav-right")) hamburgerBtn.value?.focus()
+    return
+  }
+  const href = active?.closest("#mobile-menu") ? active.getAttribute("href") : null
+  const hadFocusInMenu =
+    !!active && (active === hamburgerBtn.value || !!mobileNav.value?.contains(active))
+  mobileMenuOpen.value = false
+  if (!hadFocusInMenu) return
+  nextTick(() => {
+    const links = document.querySelectorAll<HTMLElement>(".nav-links a, .nav-right a")
+    const match = href ? Array.from(links).find((a) => a.getAttribute("href") === href) : null
+    ;(match ?? links[0])?.focus()
+  })
+}
+
+onMounted(() => {
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") return
+  menuQuery = window.matchMedia(MENU_BREAKPOINT_QUERY)
+  menuQuery.addEventListener("change", onBreakpointChange)
+})
+
+onBeforeUnmount(() => {
+  menuQuery?.removeEventListener("change", onBreakpointChange)
+})
 
 function onMenuKeydown(event: KeyboardEvent) {
   if (event.key === "Escape") {
@@ -306,6 +344,7 @@ const dataVintage = typeof __WL_DATA_VINTAGE__ !== "undefined" ? __WL_DATA_VINTA
   display: flex;
   gap: 2px;
   margin-left: 28px;
+  white-space: nowrap;
 }
 
 .nav-link {
@@ -340,6 +379,7 @@ const dataVintage = typeof __WL_DATA_VINTAGE__ !== "undefined" ? __WL_DATA_VINTA
   display: flex;
   gap: 8px;
   align-items: center;
+  white-space: nowrap;
 }
 
 /* --- Hamburger (mobile only) --------------------------------- */
@@ -348,10 +388,11 @@ const dataVintage = typeof __WL_DATA_VINTAGE__ !== "undefined" ? __WL_DATA_VINTA
   flex-direction: column;
   justify-content: center;
   gap: 5px;
-  width: 32px;
-  height: 32px;
+  /* 44px is the minimum touch target. */
+  width: 44px;
+  height: 44px;
   margin-left: auto;
-  padding: 4px;
+  padding: 11px;
   border: none;
   background: transparent;
   cursor: pointer;
@@ -427,6 +468,40 @@ const dataVintage = typeof __WL_DATA_VINTAGE__ !== "undefined" ? __WL_DATA_VINTA
 }
 
 /* --- Responsive ---------------------------------------------- */
+/* Eight links and two buttons do not fit one line below ~1140px: use the menu. */
+@media (max-width: 1140px) {
+  .nav-links,
+  .nav-right {
+    display: none;
+  }
+
+  .hamburger {
+    display: flex;
+  }
+
+  .mobile-menu {
+    display: flex;
+  }
+}
+
+/* Between the menu breakpoint and a full desktop, tighten spacing so it stays on one line. */
+@media (min-width: 1141px) and (max-width: 1280px) {
+  .nav-inner {
+    gap: 16px;
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+
+  .nav-links {
+    margin-left: 8px;
+    gap: 0;
+  }
+
+  .nav-link {
+    padding: 8px 9px;
+  }
+}
+
 @media (max-width: 768px) {
   .masthead-band {
     padding: 6px 16px;

@@ -17,6 +17,13 @@
  */
 import { ref, nextTick, onMounted, onUnmounted } from "vue"
 
+withDefaults(
+  defineProps<{ /** Offer SVG only when the chart can really produce one. */ svg?: boolean }>(),
+  {
+    svg: true,
+  },
+)
+
 const emit = defineEmits<{
   (e: "export", format: "png" | "svg"): void
 }>()
@@ -125,7 +132,7 @@ onUnmounted(() => {
       <li role="none">
         <button role="menuitem" @click="selectFormat('png')">Download PNG</button>
       </li>
-      <li role="none">
+      <li v-if="svg" role="none">
         <button role="menuitem" @click="selectFormat('svg')">Download SVG</button>
       </li>
     </ul>
@@ -228,6 +235,19 @@ onUnmounted(() => {
   .export-btn__menu {
     right: auto;
     left: 0;
+  }
+}
+
+/* Phones: 44px touch targets. */
+@media (max-width: 640px) {
+  .export-btn .wl-btn--sm {
+    min-width: 44px;
+    min-height: 44px;
+    font-size: 12px;
+  }
+
+  .export-btn__menu button {
+    min-height: 44px;
   }
 }
 </style>
