@@ -202,8 +202,12 @@ def process(xlsx_path: Path | None) -> pd.DataFrame:
     return df
 
 
-# "April 2020 to March 2022", with an optional leading note marker such as "(2)".
-_PERIOD_HEADING = re.compile(r"(\(\d+\) )?[A-Z][a-z]+ \d{4} to [A-Z][a-z]+ \d{4}( \(\d+\))?")
+# The survey wave the site's text, chart title and caveats describe. The parser reads this
+# wave or nothing: an older file (or a newer one) under the same words would be wrong.
+PUBLISHED_WAVE = "April 2020 to March 2022"
+_PUBLISHED_WAVE_HEADINGS = frozenset({PUBLISHED_WAVE, "Apr 2020 to Mar 2022"})
+# Note markers ONS adds to a heading, such as "(2)" or "[note 2]".
+_NOTE_MARKER = re.compile(r"\([^)]*\)|\[[^\]]*\]")
 
 
 def _parse_table_2_2(df_raw: pd.DataFrame) -> pd.DataFrame | None:
@@ -237,18 +241,19 @@ def _parse_table_2_2(df_raw: pd.DataFrame) -> pd.DataFrame | None:
             block_end = i
             break
 
-    # The most recent survey wave is the rightmost column headed by a period
-    # ("April 2020 to March 2022").  A column headed anything else (a change since
-    # the last wave, a note) is never read as wealth.  A missing value in that column
-    # is not a reason to read an older wave: the ten-decile check below rejects it.
+    # Read the column headed by the published wave, ignoring note markers.  Any other
+    # heading (another wave, a change since the last wave) is never read as wealth.  A
+    # missing value there is not a reason to read another column: the ten-decile check
+    # below rejects it.
     last_col = None
     for col_idx in range(len(df_raw.columns) - 1, 1, -1) if agg_row > 0 else ():
-        period = " ".join(str(df_raw.iloc[agg_row - 1, col_idx]).split())
-        if _PERIOD_HEADING.fullmatch(period):
+        period = " ".join(_NOTE_MARKER.sub(" ", str(df_raw.iloc[agg_row - 1, col_idx])).split())
+        if period in _PUBLISHED_WAVE_HEADINGS:
             last_col = col_idx
             logger.info("Reading wave column %d: %s", last_col, period)
             break
     if last_col is None:
+        logger.warning("Table 2.2 has no column for %s.", PUBLISHED_WAVE)
         return None
 
     records: list[dict[str, object]] = []

@@ -96,10 +96,19 @@ def test_gdhi_rejects_level_names_duplicates_and_a_missing_uk() -> None:
     assert any("level or code" in p for p in problems)
     assert any("duplicate" in p for p in problems)
     assert any("United Kingdom" in p for p in problems)
-    named = [{"region": f"Area {i}", "gdhi_per_head": 20000.0 + i, "year": 2023} for i in range(11)]
+    named = [{"region": f"Area {i}", "gdhi_per_head": 20000.0 + i, "year": 2024} for i in range(11)]
     assert any("United Kingdom" in p for p in dc.contract_problems("gdhi-by-region", named))
-    named.append({"region": "United Kingdom", "gdhi_per_head": 24836.0, "year": 2023})
+    named.append({"region": "United Kingdom", "gdhi_per_head": 24836.0, "year": 2024})
     assert dc.contract_problems("gdhi-by-region", named) == []
+
+
+@pytest.mark.parametrize(
+    ("slug", "column", "other"),
+    [("gdhi-by-region", "year", 2023), ("gdhi-by-region", "year", 2025), ("cgt-concentration", "tax_year", "2023-24")],
+)
+def test_a_period_the_page_text_does_not_describe_is_refused(slug: str, column: str, other: object) -> None:
+    rows = [dict(r) | {column: other} for r in _committed_rows(slug)]
+    assert any("page text describes" in p for p in dc.contract_problems(slug, rows))
 
 
 def test_wealth_shares_and_housing_and_others_reject_bad_values() -> None:
@@ -146,10 +155,10 @@ LAST_GOOD = {
 
 GOOD_CSV = (
     "region,gdhi_per_head,year\n"
-    + "".join(f"Area {i},{20000 + i},2023\n" for i in range(11))
-    + "United Kingdom,24836,2023\n"
+    + "".join(f"Area {i},{20000 + i},2024\n" for i in range(11))
+    + "United Kingdom,24836,2024\n"
 )
-BAD_CSV = "region,gdhi_per_head,year\n" + "".join(f"ITL3,{20000 + i},2023\n" for i in range(12))
+BAD_CSV = "region,gdhi_per_head,year\n" + "".join(f"ITL3,{20000 + i},2024\n" for i in range(12))
 
 
 def _setup(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, csv_text: str) -> Path:

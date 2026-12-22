@@ -471,7 +471,7 @@ export const chartConfigs: Record<string, ChartConfig> = {
         {
           heading: "What this chart shows",
           paragraphs: [
-            "Gross disposable household income (GDHI) per head: the money households have for spending or saving after direct and indirect taxes and after benefits, divided by everyone who lives there. The bars are the 12 nations and regions of the UK, plus the five highest and five lowest of the 182 local areas ONS publishes.",
+            "Gross disposable household income (GDHI) per head: the money households have for spending or saving after taxes such as income tax and National Insurance and after benefits, divided by everyone who lives there. The bars are the 12 nations and regions of the UK, plus the five highest and five lowest of the 182 local areas ONS publishes.",
           ],
         },
         {

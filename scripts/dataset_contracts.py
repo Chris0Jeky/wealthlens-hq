@@ -29,6 +29,10 @@ DECILE_LABELS = [
 ]
 # A bare ONS level label or code is never a region name.
 _LEVEL_OR_CODE = re.compile(r"^(itl\d?|tl[a-z0-9]{0,5}|uk|other|nan|none|)$", re.IGNORECASE)
+# The period the page text and headline figures of each dataset were written for. A file for
+# any other period is refused, so the last-good data stays until the text is updated with it.
+PUBLISHED_CGT_TAX_YEAR = "2024-25"
+PUBLISHED_GDHI_YEAR = 2024
 _TOTAL_LABELS = frozenset({"total", "all", "grand total", "sub-total", "subtotal"})
 
 
@@ -52,6 +56,13 @@ def _col(rows: Rows, name: str, problems: list[str], *, allow_missing: bool = Fa
     if bad:
         problems.append(f"{bad} row(s) have a missing or non-numeric '{name}'")
     return values
+
+
+def _one_period(rows: Rows, name: str, expected: str | int, problems: list[str]) -> None:
+    """Every row must be for the period the page text describes."""
+    found = sorted({str(row.get(name)) for row in rows})
+    if any(row.get(name) != expected for row in rows):
+        problems.append(f"{name} is {', '.join(found[:3])}, but the page text describes {expected}")
 
 
 def _text(rows: Rows, name: str, problems: list[str]) -> list[str]:
@@ -171,6 +182,7 @@ def check_cgt_concentration(rows: Rows) -> list[str]:
     present = [v for v in taxpayers if v is not None]
     if present and not 0.0 <= sum(present) <= 105.0:
         problems.append(f"share_of_taxpayers_pct sums to {sum(present):.1f}")
+    _one_period(rows, "tax_year", PUBLISHED_CGT_TAX_YEAR, problems)
     return problems
 
 
@@ -212,7 +224,7 @@ def check_gdhi_by_region(rows: Rows) -> list[str]:
         problems.append("'United Kingdom' is missing")
     values = _col(rows, "gdhi_per_head", problems)
     _in_range(values, 5_000.0, 200_000.0, "gdhi_per_head (GBP)", problems)
-    _in_range(_col(rows, "year", problems), 1990, MAX_YEAR, "year", problems)
+    _one_period(rows, "year", PUBLISHED_GDHI_YEAR, problems)
     return problems
 
 

@@ -20,6 +20,7 @@ holds the same published 2024 values.
 from __future__ import annotations
 
 import logging
+import re
 import zipfile
 from datetime import date
 from pathlib import Path
@@ -64,6 +65,9 @@ XLSX_FALLBACK_URL = (
 )
 
 ACCESS_DATE = date.today().isoformat()
+
+# Note markers ONS adds to a year heading, such as "[p]" or "(provisional)".
+_NOTE_MARKER = re.compile(r"\([^)]*\)|\[[^\]]*\]")
 
 # ONS level labels in the "ITL" column of the 2023 edition tables.
 ITL_LEVELS = frozenset({"UK", "ITL1", "ITL2", "ITL3"})
@@ -246,7 +250,8 @@ def _parse_gdhi_per_head(df_raw: pd.DataFrame) -> pd.DataFrame | None:
         for col_idx in range(len(df_raw.columns)):
             val = df_raw.iloc[i, col_idx]
             try:
-                year = int(float(str(val)))
+                # "2024 [p]" and "2024 (provisional)" are still 2024.
+                year = int(float(_NOTE_MARKER.sub("", str(val)).strip()))
                 if 1990 <= year <= 2030:
                     row_years.append(year)
                     row_year_cols.append(col_idx)

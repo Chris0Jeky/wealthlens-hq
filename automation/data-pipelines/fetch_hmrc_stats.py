@@ -27,13 +27,13 @@ CHART_DIR = ROOT / "projects" / "wealthlens-dashboard" / "charts"
 # Table 2: taxpayer numbers/gains by size of gain
 TABLE2_URL = (
     "https://assets.publishing.service.gov.uk/media/"
-    "6878ac562bad77c3dae4dcef/Table_2_2025_Size_of_gain.ods"
+    "6a7b240b423b0bdba0290eca/Table_2_2026_Size_of_gain.ods"
 )
 
 # Table 1: overall trends by year
 TABLE1_URL = (
     "https://assets.publishing.service.gov.uk/media/"
-    "6878ac497ea209168636386e/Table_1_2025_Taxpayer_numbers_gains_and_tax_liabilities.ods"
+    "6a7b23f1bbafcd1db3b6e420/Table_1_2026_Taxpayer_numbers_gains_and_tax_liabilities.ods"
 )
 
 ACCESS_DATE = date.today().isoformat()
@@ -238,7 +238,7 @@ def build_chart(df: pd.DataFrame) -> None:
             "#d62728" if pct > 20 else "#ff7f0e" if pct > 10 else "#1f77b4"
             for pct in df["share_of_gains_pct"]
         ],
-        text=[f"{pct:.0f}%" if pd.notna(pct) else "n/a" for pct in df["share_of_gains_pct"]],
+        text=[f"{pct:.1f}%" if pd.notna(pct) else "n/a" for pct in df["share_of_gains_pct"]],
         textposition="outside",
         textfont=dict(size=12),
         hovertemplate=(
@@ -258,7 +258,7 @@ def build_chart(df: pd.DataFrame) -> None:
         y=df["share_of_taxpayers_pct"],
         name="Share of taxpayers",
         marker_color="#aec7e8",
-        text=[f"{pct:.0f}%" if pd.notna(pct) else "n/a" for pct in df["share_of_taxpayers_pct"]],
+        text=[f"{pct:.1f}%" if pd.notna(pct) else "n/a" for pct in df["share_of_taxpayers_pct"]],
         textposition="outside",
         textfont=dict(size=11),
         hovertemplate="%{x}<br>Share of taxpayers: %{y:.1f}%<extra></extra>",

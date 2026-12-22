@@ -13,8 +13,10 @@ Reproducible fetch/process/chart scripts feeding the dashboard. Root seam map:
 - Outputs land in `projects/wealthlens-dashboard/data/processed/` and `charts/` —
   committed last-good data is what the site serves (decision D-D); a fetch failure must
   fail closed, never publish partial data.
-- A parser that cannot recognise its sheet returns None and the documented hard-coded
-  fallback is used; never add a "best guess" parser. `scripts/generate_static_api.py`
+- A parser that cannot recognise its sheet returns None (the documented hard-coded
+  fallback is used, where one exists) or exits non-zero (the committed data stays); never
+  add a "best guess" parser. Where page text names a period, the parser or contract accepts
+  that period only: a new edition changes the text and the pinned period together. `scripts/generate_static_api.py`
   checks each dataset against `scripts/dataset_contracts.py` before overwriting the
   committed `public/data` files; a failing slug keeps its last-good JSON, CSV and
   metadata and prints `::warning::`. A new dataset or column change needs its contract

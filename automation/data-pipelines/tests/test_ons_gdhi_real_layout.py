@@ -99,3 +99,13 @@ def test_levels_come_from_the_codes_when_the_itl_column_is_missing() -> None:
 
     assert with_levels is not None and without is not None
     pd.testing.assert_frame_equal(with_levels, without)
+
+
+@pytest.mark.parametrize("heading", ["2023 [p]", "2023 (provisional)", 2023.0])
+def test_a_note_on_the_latest_year_does_not_select_the_year_before(heading: object) -> None:
+    sheet = _sheet()
+    sheet.iloc[1, 7] = heading
+    df = fetch_ons_gdhi._parse_gdhi_per_head(sheet)
+    assert df is not None
+    assert set(df["year"]) == {2023}
+    assert df.loc[df["region"] == "United Kingdom", "gdhi_per_head"].item() == 24836
