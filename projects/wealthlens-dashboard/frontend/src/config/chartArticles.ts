@@ -70,7 +70,7 @@ export const simpleChartTitles: Record<string, string> = {
   "housing-affordability": "Housing Affordability — Price-to-Earnings Ratios by Region",
   "cgt-concentration": "Capital Gains Tax — Concentration by Size of Gain",
   "wealth-by-decile": "Total Household Wealth by Decile",
-  "wage-stagnation": "Real Wage Stagnation — UK Median Earnings Since 2008",
+  "wage-stagnation": "Median Pay per Week — Nominal and in 2024 Prices, 2000 to 2025",
   "inheritance-tax": "Inheritance Tax — Share of Deaths That Led to a Tax Charge",
 }
 

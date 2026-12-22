@@ -44,7 +44,7 @@ def test_metadata_has_source_and_schema(csv_client: TestClient) -> None:
     assert response.status_code == 200
     meta = response.json()
     assert meta["source_url"].startswith("https://www.ons.gov.uk/")
-    assert meta["access_date"] == "2026-05-16"
+    assert meta["access_date"] == "2026-12-22"
     assert {"year", "real_weekly"}.issubset(set(meta["columns"]))
 
 

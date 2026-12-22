@@ -158,12 +158,12 @@ DATASET_META: dict[str, dict[str, Any]] = {
         "access_date": "2026-05-16",
     },
     "wage-stagnation": {
-        "description": "Median real weekly earnings in 2024 prices",
-        "source": "ONS Annual Survey of Hours and Earnings (ASHE), Table 1",
+        "description": "Median gross weekly pay, all employees, nominal and in 2024 prices",
+        "source": "ONS Annual Survey of Hours and Earnings (ASHE), Table 1.1a, with CPI index D7BT",
         "source_url": (
-            "https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/earningsandworkinghours/datasets/ashe1702"
+            "https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/earningsandworkinghours/datasets/allemployeesashetable1"
         ),
-        "access_date": "2026-05-16",
+        "access_date": "2026-12-22",
     },
 }
 

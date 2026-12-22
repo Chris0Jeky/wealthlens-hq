@@ -96,7 +96,7 @@ const mockMetadata: DatasetMetadata[] = [
     description: "UK median real weekly earnings have barely recovered since 2008",
     source: "ONS ASHE",
     source_url:
-      "https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/earningsandworkinghours/datasets/ashe1702",
+      "https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/earningsandworkinghours/datasets/allemployeesashetable1",
     access_date: "2026-05-16",
     row_count: 25,
     columns: ["year", "real_weekly"],

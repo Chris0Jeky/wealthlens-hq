@@ -9,6 +9,6 @@
   "boe-rates": { "last_updated": "2026-11-25", "source": "Bank of England / ONS" },
   "child-poverty": { "last_updated": "2026-03-01", "source": "DWP/HBAI" },
   "generational-wealth": { "last_updated": "2026-05-16", "source": "Resolution Foundation" },
-  "wage-stagnation": { "last_updated": "2026-05-16", "source": "ONS ASHE" },
+  "wage-stagnation": { "last_updated": "2026-12-22", "source": "ONS ASHE Table 1.1a, CPI D7BT" },
   "inheritance-tax": { "last_updated": "2026-12-22", "source": "HMRC Inheritance Tax liabilities statistics, Table 12.1" }
 }

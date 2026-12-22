@@ -47,10 +47,11 @@ export const OG_METADATA: Record<string, OgMetadataEntry> = {
     sourceAccessDate: "2026-05-14",
   },
   "wage-stagnation": {
-    title: "Real Wage Stagnation",
-    subtitle: "Median real weekly earnings remain below their 2008 peak",
-    source: "ONS Annual Survey of Hours and Earnings",
-    sourceAccessDate: "2026-05-16",
+    title: "Median Weekly Pay",
+    subtitle:
+      "In 2024 prices, median weekly pay fell about 8% from 2008 to 2012 and was near its 2008 level in 2024",
+    source: "ONS Annual Survey of Hours and Earnings, Table 1.1a",
+    sourceAccessDate: "2026-12-22",
   },
   "productivity-pay": {
     title: "The Productivity-Pay Gap",

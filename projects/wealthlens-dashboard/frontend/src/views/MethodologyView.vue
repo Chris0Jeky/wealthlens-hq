@@ -118,11 +118,11 @@ const DATASET_CITATIONS: Omit<DatasetSource, "updateFrequency">[] = [
   },
   {
     name: "wage-stagnation",
-    description: "Real (CPI-adjusted, 2024 prices) median weekly pay (£/week)",
-    source: "ONS Annual Survey of Hours and Earnings (ASHE)",
+    description: "Median gross weekly pay, all employees, nominal and in 2024 prices (£/week)",
+    source: "ONS Annual Survey of Hours and Earnings (ASHE), Table 1.1a, with CPI D7BT",
     sourceUrl:
-      "https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/earningsandworkinghours/datasets/ashe1702",
-    accessDate: "2026-05-16",
+      "https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/earningsandworkinghours/datasets/allemployeesashetable1",
+    accessDate: "2026-12-22",
   },
   {
     name: "inheritance-tax",
