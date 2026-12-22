@@ -78,7 +78,7 @@ const FALLBACK_DESCRIPTIONS: Record<string, string> = {
   "boe-rates":
     "Monthly-average official Bank Rate (BoE IUMABEDR) and CPI annual rate (ONS D7G7, MM23)",
   "child-poverty": "Children in relative poverty by UK region and nation (DWP)",
-  "generational-wealth": "Wealth distribution across generations in Great Britain (ONS WAS)",
+  "generational-wealth": "Wealth by generation in Great Britain (not matched to a published table)",
 }
 
 /** Local state for metadata enrichment (does not gate card rendering). */

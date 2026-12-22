@@ -357,7 +357,8 @@ const datasets: DatasetSource[] = DATASET_CITATIONS.map((d) => ({
           There is no fixed schedule. The data is fetched again each time a new version of the site
           is published. New data that fails its checks is not used: either the last good file stays
           or the new version is not published. For the tax chart and the output and pay chart, new
-          figures are used only if they match the ones quoted in the page text.
+          figures are used only if they cover the same years and the main figures quoted on the page
+          are unchanged.
         </p>
         <p class="section-body">The logs of each run are public in the repository's Actions tab.</p>
       </section>
@@ -386,10 +387,9 @@ const datasets: DatasetSource[] = DATASET_CITATIONS.map((d) => ({
             >.
           </li>
           <li>
-            <strong>Download the processed data</strong> — datasets are published as static CSV and
-            JSON files alongside the site, except wealth by generation, which has no CSV (linked
-            from the home-page cards and each chart's toolbar). Compare our processed output against
-            the raw source.
+            <strong>Download the processed data</strong> — the home-page cards and each chart's
+            toolbar link to a CSV file. Wealth by generation has none. Compare our processed output
+            against the raw source.
           </li>
           <li>
             <strong>Run it yourself</strong> — clone the repository and run the pipeline locally.

@@ -173,7 +173,7 @@ describe("WealthTaxSimulator", () => {
       global: { stubs: globalStubs },
     })
     const warning = () => wrapper.find("[data-testid='beyond-source']")
-    expect(warning().text()).toContain("goes beyond the source") // default: 1% above £2m
+    expect(warning().text()).toContain("above the £10 billion") // default: 1% above £2m
     const rate = wrapper.findAll("input[type='range']")[1]
     await rate.setValue("2") // third step: 0.5%
     expect(wrapper.find(".sim__revenue").text()).toBe("£8.8 billion")

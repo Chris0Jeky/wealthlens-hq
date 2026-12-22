@@ -91,8 +91,8 @@ const results = computed(() => simulateWealthTax(taxBands.value))
 /** Spending comparison text */
 const spendingText = computed(() => getSpendingComparison(results.value.annualRevenue))
 
-/** True when the result is higher than any estimate in the source, so it is an extrapolation. */
-const beyondSource = computed(() => results.value.annualRevenue > SOURCE_REVENUE * 1.001)
+/** True when the unrounded result is above the low-avoidance benchmark in the source's Table 1. */
+const beyondSource = computed(() => results.value.annualRevenue > SOURCE_REVENUE)
 
 /** Whether the add-band button should be shown */
 const canAddBand = computed(() => bands.value.length < MAX_BANDS)
@@ -147,8 +147,8 @@ function onSliderChange() {
       </h1>
       <p class="sim__lede">
         How much could an annual wealth tax raise? Set the thresholds and rates below. The tool
-        scales the estimates of Advani, Hughson and Tarrant (2021) for a tax on each adult's wealth
-        in Great Britain. They combined the ONS Wealth and Assets Survey for 2016 to 2018 with the
+        scales the estimates of Advani, Hughson and Tarrant (2021) for a tax on each adult's wealth.
+        They combined the ONS Wealth and Assets Survey of Great Britain for 2016 to 2018 with the
         Sunday Times Rich List 2020, and allowed for a low level of avoidance.
       </p>
       <p class="sim__privacy">
@@ -266,11 +266,13 @@ function onSliderChange() {
       <div class="sim__headline">
         <p class="wl-eyebrow">Estimated annual revenue</p>
         <p class="sim__revenue">{{ formatRevenue(results.annualRevenue) }}</p>
-        <p class="sim__comparison">Illustrative estimate, before the cost of running the tax.</p>
+        <p class="sim__comparison">
+          Illustrative estimate, before the cost of running the tax. Avoidance stays at the level
+          the source assumes for its £10 billion estimates, whatever rate you set.
+        </p>
         <p v-if="beyondSource" class="sim__comparison" data-testid="beyond-source">
-          Each estimate in the source's Table 1 raises £10 billion a year. This one is higher, so it
-          goes beyond the source. The tool does not add the extra avoidance that higher rates would
-          bring, so the figure is likely too high.
+          This is above the £10 billion that the source's Table 1 estimates raise with low
+          avoidance. Higher rates would bring more avoidance, so the figure is likely too high.
         </p>
         <p v-if="spendingText" class="sim__comparison">
           {{ spendingText }}

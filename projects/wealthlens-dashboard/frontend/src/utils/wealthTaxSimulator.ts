@@ -1,6 +1,6 @@
 /**
  * Wealth Tax Revenue Simulator — estimates annual revenue from a
- * progressive wealth tax on adults in Great Britain. It interpolates
+ * progressive wealth tax on adults. It interpolates
  * between published thresholds and uses a Pareto tail above £10m.
  *
  * This is a simplified model for illustration. It scales Table 1 of the
@@ -104,8 +104,8 @@ const TABLE_1: ReadonlyArray<{ threshold: number; taxpayers: number; rateFor10bn
 ]
 
 /**
- * What every estimate in Table 1 raises. The paper lowers taxable wealth by about 7% for each 1%
- * of average tax; the anchors carry that adjustment at the Table 1 rate only, and this model
+ * What each low-avoidance estimate in Table 1 raises, before administration costs. The paper
+ * lowers taxable wealth by about 7% for each 1% of average tax; the anchors carry that adjustment at the Table 1 rate only, and this model
  * scales in a straight line. Revenue above this amount is therefore an extrapolation.
  */
 export const SOURCE_REVENUE = 10_000_000_000
@@ -429,5 +429,5 @@ export const SIMULATOR_SOURCES = {
     },
   ],
   disclaimer:
-    "This is a simplified model for illustration, not a forecast. It scales published estimates for adults in Great Britain, made with survey data from 2016 to 2018 and the 2020 Rich List, so amounts today would differ. Revenue would depend on the design of the tax and on how people respond to it.",
+    "This is a simplified model for illustration, not a forecast. It scales published estimates for adults, made with survey data for Great Britain from 2016 to 2018 and the 2020 Rich List of UK residents, so amounts today would differ. Revenue would depend on the design of the tax and on how people respond to it.",
 } as const
