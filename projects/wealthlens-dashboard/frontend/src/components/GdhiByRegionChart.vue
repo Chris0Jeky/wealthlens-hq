@@ -20,12 +20,14 @@ import {
   MarkLineComponent,
 } from "echarts/components"
 import VChart from "vue-echarts"
+import { useResponsiveChartOption } from "@/composables/useResponsiveChartOption"
 import { useChartTheme } from "@/composables/useChartTheme"
 import { useChartData } from "@/composables/useChartData"
 import type { EChartsExportable } from "@/composables/useChartExport"
 import { escapeHtml, safeMinMax, toNumberOrNaN, warnIfSignificantDataLoss } from "@/utils/chart"
 import AccessibleDataTable from "@/components/AccessibleDataTable.vue"
 
+const responsive = useResponsiveChartOption()
 const { colors, axisStyle, markColor } = useChartTheme()
 
 // Register only the ECharts modules we need (tree-shaking)
@@ -229,7 +231,13 @@ const option = computed(() => {
       :aria-label="`Bar chart showing Gross Disposable Household Income per head across ${chartData.regions.length} UK regions in 2023. Values range from £${gdhiRange.min.toLocaleString()} to £${gdhiRange.max.toLocaleString()} per head.${Number.isFinite(chartData.ukAvg) ? ` UK average is £${chartData.ukAvg.toLocaleString()}.` : ''}`"
       class="w-full"
     >
-      <VChart ref="chart" class="w-full" style="height: 600px" :option="option" autoresize />
+      <VChart
+        ref="chart"
+        class="w-full"
+        style="height: 600px"
+        :option="responsive(option)"
+        autoresize
+      />
     </div>
 
     <!-- Accessible data-table fallback (WCAG 1.1.1 non-text content). -->

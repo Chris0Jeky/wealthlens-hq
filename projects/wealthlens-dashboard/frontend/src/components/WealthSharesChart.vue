@@ -26,6 +26,7 @@ import {
   LegendComponent,
 } from "echarts/components"
 import VChart from "vue-echarts"
+import { useResponsiveChartOption } from "@/composables/useResponsiveChartOption"
 import { useChartTheme } from "@/composables/useChartTheme"
 import AccessibleDataTable from "@/components/AccessibleDataTable.vue"
 import { useChartData } from "@/composables/useChartData"
@@ -34,6 +35,7 @@ import type { EChartsExportable } from "@/composables/useChartExport"
 import { escapeHtml, safeMinMax, toNumberOrNaN, warnIfSignificantDataLoss } from "@/utils/chart"
 import { COLOR_TOP_10, COLOR_TOP_1 } from "@/config/chartColors"
 
+const responsive = useResponsiveChartOption()
 const { colors, axisStyle, markColor } = useChartTheme()
 
 // Register only the ECharts modules we need (tree-shaking)
@@ -261,7 +263,13 @@ const option = computed(() => {
       :aria-label="`Line chart showing UK wealth concentration from ${yearRange.min} to ${yearRange.max}. The top 10 percent held between ${Math.round(top10Range.min)}% and ${Math.round(top10Range.max)}% of total wealth. The top 1 percent held between ${Math.round(top1Range.min)}% and ${Math.round(top1Range.max)}% of total wealth.`"
       class="w-full"
     >
-      <VChart ref="chart" class="w-full" style="height: 480px" :option="option" autoresize />
+      <VChart
+        ref="chart"
+        class="w-full"
+        style="height: 480px"
+        :option="responsive(option)"
+        autoresize
+      />
     </div>
 
     <!-- Source citation — visible text, not just tooltip (WCAG AA) -->
