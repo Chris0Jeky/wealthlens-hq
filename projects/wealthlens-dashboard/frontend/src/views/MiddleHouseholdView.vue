@@ -161,8 +161,7 @@ const unitedKingdom = income("United Kingdom")
         The household in the middle
       </h1>
       <p class="mh-lead">
-        One question about where you live. Your answer stays on this page: nothing is stored or
-        sent.
+        One question about where you live. Your answer stays on this page: it is not stored or sent.
       </p>
       <h2 class="mh-sub">Where do you live?</h2>
       <ul class="mh-map" role="list">
