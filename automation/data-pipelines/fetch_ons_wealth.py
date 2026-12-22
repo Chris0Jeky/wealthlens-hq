@@ -239,11 +239,12 @@ def _parse_table_2_2(df_raw: pd.DataFrame) -> pd.DataFrame | None:
 
     # The most recent survey wave is the rightmost column headed by a period
     # ("April 2020 to March 2022").  A column headed anything else (a change since
-    # the last wave, a note) is never read as wealth.
+    # the last wave, a note) is never read as wealth.  A missing value in that column
+    # is not a reason to read an older wave: the ten-decile check below rejects it.
     last_col = None
     for col_idx in range(len(df_raw.columns) - 1, 1, -1) if agg_row > 0 else ():
         period = " ".join(str(df_raw.iloc[agg_row - 1, col_idx]).split())
-        if _PERIOD_HEADING.fullmatch(period) and to_finite_float(df_raw.iloc[agg_row, col_idx]) is not None:
+        if _PERIOD_HEADING.fullmatch(period):
             last_col = col_idx
             logger.info("Reading wave column %d: %s", last_col, period)
             break

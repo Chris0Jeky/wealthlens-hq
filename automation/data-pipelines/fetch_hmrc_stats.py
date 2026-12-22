@@ -171,9 +171,10 @@ def process(paths: dict[str, Path]) -> pd.DataFrame:
         logger.error("No data extracted from HMRC Table 2.")
         sys.exit(1)
 
-    # Use the "All" row total if available, otherwise sum
+    # Use the "All" row total if available, otherwise sum. With no total and a suppressed
+    # count the number of taxpayers is unknown (NaN), and so is every share of it.
     total_gains = float(totals["total_gains_millions"].iloc[0]) if not totals.empty else df["total_gains_millions"].sum()
-    total_taxpayers = float(totals["num_taxpayers_thousands"].iloc[0]) if not totals.empty else df["num_taxpayers_thousands"].sum()
+    total_taxpayers = float(totals["num_taxpayers_thousands"].iloc[0]) if not totals.empty else float(df["num_taxpayers_thousands"].sum(skipna=False))
 
     # Fail closed: the bands must add up to the published total, otherwise a total
     # or sub-total row has been read as a band (or columns have moved).

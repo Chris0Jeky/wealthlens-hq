@@ -119,7 +119,7 @@ const option = computed(() => {
     animation: !prefersReducedMotion,
     textStyle: { color: colors.value.text },
     title: {
-      text: "Gross Disposable Household Income by Area (2024)",
+      text: `Gross Disposable Household Income by Area (${data.sorted[0]?.year ?? ""})`,
       left: "center",
       textStyle: {
         fontSize: 16,

@@ -221,3 +221,10 @@ def test_a_change_column_after_the_last_wave_is_not_read_as_wealth() -> None:
 
     assert result is not None
     assert result["total_wealth_bn"].iloc[-1] == pytest.approx(5523.2)
+
+
+def test_a_suppressed_cell_in_the_latest_wave_never_falls_back_to_an_older_wave() -> None:
+    frame = _stacked_blocks_frame()
+    frame.iloc[3, 3] = "[u]"  # poorest decile, April 2020 to March 2022
+
+    assert fetch_ons_wealth._parse_table_2_2(frame) is None

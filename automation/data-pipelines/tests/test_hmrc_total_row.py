@@ -100,3 +100,14 @@ def test_cumulative_shares_use_amounts_and_stop_at_a_suppressed_count(
     assert df["cumul_gains_from_top_pct"].tolist() == [100.0, 90.0, 70.0, 40.0]
     assert df["cumul_taxpayers_from_top_pct"].iloc[3] == 1.2  # 2 of 162
     assert df["cumul_taxpayers_from_top_pct"].iloc[:3].isna().all()
+
+
+def test_no_total_row_and_a_suppressed_count_leaves_taxpayer_shares_unknown(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    frame = _raw_frame("Total").iloc[:-1]
+    frame.iloc[13, 1] = "[c]"
+    df = _run(frame, tmp_path, monkeypatch)
+
+    assert df["share_of_taxpayers_pct"].isna().all()
+    assert df["share_of_gains_pct"].tolist() == [10.0, 20.0, 30.0, 40.0]
