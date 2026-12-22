@@ -550,16 +550,19 @@ onBeforeUnmount(() => {
   width: 0;
   z-index: 5;
   --label-top: 30px;
+  --line-top: 0px;
 }
 .wealth-scroller__marker--tier1 {
   --label-top: 74px;
+  /* Start below the upper label row so this line never cuts through a neighbour's label. */
+  --line-top: 62px;
 }
 .wealth-scroller__marker-line {
   position: absolute;
-  top: 0;
+  top: var(--line-top);
   left: -1px;
   width: 2px;
-  height: calc(var(--label-top) + 30px);
+  height: calc(var(--label-top) + 30px - var(--line-top));
   opacity: 0.7;
 }
 .wealth-scroller__marker-content {
