@@ -74,6 +74,11 @@ usePageMeta({
       source-url="https://www.ons.gov.uk/peoplepopulationandcommunity/personalandhouseholdfinances/incomeandwealth/bulletins/totalwealthingreatbritain/april2020tomarch2022"
       access-date="2026-12-22"
     />
+    <SourceCitation
+      source="Business Today, report on the Sunday Times Rich List 2026, 15 May 2026"
+      source-url="https://www.businesstoday.in/latest/trends/story/hinduja-group-retains-uk-rich-list-crown-for-fifth-year-as-ps38-billion-fortune-holds-firm-531799-2026-05-15"
+      access-date="2026-12-22"
+    />
   </div>
 </template>
 
