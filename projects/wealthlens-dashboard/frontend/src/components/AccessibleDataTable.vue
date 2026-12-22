@@ -40,7 +40,7 @@ function formatCell(value: string | number | null | undefined, col: string): str
 <template>
   <details class="mt-4">
     <summary
-      class="cursor-pointer text-sm font-medium text-[var(--wl-ink-body)] hover:text-[var(--wl-ink)] focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 rounded px-2 py-1"
+      class="inline-flex min-h-[44px] items-center cursor-pointer text-sm font-medium text-[var(--wl-ink-body)] hover:text-[var(--wl-ink)] focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 rounded px-2 py-1"
     >
       View data as table
     </summary>
