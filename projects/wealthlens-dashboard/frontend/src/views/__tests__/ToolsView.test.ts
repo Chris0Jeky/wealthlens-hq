@@ -19,8 +19,9 @@ describe("ToolsView", () => {
     const wrapper = mountToolsView()
     const links = wrapper.findAll(".tool-link")
 
-    expect(links).toHaveLength(5)
+    expect(links).toHaveLength(6)
     expect(links.map((link) => link.attributes("href"))).toEqual([
+      "/story",
       "/tools/wealth-scale",
       "/tools/wealth-calculator",
       "/tools/tax-calculator",
@@ -36,7 +37,7 @@ describe("ToolsView", () => {
 
     expect(list.exists()).toBe(true)
     expect(list.attributes("aria-label")).toBe("Interactive tools and related help")
-    expect(list.findAll("li")).toHaveLength(5)
+    expect(list.findAll("li")).toHaveLength(6)
   })
 
   it("declares the /tools canonical URL for prerendered metadata", () => {

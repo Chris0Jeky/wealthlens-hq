@@ -80,7 +80,16 @@ def test_fallback_data_includes_extremes() -> None:
     assert "Westminster" in regions or any("Kensington" in r for r in regions), (
         "Should include a wealthy London region"
     )
-    assert "Blackpool" in regions, "Should include Blackpool as a low-GDHI region"
+    assert "Leicester" in regions, "Should include the lowest ITL3 area"
+
+
+def test_fallback_data_is_the_committed_official_selection() -> None:
+    """A failed download must publish exactly the official values already on the site."""
+    committed = pd.read_csv(
+        Path(__file__).resolve().parents[1]
+        / "projects/wealthlens-dashboard/frontend/public/data/gdhi-by-region.csv"
+    )
+    pd.testing.assert_frame_equal(fetch_ons_gdhi._build_fallback_data(), committed)
 
 
 def test_fallback_data_gdhi_range_plausible() -> None:

@@ -22,7 +22,7 @@ import { usePageMeta } from "@/composables/usePageMeta"
 import { SITE_URL } from "@/constants/site"
 import { chartDisplayTitle } from "@/config/chartArticles"
 import { HOME_PILLARS } from "@/config/homePillars"
-import { TOOLS } from "@/config/tools"
+import { STORY_ON_FRONT_PAGE, TOOLS } from "@/config/tools"
 
 /** Featured chart is lazy so the echarts chunk loads after first paint. */
 const WealthSharesChart = defineAsyncComponent({
@@ -42,12 +42,15 @@ const searchFilter = ref<{ active: boolean; names: string[] }>({
 usePageMeta({
   title: "UK Wealth Inequality Dashboard",
   description:
-    "The wealthiest 10% hold 57% of UK personal wealth (WID, 2024). Open-source, source-backed charts, calculators, and a policy simulator — every figure cites its source.",
+    "The wealthiest 10% hold 57% of UK personal wealth (WID, 2025). Open-source, source-backed charts, calculators, and a policy simulator — every figure cites its source.",
   url: `${SITE_URL}/`,
   image: `${SITE_URL}/og/og-landing.png`,
   imageAlt: "WealthLens UK — UK Wealth Inequality. 57% of wealth held by top 10%.",
   twitterCard: "summary_large_image",
 })
+
+/** With the story switched off here, its line in the tools list goes too. */
+const tools = TOOLS.filter((tool) => STORY_ON_FRONT_PAGE || tool.to !== "/story")
 
 /** All 10 datasets in display order (the downloadable data layer). */
 const ALL_DATASETS = [
@@ -149,13 +152,14 @@ onMounted(async () => {
         of all UK personal wealth
       </h1>
       <p class="lead-standfirst">
-        The top 1% alone hold 21%. The other nine in ten households share 43% — less than the top
-        tenth holds by itself. It has been this way, or worse, for two centuries.
+        The top 1% alone hold 21%. The other nine in ten adults share 43%, less than the top tenth
+        holds by itself. In every year of the series, back to 1820, the top tenth has held more than
+        half.
       </p>
       <p class="lead-source">
         Source:
         <a href="https://wid.world" target="_blank" rel="noopener">World Inequality Database</a>
-        · net personal wealth, UK, 2024 · accessed 14 May 2026 · CC-BY 4.0
+        · net personal wealth, UK, 2025 · accessed 22 December 2026 · CC-BY 4.0
       </p>
       <div class="lead-actions">
         <router-link to="/charts/wealth-shares" class="wl-btn wl-btn--red">
@@ -165,6 +169,30 @@ onMounted(async () => {
       </div>
     </section>
 
+    <!-- ================= STORY ================= -->
+    <section v-if="STORY_ON_FRONT_PAGE" class="story-lead" aria-labelledby="story-heading">
+      <router-link to="/story" class="story-link">
+        <img
+          src="@/assets/hundred-households.webp"
+          width="1200"
+          height="977"
+          alt="A hundred wooden pegs on stacks of coloured coins: almost flat at the front, one tower at the back."
+        />
+        <span class="story-text">
+          <span class="kicker">Two-minute story</span>
+          <span id="story-heading" class="story-name">A hundred households, a thousand coins</span>
+          <span class="story-blurb"
+            >All the household wealth in Great Britain, shared out as the survey found it. One of
+            the hundred is yours.</span
+          >
+          <span class="wl-btn wl-btn--red">Start the story</span>
+        </span>
+      </router-link>
+      <p class="story-source">
+        Source: ONS Wealth and Assets Survey, April 2020 to March 2022, households in Great Britain.
+      </p>
+    </section>
+
     <!-- ================= FEATURED CHART ================= -->
     <section class="featured" aria-labelledby="featured-heading">
       <div class="rule-head"><span>Featured chart</span></div>
@@ -172,9 +200,9 @@ onMounted(async () => {
       <figure class="featured-figure">
         <WealthSharesChart />
         <figcaption class="featured-caption">
-          Share of UK net personal wealth held by the top 10% and the top 1%, 1820–2024. Source:
+          Share of UK net personal wealth held by the top 10% and the top 1%, 1820–2025. Source:
           <a href="https://wid.world" target="_blank" rel="noopener">World Inequality Database</a>
-          (accessed 14 May 2026) · CC-BY 4.0.
+          (accessed 22 December 2026) · CC-BY 4.0.
         </figcaption>
       </figure>
       <router-link to="/charts/wealth-shares" class="section-more">
@@ -187,7 +215,7 @@ onMounted(async () => {
       <div class="rule-head"><span>Do the numbers yourself</span></div>
       <h2 id="tools-heading" class="section-title">Interactive tools</h2>
       <ul class="tools-grid" role="list">
-        <li v-for="tool in TOOLS" :key="tool.to" class="tool-card">
+        <li v-for="tool in tools" :key="tool.to" class="tool-card">
           <router-link :to="tool.to" class="tool-link">
             <span class="tool-name">{{ tool.name }}</span>
             <span class="tool-blurb">{{ tool.blurb }}</span>
@@ -302,6 +330,62 @@ section {
   margin-bottom: 56px;
 }
 
+/* ---------- the story's way in ---------- */
+.story-link {
+  display: grid;
+  border: 1px solid var(--wl-ink);
+  color: inherit;
+  text-decoration: none;
+  background: #f4efe6;
+}
+
+.story-link img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.story-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 18px 20px 22px;
+  background: var(--wl-card);
+}
+
+.story-name {
+  font-family: var(--wl-serif);
+  font-size: clamp(27px, 3.6vw, 42px);
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  color: var(--wl-ink);
+  text-wrap: balance;
+}
+
+.story-blurb {
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--wl-ink-body);
+}
+
+.story-link:focus-visible {
+  outline: 3px solid var(--wl-red);
+  outline-offset: 3px;
+}
+
+@media (min-width: 760px) {
+  .story-link {
+    grid-template-columns: 1.6fr 1fr;
+  }
+
+  .story-text {
+    justify-content: center;
+    padding: 28px;
+  }
+}
+
 /* ---------- lead story ---------- */
 .lead {
   padding-top: 8px;
@@ -344,11 +428,15 @@ section {
   margin-bottom: 12px;
 }
 
-.lead-source {
+.lead-source,
+.story-source {
   font-family: var(--wl-mono);
   font-size: 12px;
   color: var(--wl-ink-muted);
   margin-bottom: 22px;
+}
+.story-source {
+  margin: 10px 0 0;
 }
 
 .lead-source a {

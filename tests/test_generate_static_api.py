@@ -23,6 +23,17 @@ if str(SCRIPTS_DIR) not in sys.path:
 import generate_static_api as gsa  # noqa: E402
 
 
+@pytest.fixture(autouse=True)
+def _no_dataset_contracts(monkeypatch: pytest.MonkeyPatch) -> None:
+    """These tests exercise staging, provenance and rollback with toy CSVs.
+
+    Several reuse real slugs ("wealth-shares", "boe-rates") with two-column rows, which
+    the per-dataset contracts rightly reject. The contracts have their own tests in
+    ``test_static_api_last_good_guard.py``.
+    """
+    monkeypatch.setattr(gsa, "contract_problems", lambda slug, rows: [])
+
+
 @pytest.mark.parametrize("fail_at", range(1, 8))
 @pytest.mark.parametrize("has_last_good", [True, False])
 def test_promotion_failure_restores_complete_snapshot(

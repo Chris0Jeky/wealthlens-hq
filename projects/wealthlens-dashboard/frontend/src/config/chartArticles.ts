@@ -104,31 +104,31 @@ export const chartConfigs: Record<string, ChartConfig> = {
     ],
     pills: [
       { text: "Wealth", accent: true },
-      { text: "Historical · 1820–2024" },
+      { text: "Historical · 1820–2025" },
       { text: "United Kingdom" },
       /* Display date: human-readable format is intentional for UI pills */
-      { text: "Updated 14 May 2026" },
+      { text: "Updated 22 December 2026" },
     ],
     headline: "Who owns wealth in the UK?",
-    headlineEmphasis: "Same lot, mostly.",
-    lede: "For at least two centuries, the top 10% have held over <strong>half of all UK personal wealth</strong>. The post-war squeeze was real, but partial: concentration bottomed out near 52% around 1990. The slide back has been steady since, and the top 10% now hold over <strong>57%</strong> again, roughly back to early-1980s levels.",
+    headlineEmphasis: "The top tenth holds over half.",
+    lede: "In every year this series has data for, from 1820 to 2025, the top 10% of adults held over <strong>half of net personal wealth</strong>. Their share was lowest in 1990 and 1991, at 51.6%, and was <strong>57.1%</strong> in 2025. In between it rose in some years and fell in others.",
     meta: [
       { label: "Source", value: "WID.world", href: "https://wid.world" },
-      { label: "Series", value: "UK · Net personal wealth" },
-      { label: "Coverage", value: "1820 — 2024" },
+      { label: "Series", value: "UK · Net personal wealth, adults (WID shweal992j)" },
+      { label: "Coverage", value: "1820 — 2025" },
       /* Display date: human-readable format is intentional for the meta card */
-      { label: "Updated", value: "14 May 2026" },
+      { label: "Updated", value: "22 December 2026" },
       { label: "Licence", value: "CC-BY 4.0" },
-      /* 250 = the two plotted WID series (p90p100 + p99p100) × 125 years each
+      /* 252 = the two plotted WID series (p90p100 + p99p100) × 126 years each
          in wealth-shares.json; guarded by the stat-card data-integrity test. */
-      { label: "Data points", value: "250" },
+      { label: "Data points", value: "252" },
       { label: "Chart ID", value: "WL-W-001" },
     ],
     /*
      * All four cards are grounded in the WID p90p100 / p99p100 series this page
      * actually plots (public/data/wealth-shares.json, values ×100). Verified
-     * 2026-06-19: top 10% 2024 = 57.1%, top 1% 2024 = 21.3%, bottom 90% 2024 =
-     * 42.9% (= 100 − 57.1), all-time low = 51.6% in 1990. The previous "28%"
+     * 2026-12-22: top 10% 2025 = 57.1%, top 1% 2025 = 21.2%, bottom 90% 2025 =
+     * 42.9% (= 100 − 57.1), all-time low = 51.6% in 1990 and 1991. The previous "28%"
      * top-1% and "1980 = 50%" cards were not supported by this series.
      */
     stats: [
@@ -136,26 +136,26 @@ export const chartConfigs: Record<string, ChartConfig> = {
         label: "The headline",
         value: "57",
         unit: "%",
-        description: "Share of UK personal wealth owned by the top 10% in 2024",
+        description: "Share of UK net personal wealth held by the top 10% of adults in 2025",
         headline: true,
       },
       {
         label: "Top 1% alone",
         value: "21",
         unit: "%",
-        description: "The wealthiest 1% own over a fifth of all personal wealth",
+        description: "The top 1% of adults held 21.2% of net personal wealth in 2025",
       },
       {
         label: "Bottom 90%",
         value: "43",
         unit: "%",
-        description: "Nine in ten people share less than the top 10% holds alone",
+        description: "The other 90% of adults held 42.9% (100 minus 57.1)",
       },
       {
-        label: "Postwar low (1990)",
+        label: "Lowest in series (1990 and 1991)",
         value: "52",
         unit: "%",
-        description: "The least concentrated UK wealth has ever been, and still over half",
+        description: "The lowest top 10% share in the 1820 to 2025 series, and still over half",
       },
     ],
     toolbar: {
@@ -178,7 +178,7 @@ export const chartConfigs: Record<string, ChartConfig> = {
       name: "World Inequality Database (wid.world)",
       url: "https://wid.world",
       licence: "CC-BY 4.0",
-      accessed: "2026-05-14",
+      accessed: "2026-12-22",
       chartId: "WL-W-001",
     },
     article: {
@@ -186,46 +186,32 @@ export const chartConfigs: Record<string, ChartConfig> = {
         {
           heading: "What this chart shows",
           paragraphs: [
-            "The share of <em>net personal wealth</em> held by the top 10% and the top 1% in the United Kingdom, from 1820 to 2024. Net personal wealth is the sum of all financial assets (savings, investments, pensions) and non-financial assets (mainly housing) — minus debts.",
+            "The share of <em>net personal wealth</em> held by the top 10% and the top 1% of adults in the United Kingdom, from 1820 to 2025, in the World Inequality Database (WID) series shweal992j. WID counts adults, and splits the wealth of a couple equally between its two adults. Net personal wealth is what individuals own, financial and non-financial, minus their debts.",
           ],
         },
         {
           heading: "",
           paragraphs: [
-            "The shape tells a story in three acts. From 1820 to 1914, the UK was the most unequal large economy in the world by some measures — a tiny aristocratic and capitalist class held more than 90% of all personal wealth. Two world wars, progressive taxation, and the postwar welfare settlement compressed this dramatically: the top 10% share fell from 58% in 1980 to an all-time low of around 52% by 1990. Since then the curve has bent the other way.",
+            "In this series the top 10% held more than 89% of net personal wealth in every year with data up to 1949 (89.8% that year). Their share was 58.4% in 1980 and 51.6% in 1990 and 1991, the lowest value in the series. It was 57.1% in 2025. Between 1990 and 2025 it moved up and down: 54.0% in 1992, 52.6% in 1995, 55.8% in 2000, 54.6% in 2010, 56.6% in 2015. Before 1895 the file holds only three points (1820, 1850 and 1880), so the line there is a straight join, not annual data.",
           ],
         },
         {
-          heading: "Why it",
-          headingEmphasis: "matters",
+          heading: "What the figures",
+          headingEmphasis: "describe",
           paragraphs: [
-            "Wealth, not income, is the dominant determinant of life outcomes in the UK in 2026. It funds deposits on first homes, university choices, business creation, and old-age security. When wealth is concentrated, opportunity is too — and the rate of inter-generational mobility falls. The \"left-behind town\" isn't a metaphor. It's a balance sheet.",
+            "The series measures how net personal wealth is divided among adults. It does not measure income, and it does not show what any share means for an individual household. Wealth is held as housing, pensions, savings and business assets, and its distribution differs from the distribution of income.",
           ],
         },
       ],
       pullQuote: {
-        text: "In two hundred years of data, the top 10% have <strong>never</strong> held less than 51% of UK personal wealth. The post-war compression was real — but partial. Since the early 1990s, the trend has been steady re-concentration.",
+        text: "In every year with data from 1820 to 2025, the top 10% of adults held more than <strong>51%</strong> of net personal wealth. The share was 51.6% in 1990 and 57.1% in 2025.",
       },
     },
     methodology: `
-      <p>The data are drawn from the World Inequality Database (WID.world), which harmonises a range of national wealth estimates to produce comparable cross-country series. For the UK, WID combines:</p>
-      <ul>
-        <li>HMRC estate-multiplier estimates (1809 onward)</li>
-        <li>ONS Wealth and Assets Survey microdata (2006 onward)</li>
-        <li>National accounts household balance sheets</li>
-        <li>Forbes/Sunday Times Rich List rich-list calibration at the very top</li>
-      </ul>
-      <p>The series uses <em>net personal wealth</em> — financial &amp; non-financial assets minus debts, on an individual basis (not household). Pension wealth is included where defined-contribution; defined-benefit entitlements are excluded in this series.</p>
-      <table>
-        <thead><tr><th>Year span</th><th>Primary method</th><th>Confidence</th></tr></thead>
-        <tbody>
-          <tr><td>1820 – 1900</td><td>Estate multiplier</td><td>Moderate</td></tr>
-          <tr><td>1900 – 1960</td><td>Estate multiplier + tax tabulations</td><td>High</td></tr>
-          <tr><td>1960 – 2006</td><td>Tax tabulations + survey</td><td>High</td></tr>
-          <tr><td>2006 – 2024</td><td>WAS microdata + admin</td><td>Very high</td></tr>
-        </tbody>
-      </table>
-      <p><strong>Known caveats:</strong> wealth at the very top is historically under-counted; offshore holdings are largely invisible to estate records; pension reform changes mean pre-2006 and post-2006 series are not strictly comparable for the bottom 50%. The ONS Wealth and Assets Survey microdata feeding the modern (2006 onward) UK leg lost accredited official statistics status in June 2025; WID's series mitigates this by calibrating the top tail against rich-list data, which household surveys miss.</p>
+      <p>The data are from the World Inequality Database (WID.world), variable shweal992j: net personal wealth, equal-split adults, for the United Kingdom (WID country code GB), percentile groups p90p100 (top 10%) and p99p100 (top 1%). Downloaded from WID on 22 December 2026.</p>
+      <p>WID's own notes for this series cite Alvaredo, Atkinson and Morelli (2016), "Top wealth shares in the UK over more than a century", and Blanchet and Martinez-Toledano (2021), distributional financial accounts, and describe the values for 1800 to 1979 as approximated. This page does not add method details beyond WID's notes.</p>
+      <p>The unit is the adult, not the household: WID splits the wealth of a couple equally between its adults. Before 1895 the file holds only 1820, 1850 and 1880, so the line is a straight join.</p>
+      <p><strong>Known caveats:</strong> values for 1800 to 1979 are approximated, according to WID. The ONS Wealth and Assets Survey lost accredited official statistics status in June 2025. This page has not traced which sources feed each period of the series beyond WID's own notes.</p>
     `,
     related: [
       {
@@ -239,12 +225,12 @@ export const chartConfigs: Record<string, ChartConfig> = {
         domain: "Tax · UK",
         title: "Capital gains concentration by size of gain",
         finding:
-          "Taxpayers with gains over <b>£2m</b> (the top ~1.4%) take over <b>half</b> of all taxable gains.",
+          "In 2024-25, individuals with gains of <b>£2m or more</b> (1.5% of those with a CGT liability) accounted for <b>54.5%</b> of gains.",
         to: "/charts/cgt-concentration",
         sparkType: "bar",
       },
       {
-        domain: "Housing · UK",
+        domain: "Housing · England and Wales",
         title: "House price to earnings ratio, 1997–2025",
         finding: "London's ratio peaked at <b>12.9×</b> in 2021 (10.6× in 2025).",
         to: "/charts/housing-affordability",
@@ -398,59 +384,59 @@ export const chartConfigs: Record<string, ChartConfig> = {
       { label: "Home", to: "/" },
       { label: "The data", to: "/" },
       { label: "Income", to: "#" },
-      { label: "The income map of Britain reveals two countries" },
+      { label: "Income per head across the UK" },
     ],
     pills: [
       { text: "Income", accent: true },
-      { text: "Regional · 2023" },
+      { text: "Regional · 2024" },
       { text: "United Kingdom" },
-      { text: "Updated 16 May 2026" },
+      { text: "Updated 22 December 2026" },
     ],
-    headline: "The income map of Britain",
-    headlineEmphasis: "reveals two countries.",
-    lede: "Gross disposable household income per head in Kensington & Chelsea is over <strong>£79,000</strong> — more than five times the £14,200 in Blackpool. The UK average of £24,800 masks enormous geographic inequality.",
+    headline: "Income per head",
+    headlineEmphasis: "varies about fivefold across the UK.",
+    lede: "In 2024, gross disposable household income was <strong>£84,292</strong> per head in Westminster and City of London, the highest area, and £16,786 in Leicester, the lowest. The UK figure was £25,965.",
     meta: [
       {
         label: "Source",
         value: "ONS Regional GDHI",
         href: "https://www.ons.gov.uk/economy/regionalaccounts/grossdisposablehouseholdincome",
       },
-      { label: "Series", value: "UK · GDHI per head, all ITL regions" },
-      { label: "Coverage", value: "2023 (latest year)" },
-      { label: "Updated", value: "16 May 2026" },
+      { label: "Series", value: "UK · GDHI per head, current prices" },
+      { label: "Coverage", value: "2024 (1997 to 2024 edition)" },
+      { label: "Updated", value: "22 December 2026" },
       { label: "Licence", value: "OGL v3.0" },
-      { label: "Regions", value: "25" },
+      { label: "Areas shown", value: "22 and the UK" },
       { label: "Chart ID", value: "WL-I-001" },
     ],
     stats: [
       {
-        label: "Highest (Kensington & Chelsea)",
-        value: "79,500",
+        label: "Highest (Westminster and City of London)",
+        value: "84,292",
         unit: "£",
-        description: "GDHI per head — more than 5× the lowest area",
+        description: "Income per head after taxes and benefits, 2024",
         headline: true,
       },
       {
         label: "UK average",
-        value: "24,800",
+        value: "25,965",
         unit: "£",
-        description: "National GDHI per head in 2023",
+        description: "National GDHI per head in 2024",
       },
       {
-        label: "Lowest (Blackpool)",
-        value: "14,200",
+        label: "Lowest (Leicester)",
+        value: "16,786",
         unit: "£",
-        description: "The lowest GDHI per head in England",
+        description: "The lowest of the 182 local (ITL3) areas",
       },
       {
         label: "Ratio (top / bottom)",
-        value: "5.6",
+        value: "5.0",
         unit: "×",
-        description: "The income gap between the richest and poorest areas",
+        description: "£84,292 divided by £16,786, rounded",
       },
     ],
     toolbar: {
-      title: "GDHI per head by region (£, 2023)",
+      title: "GDHI per head by region (£, 2024)",
       unit: "£",
       series: [
         { label: "Above UK average", color: "#1a56db", bold: true },
@@ -463,7 +449,7 @@ export const chartConfigs: Record<string, ChartConfig> = {
       name: "ONS Regional Gross Disposable Household Income",
       url: "https://www.ons.gov.uk/economy/regionalaccounts/grossdisposablehouseholdincome/datasets/regionalgrossdisposablehouseholdincomegdhi",
       licence: "OGL v3.0",
-      accessed: "2026-05-16",
+      accessed: "2026-12-22",
       chartId: "WL-I-001",
     },
     article: {
@@ -471,36 +457,37 @@ export const chartConfigs: Record<string, ChartConfig> = {
         {
           heading: "What this chart shows",
           paragraphs: [
-            'Gross Disposable Household Income (GDHI) per head for regions across the UK. GDHI is the amount of money households have available for spending or saving <em>after</em> taxes, benefits, and pension contributions. It is the closest single measure to "what people actually have to live on" at a regional level.',
+            "Gross disposable household income (GDHI) per head: the money households have for spending or saving after taxes such as income tax and National Insurance and after benefits, divided by everyone who lives there. The bars are the 12 nations and regions of the UK, plus the five highest and five lowest of the 182 local areas ONS publishes.",
           ],
         },
         {
           heading: "",
           paragraphs: [
-            "The chart reveals a clear geographic gradient: inner London boroughs dominate the top, with values far above the UK average of roughly £24,800. At the other end, post-industrial areas in the North, Wales, and the Midlands cluster well below the national figure. The gap between the highest and lowest areas is more than fivefold — one of the widest in any developed economy.",
+            "The five highest local areas are all in London. The five lowest are Kingston upon Hull, Blackburn with Darwen, Nottingham, Sandwell and Leicester. London is the only region above £30,000 per head; the North East is the lowest region at £20,562.",
           ],
         },
         {
           heading: "Why it",
           headingEmphasis: "matters",
           paragraphs: [
-            "Regional income inequality drives unequal access to housing, services, education, and opportunity. It is not just a North-South divide — pockets of low income exist within otherwise affluent regions. Policy interventions (levelling up, devolution, investment zones) are measured against exactly this kind of data.",
+            "Averages for whole regions hide the spread inside them, so both are shown. Income per head is not wealth, and it does not say what living costs are: housing costs differ widely between the areas at the top and the bottom.",
           ],
         },
       ],
       pullQuote: {
-        text: "A household in Kensington & Chelsea has over <strong>five times</strong> the disposable income per head of a household in Blackpool. The UK average of £24,800 is a statistical fiction that hides two very different countries.",
+        text: "The highest area had about <strong>five times</strong> the income per head of the lowest in 2024. These are averages per resident, not per household.",
       },
     },
     methodology: `
-      <p>GDHI is calculated by ONS as: total income (wages, self-employment, property, benefits) minus taxes (income tax, NICs, council tax) minus pension contributions. The per-head figure divides by resident population.</p>
+      <p>ONS builds GDHI from the income households receive (wages, self-employment, property, benefits), less the taxes and social contributions they pay. It includes imputed rent: the value to owners of living in their own home. The per-head figure divides by all residents.</p>
       <ul>
-        <li>Data is at ITL3 level (local authority groupings) for maximum geographic detail.</li>
+        <li>Figures are from Table 3 of the ONS workbook (1997 to 2024 edition). ITL1 areas are nations and regions; ITL3 areas are single or grouped local authorities, so Westminster is published together with the City of London.</li>
         <li>Values are at current prices (not inflation-adjusted).</li>
-        <li>The UK average row is included for reference but filtered from the regional chart to avoid distortion.</li>
-        <li>When live ONS XLSX data is unavailable, the pipeline uses illustrative values from published ONS bulletins.</li>
+        <li>The UK average is the reference line, not a bar.</li>
+        <li>The latest year is provisional and ONS revises it. For example, the UK figure for 2023 went from £24,836 to £24,451.</li>
+        <li>If the ONS file cannot be downloaded, the site keeps these same published 2024 values.</li>
       </ul>
-      <p><strong>Known caveats:</strong> GDHI per head divides by <em>all</em> residents including children and retired people — it is not a measure of individual earnings. Areas with high commuter outflows (e.g. dormitory towns) may show lower GDHI because earnings are attributed to workplace regions in some components.</p>
+      <p><strong>What it does not say:</strong> the figure divides by <em>all</em> residents, including children and retired people, so it is not a wage. It is an average, so a few very high incomes raise it.</p>
     `,
     related: [
       {
