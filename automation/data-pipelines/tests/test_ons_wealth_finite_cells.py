@@ -212,3 +212,12 @@ def test_stacked_blocks_through_process_never_publish_aggregate_rows(
     assert len(df) == 10
     assert not df["decile"].str.contains("Aggregate").any()
     assert df["total_wealth_bn"].iloc[-1] == pytest.approx(5523.2)
+
+
+def test_a_change_column_after_the_last_wave_is_not_read_as_wealth() -> None:
+    frame = _stacked_blocks_frame()
+    frame[4] = [None, None, "Change since last wave", *range(1000, 1000 + 1000 * (len(frame) - 3), 1000)]
+    result = fetch_ons_wealth._parse_table_2_2(frame)
+
+    assert result is not None
+    assert result["total_wealth_bn"].iloc[-1] == pytest.approx(5523.2)

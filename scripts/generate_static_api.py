@@ -616,7 +616,8 @@ def _generate_static_api(out_dir: Path) -> None:
     print(f"\nGenerated static API for {regenerated}/{len(DATASETS)} datasets ({len(available)} listed) in {OUT_DIR}")
     if errors:
         print("\n".join(errors))
-        if not regenerated and not rejected:
+        # Nothing new and nothing committed to keep: there is no data to serve.
+        if not available:
             sys.exit(1)
 
 

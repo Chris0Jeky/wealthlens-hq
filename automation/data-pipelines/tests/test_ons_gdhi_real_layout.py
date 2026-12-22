@@ -88,3 +88,14 @@ def test_old_failure_mode_is_gone(bad: str) -> None:
     df = fetch_ons_gdhi._parse_gdhi_per_head(_sheet())
     assert df is not None
     assert bad not in df["region"].tolist()
+
+
+def test_levels_come_from_the_codes_when_the_itl_column_is_missing() -> None:
+    """The United Kingdom row must survive a table that drops the level column."""
+    with_levels = fetch_ons_gdhi._parse_gdhi_per_head(_sheet())
+    sheet = _sheet().drop(columns=0)
+    sheet = sheet.set_axis(range(sheet.shape[1]), axis=1)
+    without = fetch_ons_gdhi._parse_gdhi_per_head(sheet)
+
+    assert with_levels is not None and without is not None
+    pd.testing.assert_frame_equal(with_levels, without)

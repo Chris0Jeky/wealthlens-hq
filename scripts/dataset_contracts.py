@@ -125,7 +125,11 @@ def check_housing_affordability(rows: Rows) -> list[str]:
 
 
 def check_wealth_by_decile(rows: Rows) -> list[str]:
-    """Exactly ten deciles, in order, all positive and ascending (GBP billions)."""
+    """Exactly ten deciles, in order and ascending (GBP billions).
+
+    Net wealth can be below zero for the poorest tenth (ONS published -1.4 for July 2006
+    to June 2008), so only that decile may be negative, and only slightly.
+    """
     problems: list[str] = []
     labels = [str(r.get("decile") or "").strip() for r in rows]
     if labels != DECILE_LABELS:
@@ -134,11 +138,11 @@ def check_wealth_by_decile(rows: Rows) -> list[str]:
     if None in values:
         return problems
     numbers = [v for v in values if v is not None]
-    if any(v <= 0 for v in numbers):
-        problems.append("a decile value is zero or negative")
+    if any(v <= 0 for v in numbers[1:]):
+        problems.append("a decile value above the poorest tenth is zero or negative")
     if any(b < a for a, b in itertools.pairwise(numbers)):
         problems.append("decile values are not ascending")
-    _in_range(values, 0.0, 100_000.0, "decile wealth (GBP bn)", problems)
+    _in_range(values, -100.0, 100_000.0, "decile wealth (GBP bn)", problems)
     return problems
 
 

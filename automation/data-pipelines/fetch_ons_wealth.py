@@ -202,6 +202,10 @@ def process(xlsx_path: Path | None) -> pd.DataFrame:
     return df
 
 
+# "April 2020 to March 2022", with an optional leading note marker such as "(2)".
+_PERIOD_HEADING = re.compile(r"(\(\d+\) )?[A-Z][a-z]+ \d{4} to [A-Z][a-z]+ \d{4}( \(\d+\))?")
+
+
 def _parse_table_2_2(df_raw: pd.DataFrame) -> pd.DataFrame | None:
     """Parse the Jan-2025-edition Table 2.2 layout.
 
@@ -233,19 +237,18 @@ def _parse_table_2_2(df_raw: pd.DataFrame) -> pd.DataFrame | None:
             block_end = i
             break
 
-    # The last data column holds the most recent survey wave: the rightmost
-    # column with a finite value on the first decile row of this block.
+    # The most recent survey wave is the rightmost column headed by a period
+    # ("April 2020 to March 2022").  A column headed anything else (a change since
+    # the last wave, a note) is never read as wealth.
     last_col = None
-    for col_idx in range(len(df_raw.columns) - 1, 1, -1):
-        if to_finite_float(df_raw.iloc[agg_row, col_idx]) is not None:
+    for col_idx in range(len(df_raw.columns) - 1, 1, -1) if agg_row > 0 else ():
+        period = " ".join(str(df_raw.iloc[agg_row - 1, col_idx]).split())
+        if _PERIOD_HEADING.fullmatch(period) and to_finite_float(df_raw.iloc[agg_row, col_idx]) is not None:
             last_col = col_idx
+            logger.info("Reading wave column %d: %s", last_col, period)
             break
     if last_col is None:
         return None
-
-    if agg_row > 0 and is_present(df_raw.iloc[agg_row - 1, last_col]):
-        period = " ".join(str(df_raw.iloc[agg_row - 1, last_col]).split())
-        logger.info("Reading wave column %d: %s", last_col, period)
 
     records: list[dict[str, object]] = []
     for i in range(agg_row, block_end):

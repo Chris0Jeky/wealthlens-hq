@@ -78,3 +78,25 @@ def test_bands_that_do_not_add_up_to_the_total_fail_closed(
     with pytest.raises(SystemExit):
         _run(_raw_frame("Total", total_gains=5000.0), tmp_path, monkeypatch)
     assert not (tmp_path / "hmrc_cgt_concentration.csv").exists()
+
+
+def test_gains_are_found_by_heading_when_the_columns_swap(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Tax must never be published as gains because the two columns changed places."""
+    frame = _raw_frame("Total")
+    df = _run(frame[[0, 1, 3, 2]].set_axis([0, 1, 2, 3], axis=1), tmp_path, monkeypatch)
+
+    assert df["total_gains_millions"].tolist() == [100.0, 200.0, 300.0, 400.0]
+
+
+def test_cumulative_shares_use_amounts_and_stop_at_a_suppressed_count(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    frame = _raw_frame("Total")
+    frame.iloc[13, 1] = "[c]"  # the £100,000 band's count is suppressed
+    df = _run(frame, tmp_path, monkeypatch)
+
+    assert df["cumul_gains_from_top_pct"].tolist() == [100.0, 90.0, 70.0, 40.0]
+    assert df["cumul_taxpayers_from_top_pct"].iloc[3] == 1.2  # 2 of 162
+    assert df["cumul_taxpayers_from_top_pct"].iloc[:3].isna().all()

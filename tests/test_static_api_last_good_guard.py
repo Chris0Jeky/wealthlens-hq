@@ -18,14 +18,15 @@ SCRIPTS_DIR = Path(__file__).resolve().parents[1] / "scripts"
 if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
-import dataset_contracts as dc  # noqa: E402
+import dataset_contracts as dc  # type: ignore[import-not-found]  # noqa: E402
 import generate_static_api as gsa  # noqa: E402
 
 PUBLIC = gsa.OUT_DIR  # the committed last-good data, read only here
 
 
 def _committed_rows(slug: str) -> list[dict]:
-    return json.loads((PUBLIC / f"{slug}.json").read_text(encoding="utf-8"))["data"]
+    rows: list[dict] = json.loads((PUBLIC / f"{slug}.json").read_text(encoding="utf-8"))["data"]
+    return rows
 
 
 def test_every_dataset_has_a_contract() -> None:
@@ -51,14 +52,22 @@ def test_wealth_by_decile_rejects_the_live_two_row_frame() -> None:
 def test_wealth_by_decile_rejects_negative_or_unordered_values() -> None:
     good = _committed_rows("wealth-by-decile")
     negative = [dict(r) for r in good]
-    negative[0]["total_wealth_bn"] = -1.4
+    negative[1]["total_wealth_bn"] = -1.4
     swapped = [dict(r) for r in good]
     swapped[3]["total_wealth_bn"], swapped[4]["total_wealth_bn"] = (
-        good[4]["total_wealth_bn"], good[3]["total_wealth_bn"],
+        good[4]["total_wealth_bn"],
+        good[3]["total_wealth_bn"],
     )
     assert any("zero or negative" in p for p in dc.contract_problems("wealth-by-decile", negative))
     assert any("ascending" in p for p in dc.contract_problems("wealth-by-decile", swapped))
     assert dc.contract_problems("wealth-by-decile", good[:9])
+
+
+def test_wealth_by_decile_allows_a_negative_poorest_tenth() -> None:
+    """ONS published -1.372bn for the poorest tenth in July 2006 to June 2008."""
+    rows = [dict(r) for r in _committed_rows("wealth-by-decile")]
+    rows[0]["total_wealth_bn"] = -1.4
+    assert dc.contract_problems("wealth-by-decile", rows) == []
 
 
 def test_cgt_rejects_a_total_row_read_as_a_band() -> None:
@@ -66,14 +75,19 @@ def test_cgt_rejects_a_total_row_read_as_a_band() -> None:
     total = sum(r["total_gains_millions"] for r in rows)
     for r in rows:
         r["share_of_gains_pct"] = round(r["total_gains_millions"] / (2 * total) * 100, 1)
-    rows.append({
-        "gain_band": "Total", "band_lower": 0.0, "num_taxpayers_thousands": 551.0,
-        "total_gains_millions": total, "share_of_gains_pct": 50.0,
-        "share_of_taxpayers_pct": 50.0,
-    })
+    rows.append(
+        {
+            "gain_band": "Total",
+            "band_lower": 0.0,
+            "num_taxpayers_thousands": 551.0,
+            "total_gains_millions": total,
+            "share_of_gains_pct": 100.0,
+            "share_of_taxpayers_pct": 50.0,
+        }
+    )
     problems = dc.contract_problems("cgt-concentration", rows)
     assert any("total row" in p for p in problems)
-    assert any("sums to" in p for p in problems)
+    assert any("share_of_gains_pct sums to" in p for p in problems)
 
 
 def test_gdhi_rejects_level_names_duplicates_and_a_missing_uk() -> None:
@@ -130,9 +144,11 @@ LAST_GOOD = {
     "gdhi-by-region-metadata.json": '{"name": "gdhi-by-region", "last_good": true}',
 }
 
-GOOD_CSV = "region,gdhi_per_head,year\n" + "".join(
-    f"Area {i},{20000 + i},2023\n" for i in range(11)
-) + "United Kingdom,24836,2023\n"
+GOOD_CSV = (
+    "region,gdhi_per_head,year\n"
+    + "".join(f"Area {i},{20000 + i},2023\n" for i in range(11))
+    + "United Kingdom,24836,2023\n"
+)
 BAD_CSV = "region,gdhi_per_head,year\n" + "".join(f"ITL3,{20000 + i},2023\n" for i in range(12))
 
 
@@ -160,9 +176,7 @@ def test_bad_data_keeps_last_good_files_and_warns(
 
     for name, text in LAST_GOOD.items():
         assert (out_dir / name).read_text(encoding="utf-8") == text
-    warning = next(
-        line for line in capsys.readouterr().out.splitlines() if line.startswith("::warning::")
-    )
+    warning = next(line for line in capsys.readouterr().out.splitlines() if line.startswith("::warning::"))
     assert "gdhi-by-region" in warning and "level or code" in warning
     listing = json.loads((out_dir / "datasets.json").read_text(encoding="utf-8"))
     assert listing["datasets"] == ["gdhi-by-region"]
@@ -192,8 +206,10 @@ def test_bad_data_with_no_last_good_publishes_nothing(
     for name in LAST_GOOD:
         (out_dir / name).unlink()
 
-    gsa.main()
+    with pytest.raises(SystemExit) as stop:  # nothing to serve at all: fail loudly
+        gsa.main()
 
+    assert stop.value.code == 1
     assert not (out_dir / "gdhi-by-region.json").exists()
     assert "::warning::" in capsys.readouterr().out
-    assert json.loads((out_dir / "datasets.json").read_text(encoding="utf-8")) == {"datasets": []}
+    assert not (out_dir / "datasets.json").exists()

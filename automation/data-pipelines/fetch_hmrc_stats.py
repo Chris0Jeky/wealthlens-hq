@@ -107,15 +107,22 @@ def process(paths: dict[str, Path]) -> pd.DataFrame:
             logger.debug("%d: %s", i, [str(v)[:40] for v in df_raw.iloc[i].values if pd.notna(v)])
         sys.exit(1)
 
-    # Columns: 0=band lower limit, 1=num individuals (thousands), 2=gains (£m), 3=tax (£m)
+    # Find the columns by their headings, so a reordered table can never publish
+    # tax as gains: "Number of individuals", "Amounts of gains ...", "Amounts of tax ...".
+    headings = [str(v).lower() if pd.notna(v) else "" for v in df_raw.iloc[header_row]]
+    count_col = next((c for c, h in enumerate(headings) if c > 0 and "number" in h), None)
+    gains_col = next((c for c, h in enumerate(headings) if c > 0 and "gains" in h and "tax" not in h), None)
+    if count_col is None or gains_col is None:
+        logger.error("HMRC Table 2 headings not recognised, refusing to publish: %s", headings)
+        sys.exit(1)
     records = []
     for i in range(header_row + 1, len(df_raw)):
         band_raw = str(df_raw.iloc[i, 0]).strip()
         if not band_raw or band_raw == "nan":
             continue
 
-        gains_raw: object = df_raw.iloc[i, 2]
-        count_raw: object = df_raw.iloc[i, 1]
+        gains_raw: object = df_raw.iloc[i, gains_col]
+        count_raw: object = df_raw.iloc[i, count_col]
 
         # Parse gains — skip rows with "[Less than 1]" or similar.
         # to_finite_float also rejects a blank (NaN) cell so it can't leak past
@@ -184,10 +191,13 @@ def process(paths: dict[str, Path]) -> pd.DataFrame:
     # Sort by band (ascending) for the chart, cumulative from top for analysis
     df = df.sort_values("band_lower").reset_index(drop=True)
 
-    # Cumulative from top (reverse order)
+    # Cumulative from top, summed from the published amounts and rounded once. A
+    # suppressed count makes every total below it unknown (NaN), not smaller.
     df_rev = df.sort_values("band_lower", ascending=False)
-    df["cumul_gains_from_top_pct"] = df_rev["share_of_gains_pct"].cumsum().values[::-1]
-    df["cumul_taxpayers_from_top_pct"] = df_rev["share_of_taxpayers_pct"].cumsum().values[::-1]
+    cumul_gains = df_rev["total_gains_millions"].cumsum() / total_gains * 100
+    cumul_taxpayers = df_rev["num_taxpayers_thousands"].cumsum(skipna=False) / total_taxpayers * 100
+    df["cumul_gains_from_top_pct"] = cumul_gains.round(1)
+    df["cumul_taxpayers_from_top_pct"] = cumul_taxpayers.round(1)
 
     if tax_year:
         df["tax_year"] = tax_year
