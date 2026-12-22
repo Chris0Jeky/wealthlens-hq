@@ -90,9 +90,9 @@ export const OG_METADATA: Record<string, OgMetadataEntry> = {
   },
   "inheritance-tax": {
     title: "Who Pays Inheritance Tax?",
-    subtitle: "Only 4.6% of UK estates were liable for inheritance tax in 2021-22",
+    subtitle: "4.72% of UK deaths in 2023-24 led to an inheritance tax charge (HMRC Table 12.1)",
     source: "HMRC Inheritance Tax Statistics",
-    sourceAccessDate: "2026-05-16",
+    sourceAccessDate: "2026-12-22",
   },
 }
 

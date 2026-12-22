@@ -126,10 +126,10 @@ const DATASET_CITATIONS: Omit<DatasetSource, "updateFrequency">[] = [
   },
   {
     name: "inheritance-tax",
-    description: "Estates notified and liable to inheritance tax",
-    source: "HMRC Inheritance Tax Statistics",
-    sourceUrl: "https://www.gov.uk/government/statistics/inheritance-tax-statistics",
-    accessDate: "2026-05-16",
+    description: "Share of UK deaths with an inheritance tax charge, and tax due by estate size",
+    source: "HMRC Inheritance Tax liabilities statistics, Table 12.1",
+    sourceUrl: "https://www.gov.uk/government/statistics/inheritance-tax-liabilities-statistics",
+    accessDate: "2026-12-22",
   },
 ]
 

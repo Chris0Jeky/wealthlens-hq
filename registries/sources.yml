@@ -325,16 +325,17 @@ sources:
       IFS-hosted final PDF (old chapter URL redirects).
 
   - id: hmrc-iht-statistics
-    name: HMRC Inheritance Tax Statistics
-    url: https://www.gov.uk/government/statistics/inheritance-tax-statistics
-    access_date: "2026-05-16"
+    name: HMRC Inheritance Tax liabilities statistics
+    url: https://www.gov.uk/government/statistics/inheritance-tax-liabilities-statistics
+    access_date: "2026-12-22"
     format: ods
     licence: OGL-3.0
     update_pattern: annual
     pipeline: null
     notes: >
       Backs the inheritance-tax dashboard chart and its freshness entry
-      (2021-22 edition). Table 12.1 - Estates notified to HMRC and liable to
-      IHT, plus tax paid by estate-size band. Hand-curated chart values (no
+      (July 2026 release). Table 12.1 - estates notified to HMRC, numbers and
+      tax due by estate size (2023-24), and the share of all UK deaths taxed
+      (2001-02 to 2023-24). Hand-extracted chart values (no
       fetch pipeline); source/url/access_date match the chart's own meta block
       and freshness.json. Crown copyright under the Open Government Licence v3.0.
