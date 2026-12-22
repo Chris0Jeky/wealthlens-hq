@@ -50,7 +50,7 @@ def _run(frame: pd.DataFrame, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -
     return fetch_hmrc_stats.process({"table2": tmp_path / "fake.ods"})
 
 
-@pytest.mark.parametrize("label", ["Total", "total", "All"])
+@pytest.mark.parametrize("label", ["Total", "total", "All", "Total [note 1]"])
 def test_total_row_is_not_a_band(
     label: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -111,3 +111,14 @@ def test_no_total_row_and_a_suppressed_count_leaves_taxpayer_shares_unknown(
 
     assert df["share_of_taxpayers_pct"].isna().all()
     assert df["share_of_gains_pct"].tolist() == [10.0, 20.0, 30.0, 40.0]
+
+
+def test_a_band_with_blank_gains_is_refused_not_dropped(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Dropping the band would keep the gains within tolerance but lose its taxpayers."""
+    frame = _raw_frame("Total")
+    frame.iloc[11, 2] = None
+    frame.iloc[15, 2] = 905
+    with pytest.raises(SystemExit):
+        _run(frame, tmp_path, monkeypatch)

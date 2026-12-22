@@ -42,6 +42,9 @@ ACCESS_DATE = date.today().isoformat()
 # total, never a gain band: treating it as a band doubles the denominator.
 _TOTAL_LABELS = frozenset({"all", "total"})
 
+# Note markers HMRC adds to a label, such as "[note 1]" or "(provisional)".
+_NOTE_MARKER = re.compile(r"\([^)]*\)|\[[^\]]*\]")
+
 logger = logging.getLogger(__name__)
 REQUEST_TIMEOUT_SECONDS = 60
 
@@ -142,7 +145,7 @@ def process(paths: dict[str, Path]) -> pd.DataFrame:
 
         # Build readable band label
         band_lower: float = 0.0
-        if band_raw.lower() in _TOTAL_LABELS:
+        if _NOTE_MARKER.sub("", band_raw).strip().lower() in _TOTAL_LABELS:
             label = "All"
         else:
             band_lower_parsed = to_finite_float(band_raw)
@@ -183,6 +186,14 @@ def process(paths: dict[str, Path]) -> pd.DataFrame:
         logger.error(
             "HMRC Table 2 bands sum to %.0f but the total is %.0f; refusing to publish.",
             band_gains, total_gains,
+        )
+        sys.exit(1)
+    # A band with a blank gains cell is dropped above; its taxpayers would go missing too.
+    band_taxpayers = float(df["num_taxpayers_thousands"].sum(skipna=False))
+    if pd.notna(band_taxpayers) and abs(band_taxpayers / total_taxpayers - 1) > 0.02:
+        logger.error(
+            "HMRC Table 2 bands hold %.0fk taxpayers but the total is %.0fk; refusing to publish.",
+            band_taxpayers, total_taxpayers,
         )
         sys.exit(1)
 

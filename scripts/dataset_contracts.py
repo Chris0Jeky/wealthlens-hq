@@ -33,6 +33,8 @@ _LEVEL_OR_CODE = re.compile(r"^(itl\d?|tl[a-z0-9]{0,5}|uk|other|nan|none|)$", re
 # any other period is refused, so the last-good data stays until the text is updated with it.
 PUBLISHED_CGT_TAX_YEAR = "2024-25"
 PUBLISHED_GDHI_YEAR = 2024
+# The highest and lowest areas the GDHI page names. If either is missing the text is wrong.
+PUBLISHED_GDHI_AREAS = frozenset({"Westminster and City of London", "Leicester"})
 _TOTAL_LABELS = frozenset({"total", "all", "grand total", "sub-total", "subtotal"})
 
 
@@ -222,6 +224,9 @@ def check_gdhi_by_region(rows: Rows) -> list[str]:
         problems.append("duplicate region names")
     if "United Kingdom" not in names:
         problems.append("'United Kingdom' is missing")
+    missing = sorted(PUBLISHED_GDHI_AREAS - set(names))
+    if missing:
+        problems.append(f"areas named in the page text are missing: {missing}")
     values = _col(rows, "gdhi_per_head", problems)
     _in_range(values, 5_000.0, 200_000.0, "gdhi_per_head (GBP)", problems)
     _one_period(rows, "year", PUBLISHED_GDHI_YEAR, problems)

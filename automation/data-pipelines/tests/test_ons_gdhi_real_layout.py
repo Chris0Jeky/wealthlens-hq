@@ -102,10 +102,24 @@ def test_levels_come_from_the_codes_when_the_itl_column_is_missing() -> None:
 
 
 @pytest.mark.parametrize("heading", ["2023 [p]", "2023 (provisional)", 2023.0])
-def test_a_note_on_the_latest_year_does_not_select_the_year_before(heading: object) -> None:
+def test_a_note_on_the_latest_year_does_not_select_the_year_before(heading: str | float) -> None:
     sheet = _sheet()
     sheet.iloc[1, 7] = heading
     df = fetch_ons_gdhi._parse_gdhi_per_head(sheet)
     assert df is not None
     assert set(df["year"]) == {2023}
     assert df.loc[df["region"] == "United Kingdom", "gdhi_per_head"].item() == 24836
+
+
+def test_a_note_on_the_region_heading_still_finds_the_names() -> None:
+    sheet = _sheet()
+    sheet.iloc[1, 2] = "Region name [note 1]"
+    df = fetch_ons_gdhi._parse_gdhi_per_head(sheet)
+    assert df is not None
+    assert "United Kingdom" in df["region"].tolist()
+
+
+def test_a_renamed_region_heading_is_refused_not_guessed() -> None:
+    sheet = _sheet()
+    sheet.iloc[1, 2] = "Territory"
+    assert fetch_ons_gdhi._parse_gdhi_per_head(sheet) is None

@@ -99,6 +99,8 @@ def test_gdhi_rejects_level_names_duplicates_and_a_missing_uk() -> None:
     named = [{"region": f"Area {i}", "gdhi_per_head": 20000.0 + i, "year": 2024} for i in range(11)]
     assert any("United Kingdom" in p for p in dc.contract_problems("gdhi-by-region", named))
     named.append({"region": "United Kingdom", "gdhi_per_head": 24836.0, "year": 2024})
+    assert any("areas named" in p for p in dc.contract_problems("gdhi-by-region", named))
+    named[0]["region"], named[1]["region"] = "Leicester", "Westminster and City of London"
     assert dc.contract_problems("gdhi-by-region", named) == []
 
 
@@ -156,7 +158,7 @@ LAST_GOOD = {
 GOOD_CSV = (
     "region,gdhi_per_head,year\n"
     + "".join(f"Area {i},{20000 + i},2024\n" for i in range(11))
-    + "United Kingdom,24836,2024\n"
+    + "Leicester,16786,2024\nWestminster and City of London,84292,2024\nUnited Kingdom,24836,2024\n"
 )
 BAD_CSV = "region,gdhi_per_head,year\n" + "".join(f"ITL3,{20000 + i},2024\n" for i in range(12))
 

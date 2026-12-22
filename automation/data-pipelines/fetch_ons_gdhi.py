@@ -284,7 +284,13 @@ def _parse_gdhi_per_head(df_raw: pd.DataFrame) -> pd.DataFrame | None:
     name_col, code_col, level_col = _find_label_columns(df_raw, year_row)
     labelled = name_col is not None
     if name_col is None:
-        # Older/unlabelled layouts: fall back to the text-density heuristic.
+        if any(
+            is_present(df_raw.iloc[year_row, c]) and str(df_raw.iloc[year_row, c]).strip()
+            for c in range(min(year_cols))
+        ):
+            logger.warning("GDHI header has labels but no region name column; refusing to guess.")
+            return None
+        # Older layouts carry no labels at all: fall back to the text-density heuristic.
         name_col = _find_name_column(df_raw, year_row)
         code_col = 0 if name_col > 0 else None
         level_col = None
@@ -361,7 +367,7 @@ def _find_label_columns(
         cell = df_raw.iloc[header_row, col]
         if not is_present(cell):
             continue
-        label = " ".join(str(cell).lower().split())
+        label = " ".join(_NOTE_MARKER.sub(" ", str(cell)).lower().split())
         if label in ("region name", "region", "area name", "name"):
             name_col = col
         elif label == "itl code":
