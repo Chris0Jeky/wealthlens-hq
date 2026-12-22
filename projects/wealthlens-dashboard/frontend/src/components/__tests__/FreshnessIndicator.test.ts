@@ -207,6 +207,26 @@ describe("FreshnessIndicator tooltip behaviour", () => {
     wrapper.unmount()
   })
 
+  it("moves back inside when the window narrows, and stays for a focused badge", async () => {
+    const wrapper = mountAt(300, 280, 700)
+    const root = wrapper.find<HTMLElement>(".freshness-indicator")
+    root.element.focus()
+    await nextTick()
+    await nextTick()
+    expect(left(wrapper)).toBe(0)
+    Object.defineProperty(document.documentElement, "clientWidth", {
+      configurable: true,
+      value: 390,
+    })
+    window.dispatchEvent(new Event("resize"))
+    await nextTick()
+    expect(300 + left(wrapper) + 280).toBeLessThanOrEqual(382)
+    await root.trigger("mouseenter")
+    await root.trigger("mouseleave")
+    expect(root.attributes("data-hover")).toBe("true")
+    wrapper.unmount()
+  })
+
   it("closes when the pointer leaves and when a tap lands elsewhere", async () => {
     const wrapper = mountAt(20, 200, 390)
     const root = wrapper.find(".freshness-indicator")

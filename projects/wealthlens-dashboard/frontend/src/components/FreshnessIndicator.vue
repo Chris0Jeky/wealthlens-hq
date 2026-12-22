@@ -58,6 +58,7 @@ function show() {
   offset.value = 0
   document.addEventListener("keydown", onDocumentKeydown)
   document.addEventListener("pointerdown", onDocumentPointerdown, true)
+  window.addEventListener("resize", place)
   nextTick(place)
 }
 
@@ -65,6 +66,12 @@ function hide() {
   open.value = false
   document.removeEventListener("keydown", onDocumentKeydown)
   document.removeEventListener("pointerdown", onDocumentPointerdown, true)
+  window.removeEventListener("resize", place)
+}
+
+/** The pointer left: stay open while the keyboard is still on the badge. */
+function onMouseleave() {
+  if (!root.value?.contains(document.activeElement)) hide()
 }
 
 function onFocusout(event: FocusEvent) {
@@ -115,7 +122,7 @@ const tooltipText = computed(() => {
     tabindex="0"
     :aria-label="`${label}: ${tooltipText}`"
     @mouseenter="show"
-    @mouseleave="hide"
+    @mouseleave="onMouseleave"
     @focusin="show"
     @focusout="onFocusout"
     @click="show"
