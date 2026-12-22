@@ -1,5 +1,5 @@
 import { onMounted, onUnmounted, ref } from "vue"
-import { NARROW_MAX_WIDTH, narrowChartOption } from "@/utils/chartNarrow"
+import { NARROW_MAX_WIDTH, narrowChartOption, wideChartOption } from "@/utils/chartNarrow"
 
 /**
  * Reactive viewport width, updated on resize and rotation. The initial value is
@@ -23,8 +23,8 @@ export function useViewportWidth() {
 }
 
 /**
- * Returns `responsive(option)`: the option itself on wide screens, a narrow-laid-out
- * copy at or below `NARROW_MAX_WIDTH`. Call it in the template
+ * Returns `responsive(option)`: on wide screens the option with its axis names moved
+ * off the tick labels, at or below `NARROW_MAX_WIDTH` a full narrow layout. Call it in the template
  * (`:option="responsive(option)"`) so the layout re-runs when the width changes.
  * Results are cached per option object and width, so a re-render does not hand
  * ECharts a fresh object for nothing.
@@ -35,11 +35,14 @@ export function useResponsiveChartOption(defaults: { keepTitle?: boolean } = {})
 
   return function responsive<T extends object>(option: T): T {
     const w = width.value
-    if (w > NARROW_MAX_WIDTH) return option
+    const narrow = w <= NARROW_MAX_WIDTH
+    const key = narrow ? w : 0 // every wide width shares one layout
     const hit = cache.get(option)
-    if (hit && hit.width === w) return hit.result as T
-    const result = narrowChartOption(option, { width: w, keepTitle: defaults.keepTitle })
-    cache.set(option, { width: w, result })
+    if (hit && hit.width === key) return hit.result as T
+    const result = narrow
+      ? narrowChartOption(option, { width: w, keepTitle: defaults.keepTitle })
+      : wideChartOption(option)
+    cache.set(option, { width: key, result })
     return result
   }
 }

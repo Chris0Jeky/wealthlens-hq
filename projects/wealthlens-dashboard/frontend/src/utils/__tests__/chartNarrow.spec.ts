@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { NARROW_MIN_FONT, narrowChartOption } from "@/utils/chartNarrow"
+import { NARROW_MIN_FONT, narrowChartOption, wideChartOption } from "@/utils/chartNarrow"
 
 const base = () => ({
   title: { text: "A very long chart title that does not fit a phone", left: "center" },
@@ -118,5 +118,30 @@ describe("narrowChartOption", () => {
     const out = narrowChartOption(o, { width: 390 })
     expect(out.series[0].data).toBe(o.series[0].data)
     expect(JSON.stringify(o)).toBe(before)
+  })
+})
+
+describe("wideChartOption", () => {
+  it("only moves axis names: title, grid and fonts stay as built", () => {
+    const o = base()
+    const out = wideChartOption(o) as unknown as {
+      title: unknown
+      grid: unknown
+      legend: unknown
+      xAxis: Record<string, unknown>
+      yAxis: { nameLocation: string }
+    }
+    expect(out.title).toBe(o.title)
+    expect(out.grid).toBe(o.grid)
+    expect(out.legend).toBe(o.legend)
+    expect(out.xAxis.name).toBeUndefined()
+    expect(out.yAxis.nameLocation).toBe("end")
+  })
+
+  it("leaves a value x-axis name where it is", () => {
+    const o = base() as Record<string, unknown>
+    o.xAxis = { type: "value", name: "Rate (%)", nameGap: 30 }
+    const out = wideChartOption(o) as unknown as { xAxis: unknown }
+    expect(out.xAxis).toBe(o.xAxis)
   })
 })

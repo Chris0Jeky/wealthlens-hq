@@ -87,6 +87,95 @@ function hasMarkLine(series: unknown): boolean {
   return asList(series).some((s) => s.markLine !== undefined)
 }
 
+interface AxisContext {
+  narrow: boolean
+  width: number
+  textWidth: number
+}
+
+/**
+ * Move axis names out of the way of tick labels. ECharts places a name a fixed
+ * gap from the axis line and ignores how wide the tick labels are, so the
+ * default middle-of-axis name sits on top of them at any width.
+ */
+function applyAxisNames(out: Obj, src: Obj, ctx: AxisContext): void {
+  if (src.xAxis !== undefined) {
+    out.xAxis = mapAxes(out.xAxis, (a) => {
+      if (!a.name) return a
+      if (a.type === "value" || a.type === "log") {
+        if (!ctx.narrow) return a
+        return {
+          ...a,
+          nameLocation: "middle",
+          nameGap: 28,
+          nameTextStyle: {
+            ...(isPlainObject(a.nameTextStyle) ? a.nameTextStyle : {}),
+            // The name centres on the plot, which sits right of the tick labels,
+            // so a long name would run off the canvas: pull it left.
+            padding: [0, 40, 0, 0],
+          },
+        }
+      }
+      // Category/time axes: the ticks (years, dates, bands) say what they are,
+      // and the accessible data table names the column.
+      const { name: _name, nameGap: _gap, nameLocation: _loc, ...rest } = a
+      void _name
+      void _gap
+      void _loc
+      return rest
+    })
+  }
+  if (src.yAxis !== undefined) {
+    out.yAxis = mapAxes(out.yAxis, (a) => {
+      if (!a.name) return a
+      if (a.type === "category") {
+        const { name: _name, nameGap: _gap, nameLocation: _loc, ...rest } = a
+        void _name
+        void _gap
+        void _loc
+        return rest
+      }
+      const right = a.position === "right"
+      return {
+        ...a,
+        nameLocation: "end",
+        nameGap: 12,
+        nameRotate: 0,
+        nameTextStyle: {
+          ...(isPlainObject(a.nameTextStyle) ? a.nameTextStyle : {}),
+          align: right ? "right" : "left",
+          // With two value axes both names would share one row: lift the right one.
+          ...(ctx.narrow && right && valueYNames(src.yAxis) > 1 ? { padding: [0, 0, 20, 0] } : {}),
+        },
+      }
+    })
+    // Long category labels (regions) must not squeeze the plot to nothing.
+    if (ctx.narrow)
+      out.yAxis = mapAxes(out.yAxis, (a) =>
+        a.type === "category"
+          ? {
+              ...a,
+              axisLabel: {
+                ...(isPlainObject(a.axisLabel) ? a.axisLabel : {}),
+                width: Math.round(ctx.width * 0.3),
+                overflow: "truncate",
+              },
+            }
+          : a,
+      )
+  }
+}
+
+/**
+ * Desktop counterpart of `narrowChartOption`: only the axis-name fix, nothing else
+ * moves. Returns a copy.
+ */
+export function wideChartOption<T extends object>(option: T): T {
+  const out: Obj = { ...(option as Obj) }
+  applyAxisNames(out, option as Obj, { narrow: false, width: 1024, textWidth: 960 })
+  return out as T
+}
+
 export function narrowChartOption<T extends object>(option: T, opts: NarrowOptions): T {
   const src = option as Obj
   const out: Obj = { ...(clampFonts(src) as Obj) }
@@ -121,69 +210,7 @@ export function narrowChartOption<T extends object>(option: T, opts: NarrowOptio
     }
   }
 
-  // Axes: names move out of the way of tick labels.
-  if (src.xAxis !== undefined) {
-    out.xAxis = mapAxes(out.xAxis, (a) => {
-      if (!a.name) return a
-      if (a.type === "value" || a.type === "log") {
-        return {
-          ...a,
-          nameLocation: "middle",
-          nameGap: 30,
-          nameTextStyle: {
-            ...(isPlainObject(a.nameTextStyle) ? a.nameTextStyle : {}),
-            width: textWidth,
-            overflow: "break",
-          },
-        }
-      }
-      // Category/time axes: the ticks (years, dates, bands) say what they are,
-      // and the accessible data table names the column.
-      const { name: _name, nameGap: _gap, nameLocation: _loc, ...rest } = a
-      void _name
-      void _gap
-      void _loc
-      return rest
-    })
-  }
-  if (src.yAxis !== undefined) {
-    out.yAxis = mapAxes(out.yAxis, (a) => {
-      if (!a.name) return a
-      if (a.type === "category") {
-        const { name: _name, nameGap: _gap, nameLocation: _loc, ...rest } = a
-        void _name
-        void _gap
-        void _loc
-        return rest
-      }
-      const right = a.position === "right"
-      return {
-        ...a,
-        nameLocation: "end",
-        nameGap: 12,
-        nameRotate: 0,
-        nameTextStyle: {
-          ...(isPlainObject(a.nameTextStyle) ? a.nameTextStyle : {}),
-          align: right ? "right" : "left",
-          // With two value axes both names would share one row: lift the right one.
-          ...(right && valueYNames(src.yAxis) > 1 ? { padding: [0, 0, 20, 0] } : {}),
-        },
-      }
-    })
-    // Long category labels (regions) must not squeeze the plot to nothing.
-    out.yAxis = mapAxes(out.yAxis, (a) =>
-      a.type === "category"
-        ? {
-            ...a,
-            axisLabel: {
-              ...(isPlainObject(a.axisLabel) ? a.axisLabel : {}),
-              width: Math.round(opts.width * 0.3),
-              overflow: "truncate",
-            },
-          }
-        : a,
-    )
-  }
+  applyAxisNames(out, src, { narrow: true, width: opts.width, textWidth })
 
   // Grid: derive margins from what is drawn instead of desktop percentages.
   if (isPlainObject(src.grid)) {
@@ -198,7 +225,7 @@ export function narrowChartOption<T extends object>(option: T, opts: NarrowOptio
       (names > 0 ? 26 + (names > 1 ? 20 : 0) : 0) +
       (hasMarkLine(src.series) ? 16 : 0)
     const bottom =
-      (legendAtBottom ? 12 + legendRows(legend, src, opts.width) * 24 : 12) + (xValueName ? 36 : 0)
+      (legendAtBottom ? 12 + legendRows(legend, src, opts.width) * 24 : 12) + (xValueName ? 52 : 0)
     out.grid = { ...(out.grid as Obj), left: 4, right: 12, top, bottom, containLabel: true }
   }
 

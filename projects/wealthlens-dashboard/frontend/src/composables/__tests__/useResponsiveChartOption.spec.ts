@@ -26,7 +26,7 @@ function mountWith(option: object) {
 const option = { title: { text: "T" }, grid: { top: "15%" }, series: [] }
 
 describe("useResponsiveChartOption", () => {
-  it("returns the narrow layout on a phone and the same object on desktop", async () => {
+  it("returns the narrow layout on a phone and leaves title and grid alone on desktop", async () => {
     const w = mountWith(option)
     expect(JSON.parse(w.text()).title.show).toBe(false)
     setWidth(1280)
