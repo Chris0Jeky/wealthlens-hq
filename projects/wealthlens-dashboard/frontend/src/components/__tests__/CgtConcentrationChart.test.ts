@@ -221,7 +221,7 @@ describe("CgtConcentrationChart concentration-curve view (WL-011)", () => {
       "a[href='https://www.gov.uk/government/statistics/capital-gains-tax-statistics']",
     )
     expect(link.exists()).toBe(true)
-    expect(wrapper.text()).toContain("accessed 2026-05-14")
+    expect(wrapper.text()).toContain("accessed 2026-12-22")
   })
 
   it("shows a graceful message when the curve view has no plottable rows", async () => {

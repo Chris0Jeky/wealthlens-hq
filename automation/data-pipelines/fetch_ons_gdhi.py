@@ -2,25 +2,25 @@
 
 Source: ONS Regional Gross Disposable Household Income (OGL v3.0)
 Dataset: GDHI per head at current prices, all ITL regions.
-Edition: 1997 to 2023.
+Edition: 1997 to 2024.
 URL: https://www.ons.gov.uk/economy/regionalaccounts/grossdisposablehouseholdincome/datasets/regionalgrossdisposablehouseholdincomegdhi
-Accessed: 2026-05-16
+Accessed: 2026-12-22
 
 Note: GDHI is income after taxes and benefits — the amount households
 have available for spending or saving.  Per-head figures divide total
 GDHI by the resident population of each region.  The ONS publishes at
 ITL1 (nations/regions), ITL2 (counties/groups), and ITL3 (local
-authority groups).  This pipeline extracts **ITL3-level** per-head data
-for the most recent year available, to show the full range of regional
-inequality from Kensington & Chelsea to Blackpool.  Parent/aggregate rows (ITL1,
-ITL2, UK total) are filtered out so they do not distort the chart.
-The fallback dataset includes a curated mix of ITL regions plus the UK
-average for context.
+authority groups).  This pipeline publishes a readable selection of the
+most recent year: the UK average, the 12 ITL1 nations and regions, and the
+highest and lowest ITL3 areas, to show the range of regional inequality.
+ITL2 rows and the England aggregate are left out.  The fallback dataset
+holds the same published 2024 values.
 """
 
 from __future__ import annotations
 
 import logging
+import re
 import zipfile
 from datetime import date
 from pathlib import Path
@@ -45,25 +45,34 @@ RAW_DIR = DATA_DIR / "raw"
 PROCESSED_DIR = DATA_DIR / "processed"
 CHART_DIR = ROOT / "projects" / "wealthlens-dashboard" / "charts"
 
-# Primary URL: latest ONS Regional GDHI XLSX (1997 to 2023 edition).
+# Primary URL: latest ONS Regional GDHI XLSX (1997 to 2024 edition).
 XLSX_URL = (
     "https://www.ons.gov.uk/file?uri=/economy/regionalaccounts/"
     "grossdisposablehouseholdincome/datasets/"
     "regionalgrossdisposablehouseholdincomegdhi/"
-    "1997to2023/"
-    "regionalgrossdisposablehouseholdincomeallitlregions2023.xlsx"
+    "1997to2024/"
+    "regionalgrossdisposablehouseholdincomeallitlregions2024.xlsx"
 )
 
-# Fallback URL: previous edition (1997 to 2022).
+# Fallback URL: the same file at its "current" address. Never an older edition: the
+# page text names the year, so older data under it would be wrong.
 XLSX_FALLBACK_URL = (
     "https://www.ons.gov.uk/file?uri=/economy/regionalaccounts/"
     "grossdisposablehouseholdincome/datasets/"
     "regionalgrossdisposablehouseholdincomegdhi/"
-    "1997to2022/"
-    "regionalgrossdisposablehouseholdincomeallitlregions.xlsx"
+    "current/"
+    "regionalgrossdisposablehouseholdincomeallitlregions2024.xlsx"
 )
 
 ACCESS_DATE = date.today().isoformat()
+
+# Note markers ONS adds to a year heading, such as "[p]" or "(provisional)".
+_NOTE_MARKER = re.compile(r"\([^)]*\)|\[[^\]]*\]")
+
+# ONS level labels in the "ITL" column of the 2023 edition tables.
+ITL_LEVELS = frozenset({"UK", "ITL1", "ITL2", "ITL3"})
+# How many of the highest and of the lowest ITL3 areas go into the published selection.
+EXTREME_ITL3_COUNT = 5
 
 
 def fetch() -> Path | None:
@@ -71,7 +80,7 @@ def fetch() -> Path | None:
 
     Tries the primary URL first, then the fallback.  Returns the path
     to the downloaded file, or None if both URLs fail (the pipeline
-    will then use illustrative fallback data).
+    will then use the saved ONS 2024 values).
     """
     RAW_DIR.mkdir(parents=True, exist_ok=True)
     out_path = RAW_DIR / "ons_gdhi_by_region.xlsx"
@@ -105,7 +114,7 @@ def fetch() -> Path | None:
         "Check: https://www.ons.gov.uk/economy/regionalaccounts/"
         "grossdisposablehouseholdincome/datasets/"
         "regionalgrossdisposablehouseholdincomegdhi — "
-        "Falling back to illustrative data."
+        "Falling back to the saved ONS 2024 values."
     )
     return None
 
@@ -119,17 +128,16 @@ def process(xlsx_path: Path | None) -> tuple[pd.DataFrame, bool]:
     layout has region names in column 0-1 and year columns across
     the top.  We extract the most recent year's values.
 
-    If the XLSX cannot be parsed, falls back to illustrative data
-    sourced from the ONS 2023 GDHI bulletin.
+    If the XLSX cannot be parsed, falls back to the saved official 2024 values.
 
     Returns:
         A tuple of (DataFrame, is_fallback) where is_fallback is True
-        when illustrative data was used instead of live ONS data.
+        when the saved values were used instead of the live ONS file.
     """
     PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
 
     if xlsx_path is None:
-        logger.info("No XLSX available, using illustrative fallback data.")
+        logger.info("No XLSX available, using the saved ONS 2024 values.")
         df = _build_fallback_data()
         return _save_and_return(df), True
 
@@ -137,7 +145,7 @@ def process(xlsx_path: Path | None) -> tuple[pd.DataFrame, bool]:
         xl = pd.ExcelFile(xlsx_path, engine="openpyxl")
     except (zipfile.BadZipFile, InvalidFileException, ValueError, OSError) as exc:
         logger.warning("Cannot open XLSX (%s: %s)", type(exc).__name__, exc)
-        logger.warning("Falling back to illustrative data.")
+        logger.warning("Falling back to the saved ONS 2024 values.")
         df = _build_fallback_data()
         return _save_and_return(df), True
 
@@ -242,7 +250,8 @@ def _parse_gdhi_per_head(df_raw: pd.DataFrame) -> pd.DataFrame | None:
         for col_idx in range(len(df_raw.columns)):
             val = df_raw.iloc[i, col_idx]
             try:
-                year = int(float(str(val)))
+                # "2024 [p]" and "2024 (provisional)" are still 2024.
+                year = int(float(_NOTE_MARKER.sub("", str(val)).strip()))
                 if 1990 <= year <= 2030:
                     row_years.append(year)
                     row_year_cols.append(col_idx)
@@ -268,12 +277,23 @@ def _parse_gdhi_per_head(df_raw: pd.DataFrame) -> pd.DataFrame | None:
     latest_year = max(years)
     latest_col = year_cols[years.index(latest_year)]
 
-    # Find the region name column — usually column 1 (after the ITL code)
-    # Scan the data area to determine which column has text region names
-    name_col = _find_name_column(df_raw, year_row)
-
-    # Determine the ITL code column (typically column 0 when name_col > 0)
-    code_col = 0 if name_col > 0 else None
+    # Locate the name / code / level columns from the header row's own labels
+    # ("ITL", "ITL code", "Region name").  Guessing the name column by counting
+    # text cells picks the ITL level column ("ITL3", "ITL2"), which then becomes
+    # the published region name.
+    name_col, code_col, level_col = _find_label_columns(df_raw, year_row)
+    labelled = name_col is not None
+    if name_col is None:
+        if any(
+            is_present(df_raw.iloc[year_row, c]) and str(df_raw.iloc[year_row, c]).strip()
+            for c in range(min(year_cols))
+        ):
+            logger.warning("GDHI header has labels but no region name column; refusing to guess.")
+            return None
+        # Older layouts carry no labels at all: fall back to the text-density heuristic.
+        name_col = _find_name_column(df_raw, year_row)
+        code_col = 0 if name_col > 0 else None
+        level_col = None
 
     records: list[dict[str, object]] = []
     for i in range(year_row + 1, len(df_raw)):
@@ -295,12 +315,18 @@ def _parse_gdhi_per_head(df_raw: pd.DataFrame) -> pd.DataFrame | None:
         itl_code = ""
         if code_col is not None and is_present(df_raw.iloc[i, code_col]):
             itl_code = str(df_raw.iloc[i, code_col]).strip()
+        level = ""
+        if level_col is not None and is_present(df_raw.iloc[i, level_col]):
+            level = str(df_raw.iloc[i, level_col]).strip().upper()
+        elif labelled:
+            level = _level_from_code(itl_code)
 
         records.append({
             "region": region,
             "gdhi_per_head": round(gdhi, 0),
             "year": latest_year,
             "itl_code": itl_code,
+            "level": level,
         })
 
     if not records:
@@ -309,12 +335,11 @@ def _parse_gdhi_per_head(df_raw: pd.DataFrame) -> pd.DataFrame | None:
 
     df = pd.DataFrame(records)
 
-    # Filter to the most granular ITL level available.
-    # ITL codes follow the pattern: TL + 1 char = ITL1, + 2 = ITL2, + 3+ = ITL3.
-    # Keep only the most granular level to avoid parent/child duplication.
-    df = _filter_to_leaf_itl_level(df)
+    # Without a level column, keep only the most granular ITL level by code length.
+    has_levels = df["level"].isin(ITL_LEVELS).any()
+    df = _select_readable_rows(df) if has_levels else _filter_to_leaf_itl_level(df)
 
-    df = df.drop(columns=["itl_code"])
+    df = df.drop(columns=["itl_code", "level"])
     df = df.sort_values("gdhi_per_head", ascending=False).reset_index(drop=True)
 
     logger.info(
@@ -327,6 +352,60 @@ def _parse_gdhi_per_head(df_raw: pd.DataFrame) -> pd.DataFrame | None:
     )
 
     return df
+
+
+def _find_label_columns(
+    df_raw: pd.DataFrame, header_row: int
+) -> tuple[int | None, int | None, int | None]:
+    """Return (name, code, level) column indexes read from the header labels.
+
+    The 2023 edition header row reads ``ITL | ITL code | Region name | 1997 ...``.
+    ``name`` is None when the header carries no "Region name" label.
+    """
+    name_col = code_col = level_col = None
+    for col in range(len(df_raw.columns)):
+        cell = df_raw.iloc[header_row, col]
+        if not is_present(cell):
+            continue
+        label = " ".join(_NOTE_MARKER.sub(" ", str(cell)).lower().split())
+        if label in ("region name", "region", "area name", "name"):
+            name_col = col
+        elif label == "itl code":
+            code_col = col
+        elif label == "itl":
+            level_col = col
+    return name_col, code_col, level_col
+
+
+def _level_from_code(itl_code: str) -> str:
+    """ITL level read from the code, for a labelled table with no "ITL" column."""
+    code = itl_code.upper()
+    if code in ("UK", "TL", "K02000001"):
+        return "UK"
+    if code.startswith("TL") and code != "TLB":  # TLB is the England aggregate
+        return {1: "ITL1", 2: "ITL2", 3: "ITL3"}.get(len(code) - 2, "")
+    return ""
+
+
+def _select_readable_rows(df: pd.DataFrame) -> pd.DataFrame:
+    """Keep a readable selection from the full ITL table.
+
+    The table holds 238 areas (UK, England, 12 ITL1, 46 ITL2, 182 ITL3).  The chart
+    needs a handful: the UK average, the 12 ITL1 nations and regions, and the
+    ``EXTREME_ITL3_COUNT`` highest and lowest ITL3 areas.  All values are the
+    published ones; nothing is estimated.  ITL2 and the England aggregate are dropped
+    (ITL2 mostly repeats its ITL1 or ITL3 neighbour).
+    """
+    uk = df[df["level"] == "UK"]
+    itl1 = df[df["level"] == "ITL1"]
+    itl3 = df[df["level"] == "ITL3"].sort_values("gdhi_per_head", ascending=False)
+    extremes = pd.concat([itl3.head(EXTREME_ITL3_COUNT), itl3.tail(EXTREME_ITL3_COUNT)])
+    picked = pd.concat([uk, itl1, extremes]).drop_duplicates(subset="region")
+    logger.info(
+        "Selected %d rows: %d UK, %d ITL1, %d ITL3 extremes (of %d ITL3).",
+        len(picked), len(uk), len(itl1), len(extremes), len(itl3),
+    )
+    return picked.copy()
 
 
 def _filter_to_leaf_itl_level(df: pd.DataFrame) -> pd.DataFrame:
@@ -397,57 +476,47 @@ def _find_name_column(df_raw: pd.DataFrame, year_row: int) -> int:
 
 
 def _build_fallback_data() -> pd.DataFrame:
-    """Illustrative GDHI per head data by UK local authority area.
+    """The official 2024 selection, kept here for when the ONS file cannot be read.
 
-    These figures are illustrative values based on publicly available
-    ONS GDHI per-head statistics.  They are rounded and should be
-    replaced with live data from the ONS XLSX when possible.
+    These are the published values, not estimates: the same rows that ``process``
+    extracts from the live workbook (UK, the 12 ITL1 areas, and the five highest and
+    five lowest ITL3 areas), so a failed download can never publish anything else.
 
-    Source context: ONS Regional GDHI, 1997 to 2023.
+    Source: ONS Regional GDHI, 1997 to 2024, Table 3 (per head, current basic prices).
     URL: https://www.ons.gov.uk/economy/regionalaccounts/grossdisposablehouseholdincome/datasets/regionalgrossdisposablehouseholdincomegdhi
-    Accessed: 2026-05-16
+    Accessed: 2026-12-22
     Licence: OGL v3.0
-
-    IMPORTANT: These are illustrative values for development purposes.
-    The pipeline will use real ONS data when the download succeeds.
-    The actual ONS figures should be verified before publication.
     """
-    # Selected regions showing the full range of UK GDHI inequality.
-    # Values are approximate GDHI per head (pounds, current prices) for
-    # the most recent available year, based on ONS published data.
     regions = [
-        ("Kensington and Chelsea, and Hammersmith and Fulham", 79500),
-        ("Westminster", 64800),
-        ("Camden and City of London", 51200),
-        ("Wandsworth", 38700),
-        ("Richmond upon Thames", 35400),
-        ("Surrey", 32100),
-        ("Buckinghamshire", 30800),
-        ("Hertfordshire", 29500),
-        ("Edinburgh, City of", 27600),
-        ("United Kingdom", 24800),
-        ("South East", 26400),
-        ("East of England", 24200),
-        ("South West", 23600),
-        ("Scotland", 22800),
-        ("North West", 20400),
-        ("West Midlands", 19800),
-        ("Yorkshire and The Humber", 19600),
-        ("Wales", 19200),
-        ("North East", 18800),
-        ("Northern Ireland", 18600),
-        ("Tees Valley and Durham", 17800),
-        ("East Wales", 21400),
-        ("West Wales and The Valleys", 17400),
-        ("Nottingham", 15800),
-        ("Leicester", 15400),
-        ("Blackpool", 14200),
+        ("Westminster and City of London", 84292),
+        ("Kensington & Chelsea and Hammersmith & Fulham", 80152),
+        ("Camden", 72346),
+        ("Wandsworth", 49715),
+        ("Haringey and Islington", 41415),
+        ("London", 36487),
+        ("South East", 29577),
+        ("East of England", 26795),
+        ("United Kingdom", 25965),
+        ("South West", 25924),
+        ("Scotland", 24283),
+        ("East Midlands", 22761),
+        ("North West", 22523),
+        ("Northern Ireland", 22258),
+        ("West Midlands", 22064),
+        ("Yorkshire and The Humber", 21913),
+        ("Wales", 21469),
+        ("North East", 20562),
+        ("Kingston upon Hull, City of", 17731),
+        ("Blackburn with Darwen", 17707),
+        ("Nottingham", 17696),
+        ("Sandwell", 17273),
+        ("Leicester", 16786),
     ]
 
     return pd.DataFrame({
         "region": [r[0] for r in regions],
-        "gdhi_per_head": [r[1] for r in regions],
-        "year": [2023] * len(regions),
+        "gdhi_per_head": [float(r[1]) for r in regions],
+        "year": [2024] * len(regions),
     })
 
 
@@ -456,13 +525,10 @@ def build_chart(df: pd.DataFrame, *, is_fallback: bool = False) -> None:
 
     Args:
         df: DataFrame with columns 'region', 'gdhi_per_head', 'year'.
-        is_fallback: True when using illustrative data instead of live
-            ONS data.  Controls the data-quality warning shown on the
-            chart.
+        is_fallback: True when the saved ONS values were used because the
+            live file could not be read.  Adds a note to the chart.
 
-    The wealthiest London boroughs (led by Kensington & Chelsea, the highest
-    ITL3 area) and Blackpool are highlighted to show the extremes of regional
-    income inequality.
+    The highest London areas and the lowest areas are highlighted.
     """
     CHART_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -480,8 +546,15 @@ def build_chart(df: pd.DataFrame, *, is_fallback: bool = False) -> None:
     highlight_high = {
         "Westminster", "Kensington and Chelsea, and Hammersmith and Fulham",
         "Camden and City of London",
+        # Names as published in the 2023 edition.
+        "Westminster and City of London",
+        "Kensington & Chelsea and Hammersmith & Fulham",
+        "Camden",
     }
-    highlight_low = {"Blackpool", "Nottingham", "Leicester"}
+    highlight_low = {
+        "Blackpool", "Nottingham", "Leicester",
+        "Blackburn with Darwen", "Kingston upon Hull, City of", "Sandwell",
+    }
     uk_avg = {"United Kingdom"}
 
     colours = []
@@ -526,7 +599,7 @@ def build_chart(df: pd.DataFrame, *, is_fallback: bool = False) -> None:
         ))
 
     data_note = (
-        "ILLUSTRATIVE DATA — verify against ONS source before publication. "
+        "Saved ONS 2024 values (the live ONS file could not be read). "
         if is_fallback
         else ""
     )
@@ -568,7 +641,7 @@ def build_chart(df: pd.DataFrame, *, is_fallback: bool = False) -> None:
                     f"Income · OGL v3.0 · Accessed {ACCESS_DATE}"
                     "<br>"
                     "GDHI = income after taxes and benefits. "
-                    "Red = highest areas, blue = most deprived, "
+                    "Red = highest areas, blue = lowest areas, "
                     "green dashed line = UK average."
                 ),
                 xref="paper", yref="paper",
@@ -587,9 +660,8 @@ def build_chart(df: pd.DataFrame, *, is_fallback: bool = False) -> None:
         description=(
             "Horizontal bar chart showing gross disposable household "
             f"income per head across UK regions in {year}, sorted from "
-            "highest to lowest. Kensington & Chelsea and other wealthy London "
-            "boroughs are highlighted in red; deprived areas like Blackpool in "
-            "blue."
+            "highest to lowest. The highest London "
+            "areas are highlighted in red and the lowest areas in blue."
         ),
     )
 

@@ -71,91 +71,42 @@ class _FakeExcelFile:
         self.sheet_names = ["Sheet1"]
 
 
-def _drive_legacy_process(
+def _drive_process(
     df_raw: pd.DataFrame, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> pd.DataFrame:
-    """Run ``process()`` against ``df_raw`` via the legacy ``_parse_decile_data`` path.
-
-    ``df_raw`` deliberately omits the "aggregate total wealth" marker, so the primary
-    ``_parse_table_2_2`` parser returns ``None`` and ``process`` falls through to
-    ``_find_decile_header_row`` + ``_parse_decile_data`` — the path under test.
-    """
+    """Run ``process()`` against ``df_raw`` with the two pandas Excel readers stubbed."""
     monkeypatch.setattr(fetch_ons_wealth.pd, "ExcelFile", _FakeExcelFile)
     monkeypatch.setattr(fetch_ons_wealth.pd, "read_excel", lambda *_a, **_k: df_raw)
     monkeypatch.setattr(fetch_ons_wealth, "PROCESSED_DIR", tmp_path)
     return fetch_ons_wealth.process(tmp_path / "fake.xlsx")
 
 
-# --- legacy parser (_parse_decile_data value cell) --------------------------
+# --- unrecognised layout: documented fallback, never a guess -----------------
 
 
-def test_legacy_parser_drops_nonfinite_value_cells(
+def test_unrecognised_layout_uses_documented_fallback_not_a_guess(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """A blank/``inf``/``nan`` decile value is dropped, never published as NaN/inf.
+    """A sheet without the Table 2.2 block is never guess-parsed.
 
-    A blank Excel cell is read by pandas as a float ``NaN``; textual ``"inf"`` / ``"nan"``
-    cells satisfy a bare ``float()`` (-> ``inf`` / ``nan``). ``to_finite_float`` rejects
-    all three (-> ``None``), and with no finite sibling column each bad row is dropped, so
-    the published ``total_wealth_bn`` stays finite. A bare ``float()`` would instead keep
-    those rows and leak a NaN/inf into the CSV.
+    The removed legacy parser read any row under a "decile" header, which on the live
+    workbook published two unrelated aggregate rows. Now the documented hard-coded
+    Table 2.2 extract is used instead, and nothing non-finite reaches the CSV.
     """
     rows: list[list[object]] = [
-        ["Decile", "Total net wealth (£bn)"],  # header detected by _find_decile_header_row
-        ["1st (poorest)", 13.9],  # valid
-        ["2nd", float("nan")],  # blank cell pandas reads as NaN -> row dropped
-        ["3rd", "inf"],  # non-finite text -> row dropped
-        ["4th", "nan"],  # non-finite text -> row dropped
-        ["5th", 652.0],  # valid
+        ["Decile", "Total net wealth (£bn)"],
+        ["1st (poorest)", 13.9],
+        ["2nd", float("nan")],
+        ["3rd", "inf"],
+        ["5th", 652.0],
     ]
-    df = _drive_legacy_process(pd.DataFrame(rows), tmp_path, monkeypatch)
+    df = _drive_process(pd.DataFrame(rows), tmp_path, monkeypatch)
 
-    assert "2nd" not in df["decile"].tolist(), "blank-value decile must be dropped"
-    assert "3rd" not in df["decile"].tolist(), "inf-value decile must be dropped"
-    assert "4th" not in df["decile"].tolist(), "nan-value decile must be dropped"
-    assert set(df["decile"].tolist()) == {"1st (poorest)", "5th"}
-    assert not _has_inf(df["total_wealth_bn"])
-    assert not _has_nonfinite(df["total_wealth_bn"]), (
-        "total_wealth_bn (the published metric) must carry no NaN/inf"
-    )
-    # Same guarantee on the published CSV (the real artifact), not just the frame.
+    assert df["decile"].tolist() == fetch_ons_wealth._build_fallback_data()["decile"].tolist()
+    assert len(df) == 10
+    assert not _has_nonfinite(df["total_wealth_bn"])
     published = pd.read_csv(tmp_path / "ons_wealth_by_decile.csv")
-    assert not _has_nonfinite(published["total_wealth_bn"])
-    for bad in ("2nd", "3rd", "4th"):
-        assert bad not in published["decile"].astype(str).tolist()
-
-
-def test_legacy_parser_recovery_loop_routes_siblings_through_guard(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """The col-2..5 sibling-recovery loop also routes cells through ``to_finite_float``.
-
-    When the col-1 value is non-finite, ``_parse_decile_data`` scans the sibling columns
-    for a finite value. A non-finite sibling (``inf``/``nan``) is rejected — with no other
-    finite sibling the decile is dropped; a finite sibling is recovered. A bare ``float()``
-    in that loop would instead leak the sibling ``inf`` into the published table. (This
-    exercises the 3rd ons_wealth call site, ``fetch_ons_wealth.py:313``.)
-    """
-    rows: list[list[object]] = [
-        ["Decile", "Total net wealth (£bn)", "Alt"],  # 3-col header so the loop runs
-        ["1st (poorest)", 13.9, None],  # valid via col-1
-        ["2nd", float("nan"), "inf"],  # col-1 missing, only sibling is inf -> dropped
-        ["3rd", float("nan"), 42.0],  # col-1 missing, finite sibling -> recovered as 42.0
-        ["4th", 652.0, None],  # valid via col-1
-    ]
-    df = _drive_legacy_process(pd.DataFrame(rows), tmp_path, monkeypatch)
-
-    assert "2nd" not in df["decile"].tolist(), "inf-only-sibling decile must be dropped"
-    recovered = df[df["decile"] == "3rd"]
-    assert len(recovered) == 1, "a finite sibling must recover the decile"
-    assert recovered["total_wealth_bn"].iloc[0] == pytest.approx(42.0)
-    assert set(df["decile"].tolist()) == {"1st (poorest)", "3rd", "4th"}
-    assert not _has_nonfinite(df["total_wealth_bn"]), (
-        "no NaN/inf may reach the published metric via the recovery loop"
-    )
-    published = pd.read_csv(tmp_path / "ons_wealth_by_decile.csv")
-    assert not _has_nonfinite(published["total_wealth_bn"])
-    assert "2nd" not in published["decile"].astype(str).tolist()
+    assert len(published) == 10
 
 
 # --- primary parser (_parse_table_2_2 value cell) ---------------------------
@@ -209,3 +160,71 @@ def test_primary_parser_rejects_block_with_a_nonfinite_cell() -> None:
     result = fetch_ons_wealth._parse_table_2_2(_table_2_2_frame(float("nan")))
 
     assert result is None
+
+
+# --- regression: stacked component blocks (live workbook shape) --------------
+
+
+def _stacked_blocks_frame() -> pd.DataFrame:
+    """Table 2.2 shaped like the real sheet: component blocks stacked one under another.
+
+    Col 0 carries a component label only on the FIRST row of each block. The first
+    decile column is an older wave and the last is the most recent, as in the workbook.
+    """
+    labels = ["Total Wealth Decile 1 (lowest)"] + [
+        f"Total Wealth Decile {n}" for n in range(2, 10)
+    ] + ["Total Wealth Decile 10 (highest)"]
+    rows: list[list[object]] = [
+        ["Table 2.2: Aggregate household total wealth", None, None, None],
+        [None, None, None, None],
+        [None, None, "July 2006\nto\nJune 2008", "April 2020\nto\nMarch 2022"],
+    ]
+    total = [-1372, 44294, 115561, 245328, 400064, 571050, 774884, 1053894, 1546515, 3713745]
+    latest = [13897, 78424, 195622, 392482, 651950, 955204, 1322966, 1805596, 2628545, 5523204]
+    for k, label in enumerate(labels):
+        rows.append(
+            ["Aggregate total wealth\n(£ millions)" if k == 0 else None, label, total[k], latest[k]]
+        )
+    # Second block: property wealth, with its own (negative) first deciles.
+    for k, label in enumerate(labels):
+        rows.append(["Aggregate property wealth (net)" if k == 0 else None, label, -8243 + k, -656 + k])
+    return pd.DataFrame(rows)
+
+
+def test_stacked_blocks_return_only_the_total_wealth_deciles() -> None:
+    """The scan stops at the next component label (old code read 12 rows and rejected)."""
+    result = fetch_ons_wealth._parse_table_2_2(_stacked_blocks_frame())
+
+    assert result is not None
+    assert result["decile"].tolist()[0] == "1st (poorest)"
+    assert result["decile"].tolist()[-1] == "10th (richest)"
+    assert result["total_wealth_bn"].tolist() == [
+        13.9, 78.4, 195.6, 392.5, 652.0, 955.2, 1323.0, 1805.6, 2628.5, 5523.2,
+    ]
+
+
+def test_stacked_blocks_through_process_never_publish_aggregate_rows(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """End to end: ten deciles in the CSV, no "Aggregate ..." labels (the live bug)."""
+    df = _drive_process(_stacked_blocks_frame(), tmp_path, monkeypatch)
+
+    assert len(df) == 10
+    assert not df["decile"].str.contains("Aggregate").any()
+    assert df["total_wealth_bn"].iloc[-1] == pytest.approx(5523.2)
+
+
+def test_a_change_column_after_the_last_wave_is_not_read_as_wealth() -> None:
+    frame = _stacked_blocks_frame()
+    frame[4] = [None, None, "Change since last wave", *range(1000, 1000 + 1000 * (len(frame) - 3), 1000)]
+    result = fetch_ons_wealth._parse_table_2_2(frame)
+
+    assert result is not None
+    assert result["total_wealth_bn"].iloc[-1] == pytest.approx(5523.2)
+
+
+def test_a_suppressed_cell_in_the_latest_wave_never_falls_back_to_an_older_wave() -> None:
+    frame = _stacked_blocks_frame()
+    frame.iloc[3, 3] = "[u]"  # poorest decile, April 2020 to March 2022
+
+    assert fetch_ons_wealth._parse_table_2_2(frame) is None
