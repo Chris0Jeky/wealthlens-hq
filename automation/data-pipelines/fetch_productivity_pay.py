@@ -22,10 +22,14 @@ Real pay = KAB9 / L522, rebased so that 2000 = 100. The deflation and the
 rebasing are WealthLens's calculation, not an ONS-published series.
 
 The pipeline fetches the three annual series live from the ONS time-series
-endpoint. If any of them is unavailable it uses the committed official extract
-below (the annual values read from the same ONS series on 2026-12-22), and the
-sidecar marks it ``static_published``; live data is marked ``live_ons``. There
-is no illustrative data.
+endpoint and keeps the years the page describes (2000 to 2025). The page text
+quotes these figures to one decimal place, so the live data is used only when it
+is complete and gives the same figures. If a series is unavailable, a year is
+missing, or ONS has revised a value, the pipeline uses the committed official
+extract below (the annual values read from the same ONS series on 2026-12-22)
+and logs which figures moved, so the text and the extract can be updated
+together. The sidecar marks the extract ``static_published`` and live data
+``live_ons``. There is no illustrative data.
 
 Output: projects/wealthlens-dashboard/data/processed/productivity_pay_gap.csv
 Columns: year, productivity_index, pay_index, gap_pct
@@ -60,6 +64,8 @@ ACCESS_DATE = date.today().isoformat()
 # Base year for index normalisation (both series = 100 in this year). KAB9
 # starts in 2000, the first full year of the average weekly earnings series.
 BASE_YEAR = 2000
+# Last year the page describes. A newer ONS year waits until the text is updated.
+LAST_YEAR = 2025
 
 # Access date of the committed official extract below.
 STATIC_EXTRACT_ACCESS_DATE = "2026-12-22"
@@ -353,6 +359,30 @@ def _compute_indices(
     return df.sort_values("year").reset_index(drop=True)
 
 
+def _matches_published(df: pd.DataFrame) -> bool:
+    """True when live indices cover every published year and equal the page's figures.
+
+    The page quotes the indices to one decimal place, which is how they are stored, so
+    any difference would leave the chart and its text saying different things.
+    """
+    published = _compute_indices(*_static_extract())
+    if published is None or df["year"].tolist() != published["year"].tolist():
+        logger.warning(
+            "Live ONS series do not cover every year from %d to %d.", BASE_YEAR, LAST_YEAR
+        )
+        return False
+    columns = ["productivity_index", "pay_index", "gap_pct"]
+    moved = (df[columns] - published[columns]).abs().gt(0.05).any(axis=1)
+    if moved.any():
+        logger.warning(
+            "::warning::ONS revised productivity or pay for %s; the page still shows the "
+            "%s figures until its text and extract are updated.",
+            df.loc[moved, "year"].tolist(), STATIC_EXTRACT_ACCESS_DATE,
+        )
+        return False
+    return True
+
+
 def process(
     prod_df: pd.DataFrame | None,
     awe_df: pd.DataFrame | None,
@@ -360,8 +390,8 @@ def process(
 ) -> tuple[pd.DataFrame, bool]:
     """Process ONS series into normalised productivity vs. pay indices.
 
-    If any input is None or cannot be indexed, the committed official extract is
-    used instead.
+    If any input is None, cannot be indexed, misses a year or differs from the
+    figures the page quotes, the committed official extract is used instead.
 
     Returns (df, is_fallback) where is_fallback is True when the committed
     official extract was used instead of live ONS data (sidecar data_type
@@ -373,9 +403,13 @@ def process(
     df = None
     if prod_df is not None and awe_df is not None and cpih_df is not None:
         df = _compute_indices(prod_df, awe_df, cpih_df)
+        if df is not None:
+            df = df[df["year"].between(BASE_YEAR, LAST_YEAR)].reset_index(drop=True)
+            if not _matches_published(df):
+                df = None
     is_fallback = df is None
     if df is None:
-        logger.warning("Live ONS series unavailable; using the committed official extract.")
+        logger.warning("Using the committed official extract of the ONS series.")
         df = _compute_indices(*_static_extract())
         if df is None:  # the committed extract always has the base year
             raise RuntimeError("Committed official extract cannot be indexed")

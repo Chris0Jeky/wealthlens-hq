@@ -136,10 +136,14 @@ _TAX_HEADERS = [
 
 
 def _write_receipts_ods(path: Path, headers: list[str]) -> None:
-    """Write a minimal Receipts_Annually sheet with three year rows."""
+    """Write a Receipts_Annually sheet with the published years under ``headers``."""
+    from fetch_tax_composition import _OFFICIAL_RECEIPTS_M
+
     rows: list[list[object]] = [["Year", *headers]]
-    for year, base in (("2022 to 2023", 1000), ("2023 to 2024", 1100), ("2024 to 2025", 1200)):
-        rows.append([year, *[base + k for k in range(len(headers))]])
+    for rec in _OFFICIAL_RECEIPTS_M:
+        start = int(str(rec["year"])[:4])
+        values = [rec[k] for k in ("income_tax_m", "nics_m", "cgt_m", "iht_m", "sdlt_m")]
+        rows.append([f"{start} to {start + 1}", *values])
     with pd.ExcelWriter(path, engine="openpyxl") as writer:
         pd.DataFrame(rows).to_excel(writer, sheet_name="Receipts_Annually", header=False, index=False)
 
@@ -155,8 +159,8 @@ def test_try_parse_live_accepts_a_complete_five_tax_sheet(tmp_path: Path):
     assert df is not None
     assert {"income_tax_bn", "nics_bn", "cgt_bn", "iht_bn", "sdlt_bn"} <= set(df.columns)
     latest = df[df["year"] == "2024-25"].iloc[0]
-    assert latest["income_tax_bn"] == 1.2  # 1200 pounds million / 1000
-    assert latest["sdlt_bn"] == 1.204
+    assert latest["income_tax_bn"] == 302.799  # 302,799 pounds million / 1000
+    assert latest["sdlt_bn"] == 13.883
 
 
 def test_try_parse_live_rejects_an_incomplete_tax_set(tmp_path: Path):

@@ -15,9 +15,13 @@ devolved to Scotland (from April 2015) and Wales (from April 2018), so it covers
 England and Northern Ireland.
 
 The pipeline finds the current ``NS_Table.ods`` through the GOV.UK content API
-and parses ``Receipts_Annually``. If that fails it uses the committed official
-extract below (read from the 20 November 2026 release on 2026-12-22), and the
-sidecar marks it ``static_published``. There is no illustrative data.
+and parses ``Receipts_Annually`` for the years the page describes (2018-19 to
+2025-26). The page text quotes these receipts and their shares, so the live table
+is used only when it has every year and gives the same figures. Otherwise
+the pipeline uses the committed official extract below (read from the 20 November
+2026 release on 2026-12-22) and logs which years moved, so the text and the
+extract can be updated together. The sidecar marks the extract
+``static_published``. There is no illustrative data.
 """
 
 from __future__ import annotations
@@ -48,6 +52,7 @@ HMRC_PAGE_API = (
 HMRC_TABLE_NAME = "NS_Table.ods"
 RECEIPTS_SHEET = "Receipts_Annually"
 FIRST_YEAR = 2018  # first financial year shown on the page (2018-19)
+LAST_YEAR = 2025  # last financial year shown (2025-26); a part year is never plotted
 STATIC_EXTRACT_ACCESS_DATE = "2026-12-22"
 STATIC_EXTRACT_RELEASE = "20 November 2026"
 
@@ -122,7 +127,8 @@ def _try_parse_live(table_path: Path) -> pd.DataFrame | None:
 
     ``Receipts_Annually`` has one row per financial year (labelled like
     "2023 to 2024") and one column per tax. Returns None if the layout is not
-    recognised or any of the five taxes is missing, so the caller uses the
+    recognised, a year or one of the five taxes is missing, or a figure the page
+    quotes has been revised, so the caller uses the
     committed official extract rather than a partial composition.
     """
     try:
@@ -151,13 +157,14 @@ def _try_parse_live(table_path: Path) -> pd.DataFrame | None:
         if len(parts) != 2 or not (parts[0].isdigit() and parts[1].isdigit()):
             continue
         start = int(parts[0])
-        if start < FIRST_YEAR:
+        if not FIRST_YEAR <= start <= LAST_YEAR:
             continue
         row_data: dict[str, object] = {"year": f"{start}-{parts[1][2:]}"}
         all_valid = True
         for key, idx in col_idx.items():
             # to_finite_float rejects blank (NaN), "[x]" and non-numeric cells, so an
-            # incomplete year is dropped rather than written as a NaN or zero.
+            # incomplete year is dropped rather than written as a NaN or zero (and the
+            # missing year then sends the caller to the official extract).
             value = to_finite_float(df_raw.iloc[i, idx])
             if value is None:
                 all_valid = False
@@ -166,18 +173,33 @@ def _try_parse_live(table_path: Path) -> pd.DataFrame | None:
         if all_valid:
             records.append(row_data)
 
-    if len(records) < 3:
-        logger.warning("Only extracted %d year(s) of data; using the official extract.", len(records))
-        return None
-
     df = pd.DataFrame(records)
+    if not _matches_published(df):
+        return None
     logger.info("Parsed %d years from the live HMRC table.", len(df))
     return df
 
 
+def _matches_published(df: pd.DataFrame) -> bool:
+    """True when the live table has every published year and none of them has been revised."""
+    published = _build_from_official_extract()
+    if df.empty or df["year"].tolist() != published["year"].tolist():
+        logger.warning("The live HMRC table does not have every year from 2018-19 to 2025-26.")
+        return False
+    columns = list(_TAX_COLUMNS)
+    moved = (df[columns] - published[columns]).abs().gt(0.0005).any(axis=1)  # GBP 0.5m
+    if moved.any():
+        logger.warning(
+            "::warning::HMRC revised receipts for %s; the page still shows the %s release "
+            "until its text and extract are updated.",
+            df.loc[moved, "year"].tolist(), STATIC_EXTRACT_RELEASE,
+        )
+        return False
+    return True
+
+
 def _build_from_official_extract() -> pd.DataFrame:
     """Build the DataFrame from the committed official extract (pounds billion)."""
-    logger.info("Using the committed official extract (HMRC NS_Table, %s release).", STATIC_EXTRACT_RELEASE)
     rows = []
     for rec in _OFFICIAL_RECEIPTS_M:
         row: dict[str, object] = {"year": rec["year"]}
@@ -214,6 +236,9 @@ def process(xlsx_path: Path | None) -> pd.DataFrame:
         df = _try_parse_live(xlsx_path)
 
     if df is None:
+        logger.info(
+            "Using the committed official extract (HMRC NS_Table, %s release).", STATIC_EXTRACT_RELEASE
+        )
         df = _build_from_official_extract()
         is_static = True
 
