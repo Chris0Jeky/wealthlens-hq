@@ -69,7 +69,8 @@ const router = createRouter({
       component: () => import("@/views/ToolsView.vue"),
     },
     {
-      path: "/tools/wealth-calculator",
+      // A shared result ends in a tenth of households, such as /tools/wealth-calculator/7.
+      path: "/tools/wealth-calculator/:tenth([1-9]|10)?",
       name: "wealth-calculator",
       component: () => import("@/views/WealthCalculatorView.vue"),
     },

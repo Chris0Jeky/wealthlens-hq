@@ -47,6 +47,12 @@ const DEEP_LINKS = [
     ogUrl: `${SITE_URL}/tools/night-map/${slug}`,
     ogImage: `${SITE_URL}/og/night-map/${slug}.png`,
   })),
+  // Shared results of the wealth calculator: both ends of the line.
+  ...["1", "10"].map((tenth) => ({
+    path: `tools/wealth-calculator/${tenth}`,
+    ogUrl: `${SITE_URL}/tools/wealth-calculator/${tenth}`,
+    ogImage: `${SITE_URL}/og/wealth-calculator/${tenth}.png`,
+  })),
   {
     path: "simulator",
     ogUrl: `${SITE_URL}/simulator`,
@@ -132,6 +138,13 @@ test.describe("baked HTML (no JavaScript executed — what crawlers see)", () =>
     expect([bytes.readUInt32BE(16), bytes.readUInt32BE(20)]).toEqual([1200, 630])
   })
 
+  test("a shared result has a picture of the promised size", async ({ request }) => {
+    const picture = await request.get("og/wealth-calculator/7.png")
+    expect(picture.headers()["content-type"]).toBe("image/png")
+    const bytes = await picture.body()
+    expect([bytes.readUInt32BE(16), bytes.readUInt32BE(20)]).toEqual([1200, 630])
+  })
+
   test("baked chart page carries real article content in the raw HTML", async ({ request }) => {
     const res = await request.get("charts/wealth-shares")
     const html = await res.text()
@@ -159,6 +172,7 @@ test.describe("baked HTML (no JavaScript executed — what crawlers see)", () =>
     expect(xml).toContain(`<loc>${SITE_URL}/charts/wealth-shares</loc>`)
     expect(xml).toContain(`<loc>${SITE_URL}/tools/wealth-scale</loc>`)
     expect(xml).not.toContain("night-map/")
+    expect(xml).not.toContain("wealth-calculator/")
     expect(xml).not.toContain("wealthlens.uk")
     expect(xml).not.toContain("<lastmod>")
   })

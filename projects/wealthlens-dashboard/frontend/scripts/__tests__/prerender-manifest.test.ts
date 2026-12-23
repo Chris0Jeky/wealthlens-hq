@@ -75,8 +75,17 @@ describe("buildPrerenderRoutes", () => {
     }
   })
 
-  it("marks every non-embed route for the sitemap (the probe is handled separately)", () => {
-    expect(routes.filter((r) => !r.path.startsWith("/embed/")).every((r) => r.sitemap)).toBe(true)
+  it("has a page for each of the ten shared results, excluded from the sitemap", () => {
+    const results = routes.filter((r) => r.path.startsWith("/tools/wealth-calculator/"))
+    expect(results.map((r) => r.path.split("/").pop())).toEqual(
+      Array.from({ length: 10 }, (_, i) => String(i + 1)),
+    )
+    expect(results.every((r) => !r.sitemap)).toBe(true)
+  })
+
+  it("marks every other route for the sitemap (the probe is handled separately)", () => {
+    const satellite = /^\/(embed|tools\/wealth-calculator)\//
+    expect(routes.filter((r) => !satellite.test(r.path)).every((r) => r.sitemap)).toBe(true)
   })
 })
 

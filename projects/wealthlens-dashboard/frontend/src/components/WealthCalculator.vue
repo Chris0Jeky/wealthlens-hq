@@ -17,8 +17,10 @@
  * URL: https://www.ons.gov.uk/peoplepopulationandcommunity/personalandhouseholdfinances/incomeandwealth/bulletins/totalwealthingreatbritain/april2020tomarch2022
  * Accessed: 2026-12-22
  */
-import { ref, computed, useId } from "vue"
+import { ref, computed, useId, watch } from "vue"
+import { useClipboard } from "@/composables/useClipboard"
 import { useShowResult } from "@/composables/useShowResult"
+import { SITE_URL } from "@/constants/site"
 import { WAS_ACCREDITATION_LOSS } from "@/constants/wasCaveat"
 import {
   getDecile,
@@ -35,6 +37,7 @@ import {
   PENSION_VALUATION_NOTE,
   MAX_DISPLAYABLE_WEALTH,
 } from "@/utils/wealthPosition"
+import { CALCULATOR_PATH, tenthName, tenthText } from "@/utils/wealthResult"
 
 // Stable id linking each decile bar's role="img" to the WAS accreditation caveat
 // via aria-describedby (region CLAUDE.md + research/methodology/was-caveats.md).
@@ -127,6 +130,16 @@ function onKeydown(e: KeyboardEvent) {
     calculate()
   }
 }
+
+/** Copy the place and its link. Both name the tenth of households; the amount is in neither. */
+const { copy } = useClipboard()
+const copySays = ref("")
+async function copyPlace() {
+  if (decile.value === null) return
+  const done = await copy(tenthText(decile.value, SITE_URL + CALCULATOR_PATH))
+  copySays.value = done ? "Copied" : "Copying was blocked by the browser"
+}
+watch(decile, () => (copySays.value = ""))
 
 /** Reset the calculator (single mode) */
 function reset() {
@@ -528,6 +541,18 @@ function getOrdinal(n: number): string {
         <!-- Context message -->
         <div class="calc__context">
           <p class="calc__context-text">{{ contextMessage }}</p>
+        </div>
+
+        <!-- Share: the link opens a page and a picture of the tenth (utils/wealthResult.ts) -->
+        <div class="calc__share">
+          <button type="button" class="wl-btn wl-btn--red" @click="copyPlace">
+            Copy my place with its link
+          </button>
+          <span role="status">{{ copySays }}</span>
+          <p>
+            The link says "{{ tenthName(decile) }}" ({{ DECILE_DATA[decile - 1].rangeLabel }}). The
+            amount you typed is not in it.
+          </p>
         </div>
 
         <!-- Reset -->
@@ -1420,6 +1445,19 @@ function getOrdinal(n: number): string {
 /* ============================================================ */
 /* RESET BUTTON                                                  */
 /* ============================================================ */
+.calc__share {
+  font-size: 15px;
+  color: var(--wl-ink-body);
+}
+
+.calc__share [role="status"] {
+  margin-left: 12px;
+}
+
+.calc__share p {
+  margin: 8px 0 0;
+}
+
 .calc__reset {
   margin-top: 16px;
 }

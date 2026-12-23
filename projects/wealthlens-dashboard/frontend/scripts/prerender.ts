@@ -30,9 +30,11 @@ import {
 import { buildSitemapXml } from "./sitemap-xml"
 import { containsPreviewOrigin, normalizePrerenderedAssetUrls } from "./prerender-assets"
 import { NIGHT_MAP_PATH, writeCouncilPages } from "./council-pages"
+import { tenthPicture } from "./tenth-picture"
 import { SITE_URL } from "../src/constants/site"
 import { META_MARKER_ATTR } from "../src/composables/usePageMeta"
 import { PRERENDER_FLAG } from "../src/utils/observatory"
+import { TENTHS } from "../src/utils/wealthResult"
 
 const FRONTEND_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..")
 const DIST_DIR = join(FRONTEND_ROOT, "dist")
@@ -200,6 +202,12 @@ async function main(): Promise<void> {
       `[prerender] ${councils.pages} councils -> ${NIGHT_MAP_PATH.slice(1)}/*.html and og/night-map/*.png ` +
         `(${councils.megabytes.toFixed(1)} MB, ${councils.seconds.toFixed(0)} s)`,
     )
+
+    const resultPictures = join(DIST_DIR, "og", "wealth-calculator")
+    mkdirSync(resultPictures, { recursive: true })
+    for (const tenth of TENTHS)
+      writeFileSync(join(resultPictures, `${tenth}.png`), await tenthPicture(tenth))
+    console.log(`[prerender] ${TENTHS.length} results -> og/wealth-calculator/*.png`)
 
     const sitemap = buildSitemapXml(routes, SITE_URL)
     writeFileSync(join(DIST_DIR, "sitemap.xml"), sitemap, "utf-8")
