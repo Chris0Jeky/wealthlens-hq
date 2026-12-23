@@ -52,7 +52,11 @@ describe("NightMapView", () => {
   })
 
   it("runs at once for a visitor who pressed play on the front page", async () => {
-    window.history.replaceState(null, "", "/tools/night-map#play")
+    window.history.replaceState(
+      { current: "/tools/night-map#play", position: 3 },
+      "",
+      "/tools/night-map#play",
+    )
     const wrapper = mountView()
     await nextTick()
     expect(wrapper.find(".night-play").text()).toBe("Pause")
@@ -61,6 +65,7 @@ describe("NightMapView", () => {
     expect(wrapper.find("#find select").exists()).toBe(true)
     // Coming back to the page must not start it again.
     expect(window.location.href).toMatch(/\/tools\/night-map$/)
+    expect(window.history.state).toEqual({ current: "/tools/night-map", position: 3 })
     await vi.advanceTimersByTimeAsync(20_000)
     expect(wrapper.find(".night-year").text()).toBe("2025")
   })

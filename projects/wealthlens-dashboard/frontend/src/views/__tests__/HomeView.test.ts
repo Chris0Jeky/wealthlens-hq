@@ -163,7 +163,9 @@ describe("HomeView", () => {
         "/tools/night-map#play",
         "/tools/night-map#find",
       ])
-      expect(section.find("a").text()).toContain("Play 1997 to 2025")
+      const name = section.find("a").attributes("aria-labelledby")!.split(" ")
+      expect(name.map((id) => section.find(`#${id}`).text())[0]).toBe("Play 1997 to 2025")
+      expect(name[1]).toBe("lead-heading")
       expect(section.find("img").attributes("alt")).toMatch(/1997.*hatched/)
       expect(section.text()).toMatch(/Source: ONS.*Contains OS data © Crown copyright/s)
     })

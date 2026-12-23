@@ -14,7 +14,8 @@ test.describe("Home page (editorial front page)", () => {
     await play.click()
     await expect(page).toHaveURL(/\/tools\/night-map$/)
     await expect(page.locator(".night-year")).toHaveText("2025", { timeout: 20000 })
-    await expect(page.locator(".night-year")).toBeInViewport()
+    // The page starts at the map, below its title.
+    await expect(page.locator(".night-map")).toBeInViewport({ ratio: 1 })
   })
 
   test("gives the sourced 57% headline figure", async ({ page }) => {
