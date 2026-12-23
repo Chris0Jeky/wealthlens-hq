@@ -38,11 +38,11 @@ No open owner decisions in the agent-hq inbox for this repository.
 
 ## Checked against today, 23 December 2026
 
-An agent measured each open item. These are proposals: only Chris closes an item. He has closed one, item 9.
+An agent measured each open item. These are proposals: only Chris closes an item. He has closed two, items 1 and 9.
 
 | Item | What is true today | Proposal |
 | --- | --- | --- |
-| 1. BGV Spring 2027 | **Applications are open and close on 10 January 2027, 23:59.** Interviews are in February, the programme starts in the week of 12 April. BGV now invests £80,000 ([apply page](https://bethnalgreenventures.com/apply), read 23 December 2026). | **Decide this week.** Most urgent on the list |
+| 1. BGV Spring 2027 | Applications are open until 10 January 2027. BGV invests £80,000 for 7% ([apply page](https://bethnalgreenventures.com/apply), read 23 December 2026). | **Closed 23 December 2026** on your words: "Skip this round". Moved to Done |
 | 2. LinkedIn post and profile | Not visible to an agent. The site has more to show than in July: [the story](https://chris0jeky.github.io/wealthlens-hq/story) is the best link. | Keep. Say so if it is done |
 | 3. Four outreach emails | Sent or not is recorded only in the private repository, which this check did not open. | Keep. Say so if they are sent |
 | 4. `wealthlens.uk` | Still free: the .uk registry has no such domain. The share pictures printed that address until 23 December 2026; they now print the address that works ([#820](https://github.com/Chris0Jeky/wealthlens-hq/pull/820)). | Keep |
@@ -59,10 +59,7 @@ An agent measured each open item. These are proposals: only Chris closes an item
 
 ### ⏰ Time-sensitive (act this week)
 
-1. - [ ] **BGV: prep for Spring 2027** (Autumn 2026 SKIPPED — decided 2026-06-05) — **P2 (no longer this-week-urgent)**
-   - **Decision (2026-06-05):** skip the BGV Autumn 2026 round (deadline was 21 June) and target **Spring 2027** (~early-Jan 2027 deadline), to clear the two blockers first rather than rush a weak 16-day application against ~3-4% odds. Full rationale: `../hq-private/projects/wealthlens/funding/bgv-go-no-go-2026.md` (private repo).
-   - **How (over summer/autumn 2026):** decide the legal structure (UK for-profit Ltd vs keep the CIC/charity option — BGV only funds for-profit-companies-limited-by-shares, so this forecloses one path either way); line up at least one co-founder; draft a one-page impact + revenue thesis. Then apply when Spring 2027 opens.
-   - **Done when:** Spring 2027 application submitted, OR re-decided.
+_Nothing open._
 
 ### 🚀 Unblocked & high-leverage (v0.1 is live — these were waiting on a public URL)
 
@@ -139,6 +136,7 @@ An agent measured each open item. These are proposals: only Chris closes an item
 
 _(Cleared items move here with `[completed: YYYY-MM-DD]` once Chris confirms.)_
 
+- [x] **BGV: prep for Spring 2027 (was open item 1)**: Chris, 23 December 2026: "Skip this round". No application was drafted and nobody was contacted. The rounds after this one are not decided. [completed: 2026-12-23]
 - [x] **Rotate the OpenAI key that was pasted in chat (was open item 9)**: Chris, 23 December 2026: "Yes, already replaced". No agent has seen the new key or checked the old one, and his answer does not mention the spending limit. [completed: 2026-12-23]
 - [x] **Hero #1 ADR 0003 D3 — hosting decision**: chosen **Hetzner CAX21** (8GB Arm, ~£7/mo, Docker Compose, all on-box incl. self-hosted Langfuse) per the memo; ADR flipped to Accepted. Provisioning (H1-30) now waits only on the account (see open item 6). [completed: 2026-06-13]
 - [x] **Private-repo split (decision C)**: sensitive material moved to the private `Chris0Jeky/hq-private` repo, removed from the public tip, every doc/hook/skill reference repointed to `../hq-private/...`, and `.gitignore` guards added; pre-split history exposure accepted (no rewrite). Chris confirmed complete. [completed: 2026-06-13]
