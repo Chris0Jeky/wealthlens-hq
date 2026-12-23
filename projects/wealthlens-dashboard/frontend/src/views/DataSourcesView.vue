@@ -84,8 +84,8 @@ onMounted(async () => {
       <h2 id="transparency-heading" class="sr-only">Our commitment to data transparency</h2>
       <p class="text-[var(--wl-ink-body)] leading-relaxed">
         Most of these datasets are official statistics, and one comes from an academic database.
-        Each source is linked below so you can check the data yourself. Rounding and any
-        calculation of our own are explained in each chart's methodology.
+        Each source is linked below so you can check the data yourself. Rounding and any calculation
+        of our own are explained in each chart's methodology.
       </p>
     </section>
 

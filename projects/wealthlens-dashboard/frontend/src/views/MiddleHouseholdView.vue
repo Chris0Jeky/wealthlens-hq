@@ -476,7 +476,7 @@ const unitedKingdom = income("United Kingdom")
   border: 1px solid var(--wl-red);
   border-radius: 3px;
   background: var(--wl-red);
-  color: #fff;
+  color: var(--wl-paper);
   font-size: 17px;
   font-weight: 600;
   cursor: pointer;

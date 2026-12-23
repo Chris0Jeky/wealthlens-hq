@@ -101,6 +101,7 @@ describe("HomeView", () => {
       const wrapper = mount(HomeView, createMountOptions())
       for (const href of [
         "/tools/middle-household",
+        "/tools/hundred-children",
         "/tools/wealth-scale",
         "/tools/wealth-calculator",
         "/tools/tax-calculator",

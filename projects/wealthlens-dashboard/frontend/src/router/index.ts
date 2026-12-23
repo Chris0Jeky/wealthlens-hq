@@ -27,6 +27,11 @@ const router = createRouter({
       path: "/datasets/:name",
       name: "dataset-detail",
       component: () => import("@/views/DatasetDetailView.vue"),
+      // The data of a taken-down chart is gone too; its old address gets the same notice.
+      beforeEnter(to) {
+        const name = to.params.name as string
+        if (withdrawnChart(name)) return { name: "chart", params: { name }, replace: true }
+      },
     },
     {
       path: "/charts/:name",
@@ -72,6 +77,11 @@ const router = createRouter({
       path: "/tools/middle-household",
       name: "middle-household",
       component: () => import("@/views/MiddleHouseholdView.vue"),
+    },
+    {
+      path: "/tools/hundred-children",
+      name: "hundred-children",
+      component: () => import("@/views/HundredChildrenView.vue"),
     },
     {
       path: "/tools/wealth-scale",

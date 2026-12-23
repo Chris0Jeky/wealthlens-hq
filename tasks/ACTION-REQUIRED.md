@@ -1,6 +1,6 @@
 # ⚑ ACTION REQUIRED — Chris's outstanding tasks
 
-Last updated: 2026-07-11 (reality-check session; added item 11 — the live newsletter form posts to a Buttondown list that doesn't exist, so every subscriber since launch has been lost. List now exceeds the ≤8 aim: consider clearing/demoting stale items when you next review.)
+Last updated: 2026-12-23 (each item checked against today, see the table below). Before that, 2026-07-11 (reality-check session; added item 11 — the live newsletter form posts to a Buttondown list that doesn't exist, so every subscriber since launch has been lost. List now exceeds the ≤8 aim: consider clearing/demoting stale items when you next review.)
 
 > **This file is the single curated list of things that need _Chris_ (a human),
 > not the autonomous agent.** It exists so high-leverage actions never get lost in
@@ -35,6 +35,23 @@ No open owner decisions in the agent-hq inbox for this repository.
 - Keep this list **focused** (aim ≤ ~8 open items). The full backlog lives in
   `inbox.md`; all dated items live in `deadlines.md`. Promote into this file only
   what is currently actionable and important.
+
+## Checked against today, 23 December 2026
+
+An agent measured each open item. These are proposals: nothing below is ticked off, and only Chris closes an item.
+
+| Item | What is true today | Proposal |
+| --- | --- | --- |
+| 1. BGV Spring 2027 | **Applications are open and close on 10 January 2027, 23:59.** Interviews are in February, the programme starts in the week of 12 April. BGV now invests £80,000 ([apply page](https://bethnalgreenventures.com/apply), read 23 December 2026). | **Decide this week.** Most urgent on the list |
+| 2. LinkedIn post and profile | Not visible to an agent. The site has more to show than in July: [the story](https://chris0jeky.github.io/wealthlens-hq/story) is the best link. | Keep. Say so if it is done |
+| 3. Four outreach emails | Sent or not is recorded only in the private repository, which this check did not open. | Keep. Say so if they are sent |
+| 4. `wealthlens.uk` | Still free: the .uk registry has no such domain. The share pictures of the charts print that address, so whoever buys it gets those readers. | Keep. Agents will take the address off the pictures meanwhile |
+| 5. Golden questions | All 20 are still drafts. They now live in [wealthlens-analyst](https://github.com/Chris0Jeky/wealthlens-analyst), whose own `HUMAN_TODO.md` lists the same task; the path given below no longer exists. | Dead here: close it, keep it there |
+| 6. Hetzner account | Also moved to that repository's list. | Dead here: close it, keep it there |
+| 8. Wealth shares figures | Fixed on 19 June 2026 ([#416](https://github.com/Chris0Jeky/wealthlens-hq/pull/416)): the cards read 57%, 21%, 43% and 52%, all from the WID series the chart draws. The 28% and 50% are gone. | Done: close it |
+| 9. OpenAI key | The key is not in this repository, its history, its pull requests or its issues, nor in wealthlens-analyst: 0 matches in every commit of both. The known exposure is the chat of 30 June. An agent cannot see whether the key was rotated or a spend cap set. | Keep until rotated and capped |
+| 10. Licence of the wealth by generation chart | The chart is down since 23 December 2026 by your decision, so there is nothing left to license. The planned replacement uses only ONS tables under the Open Government Licence. | Dead: close it |
+| 11. Newsletter | Still broken: the Buttondown list answers 404, so every address typed into the form is lost. | Keep. The quickest one: create the list, or say "hide the form" |
 
 ---
 

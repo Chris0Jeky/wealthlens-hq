@@ -26,10 +26,10 @@ describe("Router configuration", () => {
 
   it("has the expected number of route definitions", () => {
     // home, dataset-detail, chart, methodology, data-sources, about,
-    // contribute, tools, wealth-calculator, middle-household, wealth-scale, faq,
+    // contribute, tools, wealth-calculator, middle-household, hundred-children, wealth-scale, faq,
     // wealth-tax-simulator, tax-calculator, simulator, embed (chrome-free
     // iframe shell, RFC-001f), story, not-found catch-all.
-    expect(router.getRoutes()).toHaveLength(18)
+    expect(router.getRoutes()).toHaveLength(19)
   })
 
   it('resolves /embed/wealth-shares to the chrome-free "embed" route', () => {
@@ -101,7 +101,12 @@ describe("Withdrawn charts", () => {
     expect(router.currentRoute.value.name).toBe("chart")
     await router.push("/embed/generational-wealth")
     expect(router.currentRoute.value.name).toBe("embed")
+    await router.push("/datasets/generational-wealth")
+    expect(router.currentRoute.value.path).toBe("/charts/generational-wealth")
+    await router.push("/datasets/wealth-shares")
+    expect(router.currentRoute.value.name).toBe("dataset-detail")
     await router.push("/charts/never-existed")
     expect(router.currentRoute.value.name).toBe("not-found")
-  })
+    // Each step loads a real page, which is slow when the whole suite runs.
+  }, 30_000)
 })
