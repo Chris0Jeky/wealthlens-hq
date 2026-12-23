@@ -3,10 +3,11 @@
  *
  * `REAL_PAY` is ONS series A3WX, year by year: average total weekly pay in Great Britain with
  * rising prices taken out, in 2015 prices. ONS uses the CPIH price index. `PAYSLIP` is the
- * same pay in the money of the day (series KAB9). Both are copied from ONS, which rounds
- * them to whole pounds. The only sums done here are differences, percentages and `PACE_2025`.
+ * same pay in the money of the day (series KAB9). ONS rounds both to whole pounds. `CPIH` and
+ * `CPI` are its two price indices, 2015 = 100 (series L522 and D7BT). All are copied from ONS.
+ * The only sums done here are differences, percentages and `PACE_2025`.
  *
- * Released 15 December 2026. Accessed 2026-12-23.
+ * Pay series released 15 December 2026. All accessed 2026-12-23.
  */
 export const REAL_PAY: Readonly<Record<number, number>> = {
   2000: 427,
@@ -38,6 +39,8 @@ export const REAL_PAY: Readonly<Record<number, number>> = {
 }
 
 export const PAYSLIP = { 2008: 434, 2025: 728 } as const
+const CPIH = { 2008: 86.2, 2025: 138.0 } as const
+const CPI = { 2008: 84.7, 2025: 138.4 } as const
 
 export const FIRST = 2000
 export const TURN = 2008
@@ -61,6 +64,9 @@ export const PACE_2025 = Math.round(REAL_PAY[TURN] + (GAIN_BEFORE / (TURN - FIRS
 const rise = (from: number, to: number) => Math.round((to / from - 1) * 100)
 export const PAYSLIP_RISE = rise(PAYSLIP[TURN], PAYSLIP[LAST])
 export const REAL_RISE = rise(REAL_PAY[TURN], ANSWER)
+export const PRICE_RISE = rise(CPIH[TURN], CPIH[LAST])
+/** The same gain with the CPI index taken out of the payslip figures instead of CPIH. */
+export const REAL_RISE_CPI = rise(PAYSLIP[TURN] / CPI[TURN], PAYSLIP[LAST] / CPI[LAST])
 
 /** Guesses this close, in pounds a week, count as spot on. */
 const CLOSE = 5
@@ -90,6 +96,18 @@ export const REAL_SOURCE: Source = {
 export const PAYSLIP_SOURCE: Source = {
   name: "ONS, Average weekly earnings, whole economy, total pay (series KAB9)",
   url: `${ONS_SERIES}/kab9/lms`,
+}
+
+const ONS_PRICES = "https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries"
+
+export const CPIH_SOURCE: Source = {
+  name: "ONS, CPIH index, all items (series L522)",
+  url: `${ONS_PRICES}/l522/mm23`,
+}
+
+export const CPI_SOURCE: Source = {
+  name: "ONS, CPI index, all items (series D7BT)",
+  url: `${ONS_PRICES}/d7bt/mm23`,
 }
 
 export const copyText = (page: string) =>

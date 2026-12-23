@@ -19,6 +19,8 @@ import {
   ACCESSED,
   ANSWER,
   copyText as buildCopyText,
+  CPI_SOURCE,
+  CPIH_SOURCE,
   FIRST,
   GAIN_AFTER,
   GAIN_BEFORE,
@@ -29,8 +31,10 @@ import {
   PAYSLIP,
   PAYSLIP_RISE,
   PAYSLIP_SOURCE,
+  PRICE_RISE,
   REAL_PAY,
   REAL_RISE,
+  REAL_RISE_CPI,
   REAL_SOURCE,
   scoreLine,
   TURN,
@@ -97,6 +101,8 @@ const after = path(YEARS.filter((year) => year >= TURN))
 
 /** Halfway up the space while nothing is chosen. */
 const handleY = computed(() => y(guess.value ?? (LOW + HIGH) / 2))
+
+const labelY = computed(() => y(ANSWER) + (guess.value !== null && guess.value < ANSWER ? -14 : 34))
 
 /* Dragging: the pay at the pointer's height, held inside the chart. */
 const dragging = ref(false)
@@ -195,9 +201,6 @@ async function copyFigure() {
         <path class="pay-pace" :d="`M${x(TURN)} ${y(REAL_PAY[TURN])}L${x(LAST)} ${y(PACE_2025)}`" />
         <path class="pay-real" :d="after" pathLength="1" />
         <circle class="pay-dot is-real" :cx="x(LAST)" :cy="y(ANSWER)" r="5" />
-        <text class="pay-real-label" :x="x(LAST)" :y="y(ANSWER) + 34" text-anchor="end">
-          £{{ ANSWER }}
-        </text>
       </template>
       <path
         v-if="guess !== null"
@@ -214,6 +217,10 @@ async function copyFigure() {
         :cy="handleY"
         r="5"
       />
+      <!-- On the side of the line away from the visitor's own. -->
+      <text v-if="answered" class="pay-real-label" :x="x(LAST)" :y="labelY" text-anchor="end">
+        £{{ ANSWER }}
+      </text>
       <g
         v-if="!answered"
         class="pay-handle"
@@ -274,7 +281,7 @@ async function copyFigure() {
       <h2 class="pay-h2">The number on the payslip rose much faster</h2>
       <p class="pay-body">
         In the money of the day, average pay went from £{{ PAYSLIP[TURN] }} a week in {{ TURN }} to
-        £{{ PAYSLIP[LAST] }} in {{ LAST }}. Prices rose almost as fast.
+        £{{ PAYSLIP[LAST] }} in {{ LAST }}. Prices rose {{ PRICE_RISE }}% over the same years.
       </p>
       <ul class="pay-rises" role="list">
         <li>
@@ -296,8 +303,14 @@ async function copyFigure() {
       <ul class="pay-care">
         <li>
           This is the average (mean) for employees in Great Britain, so very high pay lifts it. It
-          leaves out self-employed people. The middle employee's pay is on
-          <router-link to="/charts/wage-stagnation">another chart</router-link>.
+          leaves out self-employed people. The middle employee's pay grew less, by about 1% from
+          {{ TURN }} to {{ LAST }}, on
+          <router-link to="/charts/wage-stagnation">our chart of it</router-link>. That chart uses
+          another survey, the whole UK and the CPI index.
+        </li>
+        <li>
+          Pay is before tax and includes bonuses. The chart starts at £{{ LOW }}, not at zero, so
+          each change looks larger than it would on a full scale.
         </li>
         <li>
           The average also moves when the mix of jobs changes, not only when people get a rise.
@@ -314,8 +327,10 @@ async function copyFigure() {
           that pace.
         </li>
         <li>
-          Prices here are ONS's CPIH index, which includes housing costs of home owners. ONS revises
-          these figures. This page uses the release of 15 December 2026.
+          Prices here are ONS's CPIH index, which includes home owners' housing costs. With the CPI
+          index, which leaves those out, pay rose {{ REAL_RISE_CPI }}% from {{ TURN }} to
+          {{ LAST }}, not {{ REAL_RISE }}%. ONS revises these figures. This page uses the pay
+          release of 15 December 2026.
         </li>
       </ul>
       <AccessibleDataTable
@@ -340,10 +355,17 @@ async function copyFigure() {
         Source: <a :href="REAL_SOURCE.url">{{ REAL_SOURCE.name }}</a
         >. Accessed {{ ACCESSED }}.
       </p>
-      <p v-if="answered">
-        Payslip figures: <a :href="PAYSLIP_SOURCE.url">{{ PAYSLIP_SOURCE.name }}</a
-        >. Accessed {{ ACCESSED }}.
-      </p>
+      <template v-if="answered">
+        <p>
+          Payslip figures: <a :href="PAYSLIP_SOURCE.url">{{ PAYSLIP_SOURCE.name }}</a
+          >. Accessed {{ ACCESSED }}.
+        </p>
+        <p>
+          Prices: <a :href="CPIH_SOURCE.url">{{ CPIH_SOURCE.name }}</a> and
+          <a :href="CPI_SOURCE.url">{{ CPI_SOURCE.name }}</a
+          >. Accessed {{ ACCESSED }}.
+        </p>
+      </template>
     </footer>
   </div>
 </template>

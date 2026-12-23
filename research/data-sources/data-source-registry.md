@@ -69,6 +69,7 @@ Track every source used by WealthLens. Do not use a dataset in a public chart un
 |---|---|---|---|---|---|---|---|
 | Regional GDHI | ons.gov.uk/economy/regionalaccounts/grossdisposablehouseholdincome | ONS | XLSX; CSV via Nomis | OGL v3.0 | Annual (~21-month lag) | UK | Top ITL3 area is Kensington & Chelsea / Hammersmith & Fulham (£79,500 per head, 2023) vs UK avg £24,800; Westminster £64,800, Blackpool £14,200. |
 | ONS Regional GDP per Head | Via ONS | ONS | XLSX | OGL v3.0 | Annual (April) | UK | ITL1-3, LA. |
+| ONS Average Weekly Earnings (AWE), whole economy, series A3WX (real terms, 2015 prices, CPIH) and KAB9 (current prices) | https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/earningsandworkinghours/timeseries/a3wx/lms | ONS | CSV | OGL v3.0 | Monthly | Great Britain | Accessed 2026-12-23, release of 15 December 2026. Mean total weekly pay of employees, seasonally adjusted, 2000 onwards. Used by `/tools/pay-since-2008` with CPIH (L522) and CPI (D7BT). All periods are open to revision: recopy the yearly values into `frontend/src/utils/payDrawing.ts` at each update. |
 | ONS ASHE Earnings | Via ONS | ONS | XLSX | OGL v3.0 | Annual | UK | Region, occupation, age. |
 | ONS Small-area Income Estimates | Via ONS | ONS | XLSX + interactive | OGL v3.0 | Annual | England & Wales | MSOA level. |
 | IMD 2019 (English Indices of Deprivation) | gov.uk/government/statistics/english-indices-of-deprivation-2019 | MHCLG | CSV | OGL | Periodic | England | LSOA -> deprivation decile. Check for 2025 update. |

@@ -1,5 +1,6 @@
 import { mount, RouterLinkStub, type VueWrapper } from "@vue/test-utils"
 import { beforeEach, describe, expect, it, vi } from "vitest"
+import wages from "../../../public/data/wage-stagnation.json"
 import {
   ANSWER,
   copyText,
@@ -9,8 +10,10 @@ import {
   PACE_2025,
   PASSED_YEAR,
   PAYSLIP_RISE,
+  PRICE_RISE,
   REAL_PAY,
   REAL_RISE,
+  REAL_RISE_CPI,
   scoreLine,
   YEARS,
 } from "@/utils/payDrawing"
@@ -49,6 +52,8 @@ describe("ONS series A3WX and KAB9", () => {
     expect([GAIN_BEFORE, GAIN_AFTER]).toEqual([505 - 427, 528 - 505])
     expect(PACE_2025).toBe(671) // 505 + 17 × 9.75
     expect([PAYSLIP_RISE, REAL_RISE]).toEqual([68, 5]) // 728 / 434 and 528 / 505
+    expect(PRICE_RISE).toBe(60) // CPIH 138.0 / 86.2
+    expect(REAL_RISE_CPI).toBe(3) // (728 / 434) / (138.4 / 84.7)
     expect([LOWEST_YEAR, PASSED_YEAR]).toEqual([2014, 2021])
     // "Pay bought less each year until 2014", and has not been below 2008 since 2021.
     for (let year = 2009; year <= 2014; year++) {
@@ -57,6 +62,15 @@ describe("ONS series A3WX and KAB9", () => {
     for (let year = 2021; year <= 2025; year++) {
       expect(REAL_PAY[year], String(year)).toBeGreaterThan(REAL_PAY[2008])
     }
+  })
+
+  it("quotes the middle employee's gain from our own chart's data", () => {
+    const rows = (Array.isArray(wages) ? wages : (wages as { data: unknown[] }).data) as {
+      year: number
+      real_weekly: number
+    }[]
+    const pay = (year: number) => rows.find((row) => row.year === year)!.real_weekly
+    expect(Math.round((pay(2025) / pay(2008) - 1) * 100)).toBe(1)
   })
 
   it("scores a guess", () => {
@@ -76,7 +90,7 @@ describe("PayDrawingView", () => {
 
   it("gives nothing after 2008 away before the reveal", () => {
     const wrapper = mountView()
-    for (const answer of ["528", "671", "£23", "473", "728", "68%"]) {
+    for (const answer of ["528", "671", "£23", "473", "728", "68%", "60%"]) {
       expect(wrapper.html(), answer).not.toContain(answer)
     }
     expect(wrapper.find(".pay-real").exists()).toBe(false)
@@ -118,6 +132,29 @@ describe("PayDrawingView", () => {
     await send("pointerup", 400)
     await send("pointermove", 78)
     expect(wrapper.find("output").text()).toBe("£400")
+  })
+
+  it("takes a tap on the chart as a guess, but not once the answer is shown", async () => {
+    const wrapper = mountView()
+    const tap = async (clientY: number) => {
+      const chart = wrapper.find(".pay-chart")
+      vi.spyOn(chart.element, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 360, 300))
+      await chart.trigger("click", { clientY })
+    }
+    await tap(78)
+    expect(wrapper.find("output").text()).toBe("£700")
+    await press(wrapper, "Show me")
+    await vi.waitFor(() => expect(wrapper.find(".pay-answer").exists()).toBe(true))
+    await tap(200)
+    expect(wrapper.text()).toContain("You drew £700")
+  })
+
+  it("keeps the £528 label clear of a guess on either side", async () => {
+    const labelY = async (guess: number) =>
+      Number((await answerFor(guess)).find(".pay-real-label").attributes("y"))
+    const line = 264 - ((528 - 400) / 400) * 248
+    expect(await labelY(480)).toBeLessThan(line)
+    expect(await labelY(600)).toBeGreaterThan(line)
   })
 
   it("shows the answer, the guess and the old pace", async () => {
@@ -163,6 +200,8 @@ describe("PayDrawingView", () => {
     expect(wrapper.findAll("footer a").map((link) => link.attributes("href"))).toEqual([
       expect.stringContaining("/timeseries/a3wx/lms"),
       expect.stringContaining("/timeseries/kab9/lms"),
+      expect.stringContaining("/timeseries/l522/mm23"),
+      expect.stringContaining("/timeseries/d7bt/mm23"),
     ])
     expect(wrapper.text()).not.toMatch(/[–—]/)
   })
