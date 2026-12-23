@@ -11,3 +11,6 @@ public/data
 # Generated, vendored SDK: preserve the SHA-256 recorded in observatory.lock.json.
 # Pulseboard SDK v3; validate it with: node ../../../observatory/check.mjs
 public/observatory.js
+
+# Generated council outlines: written by automation/data-pipelines/build_council_map.py.
+src/assets/maps/councils.json
