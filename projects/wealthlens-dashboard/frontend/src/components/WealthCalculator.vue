@@ -18,6 +18,7 @@
  * Accessed: 2026-12-22
  */
 import { ref, computed, useId } from "vue"
+import { useShowResult } from "@/composables/useShowResult"
 import { WAS_ACCREDITATION_LOSS } from "@/constants/wasCaveat"
 import {
   getDecile,
@@ -43,6 +44,12 @@ const caveatId = useId()
 
 /** Calculator mode: single value or compare two values */
 type CalcMode = "single" | "compare"
+
+/** The answer of the panel that is showing: only one of the two exists at a time. */
+const singleResult = ref<HTMLElement | null>(null)
+const compareResult = ref<HTMLElement | null>(null)
+const showSingle = useShowResult(singleResult)
+const showCompare = useShowResult(compareResult)
 
 /** Current mode */
 const mode = ref<CalcMode>("single")
@@ -103,13 +110,14 @@ const decileOrdinal = computed(() => {
 /** Apply a preset value to the input (single mode) */
 function applyPreset(value: number) {
   wealthInput.value = value.toLocaleString("en-GB")
-  hasCalculated.value = false
+  calculate()
 }
 
 /** Run the calculation (single mode) */
 function calculate() {
   if (isValid.value) {
     hasCalculated.value = true
+    showSingle()
   }
 }
 
@@ -211,13 +219,14 @@ const COMPARE_PRESETS: readonly ComparePreset[] = [
 function applyComparePreset(preset: ComparePreset) {
   compareInputA.value = preset.valueA.toLocaleString("en-GB")
   compareInputB.value = preset.valueB.toLocaleString("en-GB")
-  hasCompared.value = false
+  compareCalculate()
 }
 
 /** Run comparison calculation */
 function compareCalculate() {
   if (isCompareValid.value) {
     hasCompared.value = true
+    showCompare()
   }
 }
 
@@ -398,6 +407,8 @@ function getOrdinal(n: number): string {
       <!-- Results section -->
       <section
         v-if="hasCalculated && decile !== null && percentile !== null && parsedWealth !== null"
+        ref="singleResult"
+        tabindex="-1"
         class="calc__results"
         aria-live="polite"
         aria-label="Your wealth position"
@@ -616,6 +627,8 @@ function getOrdinal(n: number): string {
           percentileA !== null &&
           percentileB !== null
         "
+        ref="compareResult"
+        tabindex="-1"
         class="calc__results"
         aria-live="polite"
         aria-label="Comparison results"
@@ -1034,6 +1047,8 @@ function getOrdinal(n: number): string {
 /* RESULTS                                                       */
 /* ============================================================ */
 .calc__results {
+  scroll-margin-top: 110px; /* The sticky header. */
+  outline: none; /* Focus only starts a screen reader here; there is nothing to press. */
   animation: fadeIn 0.3s ease-out;
 }
 

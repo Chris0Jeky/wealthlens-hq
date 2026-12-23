@@ -67,12 +67,12 @@ describe("WealthScaleScroller", () => {
     expect(wrapper.text()).not.toContain("Top 0.1%")
   })
 
-  it("renders the 'you are here' median indicator", () => {
+  it("marks the middle household", () => {
     const wrapper = mount(WealthScaleScroller)
     const youMarker = wrapper.find(".wealth-scroller__you-marker")
     expect(youMarker.exists()).toBe(true)
     expect(youMarker.attributes("style")).toContain("left: 293.7px")
-    expect(youMarker.text()).toContain("You are here")
+    expect(youMarker.text()).toBe("The middle household")
   })
 
   it("renders four colored segments", () => {
@@ -131,12 +131,15 @@ describe("WealthScaleScroller", () => {
     expect(progressBar.exists()).toBe(true)
   })
 
-  it("provides a 'Jump to median' button", () => {
+  it("jumps to the top 10%, the top 1% and the end, which are many swipes away", async () => {
     const wrapper = mount(WealthScaleScroller)
-    const btn = wrapper.find(".wealth-scroller__reset-btn")
-    expect(btn.exists()).toBe(true)
-    expect(btn.text()).toBe("Jump to median")
-    expect(btn.attributes("aria-label")).toBe("Scroll to median household wealth")
+    const scrollTo = vi.fn()
+    wrapper.find(".wealth-scroller__container").element.scrollTo = scrollTo
+    const jumps = wrapper.findAll(".wealth-scroller__jump")
+    expect(jumps.map((jump) => jump.text())).toEqual(["Start", "Top 10%", "Top 1%", "End"])
+    for (const jump of jumps) await jump.trigger("click")
+    // No layout in jsdom, so the container is 0 wide and each place is its own position.
+    expect(scrollTo.mock.calls.map(([to]) => to.left)).toEqual([0, 1200.5, 3121.5, 20_000])
   })
 
   it("has a screen reader live region for current position", () => {
