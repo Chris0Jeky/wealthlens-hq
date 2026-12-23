@@ -37,6 +37,13 @@ export const MINUTE_QUESTIONS: readonly MinuteQuestion[] = [
     task: "See that year's home, then guess today's.",
     drawing: "A brick house beside the dashed outline of another, with a question mark inside.",
   },
+  {
+    slug: "inheritance-tax-guess",
+    question:
+      "Of 100 people who die in the UK, how many leave an estate that pays inheritance tax?",
+    task: "Guess, then see the HMRC figure.",
+    drawing: "A closed envelope with a question mark on its red seal.",
+  },
 ]
 
 export const questionPath = (slug: string) => `/tools/${slug}`

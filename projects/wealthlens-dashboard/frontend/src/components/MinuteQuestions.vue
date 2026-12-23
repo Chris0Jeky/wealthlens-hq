@@ -6,19 +6,25 @@
 import { MINUTE_QUESTIONS, questionPath } from "@/config/questions"
 import hundredChildren from "@/assets/questions/hundred-children.svg"
 import middleHousehold from "@/assets/questions/middle-household.svg"
+import inheritanceTaxGuess from "@/assets/questions/inheritance-tax-guess.svg"
 import yearYouTurned18 from "@/assets/questions/year-you-turned-18.svg"
 
 const DRAWINGS: Record<string, string> = {
   "middle-household": middleHousehold,
   "hundred-children": hundredChildren,
   "year-you-turned-18": yearYouTurned18,
+  "inheritance-tax-guess": inheritanceTaxGuess,
 }
+
+/** The heading counts the list, so adding a question cannot leave it wrong. */
+const NUMBER_WORDS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"]
+const count = NUMBER_WORDS[MINUTE_QUESTIONS.length] ?? String(MINUTE_QUESTIONS.length)
 </script>
 
 <template>
   <section class="minute" aria-labelledby="minute-heading">
     <div class="rule-head"><span>Guess first</span></div>
-    <h2 id="minute-heading" class="section-title">Three questions, a minute each</h2>
+    <h2 id="minute-heading" class="section-title">{{ count }} questions, a minute each</h2>
     <ul class="minute-grid" role="list">
       <li v-for="{ slug, question } in MINUTE_QUESTIONS" :key="slug">
         <router-link :to="questionPath(slug)" class="minute-link">
@@ -28,7 +34,9 @@ const DRAWINGS: Record<string, string> = {
         </router-link>
       </li>
     </ul>
-    <p class="minute-source">The answers are ONS figures. Your guesses are not stored or sent.</p>
+    <p class="minute-source">
+      The answers are official figures from the ONS and HMRC. Your guesses are not stored or sent.
+    </p>
   </section>
 </template>
 
@@ -69,7 +77,7 @@ const DRAWINGS: Record<string, string> = {
   list-style: none;
 }
 
-/* On a phone: the drawing on the left, the question on the right, three to a screen. */
+/* On a phone: the drawing on the left, the question on the right, four to a screen. */
 .minute-link {
   display: grid;
   grid-template-columns: 132px 1fr;
@@ -119,7 +127,7 @@ const DRAWINGS: Record<string, string> = {
 
 @media (min-width: 760px) {
   .minute-grid {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, 1fr);
     gap: 20px;
   }
 
@@ -137,6 +145,22 @@ const DRAWINGS: Record<string, string> = {
   .minute-question {
     padding: 18px 20px 22px;
     font-size: 23px;
+  }
+}
+
+/* Room for all four in a row. */
+@media (min-width: 1080px) {
+  .minute-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .minute-link img {
+    padding: 14px 16px;
+  }
+
+  .minute-question {
+    padding: 16px 16px 20px;
+    font-size: 20px;
   }
 }
 </style>

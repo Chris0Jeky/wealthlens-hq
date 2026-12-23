@@ -103,6 +103,7 @@ describe("HomeView", () => {
         "/tools/middle-household",
         "/tools/hundred-children",
         "/tools/year-you-turned-18",
+        "/tools/inheritance-tax-guess",
         "/tools/wealth-scale",
         "/tools/wealth-calculator",
         "/tools/tax-calculator",
@@ -123,6 +124,7 @@ describe("HomeView", () => {
         "/tools/middle-household",
         "/tools/hundred-children",
         "/tools/year-you-turned-18",
+        "/tools/inheritance-tax-guess",
       ])
       for (const link of links) {
         // Asked here, so not listed a second time among the tools.
@@ -132,8 +134,10 @@ describe("HomeView", () => {
       }
       const html = wrapper.html()
       expect(html.indexOf("minute-heading")).toBeLessThan(html.indexOf("featured-heading"))
+      // The heading counts the questions.
+      expect(section.find("h2").text()).toBe("Four questions, a minute each")
       // Only the numbers the questions themselves need.
-      expect(section.text().match(/\d+/g)).toEqual(["100", "1", "18"])
+      expect(section.text().match(/\d+/g)).toEqual(["100", "1", "18", "100"])
     })
   })
 
