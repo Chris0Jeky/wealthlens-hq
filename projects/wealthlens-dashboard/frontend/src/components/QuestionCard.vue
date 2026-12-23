@@ -5,6 +5,7 @@
  */
 import { computed } from "vue"
 import { MINUTE_QUESTIONS, questionPath } from "@/config/questions"
+import capitalGainsGuess from "@/assets/questions/capital-gains-guess.svg"
 import hundredChildren from "@/assets/questions/hundred-children.svg"
 import middleHousehold from "@/assets/questions/middle-household.svg"
 import inheritanceTaxGuess from "@/assets/questions/inheritance-tax-guess.svg"
@@ -17,6 +18,7 @@ const DRAWINGS: Record<string, string> = {
   "year-you-turned-18": yearYouTurned18,
   "inheritance-tax-guess": inheritanceTaxGuess,
   "pay-since-2008": paySince2008,
+  "capital-gains-guess": capitalGainsGuess,
 }
 
 const props = defineProps<{

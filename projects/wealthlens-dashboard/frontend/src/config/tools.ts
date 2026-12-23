@@ -48,6 +48,11 @@ export const TOOLS: readonly ToolDefinition[] = [
     blurb: "Draw average pay after rising prices, then see the ONS figures. One minute.",
   },
   {
+    to: "/tools/capital-gains-guess",
+    name: "Who makes the capital gains?",
+    blurb: "Share £100 of gains between 200 people, then see the HMRC figure. One minute.",
+  },
+  {
     to: "/tools/wealth-scale",
     name: "The wealth scale",
     blurb: "1 pixel = £1,000. Scroll household wealth in Great Britain, drawn to scale.",

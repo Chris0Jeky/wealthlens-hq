@@ -54,10 +54,10 @@ Every dataset used in WealthLens UK must document its source, licence, URL, and 
 ## HMRC — Capital Gains Tax Statistics
 
 - **Dataset:** `hmrc_cgt_concentration.csv`
-- **Description:** Capital gains distribution by size of gain
+- **Description:** Capital gains distribution by size of gain (Table 2). The page `/tools/capital-gains-guess` also uses its tax, trust and earlier-year figures
 - **URL:** <https://www.gov.uk/government/statistics/capital-gains-tax-statistics>
 - **Licence:** Open Government Licence v3.0
-- **Access date:** 2026-05-14
+- **Access date:** 2026-12-23 (release of 27 August 2026)
 - **Update frequency:** Annual
 
 ## Bank of England — Base Rate and CPI
