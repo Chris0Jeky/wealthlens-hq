@@ -15,6 +15,7 @@ export function useChartTheme() {
       text: token("--wl-ink-body", dark ? "#cccccc" : "#1a1a1a"),
       muted: token("--wl-ink-muted", dark ? "#999999" : "#5a5550"),
       card: token("--wl-card", dark ? "#242424" : "#fbf8f1"),
+      red: token("--wl-red", dark ? "#ef4444" : "#c8161d"),
     }
   }
   const colors = shallowRef(readColors())
