@@ -36,7 +36,7 @@ export interface PageMetaOptions {
  */
 export const META_MARKER_ATTR = "data-wl-meta"
 
-/** All 12 per-chart OG images and the fallbacks are rendered at 1200x630
+/** All 11 per-chart OG images and the fallbacks are rendered at 1200x630
  * by scripts/generate-og-images.ts; the dimension tags below assume it. */
 const OG_IMAGE_WIDTH = "1200"
 const OG_IMAGE_HEIGHT = "630"

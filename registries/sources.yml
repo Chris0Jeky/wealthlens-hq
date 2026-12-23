@@ -59,22 +59,6 @@ sources:
       official download, no hardcoded fallback. The previous CiLIF citation
       could not substantiate an AHC measure and the legacy constants were unverified.
 
-  - id: resolution-generational-wealth
-    name: Resolution Foundation Intergenerational Audit
-    url: https://www.resolutionfoundation.org/publications/
-    access_date: "2026-05-16"
-    format: report
-    licence: CC BY-NC-ND 4.0
-    update_pattern: annual
-    pipeline: fetch_generational_wealth.py
-    notes: >
-      Median total household wealth by generation (Baby Boomers, Gen X,
-      Millennials) at ages 30, 40, 50, 60 in 2022 real-term GBP. Supplemented
-      by ONS Wealth and Assets Survey wave data. Licence corrected from the
-      vague "open-publication" to RF's site-wide CC BY-NC-ND 4.0. This entry is
-      the derived chart series; the full report lives in the analyst-corpus
-      entry rf-intergenerational-audit-2024.
-
   - id: hmrc-cgt-statistics
     name: HMRC Capital Gains Tax Statistics
     url: https://assets.publishing.service.gov.uk/media/6878ac562bad77c3dae4dcef/Table_2_2025_Size_of_gain.ods

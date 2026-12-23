@@ -1,6 +1,6 @@
 # Data Sources and Licences
 
-Last updated: 2026-10-22
+Last updated: 2026-12-23
 
 Every dataset used in WealthLens charts is listed here with its licence and attribution requirements. See also `research/data-sources/data-source-registry.md` for the full source catalogue.
 
@@ -19,7 +19,6 @@ Every dataset used in WealthLens charts is listed here with its licence and attr
 | Real Wage Stagnation | ONS | OGL v3.0 | Yes — "Source: ONS ASHE" | https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/earningsandworkinghours/datasets/allemployeesashetable1 |
 | Child Poverty by Region | DWP Households Below Average Income (HBAI), tables 4.16ts and 4.17ts | OGL v3.0 | Yes, "Source: DWP HBAI" | https://www.gov.uk/government/statistics/households-below-average-income-for-financial-years-ending-1995-to-2025 |
 | Productivity-Pay Gap | ONS (Labour Productivity & AWE) | OGL v3.0 | Yes — "Source: ONS" | https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/labourproductivity/timeseries/lzvb/prdy/data |
-| Generational Wealth Gap | Resolution Foundation / ONS WAS | RF series: CC BY-NC-ND 4.0; ONS WAS: OGL v3.0 | Yes — "Source: Resolution Foundation / ONS WAS" | https://www.resolutionfoundation.org/publications/ |
 
 > The "Families and households in Great Britain: 2022" (ONS, OGL v3.0) dataset is a
 > simulator/synth-generator anchor, not a chart — it is listed under "Currently used
@@ -68,7 +67,7 @@ Every dataset used in WealthLens charts is listed here with its licence and attr
 - **Permits:** copy and redistribute the material unmodified
 - **Forbids:** commercial use; distributing modified or derived material
 - **Requires:** give appropriate credit, link to licence, indicate if changes were made
-- **Applies to:** Resolution Foundation publications (e.g. the Intergenerational Audit for the UK behind the Generational Wealth Gap chart)
+- **Applies to:** Resolution Foundation publications
 - **Full text:** https://creativecommons.org/licenses/by-nc-nd/4.0/
 
 ## WealthLens output licence
@@ -76,9 +75,3 @@ Every dataset used in WealthLens charts is listed here with its licence and attr
 - Dashboard, API, and pipeline code: GPL-3.0-only (see the repository root `LICENSE` and `LICENSING.md`)
 - Chart images and visualisations: CC-BY 4.0
 - When sharing WealthLens charts, please credit "WealthLens UK" and link to the source data
-- **Known conflict to resolve (flagged 2026-06-27):** the Generational Wealth Gap chart
-  derives from Resolution Foundation data licensed CC BY-NC-ND 4.0 (NonCommercial,
-  NoDerivatives). Re-publishing a chart built from that source under the blanket CC-BY 4.0
-  output licence above may exceed what the source licence permits. This chart likely needs
-  a narrower per-chart output-licence carve-out (attribution-only, non-commercial,
-  no-derivatives) — pending a decision (see `tasks/ACTION-REQUIRED.md`).
