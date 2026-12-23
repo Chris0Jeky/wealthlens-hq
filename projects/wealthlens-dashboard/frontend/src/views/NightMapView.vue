@@ -120,9 +120,17 @@ function tapMap(event: MouseEvent) {
 
 // After mounting, not before: the built page is the same for every council.
 onMounted(() => {
-  const slug = window.location.hash.slice(1)
-  if (slug) chosenCode.value = COUNCILS.find((council) => slugOf(council) === slug)?.code ?? ""
+  openFromAddress()
+  window.addEventListener("hashchange", openFromAddress)
 })
+onBeforeUnmount(() => window.removeEventListener("hashchange", openFromAddress))
+
+/** A # that is no council, such as the skip link's, changes nothing. */
+function openFromAddress() {
+  const slug = window.location.hash.slice(1)
+  const council = COUNCILS.find((entry) => slugOf(entry) === slug)
+  if (council || !slug) chosenCode.value = council?.code ?? ""
+}
 
 watch(chosen, (council) => {
   copied.value = { what: "", says: "" }
@@ -480,7 +488,7 @@ const mapLabel = computed(
 }
 .night-here b {
   display: block;
-  color: var(--wl-card);
+  color: var(--night-text);
 }
 .night-map {
   display: block;

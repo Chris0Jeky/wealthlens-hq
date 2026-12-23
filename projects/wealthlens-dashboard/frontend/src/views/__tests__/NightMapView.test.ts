@@ -1,7 +1,7 @@
 import { mount, RouterLinkStub } from "@vue/test-utils"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { nextTick } from "vue"
-import { COUNCILS } from "@/utils/nightMap"
+import { ACCESSED, COUNCILS, RATIO_SOURCE } from "@/utils/nightMap"
 import NightMapView from "../NightMapView.vue"
 
 const mountView = () => mount(NightMapView, { global: { stubs: { RouterLink: RouterLinkStub } } })
@@ -108,6 +108,24 @@ describe("NightMapView", () => {
     expect(wrapper.find(".night-here").exists()).toBe(false)
   })
 
+  it("follows a new link in the same tab, but not the skip link", async () => {
+    const wrapper = mountView()
+    const go = async (hash: string) => {
+      window.history.replaceState(null, "", `/tools/night-map${hash}`)
+      window.dispatchEvent(new Event("hashchange"))
+      await nextTick()
+    }
+    await go("#cornwall")
+    expect(wrapper.find(".night-place h2").text()).toBe("Cornwall")
+    await go("#main-content")
+    expect(wrapper.find(".night-place h2").text()).toBe("Cornwall")
+    await go("")
+    expect(wrapper.find(".night-place").exists()).toBe(false)
+    wrapper.unmount()
+    await go("#cornwall")
+    expect(wrapper.find(".night-place").exists()).toBe(false)
+  })
+
   it("ignores a link to a place it does not know", async () => {
     window.history.replaceState(null, "", "/tools/night-map#atlantis")
     const wrapper = mountView()
@@ -125,8 +143,9 @@ describe("NightMapView", () => {
     await nextTick()
     expect(writeText.mock.calls[0][0]).toBe(
       "Leeds, Yorkshire and the Humber. A typical home cost 3.36 years' pay in 1997 and 6.48 in 2025. " +
-        "ONS figures; pay in 2025 is provisional. " +
-        "See it on the map: https://chris0jeky.github.io/wealthlens-hq/tools/night-map#leeds",
+        "See it on the map: https://chris0jeky.github.io/wealthlens-hq/tools/night-map#leeds " +
+        "Pay in 1997 was worked out from weekly pay. Pay in 2025 is provisional. " +
+        `${RATIO_SOURCE.name}, ${RATIO_SOURCE.url}, accessed ${ACCESSED}.`,
     )
     expect(wrapper.findAll(".night-copied").map((said) => said.text())).toEqual(["Copied", ""])
     await wrapper.find("select").setValue(code("Camden"))
