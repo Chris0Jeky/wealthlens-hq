@@ -49,8 +49,8 @@ An agent measured each open item. These are proposals: nothing below is ticked o
 | 5. Golden questions | All 20 are still drafts. They now live in [wealthlens-analyst](https://github.com/Chris0Jeky/wealthlens-analyst), whose own `HUMAN_TODO.md` lists the same task; the path given below no longer exists. | Dead here: close it, keep it there |
 | 6. Hetzner account | Also moved to that repository's list. | Dead here: close it, keep it there |
 | 8. Wealth shares figures | Fixed on 19 June 2026 ([#416](https://github.com/Chris0Jeky/wealthlens-hq/pull/416)): the cards read 57%, 21%, 43% and 52%, all from the WID series the chart draws. The 28% and 50% are gone. | Done: close it |
-| 9. OpenAI key | The key is not in this repository, its history, its pull requests or its issues, nor in wealthlens-analyst: 0 matches in every commit of both. It was exposed only in the chat of 30 June. An agent cannot see whether it was rotated. | Keep until rotated |
-| 10. Licence of the wealth by generation chart | The chart is down since 23 December 2026 by your decision, so there is nothing left to license. Its replacement uses only ONS tables under the Open Government Licence. | Dead: close it |
+| 9. OpenAI key | The key is not in this repository, its history, its pull requests or its issues, nor in wealthlens-analyst: 0 matches in every commit of both. The known exposure is the chat of 30 June. An agent cannot see whether the key was rotated or a spend cap set. | Keep until rotated and capped |
+| 10. Licence of the wealth by generation chart | The chart is down since 23 December 2026 by your decision, so there is nothing left to license. The planned replacement uses only ONS tables under the Open Government Licence. | Dead: close it |
 | 11. Newsletter | Still broken: the Buttondown list answers 404, so every address typed into the form is lost. | Keep. The quickest one: create the list, or say "hide the form" |
 
 ---
