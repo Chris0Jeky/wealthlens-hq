@@ -1,4 +1,4 @@
-import { mount, RouterLinkStub } from "@vue/test-utils"
+import { enableAutoUnmount, mount, RouterLinkStub } from "@vue/test-utils"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { nextTick } from "vue"
 import { ACCESSED, COUNCILS, RATIO_SOURCE } from "@/utils/nightMap"
@@ -6,6 +6,8 @@ import NightMapView from "../NightMapView.vue"
 
 const mountView = () => mount(NightMapView, { global: { stubs: { RouterLink: RouterLinkStub } } })
 const code = (name: string) => COUNCILS.find((council) => council.name === name)!.code
+
+enableAutoUnmount(afterEach)
 
 describe("NightMapView", () => {
   beforeEach(() => {
@@ -86,7 +88,7 @@ describe("NightMapView", () => {
     expect(wrapper.find(".night-place").exists()).toBe(false)
   })
 
-  it("opens on the council in the link, and follows the choice in the address", async () => {
+  it("opens on the council in an old # link, and follows the choice in the address", async () => {
     window.history.replaceState(
       { position: 3, current: "/tools/night-map#stoke-on-trent" },
       "",
@@ -97,15 +99,36 @@ describe("NightMapView", () => {
     expect(wrapper.find(".night-place h2").text()).toBe("Stoke-on-Trent")
     expect(wrapper.find(".night-here").text()).toMatch(/^Stoke-on-Trent \d\.\d+ years' pay$/)
     await wrapper.find("select").setValue(code("Cornwall"))
-    expect(window.location.hash).toBe("#cornwall")
+    expect(window.location.pathname + window.location.hash).toBe("/tools/night-map/cornwall")
     expect(window.history.state).toEqual({
       position: 3,
-      current: "/tools/night-map#cornwall",
+      current: "/tools/night-map/cornwall",
     })
     expect(wrapper.find(".night-here").text()).toBe("Cornwall no figure")
     await wrapper.find("select").setValue("")
     expect(window.location.href).toMatch(/\/tools\/night-map$/)
     expect(wrapper.find(".night-here").exists()).toBe(false)
+  })
+
+  it("opens on the council's own page and gives it its own title and picture", async () => {
+    window.history.replaceState(null, "", "/wealthlens-hq/tools/night-map/leeds?from=x")
+    const wrapper = mountView()
+    await nextTick()
+    const meta = (name: string) =>
+      document.head.querySelector(`meta[property="${name}"]`)?.getAttribute("content")
+    const page = "https://chris0jeky.github.io/wealthlens-hq"
+    expect(wrapper.find(".night-place h2").text()).toBe("Leeds")
+    expect(meta("og:title")).toBe(
+      "Leeds: a typical home cost 3.36 years' pay in 1997 and 6.48 in 2025",
+    )
+    expect(meta("og:url")).toBe(`${page}/tools/night-map/leeds`)
+    expect(meta("og:image")).toBe(`${page}/og/night-map/leeds.png`)
+    expect(window.location.search).toBe("?from=x")
+    await wrapper.find("select").setValue("")
+    expect(window.location.pathname).toBe("/wealthlens-hq/tools/night-map")
+    expect(meta("og:url")).toBe(`${page}/tools/night-map`)
+    expect(meta("og:image")).toBe(`${page}/og/night-map.png`)
+    wrapper.unmount()
   })
 
   it("follows a new link in the same tab, but not the skip link", async () => {
@@ -143,7 +166,7 @@ describe("NightMapView", () => {
     await nextTick()
     expect(writeText.mock.calls[0][0]).toBe(
       "Leeds, Yorkshire and the Humber. A typical home cost 3.36 years' pay in 1997 and 6.48 in 2025. " +
-        "See it on the map: https://chris0jeky.github.io/wealthlens-hq/tools/night-map#leeds " +
+        "See it on the map: https://chris0jeky.github.io/wealthlens-hq/tools/night-map/leeds " +
         "Pay in 1997 was worked out from weekly pay. Pay in 2025 is provisional. " +
         `${RATIO_SOURCE.name}, ${RATIO_SOURCE.url}, accessed ${ACCESSED}.`,
     )

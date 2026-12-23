@@ -27,6 +27,7 @@ import { MINUTE_QUESTIONS, type MinuteQuestion } from "../src/config/questions"
 import { VALID_CHART_NAMES } from "../src/constants/charts"
 import { SITE_URL } from "../src/constants/site"
 import { COUNCILS, countIn, FIRST, LAST, lightOf, MAP, MAP_CREDIT } from "../src/utils/nightMap"
+import { loadFonts, type OgFont } from "./og-fonts"
 
 // --- Configuration ---
 
@@ -41,7 +42,6 @@ const SITE_ADDRESS = SITE_URL.replace(/^https?:\/\//, "")
 const WIDTH = 1200
 const HEIGHT = 630
 const OUTPUT_DIR = resolve(__dirname, "../public/og")
-const FONTS_DIR = resolve(__dirname, "fonts")
 const DRAWINGS_DIR = resolve(__dirname, "../src/assets/questions")
 
 // Colors matching broadsheet newspaper design
@@ -54,65 +54,6 @@ const COLORS = {
   footer: "#555555",
   footerBg: "#f0eeeb",
   questionPaper: "#f4efe6",
-}
-
-// --- Font loading ---
-
-const FONT_FILES = [
-  {
-    name: "Inter",
-    filename: "Inter-Regular.ttf",
-    weight: 400,
-    style: "normal",
-    source: "@fontsource/inter@5.2.8 latin-400-normal.ttf",
-  },
-  {
-    name: "Inter",
-    filename: "Inter-Bold.ttf",
-    weight: 700,
-    style: "normal",
-    source: "@fontsource/inter@5.2.8 latin-700-normal.ttf",
-  },
-  {
-    name: "Playfair Display",
-    filename: "PlayfairDisplay-Bold.ttf",
-    weight: 700,
-    style: "normal",
-    source: "@fontsource/playfair-display@5.2.8 latin-700-normal.ttf",
-  },
-] as const
-
-function toArrayBuffer(buffer: Buffer): ArrayBuffer {
-  return buffer.buffer.slice(
-    buffer.byteOffset,
-    buffer.byteOffset + buffer.byteLength,
-  ) as ArrayBuffer
-}
-
-/**
- * Load vendored font files for satori.
- *
- * Font sources are pinned in FONT_FILES and the TTF files are committed so OG
- * generation does not depend on outbound network access or mutable CDN aliases.
- */
-async function loadFonts(): Promise<
-  Array<{ name: string; data: ArrayBuffer; weight: number; style: string }>
-> {
-  const missingFonts = FONT_FILES.filter((font) => !existsSync(join(FONTS_DIR, font.filename)))
-  if (missingFonts.length > 0) {
-    const missing = missingFonts.map((font) => font.filename).join(", ")
-    throw new Error(
-      `Missing vendored OG font files in ${FONTS_DIR}: ${missing}. ` +
-        "Restore the committed fonts before running generate:og.",
-    )
-  }
-
-  return FONT_FILES.map((font) => ({
-    name: font.name,
-    data: toArrayBuffer(readFileSync(join(FONTS_DIR, font.filename))),
-    weight: font.weight,
-    style: font.style,
-  }))
 }
 
 // --- Image generation ---
@@ -585,20 +526,11 @@ function buildDefaultLayout(): SatoriNode {
 /**
  * Render a satori layout to a PNG buffer.
  */
-async function renderToPng(
-  layout: SatoriNode,
-  fonts: Awaited<ReturnType<typeof loadFonts>>,
-  height = HEIGHT,
-): Promise<Buffer> {
+async function renderToPng(layout: SatoriNode, fonts: OgFont[], height = HEIGHT): Promise<Buffer> {
   const svg = await satori(layout, {
     width: WIDTH,
     height,
-    fonts: fonts.map((f) => ({
-      name: f.name,
-      data: f.data,
-      weight: f.weight as 100 | 200 | 300 | 400 | 500 | 600 | 700 | 800 | 900,
-      style: f.style as "normal" | "italic",
-    })),
+    fonts,
   })
 
   const resvg = new Resvg(svg, {
@@ -620,7 +552,7 @@ async function main() {
 
   // Load fonts
   console.log("Loading fonts...")
-  const fonts = await loadFonts()
+  const fonts = loadFonts()
   console.log("Fonts loaded.\n")
 
   let generated = 0

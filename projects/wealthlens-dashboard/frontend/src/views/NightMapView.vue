@@ -4,11 +4,11 @@
  *
  * A council is lit while a typical home there costs less than five years of typical pay. The
  * visitor presses play, or moves the year, and watches the lights change. Tapping a council, or
- * choosing it from the list, shows its own years, and puts it in the address after a #, which
- * browsers do not send. So a link can open on one council. Every figure and its source is in
- * src/utils/nightMap.ts.
+ * choosing it from the list, shows its own years, and puts it in the address. The build writes a
+ * page and a share picture for each council (scripts/council-pages.ts), so its link shows the
+ * place in a messenger. Every figure and its source is in src/utils/nightMap.ts.
  *
- * Route: /tools/night-map
+ * Route: /tools/night-map and /tools/night-map/<council>; older links end in #<council>
  */
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue"
 import { usePageMeta } from "@/composables/usePageMeta"
@@ -19,6 +19,7 @@ import {
   BY_REGION,
   copyText,
   costIn,
+  councilMeta,
   COUNCILS,
   countIn,
   COUNTS,
@@ -43,14 +44,26 @@ import {
 
 const PAGE_URL = `${SITE_URL}/tools/night-map`
 
-usePageMeta({
+const chosenCode = ref("")
+const chosen = computed(() => COUNCILS.find((council) => council.code === chosenCode.value))
+
+const MAP_META = {
   title: "The night map: where a home cost under five years' pay",
   description:
     "Every light is a council in England and Wales where a typical home cost less than five years of typical pay. Press play and watch 1997 become 2025. ONS figures.",
-  url: PAGE_URL,
-  image: `${SITE_URL}/og/night-map.png`,
   imageAlt:
     "Two maps of England and Wales by night: 1997 with most councils lit and some hatched for want of a figure, 2025 with few lit.",
+}
+const meta = computed(() => (chosen.value ? councilMeta(chosen.value) : MAP_META))
+/** "/leeds", or nothing for the whole map: the end of the page's address and of its picture's. */
+const place = computed(() => (chosen.value ? `/${slugOf(chosen.value)}` : ""))
+
+usePageMeta({
+  title: computed(() => meta.value.title),
+  description: computed(() => meta.value.description),
+  url: computed(() => PAGE_URL + place.value),
+  image: computed(() => `${SITE_URL}/og/night-map${place.value}.png`),
+  imageAlt: computed(() => meta.value.imageAlt),
 })
 
 const first = countIn(FIRST)
@@ -110,15 +123,11 @@ async function copy(what: "place" | "figures", text: string) {
   }
 }
 
-const chosenCode = ref("")
-const chosen = computed(() => COUNCILS.find((council) => council.code === chosenCode.value))
-
 function tapMap(event: MouseEvent) {
   const code = (event.target as Element).getAttribute("data-code")
   if (code) chosenCode.value = code === chosenCode.value ? "" : code
 }
 
-// After mounting, not before: the built page is the same for every council.
 onMounted(() => {
   openFromAddress()
   window.addEventListener("hashchange", openFromAddress)
@@ -127,20 +136,21 @@ onBeforeUnmount(() => window.removeEventListener("hashchange", openFromAddress))
 
 /** A # that is no council, such as the skip link's, changes nothing. */
 function openFromAddress() {
-  const slug = window.location.hash.slice(1)
+  const { hash, pathname } = window.location
+  const slug = hash.slice(1) || (pathname.match(/\/night-map\/([^/]+)/)?.[1] ?? "")
   const council = COUNCILS.find((entry) => slugOf(entry) === slug)
   if (council || !slug) chosenCode.value = council?.code ?? ""
 }
 
-watch(chosen, (council) => {
+watch(place, (end) => {
   copied.value = { what: "", says: "" }
   const { pathname, search } = window.location
-  const hash = council ? `#${slugOf(council)}` : ""
+  const move = (path: string) => path.replace(/\/night-map[^?#]*/, `/night-map${end}`)
   // Adds no step to the back button. The router writes `current` back when the visitor leaves, so
   // it has to say the same as the address.
   const state = window.history.state
-  const current = state?.current?.replace(/#.*|$/, hash)
-  window.history.replaceState(current ? { ...state, current } : state, "", pathname + search + hash)
+  const current = state?.current && move(state.current).replace(/#.*/, "")
+  window.history.replaceState(current ? { ...state, current } : state, "", move(pathname) + search)
 })
 
 /* --- The drawing ----------------------------------------------------------- */

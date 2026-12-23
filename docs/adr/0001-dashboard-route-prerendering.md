@@ -44,6 +44,11 @@ Mechanics (implemented in `frontend/scripts/prerender.ts`):
    manifest, so the sitemap lists exactly the prerendered set by
    construction. The stale committed `public/sitemap.xml` and the
    drifted `scripts/generate_sitemap.py` (repo root) are retired.
+6. Since 2026-12-23, `frontend/scripts/council-pages.ts` then writes
+   `dist/tools/night-map/<council>.html` and `dist/og/night-map/<council>.png`
+   for the 318 councils on the night map. They are the live page with one
+   council chosen, without the drawing, and are not in the sitemap. Measured:
+   28 s and 21 MB.
 
 ### Single source of meta: `usePageMeta`
 

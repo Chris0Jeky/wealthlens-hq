@@ -41,6 +41,12 @@ const DEEP_LINKS = [
     ogUrl: `${SITE_URL}/tools/${slug}`,
     ogImage: `${SITE_URL}/og/${slug}.png`,
   })),
+  // Two of the 318 council pages: a short name and the longest.
+  ...["leeds", "bournemouth-christchurch-and-poole"].map((slug) => ({
+    path: `tools/night-map/${slug}`,
+    ogUrl: `${SITE_URL}/tools/night-map/${slug}`,
+    ogImage: `${SITE_URL}/og/night-map/${slug}.png`,
+  })),
   {
     path: "simulator",
     ogUrl: `${SITE_URL}/simulator`,
@@ -114,6 +120,18 @@ test.describe("baked HTML (no JavaScript executed — what crawlers see)", () =>
     })
   }
 
+  test("a council's page is small, says its figures, and has a picture of the promised size", async ({
+    request,
+  }) => {
+    const html = await (await request.get("tools/night-map/leeds")).text()
+    expect(html).toContain("A typical home cost 3.36 years' pay in 1997 and 6.48 in 2025.")
+    expect(html.length).toBeLessThan(60_000)
+    const picture = await request.get("og/night-map/leeds.png")
+    expect(picture.headers()["content-type"]).toBe("image/png")
+    const bytes = await picture.body()
+    expect([bytes.readUInt32BE(16), bytes.readUInt32BE(20)]).toEqual([1200, 630])
+  })
+
   test("baked chart page carries real article content in the raw HTML", async ({ request }) => {
     const res = await request.get("charts/wealth-shares")
     const html = await res.text()
@@ -140,6 +158,7 @@ test.describe("baked HTML (no JavaScript executed — what crawlers see)", () =>
     expect(xml).toContain(`<loc>${SITE_URL}/</loc>`)
     expect(xml).toContain(`<loc>${SITE_URL}/charts/wealth-shares</loc>`)
     expect(xml).toContain(`<loc>${SITE_URL}/tools/wealth-scale</loc>`)
+    expect(xml).not.toContain("night-map/")
     expect(xml).not.toContain("wealthlens.uk")
     expect(xml).not.toContain("<lastmod>")
   })

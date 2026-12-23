@@ -104,7 +104,8 @@ const router = createRouter({
       component: () => import("@/views/CapitalGainsGuessView.vue"),
     },
     {
-      path: "/tools/night-map",
+      // With a council, such as /tools/night-map/leeds, the map opens on it.
+      path: "/tools/night-map/:council?",
       name: "night-map",
       component: () => import("@/views/NightMapView.vue"),
     },
