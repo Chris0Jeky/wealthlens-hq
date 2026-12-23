@@ -23,6 +23,7 @@ describe("cadenceIntervalDays", () => {
     expect(cadenceIntervalDays("Annual")).toBe(366)
     expect(cadenceIntervalDays("Annual (irregular)")).toBe(366)
     expect(cadenceIntervalDays("Biennial (accreditation suspended)")).toBe("suspended")
+    expect(cadenceIntervalDays("One-off comparison")).toBe("fixed")
     expect(cadenceIntervalDays("Whenever")).toBeNull()
   })
 })
@@ -63,6 +64,13 @@ describe("assessFreshness (docs/product/freshness-grammar.md)", () => {
     expect(ancient.state).toBe("suspended")
     expect(ancient.label).toBe("Accreditation suspended")
     expect(ancient.detail).toContain("The survey still runs")
+  })
+
+  it("a comparison of past periods never falls due", () => {
+    const a = assessFreshness("wealth-by-age", daysBefore(2000), NOW)
+    expect(a.state).toBe("current")
+    expect(a.label).toBe("Fixed comparison")
+    expect(a.detail).toContain("no newer release is due")
   })
 
   it("missing or malformed dates are UNKNOWN", () => {

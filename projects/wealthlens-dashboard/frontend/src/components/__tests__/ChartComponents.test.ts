@@ -95,6 +95,7 @@ import HousingAffordabilityChart from "@/components/HousingAffordabilityChart.vu
 import CgtConcentrationChart from "@/components/CgtConcentrationChart.vue"
 import WealthByDecileChart from "@/components/WealthByDecileChart.vue"
 import WageStagChart from "@/components/WageStagChart.vue"
+import WealthByAgeChart from "@/components/WealthByAgeChart.vue"
 import ProductivityPayChart from "@/components/ProductivityPayChart.vue"
 import GdhiByRegionChart from "@/components/GdhiByRegionChart.vue"
 import TaxCompositionChart from "@/components/TaxCompositionChart.vue"
@@ -116,6 +117,7 @@ const chartComponents = [
   { name: "CgtConcentrationChart", component: CgtConcentrationChart, dataset: "cgt-concentration" },
   { name: "WealthByDecileChart", component: WealthByDecileChart, dataset: "wealth-by-decile" },
   { name: "WageStagChart", component: WageStagChart, dataset: "wage-stagnation" },
+  { name: "WealthByAgeChart", component: WealthByAgeChart, dataset: "wealth-by-age" },
   { name: "ProductivityPayChart", component: ProductivityPayChart, dataset: "productivity-pay" },
   { name: "GdhiByRegionChart", component: GdhiByRegionChart, dataset: "gdhi-by-region" },
   { name: "TaxCompositionChart", component: TaxCompositionChart, dataset: "tax-composition" },
@@ -181,6 +183,14 @@ describe("Chart components", () => {
     },
     { component: WealthByDecileChart, row: { decile: "10th", total_wealth_bn: 100 } },
     { component: WageStagChart, row: { year: 2020, real_weekly: 520 } },
+    {
+      component: WealthByAgeChart,
+      row: {
+        age_band: "25 to 34",
+        median_2006_08_in_2018_20_prices_gbp: 78300,
+        median_2018_20_gbp: 76800,
+      },
+    },
     { component: GdhiByRegionChart, row: { region: "London", gdhi_per_head: 36000, year: 2023 } },
     {
       component: TaxCompositionChart,

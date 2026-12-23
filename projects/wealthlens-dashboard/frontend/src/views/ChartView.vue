@@ -32,7 +32,7 @@ import { SITE_URL } from "@/constants/site"
 import { withdrawnChart } from "@/constants/charts"
 import ChartSkeleton from "@/components/ChartSkeleton.vue"
 import ChartLoadError from "@/components/ChartLoadError.vue"
-import { chartConfigs, simpleChartTitles } from "@/config/chartArticles"
+import { chartConfigs, chartDisplayTitle, simpleChartTitles } from "@/config/chartArticles"
 import { COLOR_TOP_1 } from "@/config/chartColors"
 import { useChartTheme } from "@/composables/useChartTheme"
 
@@ -100,6 +100,13 @@ const TaxCompositionChart = defineAsyncComponent({
 })
 const BoeRatesChart = defineAsyncComponent({
   loader: () => import("@/components/BoeRatesChart.vue"),
+  loadingComponent: ChartSkeleton,
+  errorComponent: ChartLoadError,
+  delay: 200,
+  timeout: 10000,
+})
+const WealthByAgeChart = defineAsyncComponent({
+  loader: () => import("@/components/WealthByAgeChart.vue"),
   loadingComponent: ChartSkeleton,
   errorComponent: ChartLoadError,
   delay: 200,
@@ -231,8 +238,7 @@ const withdrawn = computed(() => withdrawnChart(chartName.value))
 
 const chartTitle = computed(() => {
   if (withdrawn.value) return "This chart has been taken down"
-  if (config.value) return config.value.headline
-  return simpleChartTitles[chartName.value] ?? chartName.value
+  return chartDisplayTitle(chartName.value).replace(/\.$/, "")
 })
 
 const chartDescription = computed(() => {
@@ -378,6 +384,7 @@ usePageMeta({
             :range="activeRange"
           />
           <ChildPovertyChart v-else-if="chartName === 'child-poverty'" ref="chartComponentRef" />
+          <WealthByAgeChart v-else-if="chartName === 'wealth-by-age'" ref="chartComponentRef" />
           <InheritanceTaxChart
             v-else-if="chartName === 'inheritance-tax'"
             ref="chartComponentRef"
@@ -388,7 +395,9 @@ usePageMeta({
             <span>
               Source:
               <template v-for="(link, i) in config.source.links ?? [config.source]" :key="link.url"
-                ><template v-if="i > 0"> and </template
+                ><template v-if="i > 0">{{
+                  i === (config.source.links?.length ?? 1) - 1 ? " and " : ", "
+                }}</template
                 ><a :href="link.url" target="_blank" rel="noopener">{{ link.name }}</a></template
               >
             </span>
@@ -437,7 +446,7 @@ usePageMeta({
         v-if="sharePanelOpen"
         id="share-panel"
         :chart-name="chartName"
-        :chart-title="config.headline"
+        :chart-title="chartTitle"
       />
     </div>
 
@@ -595,6 +604,12 @@ usePageMeta({
       <p v-else class="not-found__text">
         No chart is available for "<span class="wl-num">{{ chartName }}</span
         >".
+      </p>
+      <p v-if="withdrawn?.replacement" class="not-found__text">
+        There is now a chart from published ONS tables:
+        <router-link :to="`/charts/${withdrawn.replacement}`" class="not-found__link">{{
+          chartDisplayTitle(withdrawn.replacement).replace(/\.$/, "")
+        }}</router-link>
       </p>
       <router-link to="/" class="wl-btn wl-btn--ghost"> Return to dashboard </router-link>
     </div>
@@ -1068,6 +1083,10 @@ usePageMeta({
   font-size: 18px;
   color: var(--wl-ink-muted);
   margin: 0 0 32px;
+}
+.not-found__link {
+  color: var(--wl-red);
+  text-decoration: underline;
 }
 
 /* ============================================================ */

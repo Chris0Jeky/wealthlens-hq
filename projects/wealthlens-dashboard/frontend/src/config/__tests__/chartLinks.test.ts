@@ -47,6 +47,13 @@ describe("internal chart links", () => {
     expect(links.filter((l) => !VALID_CHART_NAMES.has(l.slug))).toEqual([])
   })
 
+  it("sends readers of a withdrawn chart only to a published one", () => {
+    for (const { replacement } of Object.values(WITHDRAWN_CHARTS)) {
+      if (replacement) expect(VALID_CHART_NAMES).toContain(replacement)
+    }
+    expect(WITHDRAWN_CHARTS["generational-wealth"]!.replacement).toBe("wealth-by-age")
+  })
+
   it("keeps withdrawn charts out of the published list", () => {
     for (const slug of Object.keys(WITHDRAWN_CHARTS)) {
       expect(VALID_CHART_NAMES.has(slug)).toBe(false)

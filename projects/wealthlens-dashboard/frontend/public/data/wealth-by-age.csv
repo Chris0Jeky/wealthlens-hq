@@ -1,0 +1,8 @@
+age_band,median_2006_08_gbp,median_2006_08_in_2018_20_prices_gbp,median_2018_20_gbp,households_2006_08,households_2018_20,then_is_upper_limit,note_2006_08,data_type
+16 to 24,13000,16700,22300,533,130,False,Median published by ONS,static_published
+25 to 34,60900,78300,76800,2130,1133,False,Median published by ONS,static_published
+35 to 44,161900,208200,198100,3405,2080,False,Median published by ONS,static_published
+45 to 54,275300,354000,366600,3110,3019,False,Median published by ONS,static_published
+55 to 64,394000,506600,556100,3221,3574,False,Median published by ONS,static_published
+65 and over,300200,386000,467700,4917,7605,True,"Upper limit, not a median: the highest of the medians of ages 65 to 74, 75 to 84 and 85 and over",static_published
+All ages,196700,252900,302500,17316,17541,False,Median published by ONS,static_published

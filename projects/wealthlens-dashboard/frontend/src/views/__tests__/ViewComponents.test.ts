@@ -140,21 +140,21 @@ describe("HomeView", () => {
   it("always renders all 9 hardcoded dataset cards", () => {
     const wrapper = mount(HomeView)
     const cards = wrapper.findAll(".dataset-card-stub")
-    expect(cards).toHaveLength(9)
+    expect(cards).toHaveLength(10)
   })
 
   it("renders cards even when store is loading", () => {
     mockStoreState.loading = true
     const wrapper = mount(HomeView)
     const cards = wrapper.findAll(".dataset-card-stub")
-    expect(cards).toHaveLength(9)
+    expect(cards).toHaveLength(10)
   })
 
   it("renders cards even when store has error", () => {
     mockStoreState.error = "Something went wrong"
     const wrapper = mount(HomeView)
     const cards = wrapper.findAll(".dataset-card-stub")
-    expect(cards).toHaveLength(9)
+    expect(cards).toHaveLength(10)
   })
 
   it("uses role=list on the dataset grid", () => {

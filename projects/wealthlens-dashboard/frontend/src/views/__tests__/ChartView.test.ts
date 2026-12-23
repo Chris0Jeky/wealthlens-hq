@@ -96,6 +96,24 @@ describe("ChartView", () => {
     wrapper.unmount()
   })
 
+  it("points a withdrawn chart to the one built from published tables", async () => {
+    const wrapper = await createWrapper("generational-wealth")
+    expect(wrapper.text()).toMatch(
+      /There is now a chart from published ONS tables:\s+The same age, twelve years on/,
+    )
+    expect(wrapper.find(".not-found__link").attributes("href")).toBe("/charts/wealth-by-age")
+    wrapper.unmount()
+  })
+
+  it("puts the whole headline in the page title and share text, not its first half", async () => {
+    const wrapper = await createWrapper("wealth-by-age")
+    expect(document.title).toContain("The same age, twelve years on")
+    expect(
+      document.head.querySelector('meta[property="og:title"]')?.getAttribute("content"),
+    ).toContain("The same age, twelve years on")
+    wrapper.unmount()
+  })
+
   it("drops noindex again on the next published chart", async () => {
     const wrapper = await createWrapper("generational-wealth")
     await wrapper.vm.$router.push("/charts/wealth-shares")

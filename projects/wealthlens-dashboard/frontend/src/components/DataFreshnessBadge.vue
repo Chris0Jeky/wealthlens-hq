@@ -42,6 +42,8 @@ const colorClass = computed(() => {
 /** Relative time display text. */
 const timeText = computed(() => {
   if (!freshnessInfo.value) return ""
+  // The day we read two past periods says nothing about the age of the figures.
+  if (assessment.value?.fixed) return "fixed comparison of past periods"
   return relativeTime(freshnessInfo.value.lastUpdated)
 })
 
@@ -62,7 +64,7 @@ const tooltipText = computed(() => {
     v-if="!loading && freshnessInfo"
     class="freshness-badge"
     role="status"
-    :aria-label="`Data updated ${timeText}`"
+    :aria-label="assessment?.fixed ? `Data: ${timeText}` : `Data updated ${timeText}`"
     :title="tooltipText"
   >
     <span class="freshness-badge__dot" :class="colorClass" aria-hidden="true"></span>

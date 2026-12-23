@@ -76,6 +76,20 @@ const DATASET_CITATIONS: Omit<DatasetSource, "updateFrequency">[] = [
     accessDate: "2026-05-14",
   },
   {
+    name: "wealth-by-age",
+    description:
+      "Median household wealth by age of the household head, 2006 to 2008 and 2018 to 2020",
+    source: "ONS ad hoc 006054 and 14240, with CPIH deflators from Total wealth Table 2.15",
+    sourceUrl:
+      "https://www.ons.gov.uk/peoplepopulationandcommunity/personalandhouseholdfinances/incomeandwealth/adhocs/14240meanandmedianwealthbycomponentandageofhouseholdreferencepersonhrpgreatbritainapril2018tomarch2020",
+    sourceUrls: [
+      "https://www.ons.gov.uk/peoplepopulationandcommunity/personalandhouseholdfinances/incomeandwealth/adhocs/006054breakdownoftotalwealthbyagebandjuly2006tojune2014",
+      "https://www.ons.gov.uk/peoplepopulationandcommunity/personalandhouseholdfinances/incomeandwealth/adhocs/14240meanandmedianwealthbycomponentandageofhouseholdreferencepersonhrpgreatbritainapril2018tomarch2020",
+      "https://www.ons.gov.uk/peoplepopulationandcommunity/personalandhouseholdfinances/incomeandwealth/datasets/totalwealthwealthingreatbritain",
+    ],
+    accessDate: "2026-12-23",
+  },
+  {
     name: "cgt-concentration",
     description: "Capital gains by size of gain",
     source: "HMRC",
@@ -233,8 +247,8 @@ const datasets: DatasetSource[] = DATASET_CITATIONS.map((d) => ({
         <span class="wl-eyebrow">Provenance</span>
         <h2 id="sources-heading" class="section-heading">Source Citations</h2>
         <p class="section-body">
-          Of the 11 datasets, ten come from official statistics and one from an academic database.
-          Each entry below gives the source name, URL, access date, and update frequency.
+          Of the 12 datasets, eleven come from official statistics and one from an academic
+          database. Each entry below gives the source name, URL, access date, and update frequency.
         </p>
         <div class="sources-grid">
           <article v-for="ds in datasets" :key="ds.name" class="source-card">

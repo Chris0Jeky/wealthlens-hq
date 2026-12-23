@@ -136,6 +136,12 @@ usePageMeta({
 
     <template v-if="withdrawn">
       <p class="embed-withdrawn">{{ withdrawn.reason }}</p>
+      <p v-if="withdrawn.replacement" class="embed-withdrawn embed-replacement">
+        There is now a chart from published ONS tables:
+        <a :href="`${SITE_URL}/charts/${withdrawn.replacement}`" target="_blank" rel="noopener">{{
+          chartDisplayTitle(withdrawn.replacement).replace(/\.$/, "")
+        }}</a>
+      </p>
       <a class="embed-backlink" :href="`${SITE_URL}/`" target="_blank" rel="noopener">
         Go to WealthLens UK →
       </a>
@@ -153,7 +159,7 @@ usePageMeta({
           <template v-if="source">
             Source:
             <template v-for="(link, i) in source.links" :key="link.url"
-              ><template v-if="i > 0"> and </template
+              ><template v-if="i > 0">{{ i === source.links.length - 1 ? " and " : ", " }}</template
               ><a :href="link.url" target="_blank" rel="noopener">{{ link.name }}</a></template
             >
             <template v-if="source.accessed"> · accessed {{ source.accessed }}</template>
@@ -187,6 +193,11 @@ usePageMeta({
   color: var(--wl-ink-body);
   margin: 0 0 8px;
   line-height: 1.5;
+}
+
+.embed-replacement a {
+  color: var(--wl-red);
+  text-decoration: underline;
 }
 
 .embed-caveat {

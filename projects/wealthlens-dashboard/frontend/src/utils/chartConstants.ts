@@ -25,6 +25,12 @@ const CHARTS = {
     title: "Total Household Wealth by Decile",
     description: "Total net wealth by decile group in Great Britain (ONS WAS)",
   },
+  "wealth-by-age": {
+    name: "wealth-by-age",
+    title: "Wealth by Age, Twelve Years On",
+    description:
+      "Median household wealth by age of the household head, 2006 to 2008 and 2018 to 2020 (ONS WAS)",
+  },
   "productivity-pay": {
     name: "productivity-pay",
     title: "Productivity and Pay",

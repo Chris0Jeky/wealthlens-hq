@@ -10,6 +10,7 @@ export const VALID_CHART_NAMES = new Set([
   "tax-composition",
   "boe-rates",
   "child-poverty",
+  "wealth-by-age",
 ])
 
 export interface WithdrawnChart {
@@ -19,6 +20,8 @@ export interface WithdrawnChart {
   date: string
   /** What the reader is told. Never repeats a figure from the chart. */
   reason: string
+  /** Slug of a published chart that answers the same question from a source. */
+  replacement?: string
 }
 
 /**
@@ -32,6 +35,7 @@ export const WITHDRAWN_CHARTS: Readonly<Record<string, WithdrawnChart>> = {
     date: "2026-12-23",
     reason:
       "We took down the chart of wealth by generation on 23 December 2026. We could not match its figures to a published table, so please do not use them. It will come back only if a published source gives the figures.",
+    replacement: "wealth-by-age",
   },
 }
 

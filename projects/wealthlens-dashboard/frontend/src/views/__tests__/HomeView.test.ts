@@ -114,14 +114,14 @@ describe("HomeView", () => {
   })
 
   describe("chart index by pillar", () => {
-    it("links all 11 charts exactly once each", () => {
+    it("links all 12 charts exactly once each", () => {
       const wrapper = mount(HomeView, createMountOptions())
       const hrefs = wrapper
         .findAll(".pillar-link")
         .map((a) => a.attributes("href"))
         .sort()
-      expect(hrefs.length).toBe(11)
-      expect(new Set(hrefs).size).toBe(11)
+      expect(hrefs.length).toBe(12)
+      expect(new Set(hrefs).size).toBe(12)
       expect(hrefs).toContain("/charts/wage-stagnation")
       expect(hrefs).toContain("/charts/inheritance-tax")
     })
@@ -149,22 +149,22 @@ describe("HomeView", () => {
   })
 
   describe("dataset cards", () => {
-    it("always renders all 9 dataset cards regardless of store state", () => {
+    it("always renders all 10 dataset cards regardless of store state", () => {
       const wrapper = mount(HomeView, createMountOptions())
       const items = wrapper.findAll('[role="listitem"]')
-      expect(items.length).toBe(9)
+      expect(items.length).toBe(10)
     })
 
     it("renders cards even when store is loading", () => {
       const wrapper = mount(HomeView, createMountOptions({ loading: true }))
       const items = wrapper.findAll('[role="listitem"]')
-      expect(items.length).toBe(9)
+      expect(items.length).toBe(10)
     })
 
     it("renders cards even when store has error", () => {
       const wrapper = mount(HomeView, createMountOptions({ error: "Network error" }))
       const items = wrapper.findAll('[role="listitem"]')
-      expect(items.length).toBe(9)
+      expect(items.length).toBe(10)
     })
 
     it("names each dataset in words, not by its slug", () => {
@@ -172,7 +172,7 @@ describe("HomeView", () => {
       const headings = wrapper
         .findAll('[aria-labelledby="datasets-heading"] h3')
         .map((heading) => heading.text())
-      expect(headings).toHaveLength(9)
+      expect(headings).toHaveLength(10)
       expect(headings).toContain("Bank of England Rates")
       expect(headings.filter((heading) => /^[a-z]+(-[a-z]+)+$/.test(heading))).toEqual([])
     })
@@ -243,7 +243,7 @@ describe("HomeView", () => {
       // Even with store error, cards should always render
       const wrapper = mount(HomeView, createMountOptions({ error: "Server down" }))
       const items = wrapper.findAll('[role="listitem"]')
-      expect(items.length).toBe(9)
+      expect(items.length).toBe(10)
     })
   })
 
@@ -297,7 +297,7 @@ describe("HomeView", () => {
     it("cards remain visible even when fetchDatasets fails", async () => {
       const wrapper = mount(HomeView, createMountOptions({ error: "Connection refused" }))
       const items = wrapper.findAll('[role="listitem"]')
-      expect(items.length).toBe(9)
+      expect(items.length).toBe(10)
     })
   })
 

@@ -28,7 +28,7 @@ I built this because the official numbers exist — ONS, HMRC, WID, BoE, DWP —
 
 Shipped in this repo, not planned:
 
-- **Eleven interactive chart routes** (`/charts/:name`), each with a source bar and methodology note. The flagship pages (`wealth-shares`, `productivity-pay`, `gdhi-by-region`, `tax-composition`, `boe-rates`, `child-poverty`) use a broadsheet article layout; the other five currently use a simpler title-plus-chart layout.
+- **Twelve interactive chart routes** (`/charts/:name`), each with a source bar and methodology note. The flagship pages (`wealth-shares`, `productivity-pay`, `gdhi-by-region`, `tax-composition`, `boe-rates`, `child-poverty`, `wealth-by-age`) use a broadsheet article layout; the other five currently use a simpler title-plus-chart layout.
 - **Chrome-free embeds** at `/embed/:name` for third-party iframes, plus a wired share bar and static CSV mirrors of the datasets.
 - **Interactive tools:** wealth scale (`/tools/wealth-scale`), household-wealth comparator (`/tools/wealth-calculator`), income-tax calculator (`/tools/tax-calculator`), and a wealth-tax band explorer (`/tools/wealth-tax-simulator`).
 - **Policy microsim** (`packages/wealthlens-sim/`): `engine.simulate` scores seven reform families (A–G) against a synthetic GB population, with provenance manifests on published numbers. The public `/simulator` page currently serves two illustrative annual wealth-tax scenarios from precomputed JSON — not live engine calls, and not official forecasts.
@@ -51,8 +51,9 @@ Shipped in this repo, not planned:
 | `tax-composition` | UK tax receipts by source | HMRC |
 | `boe-rates` | Bank Rate and CPI | Bank of England |
 | `child-poverty` | Child poverty after housing costs, by region | DWP / HMRC |
+| `wealth-by-age` | Median household wealth by age, 2006-08 and 2018-20 | ONS WAS |
 
-WAS-derived pages (`wealth-by-decile` and the wealth tools) include the [accreditation-loss caveat](research/methodology/was-caveats.md).
+WAS-derived pages (`wealth-by-decile`, `wealth-by-age` and the wealth tools) include the [accreditation-loss caveat](research/methodology/was-caveats.md).
 
 ## Architecture
 

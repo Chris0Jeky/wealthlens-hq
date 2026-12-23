@@ -1,6 +1,6 @@
 # Data Source Registry
 
-Last updated: 2026-05-14
+Last updated: 2026-12-23
 
 Track every source used by WealthLens. Do not use a dataset in a public chart unless it has a source record here.
 
@@ -22,6 +22,8 @@ Track every source used by WealthLens. Do not use a dataset in a public chart un
 | Source | URL | Publisher | Format | Licence | Update | Coverage | Notes |
 |---|---|---|---|---|---|---|---|
 | Wealth and Assets Survey (WAS) | ons.gov.uk/peoplepopulationandcommunity/personalandhouseholdfinances/incomeandwealth/bulletins/totalwealthingreatbritain/latest | ONS | XLSX, HTML; microdata via UKDS (SN 7215) | OGL v3.0 (pubs); UKDS EUL (microdata) | Biennial (suspended) | GB | **Lost accredited official statistics June 2025.** Response rate collapsed 66% to 41%. Systematically undercounts top-tail wealth by ~£800bn. December 2024 DB pension methodology change cut measured wealth by ~2.3tn. |
+| WAS wealth by age, ad hoc 006054 (2006-08) | ons.gov.uk/peoplepopulationandcommunity/personalandhouseholdfinances/incomeandwealth/adhocs/006054breakdownoftotalwealthbyagebandjuly2006tojune2014 | ONS | XLS | OGL v3.0 | One-off (released 2016-08-25, accessed 2026-12-23) | GB | Age of household reference person. Its "65 and over" median is a sum of medians: do not use it. The 2012-14 column was later revised. |
+| WAS wealth by age, ad hoc 14240 (2018-20) | ons.gov.uk/peoplepopulationandcommunity/personalandhouseholdfinances/incomeandwealth/adhocs/14240meanandmedianwealthbycomponentandageofhouseholdreferencepersonhrpgreatbritainapril2018tomarch2020 | ONS | XLSX | OGL v3.0 | One-off (released 2022-02-03, corrected 2025-05-16, accessed 2026-12-23) | GB | Age of household reference person. No margins of error. |
 | HBAI / Family Resources Survey | gov.uk/government/collections/households-below-average-income-hbai--2 | DWP | ODS/XLSX; CSV via Stat-Xplore; microdata via UKDS (SN 5828/4969) | OGL v3.0 | Annual (March) | UK | Series break from FYE 2022. Primary income distribution source. |
 | DWP Stat-Xplore | stat-xplore.dwp.gov.uk | DWP | JSON API (SuperWEB REST) | OGL v3.0 | Per dataset | UK | Free registration + API key. |
 | World Inequality Database (WID) | wid.world/country/united-kingdom/ | WID | CSV, XLSX, R/Stata packages | CC-BY | Annual (irregular) | 200+ countries | Top shares back to early 1900s. DINA methodology. gpinter package for Pareto interpolation. |

@@ -17,7 +17,7 @@ describe("StatStrip", () => {
     const cells = wrapper.findAll(".stat-strip__cell")
     expect(cells).toHaveLength(4)
 
-    expect(cells[0].find(".stat-strip__label").text()).toContain("The headline")
+    expect(cells[0].find(".stat-strip__label").text()).toBe("The headline")
     expect(cells[0].find(".stat-strip__value").text()).toContain("57")
     expect(cells[0].find(".stat-strip__desc").text()).toBe("Share of wealth")
   })

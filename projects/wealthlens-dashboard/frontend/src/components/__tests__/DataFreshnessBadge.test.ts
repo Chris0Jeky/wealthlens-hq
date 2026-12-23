@@ -240,4 +240,19 @@ describe("DataFreshnessBadge", () => {
     expect(badge.exists()).toBe(true)
     expect(badge.attributes("aria-label")).toContain("Data updated")
   })
+
+  it("does not date a fixed comparison by the day we read it", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValueOnce({
+      ok: true,
+      json: async () => mockFreshnessResponse(daysAgoDate(0), "ONS", "wealth-by-age"),
+    } as Response)
+
+    const wrapper = mount(DataFreshnessBadge, { props: { dataset: "wealth-by-age" } })
+    await flushPromises()
+
+    expect(wrapper.text()).toBe("Data: fixed comparison of past periods")
+    expect(wrapper.get(".freshness-badge").attributes("aria-label")).toBe(
+      "Data: fixed comparison of past periods",
+    )
+  })
 })

@@ -263,3 +263,45 @@ describe("remaining chart text ties to the data files and drops unsupported clai
     expect(text).not.toMatch(/4×|~21 points|1997|93%/)
   })
 })
+
+describe("wealth-by-age page text matches the ONS by-age data", () => {
+  const rows: Record<string, number | string | boolean>[] = readJson("wealth-by-age.json").data
+  const row = (age: string) => rows.find((r) => r.age_band === age)!
+  const pounds = (value: unknown) => `\u00a3${Number(value).toLocaleString("en-GB")}`
+  const then = (age: string) => pounds(row(age).median_2006_08_in_2018_20_prices_gbp)
+  const now = (age: string) => pounds(row(age).median_2018_20_gbp)
+  const config = chartConfigs["wealth-by-age"]!
+  const page = JSON.stringify(config)
+
+  it("quotes both periods for each age in the lede and stat cards", () => {
+    for (const age of ["25 to 34", "55 to 64"]) {
+      expect(config.lede).toContain(then(age))
+      expect(config.lede).toContain(now(age))
+    }
+    for (const age of ["25 to 34", "35 to 44", "55 to 64"]) {
+      const card = config.stats.find((s) => s.label === `Aged ${age}`)!
+      expect(card.value).toBe(now(age))
+      expect(card.description).toContain(then(age))
+    }
+    expect(page).toContain(`from ${then("All ages")} to ${now("All ages")}`)
+  })
+
+  it("words the 65 and over figure as a limit everywhere and says why the ONS one is not used", () => {
+    const rise =
+      Number(row("65 and over").median_2018_20_gbp) -
+      Number(row("65 and over").median_2006_08_in_2018_20_prices_gbp)
+    expect(page).toContain(`about ${pounds(rise)} or more`)
+    expect(page.match(/386,000/g)!.length).toBe(page.match(/at most \u00a3386,000/g)!.length)
+    // The figure in the ONS file is a sum of medians: named only to say it is not used.
+    expect(page.match(/702,300/g)).toHaveLength(1)
+    expect(page).toContain("£702,300, but it is the medians of three older groups added together")
+    expect(300_200 + 225_200 + 176_900).toBe(702_300)
+    for (const part of [300_200, 225_200, 176_900]) expect(page).toContain(`(${pounds(part)})`)
+  })
+
+  it("shares the same figures on the social card", () => {
+    const subtitle = OG_METADATA["wealth-by-age"]!.subtitle
+    expect(subtitle).toContain(then("25 to 34"))
+    expect(subtitle).toContain(now("25 to 34"))
+  })
+})

@@ -52,12 +52,13 @@ usePageMeta({
 /** With the story switched off here, its line in the tools list goes too. */
 const tools = TOOLS.filter((tool) => STORY_ON_FRONT_PAGE || tool.to !== "/story")
 
-/** All 9 datasets in display order (the downloadable data layer). */
+/** All 10 datasets in display order (the downloadable data layer). */
 const ALL_DATASETS = [
   "wealth-shares",
   "housing-affordability",
   "cgt-concentration",
   "wealth-by-decile",
+  "wealth-by-age",
   "productivity-pay",
   "gdhi-by-region",
   "tax-composition",
@@ -71,6 +72,8 @@ const FALLBACK_DESCRIPTIONS: Record<string, string> = {
   "housing-affordability": "House price to earnings ratio by region, 1997-2025 (ONS)",
   "cgt-concentration": "Capital gains concentration by size of gain (HMRC)",
   "wealth-by-decile": "Total net wealth by decile group in Great Britain (ONS WAS)",
+  "wealth-by-age":
+    "Median household wealth by age of the household head, 2006 to 2008 and 2018 to 2020 (ONS WAS)",
   "productivity-pay": "Output per hour and real average weekly earnings since 2000 (ONS)",
   "gdhi-by-region": "Gross disposable household income by UK region (ONS)",
   "tax-composition": "Cash receipts from five UK taxes (HMRC)",
@@ -225,7 +228,7 @@ onMounted(async () => {
     <!-- ================= ALL CHARTS BY PILLAR ================= -->
     <section id="charts" class="pillars" aria-labelledby="charts-heading">
       <div class="rule-head"><span>The data</span></div>
-      <h2 id="charts-heading" class="section-title">All 11 charts</h2>
+      <h2 id="charts-heading" class="section-title">All 12 charts</h2>
       <div class="pillars-grid">
         <div v-for="pillar in HOME_PILLARS" :key="pillar.label" class="pillar">
           <h3 class="pillar-label">{{ pillar.label }}</h3>

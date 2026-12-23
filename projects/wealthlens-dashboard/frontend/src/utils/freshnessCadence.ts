@@ -19,6 +19,8 @@ export interface CadenceAssessment {
   label: string
   /** One-line tooltip detail explaining what the state means for THIS series. */
   detail: string
+  /** True for a comparison of past periods, which has no next release. */
+  fixed?: boolean
 }
 
 /**
@@ -37,12 +39,14 @@ const INTERVAL_DAYS: ReadonlyArray<[RegExp, number]> = [
 
 /**
  * Release interval for a provenance updateFrequency label.
- * Returns "suspended" when the source has lost its accreditation for now, or null for
+ * Returns "suspended" when the source has lost its accreditation for now, "fixed" for a
+ * comparison of past periods that has no next release, or null for
  * a label we cannot map (a unit test pins all current labels, so null can
  * only happen for a future, unmapped one).
  */
-export function cadenceIntervalDays(frequencyLabel: string): number | "suspended" | null {
+export function cadenceIntervalDays(frequencyLabel: string): number | "suspended" | "fixed" | null {
   if (/suspended/i.test(frequencyLabel)) return "suspended"
+  if (/one-off/i.test(frequencyLabel)) return "fixed"
   for (const [pattern, days] of INTERVAL_DAYS) {
     if (pattern.test(frequencyLabel)) return days
   }
@@ -70,6 +74,16 @@ export function assessFreshness(
       label: "Accreditation suspended",
       detail:
         "The survey still runs, but its accredited official statistics status is suspended. This is the latest published round.",
+    }
+  }
+
+  if (cadence === "fixed") {
+    return {
+      state: "current",
+      label: "Fixed comparison",
+      detail:
+        "This compares two past survey periods, so no newer release is due. The publisher may still correct the figures.",
+      fixed: true,
     }
   }
 

@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest"
-import { mount } from "@vue/test-utils"
-import { createRouter, createMemoryHistory } from "vue-router"
+import { flushPromises, mount } from "@vue/test-utils"
+import { h } from "vue"
+import { createRouter, createMemoryHistory, useRoute } from "vue-router"
 import App from "@/App.vue"
 
 function createMockRouter() {
@@ -66,5 +67,44 @@ describe("App", () => {
     const ghLink = nav.find('a[href="https://github.com/Chris0Jeky/wealthlens-hq"]')
     expect(ghLink.exists()).toBe(true)
     expect(ghLink.attributes("target")).toBe("_blank")
+  })
+
+  it("mounts a new embed when the address moves to another chart, but keeps ordinary pages", async () => {
+    // The embed chooses its chart in setup, so reusing it would keep the first chart's loader.
+    const page = {
+      setup() {
+        const first = useRoute().params.name as string
+        return () => h("p", { class: "first" }, first)
+      },
+    }
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [
+        { path: "/embed/:name", component: page, meta: { embed: true } },
+        { path: "/charts/:name", component: page },
+      ],
+    })
+    await router.push("/embed/one")
+    const wrapper = mount(App, {
+      global: {
+        plugins: [router],
+        stubs: {
+          AppHeader: true,
+          AppFooter: true,
+          ErrorBoundary: { template: "<div><slot /></div>" },
+        },
+      },
+    })
+    await flushPromises()
+    expect(wrapper.get(".first").text()).toBe("one")
+
+    await router.push("/embed/two")
+    await flushPromises()
+    expect(wrapper.get(".first").text()).toBe("two")
+
+    await router.push("/charts/three")
+    await router.push("/charts/four")
+    await flushPromises()
+    expect(wrapper.get(".first").text()).toBe("three")
   })
 })

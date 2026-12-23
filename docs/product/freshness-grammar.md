@@ -42,6 +42,7 @@ late).
 | **Current** | `age ≤ interval × 1.25` | green · "Current" | No newer upstream release is expected to exist yet. Fully-current annual data stays green all year. |
 | **Update due** | `age > interval × 1.25` | amber · "Update due" | The source has likely published since we last ingested — *our copy* may lag. It does not mean the figures are wrong; they remain the newest we hold. |
 | **Accreditation suspended** | cadence declares `(accreditation suspended)` | grey · "Accreditation suspended" | The survey still runs, but its accredited official statistics status is suspended (Wealth and Assets Survey, June 2025; ONS had collected Round 9 by December 2026). A reader needs to know that before the age. The badge says so and names the copy as the latest published round. |
+| **Fixed comparison** | cadence contains `one-off` | green · "Fixed comparison" | The page compares past survey periods, so no newer release is due. The publisher may still correct the figures. |
 | **Unknown** | no parsable date, or a cadence we can't map | grey · "Unknown" | We won't guess. The date line (if any) still shows. |
 
 There is deliberately **no red state**. Red screamed "don't trust this",
@@ -63,7 +64,8 @@ we parse that one label rather than adding a second cadence copy:
 | Annual / Annual (irregular) | 366 days |
 | Biennial | 731 days |
 | …contains "suspended" | — (Suspended state) |
-| anything unmapped | — (Unknown state; a unit test pins all 12 current labels so this can only happen to a future label) |
+| …contains "one-off" | none (Fixed comparison state) |
+| anything unmapped | — (Unknown state; a unit test pins the label of every published chart so this can only happen to a future label) |
 
 ## The suspended-WAS case, spelled out
 
