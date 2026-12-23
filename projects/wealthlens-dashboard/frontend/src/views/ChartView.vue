@@ -29,6 +29,7 @@ import {
 } from "@/composables/useChartExport"
 import { usePageMeta } from "@/composables/usePageMeta"
 import { SITE_URL } from "@/constants/site"
+import { withdrawnChart } from "@/constants/charts"
 import ChartSkeleton from "@/components/ChartSkeleton.vue"
 import ChartLoadError from "@/components/ChartLoadError.vue"
 import { chartConfigs, simpleChartTitles } from "@/config/chartArticles"
@@ -106,13 +107,6 @@ const BoeRatesChart = defineAsyncComponent({
 })
 const ChildPovertyChart = defineAsyncComponent({
   loader: () => import("@/components/ChildPovertyChart.vue"),
-  loadingComponent: ChartSkeleton,
-  errorComponent: ChartLoadError,
-  delay: 200,
-  timeout: 10000,
-})
-const GenerationalWealthChart = defineAsyncComponent({
-  loader: () => import("@/components/GenerationalWealthChart.vue"),
   loadingComponent: ChartSkeleton,
   errorComponent: ChartLoadError,
   delay: 200,
@@ -232,30 +226,42 @@ watch(
 /* Page meta (OpenGraph / Twitter Card)                                */
 /* ------------------------------------------------------------------ */
 
+/** Set when this slug is a chart we took down; the not-found block says so. */
+const withdrawn = computed(() => withdrawnChart(chartName.value))
+
 const chartTitle = computed(() => {
+  if (withdrawn.value) return "This chart has been taken down"
   if (config.value) return config.value.headline
   return simpleChartTitles[chartName.value] ?? chartName.value
 })
 
 const chartDescription = computed(() => {
+  if (withdrawn.value) return withdrawn.value.reason
   if (config.value) {
     return toPlainText(config.value.lede)
   }
   return `UK wealth inequality data — ${chartTitle.value}`
 })
 
-const chartOgImage = computed(() => `${SITE_URL}/og/${chartName.value}.png`)
+const chartOgImage = computed(() =>
+  withdrawn.value ? undefined : `${SITE_URL}/og/${chartName.value}.png`,
+)
 
-const chartUrl = computed(() => `${SITE_URL}/charts/${chartName.value}`)
+const chartUrl = computed(() =>
+  withdrawn.value ? undefined : `${SITE_URL}/charts/${chartName.value}`,
+)
 
 usePageMeta({
   title: chartTitle,
   description: chartDescription,
   url: chartUrl,
   image: chartOgImage,
-  imageAlt: computed(() => `${chartTitle.value} — WealthLens UK chart`),
+  imageAlt: computed(() =>
+    withdrawn.value ? undefined : `${chartTitle.value} — WealthLens UK chart`,
+  ),
   ogType: "article",
   twitterCard: "summary_large_image",
+  robots: computed(() => (withdrawn.value ? "noindex" : undefined)),
 })
 </script>
 
@@ -372,10 +378,6 @@ usePageMeta({
             :range="activeRange"
           />
           <ChildPovertyChart v-else-if="chartName === 'child-poverty'" ref="chartComponentRef" />
-          <GenerationalWealthChart
-            v-else-if="chartName === 'generational-wealth'"
-            ref="chartComponentRef"
-          />
           <InheritanceTaxChart
             v-else-if="chartName === 'inheritance-tax'"
             ref="chartComponentRef"
@@ -572,7 +574,7 @@ usePageMeta({
     </div>
   </template>
 
-  <!-- ===== NOT FOUND ===== -->
+  <!-- ===== NOT FOUND (or taken down) ===== -->
   <div v-else class="not-found">
     <nav class="crumb" aria-label="Breadcrumb">
       <ol class="crumb__list">
@@ -581,13 +583,16 @@ usePageMeta({
           <span class="crumb__sep" aria-hidden="true">/</span>
         </li>
         <li class="crumb__item">
-          <span class="crumb__current">Chart not found</span>
+          <span class="crumb__current">{{ withdrawn?.title ?? "Chart not found" }}</span>
         </li>
       </ol>
     </nav>
     <div class="not-found__content">
-      <h1 class="not-found__title">Chart not found</h1>
-      <p class="not-found__text">
+      <h1 class="not-found__title">
+        {{ withdrawn ? "This chart has been taken down" : "Chart not found" }}
+      </h1>
+      <p v-if="withdrawn" class="not-found__text">{{ withdrawn.reason }}</p>
+      <p v-else class="not-found__text">
         No chart is available for "<span class="wl-num">{{ chartName }}</span
         >".
       </p>

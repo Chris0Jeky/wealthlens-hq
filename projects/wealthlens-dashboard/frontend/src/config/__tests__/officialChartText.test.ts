@@ -252,33 +252,10 @@ describe("remaining chart text ties to the data files and drops unsupported clai
     expect(og.subtitle).not.toMatch(/78%|5,000/)
   })
 
-  it("generational-wealth lists every value dated outside the survey's years", () => {
-    const method = chartConfigs["generational-wealth"].methodology
-    const outside = rowsOf("generational-wealth.json").filter(
-      (r) => Number(r.year_measured) < 2006 || Number(r.year_measured) > 2021,
-    )
-    expect(outside).toHaveLength(6)
-    for (const r of outside) expect(method).toContain(String(r.year_measured))
-    expect(method).not.toContain("which provides the underlying")
-  })
-
   it("no toolbar title repeats the unit shown beside it", () => {
     for (const { toolbar } of Object.values(chartConfigs)) {
       if (toolbar.unit) expect(toolbar.title).not.toContain(`(${toolbar.unit.charAt(0)}`)
     }
-  })
-
-  it("generational-wealth states that the figures are unmatched and drops the causal claims", () => {
-    const config = chartConfigs["generational-wealth"]
-    const text = JSON.stringify(config)
-    expect(config.lede).toContain("could not be matched to a published table")
-    expect(config.lede).toContain("before 2006 and after March 2022")
-    expect(text).not.toMatch(
-      /ladder|impossible|structural shift|widens at every|depends almost entirely/i,
-    )
-    expect(OG_METADATA["generational-wealth"].subtitle).toContain(
-      "not matched to a published table",
-    )
   })
 
   it("no related card repeats the retired GDHI, 1997-base or 93/7 figures", () => {

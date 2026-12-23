@@ -457,23 +457,23 @@ def test_generator_preserves_unverified_provenance(
     assert (out_dir / "productivity-pay.csv").read_text(encoding="utf-8").splitlines()[1] == f"1997,{expected}"
 
 
-def test_generator_skips_csv_mirror_for_nc_nd_dataset(
+def test_generator_skips_csv_mirror_for_excluded_slug(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """No generational-wealth CSV until the output-licence decision
-    (ACTION-REQUIRED #10) — the source is CC BY-NC-ND 4.0."""
+    """A slug in CSV_MIRROR_EXCLUDED gets its JSON but no CSV download."""
     data_dir = tmp_path / "processed"
     data_dir.mkdir()
-    (data_dir / "g.csv").write_text("a,b\n1,2\n", encoding="utf-8")
+    (data_dir / "r.csv").write_text("a,b\n1,2\n", encoding="utf-8")
     out_dir = tmp_path / "out"
     monkeypatch.setattr(gsa, "DATA_DIR", data_dir)
     monkeypatch.setattr(gsa, "OUT_DIR", out_dir)
-    monkeypatch.setattr(gsa, "DATASETS", {"generational-wealth": "g.csv"})
+    monkeypatch.setattr(gsa, "DATASETS", {"restricted-set": "r.csv"})
+    monkeypatch.setattr(gsa, "CSV_MIRROR_EXCLUDED", frozenset({"restricted-set"}))
     monkeypatch.setattr(gsa, "generate_simulator_static", lambda *args: 0)
     gsa.main()
 
-    assert (out_dir / "generational-wealth.json").exists()
-    assert not (out_dir / "generational-wealth.csv").exists()
+    assert (out_dir / "restricted-set.json").exists()
+    assert not (out_dir / "restricted-set.csv").exists()
 
 
 @pytest.mark.parametrize("case", [

@@ -137,24 +137,24 @@ describe("HomeView", () => {
     expect(mockFetchFreshness).toHaveBeenCalledOnce()
   })
 
-  it("always renders all 10 hardcoded dataset cards", () => {
+  it("always renders all 9 hardcoded dataset cards", () => {
     const wrapper = mount(HomeView)
     const cards = wrapper.findAll(".dataset-card-stub")
-    expect(cards).toHaveLength(10)
+    expect(cards).toHaveLength(9)
   })
 
   it("renders cards even when store is loading", () => {
     mockStoreState.loading = true
     const wrapper = mount(HomeView)
     const cards = wrapper.findAll(".dataset-card-stub")
-    expect(cards).toHaveLength(10)
+    expect(cards).toHaveLength(9)
   })
 
   it("renders cards even when store has error", () => {
     mockStoreState.error = "Something went wrong"
     const wrapper = mount(HomeView)
     const cards = wrapper.findAll(".dataset-card-stub")
-    expect(cards).toHaveLength(10)
+    expect(cards).toHaveLength(9)
   })
 
   it("uses role=list on the dataset grid", () => {

@@ -656,11 +656,10 @@ export const chartConfigs: Record<string, ChartConfig> = {
         sparkType: "line",
       },
       {
-        domain: "Generations · Great Britain",
-        title: "Median wealth by generation at key ages",
-        finding:
-          "On this page's figures, Millennials at 30 had <b>60%</b> less median wealth than Boomers at 30 (figures not matched to a published table).",
-        to: "/charts/generational-wealth",
+        domain: "Income · UK",
+        title: "Gross Disposable Household Income by region",
+        finding: "In 2024, GDHI per head ranged from <b>£16,786</b> to <b>£84,292</b>.",
+        to: "/charts/gdhi-by-region",
         sparkType: "bar",
       },
     ],
@@ -911,152 +910,11 @@ export const chartConfigs: Record<string, ChartConfig> = {
         sparkType: "bar",
       },
       {
-        domain: "Generations · Great Britain",
-        title: "Median wealth by generation at key ages",
-        finding:
-          "On this page's figures, Millennials at 30 had <b>60%</b> less median wealth than Boomers at 30 (figures not matched to a published table).",
-        to: "/charts/generational-wealth",
-        sparkType: "bar",
-      },
-    ],
-  },
-
-  /* ================================================================ */
-  /* GENERATIONAL WEALTH                                               */
-  /* ================================================================ */
-  "generational-wealth": {
-    breadcrumb: [
-      { label: "Home", to: "/" },
-      { label: "The data", to: "/" },
-      { label: "Generations", to: "#" },
-      { label: "Median wealth by generation at key ages" },
-    ],
-    pills: [
-      { text: "Generations", accent: true },
-      { text: "Age-comparison · 1994–2026" },
-      { text: "Great Britain" },
-      { text: "Figures not matched to a published table" },
-    ],
-    headline: "Median household wealth",
-    headlineEmphasis: "by generation and age.",
-    lede: "In this chart, Baby Boomers at age 30 had median household wealth of <strong>£68,000</strong> (2022 prices) and Millennials at 30 had <strong>£27,000</strong>, 60% less. <strong>These figures could not be matched to a published table.</strong> Values for years before 2006 and after March 2022 are estimates or projections.",
-    meta: [
-      {
-        label: "Source",
-        value: "Resolution Foundation / ONS WAS",
-        href: "https://www.resolutionfoundation.org/publications/",
-      },
-      { label: "Series", value: "Median household wealth by generation" },
-      { label: "Coverage", value: "1994 to 2026 (estimates before 2006 and after March 2022)" },
-      { label: "Updated", value: "16 May 2026" },
-      { label: "Licence", value: "CC BY-NC-ND 4.0" },
-      { label: "Generations", value: "3 (Boomers, Gen X, Millennials)" },
-      { label: "Chart ID", value: "WL-G-001" },
-    ],
-    stats: [
-      {
-        label: "Boomers at 30",
-        value: "68k",
-        unit: "£",
-        description: "Median total household wealth at age 30, 2022 real terms",
-        headline: true,
-      },
-      {
-        label: "Millennials at 30",
-        value: "27k",
-        unit: "£",
-        description: "60% less than Boomers at 30 (£68k)",
-      },
-      {
-        label: "Boomers at 60",
-        value: "395k",
-        unit: "£",
-        description:
-          "Median household wealth at 60, dated 2024: an estimate, after the latest survey wave",
-      },
-      {
-        label: "Gen X at 40",
-        value: "116k",
-        unit: "£",
-        description: "27% less than Boomers had at 40 (£159k)",
-      },
-    ],
-    toolbar: {
-      title: "Median household wealth at the same ages, 2022 prices",
-      unit: "£",
-      series: [
-        { label: "Baby Boomers", color: "#1a56db", bold: true },
-        { label: "Generation X", color: "#047857" },
-        { label: "Millennials", color: "var(--wl-red)" },
-      ],
-      ranges: ["All"],
-      defaultRange: "All",
-    },
-    source: {
-      name: "Resolution Foundation / ONS Wealth and Assets Survey",
-      url: "https://www.resolutionfoundation.org/publications/",
-      licence: "CC BY-NC-ND 4.0",
-      accessed: "2026-05-16",
-      chartId: "WL-G-001",
-    },
-    article: {
-      sections: [
-        {
-          heading: "What this chart shows",
-          paragraphs: [
-            "Median total household wealth at equivalent age milestones (30, 40, 50, 60) for three generations: Baby Boomers (born 1946–64), Generation X (born 1965–80), and Millennials (born 1981–96). All values are adjusted to 2022 real terms so that generational comparisons are like-for-like. Faded bars are estimates or projections: values dated before the survey began in 2006 or after its latest wave ended in March 2022.",
-          ],
-        },
-        {
-          heading: "",
-          paragraphs: [
-            "In these figures each younger generation had less median household wealth than the one before at the same age. At 30, Millennials had 60% less than Boomers (£27,000 against £68,000). At 40, Generation X had 27% less than Boomers (£116,000 against £159,000), and Millennials are shown at £82,000, 48% less, as a projection. In pounds, the Boomer-Millennial gap is £41,000 at 30 and £77,000 at 40; as a share of Boomer wealth it is 60% at 30 and 48% at 40. The chart does not show why these differences arise.",
-          ],
-        },
-        {
-          heading: "What the figures",
-          headingEmphasis: "do not show",
-          paragraphs: [
-            "The chart compares medians at the same age. It does not show the causes of the differences, the role of inheritance, or what younger generations will hold later. Pensions, housing and earnings may all matter, but this page does not measure them. Values dated before 2006 or after March 2022 are estimates or projections, not survey measurements.",
-          ],
-        },
-      ],
-      pullQuote: {
-        text: "At age 30, Baby Boomers had median household wealth of <strong>£68,000</strong> (2022 prices); Millennials at the same age had <strong>£27,000</strong>. These figures could not be matched to a published table.",
-      },
-    },
-    methodology: `
-      <p>The source cited for these figures is the Resolution Foundation and the ONS Wealth and Assets Survey (WAS). On 22 December 2026 the figures could not be found in the Resolution Foundation intergenerational audit reports of 2022 and 2023, and the cited link is a general publications index, so this page cannot point to a published table. The figures are shown as committed in the data file and have not been verified. The WAS wave 8, the latest, covers April 2020 to March 2022 (ONS bulletin, 24 January 2025): the 2024 value (Boomers at 60), the 2025 and 2026 values, and the 1994, 2004 and 2005 values (Boomers at 30 and 40, and £53,000 for Generation X at 30; the survey began in 2006) are therefore not survey measurements for those years.</p>
-      <ul>
-        <li><strong>Measure:</strong> Median total household wealth (financial + physical + property + private pension, net of debts).</li>
-        <li><strong>Age milestones:</strong> 30, 40, 50, 60 — chosen to enable like-for-like generational comparison.</li>
-        <li><strong>Adjustment:</strong> All values in 2022 real terms (deflated by CPI/CPIH to remove inflation effects).</li>
-        <li><strong>Projected values:</strong> Two values are flagged as projected in the data (Generation X at 50 and Millennials at 40). Other values dated before 2006 or after March 2022 are also estimates, as described above.</li>
-      </ul>
-      <p><strong>Known caveats:</strong> the ONS Wealth and Assets Survey, which is cited for these figures, had its accredited official statistics status suspended in June 2025 (declining response rates, OSR Report 396), so its latest figures are not accredited. "Household" wealth divides differently for different living arrangements (single vs. couple). Pension wealth is said to be included but is valued differently across defined-benefit (Boomers) and defined-contribution (younger) schemes. The WAS sample begins in 2006, so values dated 1994, 2004 and 2005 are estimates and their method is not documented on this page. Inheritance received is included in current wealth but not separately tracked.</p>
-    `,
-    related: [
-      {
         domain: "Wealth · UK",
         title: "Who owns wealth in the UK?",
         finding: "The top 10% of adults hold <b>57%</b> of net personal wealth (WID, 2025).",
         to: "/charts/wealth-shares",
         sparkType: "line",
-      },
-      {
-        domain: "Housing · England and Wales",
-        title: "House price to earnings ratio, 1997–2025",
-        finding: "London's ratio peaked at <b>12.9×</b> in 2021 (10.6× in 2025).",
-        to: "/charts/housing-affordability",
-        sparkType: "line",
-      },
-      {
-        domain: "Tax · UK",
-        title: "Receipts from five UK taxes",
-        finding:
-          "In 2025-26, Income Tax and NICs were <b>91.7%</b> of receipts from five selected taxes.",
-        to: "/charts/tax-composition",
-        sparkType: "bar",
       },
     ],
   },

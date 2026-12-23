@@ -177,21 +177,6 @@ CHECKS: list[dict] = [
         },
         "unique_keys": ["region"],
     },
-    {
-        # Previously UNVALIDATED. generation/birth_years are labels and `projected`
-        # is a bool flag (no numeric guard); the three numeric columns are guarded.
-        # One row is one (generation, age-milestone) observation, so that pair is the key.
-        "file": "generational_wealth_gap.csv",
-        "columns": {"generation", "birth_years", "age_milestone", "median_wealth_gbp", "year_measured", "projected"},
-        "min_rows": 5,
-        "dtypes": {"age_milestone": "int", "median_wealth_gbp": "numeric", "year_measured": "int"},
-        "ranges": {
-            "age_milestone": (0, 120),
-            "median_wealth_gbp": (0, 5_000_000),
-            "year_measured": (1900, date.today().year + 5),
-        },
-        "unique_keys": ["generation", "age_milestone"],
-    },
 ]
 
 

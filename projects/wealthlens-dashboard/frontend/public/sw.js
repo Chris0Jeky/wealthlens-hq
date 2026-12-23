@@ -10,8 +10,9 @@
 // wl-v2: route prerendering (ADR 0001) — purge cached pre-prerender document
 // responses so deep links can't be served from a stale SPA-fallback shell.
 // (HTML stays network-first, so online visitors always get the baked pages.)
+// wl-v3: a chart was taken down, so drop cached copies of its data.
 
-const CACHE_NAME = "wl-v2"
+const CACHE_NAME = "wl-v3"
 const OFFLINE_URL = "/wealthlens-hq/offline.html"
 const API_OFFLINE_BODY = JSON.stringify({
   error: "service_unavailable",

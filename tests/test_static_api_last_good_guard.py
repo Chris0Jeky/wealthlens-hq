@@ -174,10 +174,6 @@ def test_wealth_shares_and_housing_and_others_reject_bad_values() -> None:
     poverty[1]["region"] = poverty[0]["region"]
     assert dc.contract_problems("child-poverty", poverty)
 
-    gen = [dict(r) for r in _committed_rows("generational-wealth")]
-    gen[0]["median_wealth_gbp"] = -1
-    assert dc.contract_problems("generational-wealth", gen)
-
 
 # --- the generator keeps last-good data on a contract failure ----------------
 

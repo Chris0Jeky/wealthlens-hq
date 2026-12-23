@@ -72,7 +72,6 @@ DATASETS: dict[str, str] = {
     "tax-composition": "tax_composition.csv",
     "boe-rates": "boe_rates.csv",
     "child-poverty": "child_poverty_by_region.csv",
-    "generational-wealth": "generational_wealth_gap.csv",
     "wage-stagnation": "wage_stagnation.csv",
 }
 
@@ -150,12 +149,6 @@ DATASET_META: dict[str, dict[str, Any]] = {
         "tables": ["4.16ts", "4.17ts"],
         "period": "2022/23 to 2024/25 (three-year average)",
         "measure": "Children below 60% of contemporary median equivalised disposable household income after housing costs",
-    },
-    "generational-wealth": {
-        "description": "Median household wealth by generation at equivalent ages",
-        "source": "Resolution Foundation / ONS Wealth and Assets Survey",
-        "source_url": "https://www.resolutionfoundation.org/publications/",
-        "access_date": "2026-05-16",
     },
     "wage-stagnation": {
         "description": "Median gross weekly pay, all employees, nominal and in 2024 prices",
@@ -382,9 +375,9 @@ def _get_data_type(dataset_name: str) -> str | None:
     - ``"illustrative_fallback"`` — an illustrative composite (figures are
       derived/example, not official); the frontend surfaces a data-honesty caveat;
     - ``"static_published"`` — REAL published figures compiled statically into the
-      repo (not a live fetch and not invented), e.g. child poverty / generational
-      wealth. Distinct from ``illustrative_fallback`` precisely so the UI never
-      mislabels real published data as "example data".
+      repo (not a live fetch and not invented), e.g. child poverty. Distinct from
+      ``illustrative_fallback`` precisely so the UI never mislabels real
+      published data as "example data".
 
     Deliberately UNCACHED (unlike row_count/columns): a pipeline rerun that
     switches a dataset between live and fallback data must be reflected without

@@ -6,7 +6,8 @@
  *
  * Renders ONLY: the chart, its title, a source + licence line, an honesty
  * caveat when the dataset is an illustrative composite, and a backlink to
- * the full article. App.vue suppresses the site header/footer for routes
+ * the full article. A chart that was taken down renders only a short notice
+ * and a link to the site. App.vue suppresses the site header/footer for routes
  * with `meta.embed`. No cookies, no storage, no analytics (the snippet's
  * sandbox omits allow-same-origin, and this shell must keep working there).
  *
@@ -24,13 +25,17 @@ import { chartConfigs, chartDisplayTitle } from "@/config/chartArticles"
 import { DATASET_PROVENANCE } from "@/constants/datasetProvenance"
 import { usePageMeta } from "@/composables/usePageMeta"
 import { SITE_URL } from "@/constants/site"
+import { withdrawnChart } from "@/constants/charts"
 import { EMBED_MESSAGE_SOURCE } from "@/utils/embedSnippet"
 import { useDataStore } from "@/stores/data"
 
 const route = useRoute()
 const chartName = computed(() => route.params.name as string)
 
-const title = computed(() => chartDisplayTitle(chartName.value))
+const withdrawn = computed(() => withdrawnChart(chartName.value))
+const title = computed(() =>
+  withdrawn.value ? "This chart has been taken down" : chartDisplayTitle(chartName.value),
+)
 const articleUrl = computed(() => `${SITE_URL}/charts/${chartName.value}`)
 
 /** Route validation happens in the router's beforeEnter, so the map hit is safe. */
@@ -97,6 +102,8 @@ onMounted(async () => {
   }
   postHeight()
 
+  if (withdrawn.value) return
+
   try {
     const meta = await store.fetchMetadata(chartName.value)
     if (!chartConfigs[chartName.value]) {
@@ -115,10 +122,10 @@ onBeforeUnmount(() => {
 
 usePageMeta({
   title: computed(() => `${title.value} (embed)`),
-  description: computed(() => `Embeddable chart: ${title.value}`),
+  description: computed(() => withdrawn.value?.reason ?? `Embeddable chart: ${title.value}`),
   // Canonical points at the full article — the embed is a satellite of it.
-  url: articleUrl,
-  image: computed(() => `${SITE_URL}/og/${chartName.value}.png`),
+  url: computed(() => (withdrawn.value ? undefined : articleUrl.value)),
+  image: computed(() => (withdrawn.value ? undefined : `${SITE_URL}/og/${chartName.value}.png`)),
   robots: "noindex",
 })
 </script>
@@ -127,28 +134,37 @@ usePageMeta({
   <div class="embed-shell">
     <p class="embed-title">{{ title }}</p>
 
-    <ChartComponent />
-
-    <p v-if="caveat" class="embed-caveat" role="note">
-      {{ caveat }}
-    </p>
-
-    <footer class="embed-foot">
-      <span class="embed-source">
-        <template v-if="source">
-          Source:
-          <template v-for="(link, i) in source.links" :key="link.url"
-            ><template v-if="i > 0"> and </template
-            ><a :href="link.url" target="_blank" rel="noopener">{{ link.name }}</a></template
-          >
-          <template v-if="source.accessed"> · accessed {{ source.accessed }}</template>
-          <template v-if="provenance"> · {{ provenance.licence }}</template>
-        </template>
-      </span>
-      <a class="embed-backlink" :href="articleUrl" target="_blank" rel="noopener">
-        Explore on WealthLens UK →
+    <template v-if="withdrawn">
+      <p class="embed-withdrawn">{{ withdrawn.reason }}</p>
+      <a class="embed-backlink" :href="`${SITE_URL}/`" target="_blank" rel="noopener">
+        Go to WealthLens UK →
       </a>
-    </footer>
+    </template>
+
+    <template v-else>
+      <ChartComponent />
+
+      <p v-if="caveat" class="embed-caveat" role="note">
+        {{ caveat }}
+      </p>
+
+      <footer class="embed-foot">
+        <span class="embed-source">
+          <template v-if="source">
+            Source:
+            <template v-for="(link, i) in source.links" :key="link.url"
+              ><template v-if="i > 0"> and </template
+              ><a :href="link.url" target="_blank" rel="noopener">{{ link.name }}</a></template
+            >
+            <template v-if="source.accessed"> · accessed {{ source.accessed }}</template>
+            <template v-if="provenance"> · {{ provenance.licence }}</template>
+          </template>
+        </span>
+        <a class="embed-backlink" :href="articleUrl" target="_blank" rel="noopener">
+          Explore on WealthLens UK →
+        </a>
+      </footer>
+    </template>
   </div>
 </template>
 
@@ -164,6 +180,13 @@ usePageMeta({
   color: var(--wl-ink);
   margin: 0 0 8px;
   line-height: 1.3;
+}
+
+.embed-withdrawn {
+  font-size: 14px;
+  color: var(--wl-ink-body);
+  margin: 0 0 8px;
+  line-height: 1.5;
 }
 
 .embed-caveat {

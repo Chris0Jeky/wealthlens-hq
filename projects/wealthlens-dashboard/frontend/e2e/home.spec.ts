@@ -52,10 +52,10 @@ test.describe("Home page (editorial front page)", () => {
     await expect(page.getByRole("heading", { level: 1 })).toContainText("1 pixel")
   })
 
-  test("chart index lists all 12 charts including the two former orphans", async ({ page }) => {
+  test("chart index lists all 11 charts including the two former orphans", async ({ page }) => {
     await page.goto("/")
     const pillarLinks = page.locator(".pillar-link")
-    await expect(pillarLinks).toHaveCount(12)
+    await expect(pillarLinks).toHaveCount(11)
     await expect(page.locator('a[href="/wealthlens-hq/charts/wage-stagnation"]')).toBeAttached()
     await expect(page.locator('a[href="/wealthlens-hq/charts/inheritance-tax"]')).toBeAttached()
   })

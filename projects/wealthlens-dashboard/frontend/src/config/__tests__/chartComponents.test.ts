@@ -8,7 +8,7 @@ describe("CHART_COMPONENT_LOADERS", () => {
   })
 
   it("every loader resolves to a component module", async () => {
-    // Import one representative loader end-to-end (importing all 12 would pull
+    // Import one representative loader end-to-end (importing all 11 would pull
     // the full echarts graph into this test for no additional signal).
     const mod = await CHART_COMPONENT_LOADERS["wealth-shares"]()
     expect(mod.default).toBeTruthy()

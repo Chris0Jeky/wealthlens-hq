@@ -19,7 +19,7 @@ const faqs = [
   {
     question: "Where does the data come from?",
     answer:
-      "Most of it comes from official statistics: the Office for National Statistics (ONS), HM Revenue & Customs (HMRC), the Department for Work and Pensions (DWP) and the Bank of England. The long-run wealth shares come from the World Inequality Database, an academic project. Every chart names its source with a link and access date. The figures on one chart, wealth by generation, could not be matched to a published table, and that page says so.",
+      "Most of it comes from official statistics: the Office for National Statistics (ONS), HM Revenue & Customs (HMRC), the Department for Work and Pensions (DWP) and the Bank of England. The long-run wealth shares come from the World Inequality Database, an academic project. Every chart names its source with a link and access date.",
   },
   {
     question: "How often is the data updated?",
@@ -39,7 +39,7 @@ const faqs = [
   {
     question: "Can I use these charts in my own work?",
     answer:
-      "Yes, within the licence of the data behind each chart, which the Data Sources page lists. Most official data is under the Open Government Licence, which allows reuse with credit. The exception is the generational wealth chart: its recorded source is under CC BY-NC-ND 4.0, and we have not settled how the chart may be reused, so please do not reuse it for now. Credit WealthLens UK and the original source. Dashboard, API and pipeline code is GPL-3.0-only; simulator code is AGPL-3.0-or-later.",
+      "Yes, within the licence of the data behind each chart, which the Data Sources page lists. Most official data is under the Open Government Licence, which allows reuse with credit. Credit WealthLens UK and the original source. Dashboard, API and pipeline code is GPL-3.0-only; simulator code is AGPL-3.0-or-later.",
   },
   {
     question: "How can I contribute?",

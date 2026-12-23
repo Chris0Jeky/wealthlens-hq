@@ -34,9 +34,8 @@ usePageMeta({
     <section class="mb-10">
       <h2 class="text-xl font-semibold mb-3">Data Sources</h2>
       <p class="text-gray-700 leading-relaxed mb-4">
-        Most data comes from official statistics and one series from an academic database. The
-        figures for wealth by generation could not be matched to a published table. Key datasets are
-        cited below; the
+        Most data comes from official statistics and one series from an academic database. Key
+        datasets are cited below; the
         <RouterLink to="/data-sources" class="text-blue-600 underline">Data Sources</RouterLink>
         page documents our data sources with their URLs and access dates.
       </p>

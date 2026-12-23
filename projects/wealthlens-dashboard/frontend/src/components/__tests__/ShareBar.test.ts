@@ -7,6 +7,7 @@ vi.mock("@/constants/urls", () => ({
 }))
 
 import ShareBar from "@/components/ShareBar.vue"
+import { CSV_DOWNLOAD_EXCLUDED } from "@/constants/downloads"
 
 function mountBar() {
   return mount(ShareBar, {
@@ -76,11 +77,14 @@ describe("ShareBar (F7 — every control is real)", () => {
     expect(csv.attributes("href")).toBe("/data/wealth-shares.csv")
   })
 
-  it("hides the CSV link for the NC-ND dataset (ACTION-REQUIRED #10)", () => {
-    const wrapper = mount(ShareBar, {
-      props: { chartName: "generational-wealth", chartTitle: "The wealth ladder" },
-    })
-    expect(wrapper.find("a[download]").exists()).toBe(false)
+  it("hides the CSV link for a slug in CSV_DOWNLOAD_EXCLUDED", () => {
+    const excluded = CSV_DOWNLOAD_EXCLUDED as Set<string>
+    excluded.add("wealth-shares")
+    try {
+      expect(mountBar().find("a[download]").exists()).toBe(false)
+    } finally {
+      excluded.delete("wealth-shares")
+    }
   })
 
   it("opens share intents for Bluesky, LinkedIn, and X", async () => {

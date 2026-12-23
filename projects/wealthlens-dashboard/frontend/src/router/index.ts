@@ -1,5 +1,10 @@
 import { createRouter, createWebHistory } from "vue-router"
-import { VALID_CHART_NAMES } from "@/constants/charts"
+import { VALID_CHART_NAMES, withdrawnChart } from "@/constants/charts"
+
+/** A published chart, or a taken-down one whose old links still get a notice. */
+function hasChartPage(slug: string): boolean {
+  return VALID_CHART_NAMES.has(slug) || withdrawnChart(slug) !== undefined
+}
 
 // The /simulator scenario page is always registered. In dev it reads the live
 // /api/simulator endpoint; on the static deploy it reads the JSON published by
@@ -22,13 +27,18 @@ const router = createRouter({
       path: "/datasets/:name",
       name: "dataset-detail",
       component: () => import("@/views/DatasetDetailView.vue"),
+      // The data of a taken-down chart is gone too; its old address gets the same notice.
+      beforeEnter(to) {
+        const name = to.params.name as string
+        if (withdrawnChart(name)) return { name: "chart", params: { name }, replace: true }
+      },
     },
     {
       path: "/charts/:name",
       name: "chart",
       component: () => import("@/views/ChartView.vue"),
       beforeEnter(to) {
-        if (!VALID_CHART_NAMES.has(to.params.name as string)) {
+        if (!hasChartPage(to.params.name as string)) {
           return { name: "not-found", params: { pathMatch: ["charts", to.params.name as string] } }
         }
       },
@@ -108,7 +118,7 @@ const router = createRouter({
       component: () => import("@/views/EmbedChartView.vue"),
       meta: { embed: true },
       beforeEnter(to) {
-        if (!VALID_CHART_NAMES.has(to.params.name as string)) {
+        if (!hasChartPage(to.params.name as string)) {
           return { name: "not-found", params: { pathMatch: ["embed", to.params.name as string] } }
         }
       },

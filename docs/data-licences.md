@@ -1,8 +1,8 @@
 # Data Licences and Source Citations
 
-Last updated: 2026-06-27
+Last updated: 2026-12-23
 
-Every dataset used in WealthLens UK must document its source, licence, URL, and the date it was accessed. This file is the central reference. Static `.meta.json` sidecars live in `automation/data-pipelines/metadata/`; some pipelines (e.g. generational wealth) generate their sidecar at runtime into `data/processed/`.
+Every dataset used in WealthLens UK must document its source, licence, URL, and the date it was accessed. This file is the central reference. Static `.meta.json` sidecars live in `automation/data-pipelines/metadata/`; some pipelines (e.g. child poverty) generate their sidecar at runtime into `data/processed/`.
 
 ## World Inequality Database (WID)
 
@@ -49,13 +49,3 @@ Every dataset used in WealthLens UK must document its source, licence, URL, and 
 - **Licence:** Open Government Licence v3.0
 - **Access date:** 2026-05-15
 - **Update frequency:** Monthly (CPI), ad-hoc (base rate)
-
-## Resolution Foundation / ONS — Generational Wealth
-
-- **Dataset:** `generational_wealth_gap.csv`
-- **Description:** Median total household wealth by generation at age milestones
-- **URL:** <https://www.resolutionfoundation.org/publications/>
-- **URL (ONS WAS):** <https://www.ons.gov.uk/peoplepopulationandcommunity/personalandhouseholdfinances/incomeandwealth/bulletins/totalwealthingreatbritain/latest>
-- **Licence:** Resolution Foundation series: CC BY-NC-ND 4.0 (non-commercial, no-derivatives); ONS WAS: OGL v3.0
-- **Access date:** 2026-05-16
-- **Update frequency:** Annual (Resolution Foundation reports)

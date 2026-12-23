@@ -59,7 +59,6 @@ DATASETS: dict[str, str] = {
     "tax-composition": "tax_composition.csv",
     "boe-rates": "boe_rates.csv",
     "child-poverty": "child_poverty_by_region.csv",
-    "generational-wealth": "generational_wealth_gap.csv",
 }
 
 DATASET_META: dict[str, dict[str, Any]] = {
@@ -121,12 +120,6 @@ DATASET_META: dict[str, dict[str, Any]] = {
         "period": "2022/23 to 2024/25 (three-year average)",
         "measure": "Children below 60% of contemporary median equivalised disposable household income after housing costs",
         "rounding": "Published whole percentages; counts converted from published 0.1 million",
-    },
-    "generational-wealth": {
-        "description": "Median household wealth by generation at equivalent ages",
-        "source": "Resolution Foundation / ONS Wealth and Assets Survey",
-        "source_url": "https://www.resolutionfoundation.org/publications/",
-        "access_date": "2026-05-16",
     },
 }
 
@@ -337,11 +330,10 @@ def generate_simulator_static(out_dir: Path | None = None) -> int:
     return len(index)
 
 
-# No CSV mirror until the output-licence decision lands (ACTION-REQUIRED #10):
-# the upstream Resolution Foundation series is CC BY-NC-ND 4.0, and a download
-# affordance invites exactly the redistribution ND forbids. The frontend hides
-# the CSV link for these slugs (src/constants/downloads.ts mirrors this set).
-CSV_MIRROR_EXCLUDED = frozenset({"generational-wealth"})
+# Slugs that get no CSV mirror, for a dataset whose licence does not allow a
+# download. None at present. The frontend hides the CSV link for these slugs
+# (src/constants/downloads.ts mirrors this set).
+CSV_MIRROR_EXCLUDED: frozenset[str] = frozenset()
 
 
 def _write_csv_mirror(out_dir: Path, slug: str, records: list[dict], data_type: str | None) -> None:

@@ -1,5 +1,5 @@
 /**
- * Front-page pillar navigation — the editorial grouping of all 12 charts.
+ * Front-page pillar navigation — the editorial grouping of all 11 charts.
  *
  * Chart TITLES are derived from chartArticles.ts at render time (no copy
  * here to drift); only the pillar membership is editorial and lives here.
@@ -16,7 +16,7 @@ export interface Pillar {
 export const HOME_PILLARS: readonly Pillar[] = [
   {
     label: "Wealth",
-    charts: ["wealth-shares", "wealth-by-decile", "generational-wealth"],
+    charts: ["wealth-shares", "wealth-by-decile"],
   },
   {
     label: "Housing",

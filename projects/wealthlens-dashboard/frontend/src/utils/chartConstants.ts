@@ -53,11 +53,6 @@ const CHARTS = {
     description:
       "Children in relative poverty after housing costs (DWP households below average income)",
   },
-  "generational-wealth": {
-    name: "generational-wealth",
-    title: "Generational Wealth",
-    description: "Wealth by generation in Great Britain (not matched to a published table)",
-  },
 } as const satisfies Record<string, ChartMeta>
 
 export type ChartName = keyof typeof CHARTS

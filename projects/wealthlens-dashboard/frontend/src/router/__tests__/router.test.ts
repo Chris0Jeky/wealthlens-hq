@@ -93,3 +93,20 @@ describe("Route-level code splitting", () => {
     }
   })
 })
+
+// Keep last: navigating swaps each lazy loader for the loaded component.
+describe("Withdrawn charts", () => {
+  it("lets old links reach the chart and embed pages", async () => {
+    await router.push("/charts/generational-wealth")
+    expect(router.currentRoute.value.name).toBe("chart")
+    await router.push("/embed/generational-wealth")
+    expect(router.currentRoute.value.name).toBe("embed")
+    await router.push("/datasets/generational-wealth")
+    expect(router.currentRoute.value.path).toBe("/charts/generational-wealth")
+    await router.push("/datasets/wealth-shares")
+    expect(router.currentRoute.value.name).toBe("dataset-detail")
+    await router.push("/charts/never-existed")
+    expect(router.currentRoute.value.name).toBe("not-found")
+    // Each step loads a real page, which is slow when the whole suite runs.
+  }, 30_000)
+})
