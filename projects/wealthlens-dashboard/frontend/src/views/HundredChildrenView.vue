@@ -214,25 +214,7 @@ async function copyFigure() {
         of the 100 live in a household with £1&nbsp;million or more
       </h1>
       <p class="hc-score">{{ score }}</p>
-      <p class="hc-verdict">
-        <strong>{{ shareWithLeast(CHILDREN) }}</strong> live in a household with less than £20,000,
-        counting everything it has. That is about two children at the bottom for each one at the
-        top.
-      </p>
-      <fieldset class="hc-ages">
-        <legend>Now sort 100 people of another age</legend>
-        <button
-          v-for="choice in AGE_GROUPS"
-          :key="choice.label"
-          type="button"
-          class="hc-age"
-          :aria-pressed="choice === group"
-          @click="group = choice"
-        >
-          {{ choice.label }}
-        </button>
-      </fieldset>
-      <p class="hc-summary" role="status">{{ summary }}</p>
+      <p class="hc-caption">{{ group.hundred }}, by the wealth of their household</p>
     </header>
 
     <div class="hc-field-wrap">
@@ -298,6 +280,25 @@ async function copyFigure() {
       <p v-if="total !== 100" class="hc-note">
         ONS rounds each share to a whole number, so these add up to {{ total }}.
       </p>
+      <p class="hc-verdict">
+        <strong>{{ shareWithLeast(CHILDREN) }}</strong> live in a household with less than £20,000,
+        counting everything it has. That is about two children at the bottom for each one at the
+        top.
+      </p>
+      <fieldset class="hc-ages">
+        <legend>Now sort 100 people of another age</legend>
+        <button
+          v-for="choice in AGE_GROUPS"
+          :key="choice.label"
+          type="button"
+          class="hc-age"
+          :aria-pressed="choice === group"
+          @click="group = choice"
+        >
+          {{ choice.label }}
+        </button>
+      </fieldset>
+      <p class="hc-summary" role="status">{{ summary }}</p>
       <div class="hc-actions">
         <button type="button" class="hc-link" @click="copyFigure">
           Copy the children's figures with their source
@@ -383,6 +384,16 @@ async function copyFigure() {
 .hc-body a {
   color: var(--wl-red);
   text-decoration: underline;
+}
+.hc-caption {
+  max-width: 420px;
+  margin: 0 auto -8px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--wl-ink);
+}
+.hc-caption::first-letter {
+  text-transform: uppercase;
 }
 .hc-verdict {
   margin: 16px 0 20px;
