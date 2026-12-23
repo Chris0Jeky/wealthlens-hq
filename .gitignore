@@ -75,6 +75,8 @@ projects/wealthlens-dashboard/frontend/public/data/*
 !projects/wealthlens-dashboard/frontend/public/data/tax-composition-metadata.json
 !projects/wealthlens-dashboard/frontend/public/data/wage-stagnation.json
 !projects/wealthlens-dashboard/frontend/public/data/wage-stagnation-metadata.json
+!projects/wealthlens-dashboard/frontend/public/data/wealth-by-age.json
+!projects/wealthlens-dashboard/frontend/public/data/wealth-by-age-metadata.json
 !projects/wealthlens-dashboard/frontend/public/data/wealth-by-decile.json
 !projects/wealthlens-dashboard/frontend/public/data/wealth-by-decile-metadata.json
 !projects/wealthlens-dashboard/frontend/public/data/wealth-shares.json

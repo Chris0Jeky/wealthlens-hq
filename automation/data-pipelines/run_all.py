@@ -33,6 +33,7 @@ SCRIPTS = [
     "fetch_productivity_pay.py",
     "fetch_tax_composition.py",
     "fetch_wage_stagnation.py",
+    "fetch_wealth_by_age.py",
     "fetch_wid_data.py",
 ]
 

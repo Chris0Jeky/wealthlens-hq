@@ -115,6 +115,12 @@ _SEED_CSVS: dict[str, str] = {
         "North East,38.0,2022\n"
         "South East,22.0,2022\n"
     ),
+    "wealth_by_age.csv": (
+        "age_band,median_2006_08_gbp,median_2006_08_in_2018_20_prices_gbp,median_2018_20_gbp,"
+        "households_2006_08,households_2018_20,then_is_upper_limit\n"
+        "25 to 34,60900,78300,76800,2130,1133,False\n"
+        "65 and over,300200,386000,467700,4917,7605,True\n"
+    ),
 }
 
 

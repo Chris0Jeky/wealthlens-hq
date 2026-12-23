@@ -73,6 +73,7 @@ DATASETS: dict[str, str] = {
     "boe-rates": "boe_rates.csv",
     "child-poverty": "child_poverty_by_region.csv",
     "wage-stagnation": "wage_stagnation.csv",
+    "wealth-by-age": "wealth_by_age.csv",
 }
 
 # Source citations — every dataset must document where the data came from.
@@ -157,6 +158,45 @@ DATASET_META: dict[str, dict[str, Any]] = {
             "https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/earningsandworkinghours/datasets/allemployeesashetable1"
         ),
         "access_date": "2026-12-22",
+    },
+    "wealth-by-age": {
+        "description": (
+            "Median household wealth by age of the household head, Great Britain, "
+            "2006 to 2008 and 2018 to 2020"
+        ),
+        "source": "ONS Wealth and Assets Survey (ad hoc 006054 and 14240) and CPIH deflators (Table 2.15)",
+        "source_url": (
+            "https://www.ons.gov.uk/peoplepopulationandcommunity/"
+            "personalandhouseholdfinances/incomeandwealth/adhocs/"
+            "14240meanandmedianwealthbycomponentandageofhouseholdreferencepersonhrpgreatbritainapril2018tomarch2020"
+        ),
+        "access_date": "2026-12-23",
+        "sources": [
+            {
+                "name": "ONS ad hoc 006054, wealth by age 2006 to 2008",
+                "url": (
+                    "https://www.ons.gov.uk/peoplepopulationandcommunity/"
+                    "personalandhouseholdfinances/incomeandwealth/adhocs/"
+                    "006054breakdownoftotalwealthbyagebandjuly2006tojune2014"
+                ),
+            },
+            {
+                "name": "ONS ad hoc 14240, wealth by age 2018 to 2020",
+                "url": (
+                    "https://www.ons.gov.uk/peoplepopulationandcommunity/"
+                    "personalandhouseholdfinances/incomeandwealth/adhocs/"
+                    "14240meanandmedianwealthbycomponentandageofhouseholdreferencepersonhrpgreatbritainapril2018tomarch2020"
+                ),
+            },
+            {
+                "name": "ONS Table 2.15, price deflators",
+                "url": (
+                    "https://www.ons.gov.uk/peoplepopulationandcommunity/"
+                    "personalandhouseholdfinances/incomeandwealth/datasets/"
+                    "totalwealthwealthingreatbritain"
+                ),
+            },
+        ],
     },
 }
 

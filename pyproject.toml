@@ -131,6 +131,7 @@ module = [
     "fetch_productivity_pay",
     "fetch_tax_composition",
     "fetch_wage_stagnation",
+    "fetch_wealth_by_age",
     "fetch_wid_data",
     "generate_simulator_dashboards",
     "http_retry",

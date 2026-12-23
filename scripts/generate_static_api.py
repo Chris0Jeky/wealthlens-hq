@@ -59,6 +59,7 @@ DATASETS: dict[str, str] = {
     "tax-composition": "tax_composition.csv",
     "boe-rates": "boe_rates.csv",
     "child-poverty": "child_poverty_by_region.csv",
+    "wealth-by-age": "wealth_by_age.csv",
 }
 
 DATASET_META: dict[str, dict[str, Any]] = {
@@ -120,6 +121,26 @@ DATASET_META: dict[str, dict[str, Any]] = {
         "period": "2022/23 to 2024/25 (three-year average)",
         "measure": "Children below 60% of contemporary median equivalised disposable household income after housing costs",
         "rounding": "Published whole percentages; counts converted from published 0.1 million",
+    },
+    "wealth-by-age": {
+        "description": "Median household wealth by age of the household head, Great Britain, 2006 to 2008 and 2018 to 2020",
+        "source": "ONS Wealth and Assets Survey (ad hoc 006054 and 14240) and CPIH deflators (Table 2.15)",
+        "source_url": "https://www.ons.gov.uk/peoplepopulationandcommunity/personalandhouseholdfinances/incomeandwealth/adhocs/14240meanandmedianwealthbycomponentandageofhouseholdreferencepersonhrpgreatbritainapril2018tomarch2020",
+        "access_date": "2026-12-23",
+        "sources": [
+            {
+                "name": "ONS ad hoc 006054, wealth by age 2006 to 2008",
+                "url": "https://www.ons.gov.uk/peoplepopulationandcommunity/personalandhouseholdfinances/incomeandwealth/adhocs/006054breakdownoftotalwealthbyagebandjuly2006tojune2014",
+            },
+            {
+                "name": "ONS ad hoc 14240, wealth by age 2018 to 2020",
+                "url": "https://www.ons.gov.uk/peoplepopulationandcommunity/personalandhouseholdfinances/incomeandwealth/adhocs/14240meanandmedianwealthbycomponentandageofhouseholdreferencepersonhrpgreatbritainapril2018tomarch2020",
+            },
+            {
+                "name": "ONS Table 2.15, price deflators",
+                "url": "https://www.ons.gov.uk/peoplepopulationandcommunity/personalandhouseholdfinances/incomeandwealth/datasets/totalwealthwealthingreatbritain",
+            },
+        ],
     },
 }
 
@@ -519,6 +540,9 @@ def _generate_static_api(out_dir: Path) -> None:
                 meta_response[key] = meta[key]
         if slug == "boe-rates" and data_type == "live_ons":
             meta_response["sources"] = sources
+        if slug == "wealth-by-age":
+            # Three ONS tables feed one figure set; the provenance page links all of them.
+            meta_response["sources"] = meta["sources"]
         meta_path = out_dir / f"{slug}-metadata.json"
         meta_path.write_text(
             json.dumps(meta_response, allow_nan=False), encoding="utf-8"

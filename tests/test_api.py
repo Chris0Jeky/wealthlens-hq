@@ -33,7 +33,18 @@ def test_list_datasets():
     assert "tax-composition" in data["datasets"]
     assert "boe-rates" in data["datasets"]
     assert "child-poverty" in data["datasets"]
+    assert "wealth-by-age" in data["datasets"]
     assert "generational-wealth" not in data["datasets"]
+
+
+def test_get_wealth_by_age():
+    response = client.get("/api/data/wealth-by-age")
+    assert response.status_code == 200
+    rows = response.json()["data"]
+    older = next(row for row in rows if row["age_band"] == "65 and over")
+    assert older["then_is_upper_limit"] is True
+    metadata = client.get("/api/data/wealth-by-age/metadata").json()
+    assert len(metadata["sources"]) == 3
 
 
 def test_get_wealth_shares():

@@ -177,6 +177,35 @@ CHECKS: list[dict] = [
         },
         "unique_keys": ["region"],
     },
+    {
+        # then_is_upper_limit is a bool flag (no numeric guard).
+        "file": "wealth_by_age.csv",
+        "columns": {
+            "age_band",
+            "median_2006_08_gbp",
+            "median_2006_08_in_2018_20_prices_gbp",
+            "median_2018_20_gbp",
+            "households_2006_08",
+            "households_2018_20",
+            "then_is_upper_limit",
+        },
+        "min_rows": 7,
+        "dtypes": {
+            "median_2006_08_gbp": "int",
+            "median_2006_08_in_2018_20_prices_gbp": "int",
+            "median_2018_20_gbp": "int",
+            "households_2006_08": "int",
+            "households_2018_20": "int",
+        },
+        "ranges": {
+            "median_2006_08_gbp": (1_000, 2_000_000),
+            "median_2006_08_in_2018_20_prices_gbp": (1_000, 2_000_000),
+            "median_2018_20_gbp": (1_000, 2_000_000),
+            "households_2006_08": (1, 100_000),
+            "households_2018_20": (1, 100_000),
+        },
+        "unique_keys": ["age_band"],
+    },
 ]
 
 

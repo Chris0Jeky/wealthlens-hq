@@ -370,6 +370,43 @@ def check_child_poverty(rows: Rows) -> list[str]:
     return problems
 
 
+AGE_BANDS = [
+    "16 to 24", "25 to 34", "35 to 44", "45 to 54", "55 to 64", "65 and over", "All ages",
+]
+# Figures the wealth-by-age page text quotes (pounds).
+PUBLISHED_AGE_FIGURES: dict[int | str, dict[str, float]] = {
+    "25 to 34": {"median_2006_08_in_2018_20_prices_gbp": 78_300, "median_2018_20_gbp": 76_800},
+    "35 to 44": {"median_2006_08_in_2018_20_prices_gbp": 208_200, "median_2018_20_gbp": 198_100},
+    "55 to 64": {"median_2006_08_in_2018_20_prices_gbp": 506_600, "median_2018_20_gbp": 556_100},
+    "65 and over": {"median_2006_08_in_2018_20_prices_gbp": 386_000, "median_2018_20_gbp": 467_700},
+    "All ages": {"median_2006_08_in_2018_20_prices_gbp": 252_900, "median_2018_20_gbp": 302_500},
+}
+
+
+def check_wealth_by_age(rows: Rows) -> list[str]:
+    """Seven age bands in order; only the 65+ earlier figure is an upper limit."""
+    problems: list[str] = []
+    labels = [str(r.get("age_band") or "").strip() for r in rows]
+    if labels != AGE_BANDS:
+        problems.append(f"age bands must be exactly {AGE_BANDS}, got {labels}")
+    for name in (
+        "median_2006_08_gbp",
+        "median_2006_08_in_2018_20_prices_gbp",
+        "median_2018_20_gbp",
+        "households_2006_08",
+        "households_2018_20",
+    ):
+        values = _col(rows, name, problems)
+        if any(v is not None and v <= 0 for v in values):
+            problems.append(f"{name} is zero or negative")
+    for row in rows:
+        if row.get("then_is_upper_limit") is not (row.get("age_band") == "65 and over"):
+            problems.append("then_is_upper_limit must be true for '65 and over' and for no other row")
+            break
+    _quoted_figures(rows, "age_band", PUBLISHED_AGE_FIGURES, problems)
+    return problems
+
+
 CONTRACTS: dict[str, Callable[[Rows], list[str]]] = {
     "wealth-shares": check_wealth_shares,
     "housing-affordability": check_housing_affordability,
@@ -380,6 +417,7 @@ CONTRACTS: dict[str, Callable[[Rows], list[str]]] = {
     "tax-composition": check_tax_composition,
     "boe-rates": check_boe_rates,
     "child-poverty": check_child_poverty,
+    "wealth-by-age": check_wealth_by_age,
 }
 
 
