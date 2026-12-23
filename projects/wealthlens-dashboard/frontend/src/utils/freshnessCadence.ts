@@ -19,6 +19,8 @@ export interface CadenceAssessment {
   label: string
   /** One-line tooltip detail explaining what the state means for THIS series. */
   detail: string
+  /** True for a comparison of past periods, which has no next release. */
+  fixed?: boolean
 }
 
 /**
@@ -81,6 +83,7 @@ export function assessFreshness(
       label: "Fixed comparison",
       detail:
         "This compares two past survey periods, so no newer release is due. The publisher may still correct the figures.",
+      fixed: true,
     }
   }
 

@@ -971,10 +971,9 @@ export const chartConfigs: Record<string, ChartConfig> = {
         description: "2018 to 2020. At the same age in 2006 to 2008 it was £506,600.",
       },
       {
-        label: "65 and over: at least",
-        value: "£81,700",
-        description:
-          "At least £81,700 more: £467,700 in 2018 to 2020, against at most £386,000 in 2006 to 2008.",
+        label: "65 and over",
+        value: "£467,700",
+        description: "2018 to 2020. At the same age in 2006 to 2008 it was at most £386,000.",
       },
     ],
     toolbar: {
