@@ -75,7 +75,7 @@ export const CHART_QUESTIONS: Readonly<Record<string, string>> = {
   "inheritance-tax": "middle-household",
   "cgt-concentration": "inheritance-tax-guess",
   "tax-composition": "inheritance-tax-guess",
-  "boe-rates": "year-you-turned-18",
+  "boe-rates": "middle-household",
   "wage-stagnation": "year-you-turned-18",
   "productivity-pay": "year-you-turned-18",
 }

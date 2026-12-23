@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs"
 import { resolve } from "node:path"
 import { describe, expect, it } from "vitest"
 import { SITE_URL } from "@/constants/site"
+import { chartConfigs } from "../chartArticles"
 import { VALID_CHART_NAMES } from "@/constants/charts"
 import {
   CHART_QUESTIONS,
@@ -38,16 +39,21 @@ describe("one-minute questions", () => {
     expect(Object.keys(CHART_QUESTIONS).sort()).toEqual([...VALID_CHART_NAMES].sort())
     const slugs = MINUTE_QUESTIONS.map(({ slug }) => slug)
     for (const slug of Object.values(CHART_QUESTIONS)) expect(slugs).toContain(slug)
-    // The pages that show a question's answer, or enough of it to spoil the guess.
-    for (const [chart, answered] of [
-      ["inheritance-tax", "inheritance-tax-guess"],
-      ["housing-affordability", "year-you-turned-18"],
-      ["wealth-by-decile", "middle-household"],
-      ["wage-stagnation", "pay-since-2008"],
-      ["productivity-pay", "pay-since-2008"],
-      ["boe-rates", "pay-since-2008"],
-    ]) {
-      expect(CHART_QUESTIONS[chart], chart).not.toBe(answered)
+    // The charts whose page or card gives a question's answer, or enough to spoil the guess.
+    const spoilers: Record<string, string[]> = {
+      "middle-household": ["wealth-by-decile"],
+      "hundred-children": [],
+      "year-you-turned-18": ["housing-affordability"],
+      "inheritance-tax-guess": ["inheritance-tax"],
+      "pay-since-2008": ["productivity-pay", "wage-stagnation"],
+    }
+    expect(Object.keys(spoilers).sort()).toEqual([...slugs].sort())
+    for (const [chart, slug] of Object.entries(CHART_QUESTIONS)) {
+      // A chart page also shows a card, with a finding, for each related chart.
+      const cards = chartConfigs[chart]?.related.map(({ to }) => to.split("/").at(-1)!) ?? []
+      for (const shown of [chart, ...cards]) {
+        expect(spoilers[slug], `${chart} leads to ${slug} but shows ${shown}`).not.toContain(shown)
+      }
     }
   })
 
