@@ -493,9 +493,7 @@ usePageMeta({
           {{ config.source.chartId }}
         </span>
         <span>
-          <router-link to="/contribute" class="chart-foot__link">
-            Suggest a chart &rarr;
-          </router-link>
+          <router-link to="/contribute" class="chart-foot__link"> Contribute &rarr; </router-link>
         </span>
       </div>
     </footer>
