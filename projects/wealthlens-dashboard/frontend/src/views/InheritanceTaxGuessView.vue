@@ -666,12 +666,15 @@ async function copyFigure() {
   font-size: 14px;
   line-height: 1.7;
 }
+.iht-key li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
 .iht-key li::before {
-  display: inline-block;
+  flex: none;
   width: 12px;
   height: 12px;
-  margin-right: 8px;
-  vertical-align: -1px;
   border: 2px solid var(--wl-ink);
   content: "";
   box-sizing: border-box;
