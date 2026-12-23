@@ -115,8 +115,10 @@ describe("chartArticles: markup the chart page renders", () => {
   it.each(Object.entries(chartConfigs))("%s uses only plain text markup", (_name, config) => {
     const paragraphs = config.article.sections.flatMap((section) => section.paragraphs)
     for (const html of [config.methodology, ...paragraphs]) {
-      const { body } = new DOMParser().parseFromString(html, "text/html")
-      for (const element of body.querySelectorAll("*")) {
+      // A template keeps every element in place; a parsed page would move <style> to its head.
+      const template = document.createElement("template")
+      template.innerHTML = html
+      for (const element of template.content.querySelectorAll("*")) {
         expect(TAGS, element.outerHTML).toContain(element.tagName)
         const attributes = element.getAttributeNames()
         expect(attributes, element.outerHTML).toEqual(element.tagName === "A" ? ["href"] : [])

@@ -125,6 +125,13 @@ describe("ChartView", () => {
     wrapper.unmount()
   })
 
+  it("shows emphasis in the article's paragraphs, not its tags", async () => {
+    const wrapper = await createWrapper("wealth-shares")
+    expect(wrapper.findAll(".article-body > p em").length).toBeGreaterThan(0)
+    expect(wrapper.text()).not.toMatch(/<\/?(p|li|strong|em)>/)
+    wrapper.unmount()
+  })
+
   it("drops noindex again on the next published chart", async () => {
     const wrapper = await createWrapper("generational-wealth")
     await wrapper.vm.$router.push("/charts/wealth-shares")

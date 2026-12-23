@@ -3,7 +3,7 @@
  *
  * The front page asks them, and each one's share picture (scripts/generate-og-images.ts) prints
  * the same words beside the same drawing. The drawings are in src/assets/questions/, named after
- * the page's address, and never give an answer away.
+ * the page's address, and never give an answer away. Each answer ends with the next question.
  */
 import { SITE_URL } from "../constants/site"
 

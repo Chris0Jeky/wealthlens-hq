@@ -982,9 +982,12 @@ usePageMeta({
   line-height: 1.65;
 }
 .article-body :deep(a) {
-  color: var(--wl-red);
+  color: var(--wl-link);
   text-decoration: underline;
   text-underline-offset: 2px;
+}
+.article-body :deep(a:hover) {
+  color: var(--wl-link-hover);
 }
 .article-body :deep(a:focus-visible) {
   outline: 2px solid var(--wl-red);

@@ -641,8 +641,9 @@ onBeforeUnmount(() => {
         </button>
         <span class="hy-copied" role="status">{{ copied }}</span>
       </div>
-      <NextQuestion after="year-you-turned-18" />
     </section>
+
+    <NextQuestion v-if="revealed" after="year-you-turned-18" />
 
     <section class="hy-read" aria-labelledby="hy-read-title">
       <h2 id="hy-read-title" class="hy-sub">How to read this</h2>
