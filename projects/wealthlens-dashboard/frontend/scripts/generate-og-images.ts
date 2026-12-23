@@ -22,7 +22,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync } from "fs"
 import { resolve, join, dirname } from "path"
 import { fileURLToPath } from "url"
 import { OG_METADATA, type OgMetadataEntry } from "../src/constants/ogMetadata"
-import { MINUTE_QUESTIONS } from "../src/config/questions"
+import { MINUTE_QUESTIONS, type MinuteQuestion } from "../src/config/questions"
 import { VALID_CHART_NAMES } from "../src/constants/charts"
 import { SITE_URL } from "../src/constants/site"
 
@@ -253,7 +253,7 @@ function buildChartLayout(metadata: OgMetadataEntry): SatoriNode {
 /**
  * Build the picture for a one-minute question: the question on the left, its drawing on the right.
  */
-function buildQuestionLayout(slug: string, question: string): SatoriNode {
+function buildQuestionLayout({ slug, question, task }: MinuteQuestion): SatoriNode {
   const drawing = readFileSync(join(DRAWINGS_DIR, `${slug}.svg`)).toString("base64")
   const text = (style: Record<string, string | number>, children: string) => ({
     type: "div",
@@ -302,10 +302,7 @@ function buildQuestionLayout(slug: string, question: string): SatoriNode {
                       },
                       question,
                     ),
-                    text(
-                      { fontFamily: "Inter", fontSize: "26px", color: COLORS.subtitle },
-                      "Guess, then see the ONS figure.",
-                    ),
+                    text({ fontFamily: "Inter", fontSize: "26px", color: COLORS.subtitle }, task),
                   ],
                 },
               },
@@ -514,8 +511,9 @@ async function main() {
     generated++
   }
 
-  for (const { slug, question } of MINUTE_QUESTIONS) {
-    const png = await renderToPng(buildQuestionLayout(slug, question), fonts)
+  for (const entry of MINUTE_QUESTIONS) {
+    const { slug } = entry
+    const png = await renderToPng(buildQuestionLayout(entry), fonts)
     writeFileSync(join(OUTPUT_DIR, `${slug}.png`), png)
     console.log(`  Generated: ${slug}.png (${(png.length / 1024).toFixed(1)} KB)`)
     generated++

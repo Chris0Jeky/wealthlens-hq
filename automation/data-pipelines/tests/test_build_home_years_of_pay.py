@@ -177,7 +177,7 @@ def test_refuses_a_ratio_that_is_not_price_over_pay(tmp_path: Path) -> None:
         build.build(path, "2026-03-26", "2026-12-23")
 
 
-@pytest.mark.parametrize("title", ["Table 5c - Ratio of lower quartile house price", "Table 5c", None])
+@pytest.mark.parametrize("title", ["Table 5c - Lower quartile, not the median", "Table 5c - Ratio", None])
 def test_refuses_a_table_whose_title_does_not_say_median(tmp_path: Path, title: str | None) -> None:
     path = make_workbook(tmp_path / "aff.xlsx")
     from openpyxl import load_workbook

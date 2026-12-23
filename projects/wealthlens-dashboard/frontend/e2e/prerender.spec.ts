@@ -28,6 +28,11 @@ const DEEP_LINKS = [
     ogUrl: `${SITE_URL}/tools/wealth-scale`,
     ogImage: `${SITE_URL}/og/og-default.png`,
   },
+  ...["middle-household", "hundred-children", "year-you-turned-18"].map((slug) => ({
+    path: `tools/${slug}`,
+    ogUrl: `${SITE_URL}/tools/${slug}`,
+    ogImage: `${SITE_URL}/og/${slug}.png`,
+  })),
   {
     path: "simulator",
     ogUrl: `${SITE_URL}/simulator`,

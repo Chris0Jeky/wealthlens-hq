@@ -2,8 +2,8 @@
 /**
  * HomeView — the editorial front page.
  *
- * Broadsheet structure: one sourced headline figure (the lead), the featured
- * chart inline, the one-minute questions, a tools row, the full chart index grouped by pillar, then
+ * Broadsheet structure: one sourced headline figure (the lead), the story, the one-minute
+ * questions, the featured chart inline, a tools row, the full chart index grouped by pillar, then
  * the dataset/download layer. Every figure on this page is grounded in the
  * WID p90p100/p99p100 series the wealth-shares article plots (values
  * verified 2026-06-19 against public/data/wealth-shares.json — see the

@@ -12,6 +12,8 @@ export interface MinuteQuestion {
   slug: string
   /** The question as the page asks it, short enough for a card. */
   question: string
+  /** What the visitor does there, printed under the question on the share picture. */
+  task: string
   /** What the drawing shows, for the share picture's description. */
   drawing: string
 }
@@ -20,16 +22,19 @@ export const MINUTE_QUESTIONS: readonly MinuteQuestion[] = [
   {
     slug: "middle-household",
     question: "What does the household in the middle have where you live?",
+    task: "Guess, then see the ONS figure.",
     drawing: "Eleven houses in a line, the middle one red under a pound sign and a question mark.",
   },
   {
     slug: "hundred-children",
     question: "Of 100 children, how many live in a household with £1\u00a0million or more?",
+    task: "Guess, then see the ONS figure.",
     drawing: "A hundred small figures of children, all alike.",
   },
   {
     slug: "year-you-turned-18",
     question: "The year you turned 18, how many years' pay was a home?",
+    task: "See that year's home, then guess today's.",
     drawing: "A brick house beside the dashed outline of another, with a question mark inside.",
   },
 ]
