@@ -2,6 +2,7 @@
   "wealth-shares": { "last_updated": "2026-12-22", "source": "World Inequality Database" },
   "housing-affordability": { "last_updated": "2026-05-14", "source": "ONS" },
   "wealth-by-decile": { "last_updated": "2026-05-16", "source": "ONS WAS Round 8" },
+  "wealth-by-age": { "last_updated": "2026-12-23", "source": "ONS WAS" },
   "cgt-concentration": { "last_updated": "2026-12-22", "source": "HMRC" },
   "productivity-pay": { "last_updated": "2026-12-22", "source": "ONS" },
   "gdhi-by-region": { "last_updated": "2026-12-22", "source": "ONS/Nomis" },

@@ -42,6 +42,13 @@ export const OG_METADATA: Record<string, OgMetadataEntry> = {
     source: "ONS Wealth and Assets Survey",
     sourceAccessDate: "2026-05-14",
   },
+  "wealth-by-age": {
+    title: "The Same Age, Twelve Years On",
+    subtitle:
+      "Households headed by someone aged 25 to 34 had a median £76,800 in 2018 to 2020 and £78,300 in 2006 to 2008, in the same prices",
+    source: "ONS Wealth and Assets Survey, ad hoc 006054 and 14240",
+    sourceAccessDate: "2026-12-23",
+  },
   "cgt-concentration": {
     title: "Capital Gains by Size of Gain",
     subtitle:

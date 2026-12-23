@@ -105,6 +105,13 @@ const BoeRatesChart = defineAsyncComponent({
   delay: 200,
   timeout: 10000,
 })
+const WealthByAgeChart = defineAsyncComponent({
+  loader: () => import("@/components/WealthByAgeChart.vue"),
+  loadingComponent: ChartSkeleton,
+  errorComponent: ChartLoadError,
+  delay: 200,
+  timeout: 10000,
+})
 const ChildPovertyChart = defineAsyncComponent({
   loader: () => import("@/components/ChildPovertyChart.vue"),
   loadingComponent: ChartSkeleton,
@@ -378,6 +385,7 @@ usePageMeta({
             :range="activeRange"
           />
           <ChildPovertyChart v-else-if="chartName === 'child-poverty'" ref="chartComponentRef" />
+          <WealthByAgeChart v-else-if="chartName === 'wealth-by-age'" ref="chartComponentRef" />
           <InheritanceTaxChart
             v-else-if="chartName === 'inheritance-tax'"
             ref="chartComponentRef"
@@ -388,7 +396,9 @@ usePageMeta({
             <span>
               Source:
               <template v-for="(link, i) in config.source.links ?? [config.source]" :key="link.url"
-                ><template v-if="i > 0"> and </template
+                ><template v-if="i > 0">{{
+                  i === (config.source.links?.length ?? 1) - 1 ? " and " : ", "
+                }}</template
                 ><a :href="link.url" target="_blank" rel="noopener">{{ link.name }}</a></template
               >
             </span>
@@ -595,6 +605,12 @@ usePageMeta({
       <p v-else class="not-found__text">
         No chart is available for "<span class="wl-num">{{ chartName }}</span
         >".
+      </p>
+      <p v-if="withdrawn?.replacement" class="not-found__text">
+        There is now a chart from published ONS tables:
+        <router-link :to="`/charts/${withdrawn.replacement}`" class="not-found__link">{{
+          withdrawn.replacement.replace(/-/g, " ")
+        }}</router-link>
       </p>
       <router-link to="/" class="wl-btn wl-btn--ghost"> Return to dashboard </router-link>
     </div>
@@ -1068,6 +1084,10 @@ usePageMeta({
   font-size: 18px;
   color: var(--wl-ink-muted);
   margin: 0 0 32px;
+}
+.not-found__link {
+  color: var(--wl-red);
+  text-decoration: underline;
 }
 
 /* ============================================================ */

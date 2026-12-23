@@ -20,4 +20,5 @@ export const CHART_COMPONENT_LOADERS: Record<string, () => Promise<{ default: Co
   "tax-composition": () => import("@/components/TaxCompositionChart.vue"),
   "boe-rates": () => import("@/components/BoeRatesChart.vue"),
   "child-poverty": () => import("@/components/ChildPovertyChart.vue"),
+  "wealth-by-age": () => import("@/components/WealthByAgeChart.vue"),
 }

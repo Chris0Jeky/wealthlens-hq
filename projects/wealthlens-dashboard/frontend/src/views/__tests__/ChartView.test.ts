@@ -96,6 +96,15 @@ describe("ChartView", () => {
     wrapper.unmount()
   })
 
+  it("points a withdrawn chart to the one built from published tables", async () => {
+    const wrapper = await createWrapper("generational-wealth")
+    expect(wrapper.text()).toMatch(
+      /There is now a chart from published ONS tables:\s+wealth by age/,
+    )
+    expect(wrapper.find(".not-found__link").attributes("href")).toBe("/charts/wealth-by-age")
+    wrapper.unmount()
+  })
+
   it("drops noindex again on the next published chart", async () => {
     const wrapper = await createWrapper("generational-wealth")
     await wrapper.vm.$router.push("/charts/wealth-shares")

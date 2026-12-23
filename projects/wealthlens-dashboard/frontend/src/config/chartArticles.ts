@@ -918,4 +918,170 @@ export const chartConfigs: Record<string, ChartConfig> = {
       },
     ],
   },
+
+  /* ================================================================ */
+  /* WEALTH BY AGE                                                     */
+  /* ================================================================ */
+  /* Figures: public/data/wealth-by-age.json (guarded by officialChartText.test.ts). */
+  "wealth-by-age": {
+    breadcrumb: [
+      { label: "Home", to: "/" },
+      { label: "The data", to: "/" },
+      { label: "Wealth", to: "#" },
+      { label: "The same age, twelve years on" },
+    ],
+    pills: [
+      { text: "Wealth", accent: true },
+      { text: "2006 to 2008 and 2018 to 2020" },
+      { text: "Great Britain" },
+      { text: "Households" },
+    ],
+    headline: "The same age,",
+    headlineEmphasis: "twelve years on.",
+    lede: "In April 2018 to March 2020 the middle household headed by someone aged 25 to 34 had <strong>£76,800</strong>. In July 2006 to June 2008, at the same age and in the same prices, it had £78,300. For ages 55 to 64 the figure went from £506,600 to <strong>£556,100</strong>.",
+    meta: [
+      {
+        label: "Source",
+        value: "ONS Wealth and Assets Survey",
+        href: "https://www.ons.gov.uk/peoplepopulationandcommunity/personalandhouseholdfinances/incomeandwealth/adhocs/14240meanandmedianwealthbycomponentandageofhouseholdreferencepersonhrpgreatbritainapril2018tomarch2020",
+      },
+      { label: "Periods", value: "July 2006 to June 2008, April 2018 to March 2020" },
+      { label: "Prices", value: "April 2018 to March 2020 (CPIH)" },
+      { label: "Measure", value: "Median total household wealth, net of debts" },
+      { label: "Unit", value: "Households, by age of the household head" },
+      { label: "Accessed", value: "2026-12-23" },
+      { label: "Licence", value: "OGL v3.0" },
+      { label: "Chart ID", value: "WL-W-002" },
+    ],
+    stats: [
+      {
+        label: "Aged 25 to 34",
+        value: "£76,800",
+        description: "2018 to 2020. At the same age in 2006 to 2008 it was £78,300.",
+        headline: true,
+      },
+      {
+        label: "Aged 35 to 44",
+        value: "£198,100",
+        description: "2018 to 2020. At the same age in 2006 to 2008 it was £208,200.",
+      },
+      {
+        label: "Aged 55 to 64",
+        value: "£556,100",
+        description: "2018 to 2020. At the same age in 2006 to 2008 it was £506,600.",
+      },
+      {
+        label: "65 and over: at least",
+        value: "£81,700",
+        description:
+          "At least £81,700 more: £467,700 in 2018 to 2020, against at most £386,000 in 2006 to 2008.",
+      },
+    ],
+    toolbar: {
+      title: "Median household wealth by age of the household head",
+      unit: "£",
+      series: [
+        { label: "July 2006 to June 2008", color: "var(--wl-ink-muted)" },
+        { label: "April 2018 to March 2020", color: "var(--wl-red)", bold: true },
+      ],
+      ranges: ["All"],
+      defaultRange: "All",
+    },
+    source: {
+      name: "ONS Wealth and Assets Survey, ad hoc tables 006054 and 14240, with Table 2.15 deflators",
+      url: "https://www.ons.gov.uk/peoplepopulationandcommunity/personalandhouseholdfinances/incomeandwealth/adhocs/14240meanandmedianwealthbycomponentandageofhouseholdreferencepersonhrpgreatbritainapril2018tomarch2020",
+      licence: "OGL v3.0",
+      accessed: "2026-12-23",
+      chartId: "WL-W-002",
+      links: [
+        {
+          name: "ONS ad hoc 006054 (2006 to 2008)",
+          url: "https://www.ons.gov.uk/peoplepopulationandcommunity/personalandhouseholdfinances/incomeandwealth/adhocs/006054breakdownoftotalwealthbyagebandjuly2006tojune2014",
+        },
+        {
+          name: "ONS ad hoc 14240 (2018 to 2020)",
+          url: "https://www.ons.gov.uk/peoplepopulationandcommunity/personalandhouseholdfinances/incomeandwealth/adhocs/14240meanandmedianwealthbycomponentandageofhouseholdreferencepersonhrpgreatbritainapril2018tomarch2020",
+        },
+        {
+          name: "ONS Table 2.15 (price deflators)",
+          url: "https://www.ons.gov.uk/peoplepopulationandcommunity/personalandhouseholdfinances/incomeandwealth/datasets/totalwealthwealthingreatbritain",
+        },
+      ],
+    },
+    article: {
+      sections: [
+        {
+          heading: "What this chart shows",
+          paragraphs: [
+            "It asks whether a household headed by someone of a given age had more in 2018 to 2020 than a household headed by someone of that same age in 2006 to 2008. The figure for each group is the median: the household in the middle, with half above it and half below. Across all ages the middle household went from £252,900 to £302,500.",
+            "Wealth here means property less mortgages, private pensions, savings and other financial wealth less debts, and belongings. Both periods are in April 2018 to March 2020 prices. Putting the 2006 to 2008 figures into those prices is our arithmetic on ONS figures.",
+            '"Aged" means the age of the household reference person: the person with the highest income among joint householders, or the older one if their incomes are equal. Someone living with their parents is not counted in the young groups.',
+          ],
+        },
+        {
+          heading: "What it",
+          headingEmphasis: "does not show",
+          paragraphs: [
+            "These are different households in each period, not the same people followed over time.",
+            "ONS gives no margin of error with these tables, so small differences, such as those at 25 to 44, may be chance. Only 130 households aged 16 to 24 were surveyed in 2018 to 2020, so treat that pair with caution. ONS says the 2006 to 2008 figures rest on half the sample.",
+            "It says nothing about why the figures differ.",
+          ],
+        },
+        {
+          heading: "Why 65 and over says",
+          headingEmphasis: "at most",
+          paragraphs: [
+            "For 2006 to 2008 ONS published ages 65 to 74 (£300,200), 75 to 84 (£225,200) and 85 and over (£176,900) separately. For 2018 to 2020 it published only 65 and over together. The median of a combined group cannot be higher than the highest median among its parts, so the 2006 to 2008 median for 65 and over was at most £300,200. That is at most £386,000 in 2018 to 2020 prices, and the rise since is at least £81,700.",
+          ],
+        },
+        {
+          heading: "Why it stops in March 2020",
+          paragraphs: [
+            "ONS changed how it values private pensions from April 2020 and says totals from then on are not comparable with earlier ones.",
+            "In a notice of 3 December 2026 ONS said errors in some pensions affect April 2018 to March 2022. It will publish corrected tables, so the 2018 to 2020 figures on this page may change.",
+          ],
+        },
+        {
+          heading: "How far to trust the survey",
+          paragraphs: [
+            "In June 2025 the accredited official statistics status of the Wealth and Assets Survey was suspended for April 2020 to March 2022 and later releases, mainly because fewer households were answering. The two periods used here are earlier. The survey also misses much of the wealth of the very richest households.",
+          ],
+        },
+      ],
+    },
+    methodology: `
+      <p>Tables used, all under the Open Government Licence v3.0 and accessed 2026-12-23.</p>
+      <ul>
+        <li>ONS ad hoc 006054, Breakdown of total wealth by age band of household reference person, Great Britain, July 2006 to June 2014, released 25 August 2016. Only the July 2006 to June 2008 columns are used.</li>
+        <li>ONS ad hoc 14240, Mean and median wealth by component and age of household reference person, Great Britain, April 2018 to March 2020, Table 1, released 3 February 2022 and corrected 16 May 2025.</li>
+        <li>ONS Total wealth: wealth in Great Britain, Table 2.15, CPIH deflators, published 24 January 2025.</li>
+      </ul>
+      <p>Formula: value in April 2018 to March 2020 prices = July 2006 to June 2008 value × 1.331203 ÷ 1.035277, rounded to the nearest £100.</p>
+      <p>The 65 and over median in ad hoc 006054 is the three older groups' medians added together, so it is not used. The 2012 to 2014 column of that file was later revised by ONS and is not used.</p>
+    `,
+    related: [
+      {
+        domain: "Wealth · Great Britain",
+        title: "Total household wealth by decile",
+        finding:
+          "In April 2020 to March 2022 the wealthiest tenth of households held <b>£5.5tn</b> and the least wealthy tenth £13.9bn.",
+        to: "/charts/wealth-by-decile",
+        sparkType: "bar",
+      },
+      {
+        domain: "Wealth · UK",
+        title: "Who owns wealth in the UK?",
+        finding: "The top 10% of adults hold <b>57%</b> of net personal wealth (WID, 2025).",
+        to: "/charts/wealth-shares",
+        sparkType: "line",
+      },
+      {
+        domain: "Housing · England and Wales",
+        title: "House price to earnings ratio, 1997–2025",
+        finding: "London's ratio peaked at <b>12.9×</b> in 2021 (10.6× in 2025).",
+        to: "/charts/housing-affordability",
+        sparkType: "line",
+      },
+    ],
+  },
 }

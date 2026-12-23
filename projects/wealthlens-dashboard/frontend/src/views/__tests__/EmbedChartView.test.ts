@@ -97,6 +97,17 @@ describe("EmbedChartView (RFC-001f)", () => {
     expect(document.head.querySelector('link[rel="canonical"]')).toBeNull()
   })
 
+  it("links a withdrawn chart to the one built from published tables", async () => {
+    mockRoute.params.name = "generational-wealth"
+    const wrapper = mountEmbed()
+    await flushPromises()
+    const notice = wrapper.find(".embed-replacement")
+    expect(notice.text()).toMatch(/There is now a chart from published ONS tables:\s+wealth by age/)
+    expect(notice.find("a").attributes("href")).toBe(
+      "https://chris0jeky.github.io/wealthlens-hq/charts/wealth-by-age",
+    )
+  })
+
   it("shows the source line with licence from the single provenance source", async () => {
     const wrapper = mountEmbed()
     await flushPromises()
