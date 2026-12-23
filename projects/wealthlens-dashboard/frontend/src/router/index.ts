@@ -84,6 +84,11 @@ const router = createRouter({
       component: () => import("@/views/HundredChildrenView.vue"),
     },
     {
+      path: "/tools/year-you-turned-18",
+      name: "year-you-turned-18",
+      component: () => import("@/views/YearYouTurned18View.vue"),
+    },
+    {
       path: "/tools/wealth-scale",
       name: "wealth-scale",
       component: () => import("@/views/WealthScaleView.vue"),

@@ -33,6 +33,11 @@ export const TOOLS: readonly ToolDefinition[] = [
       "How many live in a household with £1 million of wealth or more? Guess, then see. One minute.",
   },
   {
+    to: "/tools/year-you-turned-18",
+    name: "The year you turned 18",
+    blurb: "How many years of pay did a home cost then, and now? Guess, then see. One minute.",
+  },
+  {
     to: "/tools/wealth-scale",
     name: "The wealth scale",
     blurb: "1 pixel = £1,000. Scroll household wealth in Great Britain, drawn to scale.",

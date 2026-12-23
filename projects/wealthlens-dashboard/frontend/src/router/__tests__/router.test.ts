@@ -26,10 +26,10 @@ describe("Router configuration", () => {
 
   it("has the expected number of route definitions", () => {
     // home, dataset-detail, chart, methodology, data-sources, about,
-    // contribute, tools, wealth-calculator, middle-household, hundred-children, wealth-scale, faq,
+    // contribute, tools, wealth-calculator, middle-household, hundred-children, year-you-turned-18, wealth-scale, faq,
     // wealth-tax-simulator, tax-calculator, simulator, embed (chrome-free
     // iframe shell, RFC-001f), story, not-found catch-all.
-    expect(router.getRoutes()).toHaveLength(19)
+    expect(router.getRoutes()).toHaveLength(20)
   })
 
   it('resolves /embed/wealth-shares to the chrome-free "embed" route', () => {

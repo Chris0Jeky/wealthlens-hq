@@ -67,6 +67,9 @@ projects/wealthlens-dashboard/frontend/public/data/*
 !projects/wealthlens-dashboard/frontend/public/data/gdhi-by-region-metadata.json
 !projects/wealthlens-dashboard/frontend/public/data/housing-affordability.json
 !projects/wealthlens-dashboard/frontend/public/data/housing-affordability-metadata.json
+# "The year you turned 18": written by automation/data-pipelines/build_home_years_of_pay.py
+!projects/wealthlens-dashboard/frontend/public/data/home-years-of-pay.json
+!projects/wealthlens-dashboard/frontend/public/data/home-years-of-pay-councils.json
 !projects/wealthlens-dashboard/frontend/public/data/inheritance-tax.json
 !projects/wealthlens-dashboard/frontend/public/data/inheritance-tax-metadata.json
 !projects/wealthlens-dashboard/frontend/public/data/productivity-pay.json
