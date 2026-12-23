@@ -14,6 +14,7 @@
  */
 import { computed, defineAsyncComponent, ref, watch } from "vue"
 import { useRoute } from "vue-router"
+import ChartQuestion from "@/components/ChartQuestion.vue"
 import StatStrip from "@/components/StatStrip.vue"
 import ChartToolbar from "@/components/ChartToolbar.vue"
 import ShareBar from "@/components/ShareBar.vue"
@@ -479,6 +480,8 @@ usePageMeta({
       </details>
     </article>
 
+    <ChartQuestion :chart="chartName" />
+
     <!-- Related charts -->
     <RelatedCharts :charts="config.related" />
 
@@ -490,7 +493,9 @@ usePageMeta({
           {{ config.source.chartId }}
         </span>
         <span>
-          <router-link to="/" class="chart-foot__link"> Suggest a chart &rarr; </router-link>
+          <router-link to="/contribute" class="chart-foot__link">
+            Suggest a chart &rarr;
+          </router-link>
         </span>
       </div>
     </footer>
@@ -578,6 +583,8 @@ usePageMeta({
           :chart-title="simpleChartTitles[chartName] || chartName"
         />
       </div>
+
+      <ChartQuestion :chart="chartName" />
     </div>
   </template>
 

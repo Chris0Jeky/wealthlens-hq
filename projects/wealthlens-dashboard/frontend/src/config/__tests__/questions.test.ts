@@ -2,7 +2,14 @@ import { existsSync, readFileSync } from "node:fs"
 import { resolve } from "node:path"
 import { describe, expect, it } from "vitest"
 import { SITE_URL } from "@/constants/site"
-import { MINUTE_QUESTIONS, nextQuestion, questionPath, questionShare } from "../questions"
+import { VALID_CHART_NAMES } from "@/constants/charts"
+import {
+  CHART_QUESTIONS,
+  MINUTE_QUESTIONS,
+  nextQuestion,
+  questionPath,
+  questionShare,
+} from "../questions"
 import { TOOLS } from "../tools"
 
 const frontend = resolve(__dirname, "../../..")
@@ -25,6 +32,22 @@ describe("one-minute questions", () => {
     while (visited.length < slugs.length) visited.push(nextQuestion(visited.at(-1)!))
     expect(visited).toEqual(slugs)
     expect(nextQuestion(slugs.at(-1)!)).toBe(slugs[0])
+  })
+
+  it("leads every chart to a question that exists and that the chart does not answer", () => {
+    expect(Object.keys(CHART_QUESTIONS).sort()).toEqual([...VALID_CHART_NAMES].sort())
+    const slugs = MINUTE_QUESTIONS.map(({ slug }) => slug)
+    for (const slug of Object.values(CHART_QUESTIONS)) expect(slugs).toContain(slug)
+    // The charts drawn from the same tables as a question.
+    for (const [chart, answered] of [
+      ["inheritance-tax", "inheritance-tax-guess"],
+      ["housing-affordability", "year-you-turned-18"],
+      ["wealth-by-decile", "middle-household"],
+      ["wage-stagnation", "pay-since-2008"],
+      ["productivity-pay", "pay-since-2008"],
+    ]) {
+      expect(CHART_QUESTIONS[chart], chart).not.toBe(answered)
+    }
   })
 
   it("describes the share picture with the question and the drawing", () => {
