@@ -84,7 +84,7 @@ def make_workbook(path: Path, *, bad_cell: object = None, drop_year_from_5c: boo
         ],
     )
     five_c = [
-        ["E12000001", "North East", "E06000001", "Hartlepool", 2.64, 2.74, bad_cell or 2.85],
+        ["E12000001", "North East", "E06000001", "Hartlepool", 2.67, 2.71, bad_cell or 2.75],
         ["E12000001", "North East", "E08000037", "Gateshead", "[x]", 2.85, 2.86],
     ]
     five_c_head = [*council_head, *[str(y) for y in (YEARS[:-1] if drop_year_from_5c else YEARS)]]
@@ -156,6 +156,25 @@ def test_refuses_text_that_is_not_a_number_or_a_missing_marker(tmp_path: Path) -
 def test_refuses_tables_that_cover_different_years(tmp_path: Path) -> None:
     path = make_workbook(tmp_path / "aff.xlsx", drop_year_from_5c=True)
     with pytest.raises(build.WorkbookError, match="different years"):
+        build.build(path, "2026-03-26", "2026-12-23")
+
+
+def test_refuses_price_and_pay_tables_that_have_swapped_places(tmp_path: Path) -> None:
+    path = make_workbook(tmp_path / "aff.xlsx")
+    from openpyxl import load_workbook
+
+    wb = load_workbook(path)
+    wb["5a"].title, wb["5b"].title = "swap", "5a"
+    wb["swap"].title = "5b"
+    wb.save(path)
+    with pytest.raises(build.WorkbookError, match="is not the ratio"):
+        build.build(path, "2026-03-26", "2026-12-23")
+
+
+def test_refuses_a_ratio_that_is_not_price_over_pay(tmp_path: Path) -> None:
+    # A lower-quartile table under the name 5c would look like this.
+    path = make_workbook(tmp_path / "aff.xlsx", bad_cell=2.31)
+    with pytest.raises(build.WorkbookError, match=r"E06000001, 1999: 44000 over 16000 is not the ratio 2\.31"):
         build.build(path, "2026-03-26", "2026-12-23")
 
 

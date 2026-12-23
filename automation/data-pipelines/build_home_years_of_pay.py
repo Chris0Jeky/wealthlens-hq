@@ -62,6 +62,9 @@ GREY = "FFD3D3D3"
 REGION_LEAD = 2
 COUNCIL_LEAD = 4
 
+# ONS prints the ratio to two decimal places, so it can be half a hundredth out.
+RATIO_SLACK = 0.0051
+
 COUNTRY_CODES = {"K04000001", "E92000001", "W92000004"}
 
 
@@ -170,6 +173,15 @@ def _read_trio(workbook: Any, sheets: tuple[str, str, str], lead: int) -> tuple[
     places: dict[str, Row] = {}
     for code, (lead_cells, ratio, _flags) in ratios.items():
         weekly_flags = pays[code][2]
+        # The three tables look alike, so prove each is the one its name says: the median price
+        # over the median pay has to give the ratio ONS printed, to its two decimal places.
+        for year, price, pay, printed in zip(ratio_years, prices[code][1], pays[code][1], ratio, strict=True):
+            if price is None or pay is None or printed is None:
+                continue
+            if pay <= 0 or abs(price / pay - printed) > RATIO_SLACK:
+                raise WorkbookError(
+                    f"Tables {', '.join(sheets)}, {code}, {year}: {price} over {pay} is not the ratio {printed}"
+                )
         places[code] = {
             "code": code,
             "lead": lead_cells,
