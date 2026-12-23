@@ -33,7 +33,7 @@ def test_list_datasets():
     assert "tax-composition" in data["datasets"]
     assert "boe-rates" in data["datasets"]
     assert "child-poverty" in data["datasets"]
-    assert "generational-wealth" in data["datasets"]
+    assert "generational-wealth" not in data["datasets"]
 
 
 def test_get_wealth_shares():
@@ -103,13 +103,9 @@ def test_get_child_poverty():
     assert "child_poverty_pct" in data["data"][0]
 
 
-def test_get_generational_wealth():
+def test_withdrawn_generational_wealth_is_not_served():
     response = client.get("/api/data/generational-wealth")
-    assert response.status_code == 200
-    data = response.json()
-    assert "data" in data
-    assert len(data["data"]) > 0
-    assert "generation" in data["data"][0]
+    assert response.status_code == 404
 
 
 def test_unknown_dataset_returns_404():

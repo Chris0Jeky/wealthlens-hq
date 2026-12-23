@@ -370,22 +370,6 @@ def check_child_poverty(rows: Rows) -> list[str]:
     return problems
 
 
-def check_generational_wealth(rows: Rows) -> list[str]:
-    """Median wealth by generation and age milestone, one row per pair."""
-    problems: list[str] = []
-    if not _min_rows(rows, 6, problems):
-        return problems
-    generations = _text(rows, "generation", problems)
-    ages = _col(rows, "age_milestone", problems)
-    _in_range(ages, 15.0, 90.0, "age_milestone", problems)
-    _unique(list(zip(generations, ages, strict=True)), "(generation, age) pairs", problems)
-    wealth = _col(rows, "median_wealth_gbp", problems)
-    if any(v is not None and v < 0 for v in wealth):
-        problems.append("median_wealth_gbp is negative")
-    _in_range(wealth, 0.0, 100_000_000.0, "median_wealth_gbp", problems)
-    return problems
-
-
 CONTRACTS: dict[str, Callable[[Rows], list[str]]] = {
     "wealth-shares": check_wealth_shares,
     "housing-affordability": check_housing_affordability,
@@ -396,7 +380,6 @@ CONTRACTS: dict[str, Callable[[Rows], list[str]]] = {
     "tax-composition": check_tax_composition,
     "boe-rates": check_boe_rates,
     "child-poverty": check_child_poverty,
-    "generational-wealth": check_generational_wealth,
 }
 
 

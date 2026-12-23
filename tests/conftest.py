@@ -115,12 +115,6 @@ _SEED_CSVS: dict[str, str] = {
         "North East,38.0,2022\n"
         "South East,22.0,2022\n"
     ),
-    "generational_wealth_gap.csv": (
-        "generation,median_wealth,year\n"
-        "Baby Boomers,500000,2020\n"
-        "Gen X,250000,2020\n"
-        "Millennials,50000,2020\n"
-    ),
 }
 
 

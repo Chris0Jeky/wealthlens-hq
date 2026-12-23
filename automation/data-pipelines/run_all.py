@@ -26,7 +26,6 @@ SCRIPT_TIMEOUT_SECONDS = 300
 SCRIPTS = [
     "fetch_boe_rates.py",
     "fetch_child_poverty.py",
-    "fetch_generational_wealth.py",
     "fetch_hmrc_stats.py",
     "fetch_ons_gdhi.py",
     "fetch_ons_housing.py",
