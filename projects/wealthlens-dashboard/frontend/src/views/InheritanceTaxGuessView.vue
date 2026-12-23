@@ -18,6 +18,7 @@ import {
   AETR_BANDS,
   AVERAGE_RATE,
   copyText as buildCopyText,
+  COUPLES_SOURCE,
   ENVELOPES,
   HEADLINE_RATE,
   HIGHEST,
@@ -276,8 +277,9 @@ async function copyFigure() {
 
     <section v-else aria-label="About these figures">
       <p class="iht-verdict">
-        This counts deaths, not families. Married couples and civil partners can leave everything to
-        each other with no tax. The estates of widowed people paid {{ WIDOWED_SHARE }}% of the tax.
+        This counts deaths, not families. Married couples and civil partners can normally leave
+        everything to each other with no tax <a :href="COUPLES_SOURCE.url">(GOV.UK)</a>. The estates
+        of widowed people paid {{ WIDOWED_SHARE }}% of the tax.
       </p>
 
       <h2 class="iht-h2">Has it always been so few?</h2>
@@ -362,12 +364,13 @@ async function copyFigure() {
         <li>
           These deaths were in {{ LATEST_YEAR }}. The rules have changed since, and will change
           again. For deaths from 6 April 2026, full relief for farms and businesses stops at £2.5
-          million, with half relief above that <a :href="RELIEF_SOURCE.url">(GOV.UK)</a>. For deaths
-          from 6 April 2027, most unused pensions count as part of the estate. The government
-          estimates that up to 10,500 more estates will pay in 2027-28 and that up to about 38,500
-          will pay more <a :href="PENSION_SOURCE.url">(GOV.UK)</a>. It says to treat both numbers as
-          a maximum. It also says: "Most estates will continue to have no Inheritance Tax liability
-          after 6 April 2027."
+          million a person, plus any part a late husband, wife or civil partner did not use, with
+          half relief above that <a :href="RELIEF_SOURCE.url">(GOV.UK)</a>. For deaths from 6 April
+          2027, most unused pensions count as part of the estate. The government estimates that up
+          to 10,500 more estates will pay in 2027-28 and that up to about 38,500 will pay more
+          <a :href="PENSION_SOURCE.url">(GOV.UK)</a>. It says to treat both numbers as a maximum. It
+          also says: "Most estates will continue to have no Inheritance Tax liability after 6 April
+          2027."
         </li>
         <li>These are UK figures. HMRC rounds them to three significant figures.</li>
         <li>HMRC's next release is scheduled for {{ NEXT_RELEASE }}.</li>
@@ -398,6 +401,10 @@ async function copyFigure() {
             Share of the estate paid in tax, and share paid by widowed people's estates (section
             7.3): <a :href="RATE_SOURCE.url">{{ RATE_SOURCE.name }}</a
             >. HMRC gives the rates by size of estate in words, not in a table.
+          </li>
+          <li>
+            Couples: <a :href="COUPLES_SOURCE.url">{{ COUPLES_SOURCE.name }}</a
+            >.
           </li>
           <li>
             Relief for farms and businesses:

@@ -130,6 +130,11 @@ describe("InheritanceTaxGuessView", () => {
       "£7.5 million to £10 million23%",
       "Above £10 million18%",
     ])
+    // The bars are drawn against the 40%, so 13% is a third of the full width.
+    const widths = wrapper
+      .findAll(".iht-rate-bar")
+      .map((bar) => Number(parseFloat(bar.attributes("style")!.split(":")[1]).toFixed(1)))
+    expect(widths).toEqual([100, 32.5, 10, 30, 47.5, 62.5, 57.5, 45])
     expect(wrapper.text()).toContain("such as business property relief")
     expect(wrapper.text()).not.toMatch(/loophole|only the rich/i)
   })
@@ -138,13 +143,13 @@ describe("InheritanceTaxGuessView", () => {
     const wrapper = await answerFor()
     const care = wrapper.find(".iht-care").text()
     expect(wrapper.find(".iht-verdict").text()).toBe(
-      "This counts deaths, not families. Married couples and civil partners can leave everything to each other with no tax. The estates of widowed people paid 59% of the tax.",
+      "This counts deaths, not families. Married couples and civil partners can normally leave everything to each other with no tax (GOV.UK). The estates of widowed people paid 59% of the tax.",
     )
     expect(care).toContain(
       "So the 6 and the 89 cannot be compared with years before 2022-23. The 5 can be.",
     )
     expect(care).toContain(
-      "full relief for farms and businesses stops at £2.5 million, with half relief above that",
+      "full relief for farms and businesses stops at £2.5 million a person, plus any part a late husband, wife or civil partner did not use, with half relief above that",
     )
     expect(care).toContain(
       "The government estimates that up to 10,500 more estates will pay in 2027-28",

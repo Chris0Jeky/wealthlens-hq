@@ -93,6 +93,12 @@ export const RATE_SOURCE: Source = {
   accessed: ACCESSED,
 }
 
+export const COUPLES_SOURCE: Source = {
+  name: "GOV.UK, How Inheritance Tax works",
+  url: "https://www.gov.uk/inheritance-tax",
+  accessed: ACCESSED,
+}
+
 export const RELIEF_SOURCE: Source = {
   name: "GOV.UK, Agricultural Relief for Inheritance Tax",
   url: "https://www.gov.uk/guidance/agricultural-relief-on-inheritance-tax",
