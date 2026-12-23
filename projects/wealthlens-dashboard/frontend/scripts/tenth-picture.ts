@@ -1,6 +1,7 @@
 /**
  * The share picture of one result of the wealth calculator: which tenth of households, what that
- * means, and the wealth of all ten tenths with that one in red. No amount is on it.
+ * means, and the wealth of all ten tenths with that one in red. No amount is on it. It carries the
+ * caveat that research/methodology/was-caveats.md asks of every chart from this survey.
  *
  * Messengers show the 1200 pixels at about 300, so nothing a reader needs is set below 34 pixels.
  * The ten pictures are drawn when the site is built (prerender.ts) and are not committed.
@@ -20,11 +21,15 @@ const PAPER = "#f4efe6"
 const INK = "#111111"
 const SOFT = "#57514a"
 const RED = "#c8161d"
-const OTHER = "#b9b1a4"
+/** 3:1 on the paper, as a chart needs. */
+const OTHER = "#8a8378"
 
 /** Billions of pounds held by each tenth, the poorest first (ONS Table 2.2). */
 const WEALTH = wealthByDecile.data.map((row) => row.total_wealth_bn)
-const TALLEST = 420
+const TALLEST = 372
+
+/** WAS_ACCREDITATION_LOSS, short enough for a picture. */
+const CAVEAT = "Survey's accreditation suspended in June 2025"
 
 const fonts = loadFonts()
 
@@ -81,6 +86,7 @@ export function layout(tenth: number): SatoriNode {
           WEALTH.map((wealth, i) => column(wealth, i + 1 === tenth)),
         ),
         box({ fontSize: 26, color: SOFT, marginTop: 12 }, "The wealth of each tenth of households"),
+        box({ fontSize: 22, color: SOFT, marginTop: 6 }, CAVEAT),
       ]),
     ],
   ) as SatoriNode

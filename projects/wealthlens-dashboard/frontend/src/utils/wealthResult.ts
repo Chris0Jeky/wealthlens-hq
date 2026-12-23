@@ -7,7 +7,7 @@
  * the result in a messenger (scripts/prerender-manifest.ts, scripts/tenth-picture.ts).
  *
  * The tax calculator has no such link. A tax rate, even in whole per cent, gives the salary away:
- * 18% can only be £33,550 to £37,000 in 2026-27.
+ * 18% can only be a salary of about £33,500 to £37,000 in 2026-27.
  */
 import { WAS_ROUND_8 } from "./wealthDistribution"
 

@@ -20,7 +20,7 @@ describe("WealthCalculatorView", () => {
 
   it("starts with the shared place, and gives the link its own title and picture", async () => {
     const { wrapper } = await open("/tools/wealth-calculator/7")
-    expect(wrapper.find(".shared").text()).toContain("in the 7th tenth by wealth")
+    expect(wrapper.find(".shared").text()).toContain("a household in the 7th tenth by wealth")
     expect(wrapper.find(".shared").text()).toContain("than about 6 in 10 households")
     expect(meta("og:url")).toBe(`${PAGE}/7`)
     expect(meta("og:title")).toContain("the 7th tenth by wealth. And yours?")

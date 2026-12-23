@@ -56,7 +56,7 @@ usePageMeta({
 
     <aside v-if="shared" class="shared" aria-label="A shared result">
       <p class="shared__place">
-        The household that sent you this is in <b>{{ tenthName(shared) }}</b> by wealth.
+        This link is for a household in <b>{{ tenthName(shared) }}</b> by wealth.
       </p>
       <p>{{ tenthMeans(shared) }}. Find your own place below.</p>
     </aside>
