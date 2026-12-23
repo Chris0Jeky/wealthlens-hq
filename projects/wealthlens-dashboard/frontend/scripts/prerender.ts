@@ -7,7 +7,8 @@
  * serialised document to dist/<route>.html. Also writes dist/404.html (the
  * baked NotFoundView, used as the GitHub Pages fallback) and dist/sitemap.xml
  * from the same route list, so the sitemap and the prerendered set cannot
- * diverge.
+ * diverge. Last, it writes a page and a share picture for each council on the
+ * night map (council-pages.ts); those are not in the sitemap.
  *
  * Run AFTER `vite build` (with VITE_STATIC_DATA=true so the baked pages carry
  * real data, as on deploy):  npm run build && npm run prerender
@@ -28,6 +29,7 @@ import {
 } from "./prerender-manifest"
 import { buildSitemapXml } from "./sitemap-xml"
 import { containsPreviewOrigin, normalizePrerenderedAssetUrls } from "./prerender-assets"
+import { NIGHT_MAP_PATH, writeCouncilPages } from "./council-pages"
 import { SITE_URL } from "../src/constants/site"
 import { META_MARKER_ATTR } from "../src/composables/usePageMeta"
 import { PRERENDER_FLAG } from "../src/utils/observatory"
@@ -59,12 +61,13 @@ function readDatasetSlugs(): string[] {
   return parsed.datasets as string[]
 }
 
-async function snapshotRoute(
+/** Open a route and wait until its live page and meta stand, with paths fit for the site. */
+async function openRoute(
   page: Page,
   origin: string,
   base: string,
   route: PrerenderRoute | { path: string },
-): Promise<SnapshotResult> {
+): Promise<string> {
   const url = `${origin}${base.replace(/\/$/, "")}${route.path}`
   await page.goto(url, { waitUntil: "networkidle", timeout: 45_000 })
 
@@ -121,6 +124,16 @@ async function snapshotRoute(
   // Vite's lazy-route runtime inserts absolute modulepreload + stylesheet
   // links. Serialize portable paths, not this build machine's preview origin.
   await page.evaluate(normalizePrerenderedAssetUrls, origin)
+  return checks.title
+}
+
+async function snapshotRoute(
+  page: Page,
+  origin: string,
+  base: string,
+  route: PrerenderRoute | { path: string },
+): Promise<SnapshotResult> {
+  const title = await openRoute(page, origin, base, route)
   const html = await page.content()
   if (containsPreviewOrigin(html, origin)) {
     throw new Error(`${route.path}: snapshot still contains the preview origin ${origin}.`)
@@ -129,7 +142,7 @@ async function snapshotRoute(
   const outputPath = join(DIST_DIR, outputFile)
   mkdirSync(dirname(outputPath), { recursive: true })
   writeFileSync(outputPath, html, "utf-8")
-  return { path: route.path, outputFile, bytes: html.length, title: checks.title }
+  return { path: route.path, outputFile, bytes: html.length, title }
 }
 
 async function main(): Promise<void> {
@@ -180,6 +193,13 @@ async function main(): Promise<void> {
     // noindex Page-not-found view — not a copy of the home shell.
     const notFound = await snapshotRoute(page, origin, base, { path: NOT_FOUND_PROBE_PATH })
     console.log(`[prerender] 404 probe -> ${notFound.outputFile} (${notFound.bytes} bytes)`)
+
+    await openRoute(page, origin, base, { path: NIGHT_MAP_PATH })
+    const councils = await writeCouncilPages(page, origin, DIST_DIR)
+    console.log(
+      `[prerender] ${councils.pages} councils -> ${NIGHT_MAP_PATH.slice(1)}/*.html and og/night-map/*.png ` +
+        `(${councils.megabytes.toFixed(1)} MB, ${councils.seconds.toFixed(0)} s)`,
+    )
 
     const sitemap = buildSitemapXml(routes, SITE_URL)
     writeFileSync(join(DIST_DIR, "sitemap.xml"), sitemap, "utf-8")

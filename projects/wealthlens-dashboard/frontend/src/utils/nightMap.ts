@@ -118,13 +118,19 @@ export const slugOf = (council: Council) =>
 
 const knownYears = (council: Council) => YEARS.filter((year) => lightOf(council, year) !== "none")
 
+/** The first and the latest year ONS has a figure for, with the figure. */
+export function spanOf(council: Council): { year: number; ratio: number }[] {
+  const known = knownYears(council)
+  return [known[0], known[known.length - 1]].map((year) => ({
+    year,
+    ratio: council.ratio[year - FIRST]!,
+  }))
+}
+
 /** The first and the latest figure for one council, in a sentence. */
 export function costs(council: Council): string {
-  const known = knownYears(council)
-  const from = known[0]
-  const to = known[known.length - 1]
-  const ratio = (year: number) => council.ratio[year - FIRST]
-  return `A typical home cost ${ratio(from)} years' pay in ${from} and ${ratio(to)} in ${to}.`
+  const [from, to] = spanOf(council)
+  return `A typical home cost ${from.ratio} years' pay in ${from.year} and ${to.ratio} in ${to.year}.`
 }
 
 /** What one council's figure is in one year, for the line under the year. */
@@ -162,17 +168,34 @@ export const BOUNDARY_SOURCE: Source = {
 export { MAP_CREDIT } from "../config/mapCredit"
 export const ACCESSED = "2026-12-23"
 
+/** What a reader has to know about the pay in the two years quoted for a council. */
+function cautions(council: Council): string {
+  const [from, to] = spanOf(council)
+  return (
+    (from.year < 1999 ? `Pay in ${from.year} was worked out from weekly pay. ` : "") +
+    (to.year === LAST ? `Pay in ${LAST} is provisional. ` : "")
+  )
+}
+
+/** What a messenger shows when somebody sends the link of one council. */
+export function councilMeta(council: Council) {
+  const { name } = council
+  const cost = costs(council)
+  return {
+    title: `${name}: ${cost[0].toLowerCase()}${cost.slice(1, -1)}`,
+    description:
+      `ONS figures. ${cautions(council)}The middle price of homes sold there, divided by the middle ` +
+      `full-time pay for jobs there. Press play and watch the map from ${FIRST} to ${LAST}.`,
+    imageAlt: `${name}. ${cost} Source: ONS. A map of England and Wales shows where it is.`,
+  }
+}
+
 /** What the copy button of one council puts on the clipboard, with the cautions of its own years. */
 export function placeText(council: Council, page: string): string {
-  const known = knownYears(council)
-  const from = known[0]
-  const cautions =
-    (from < 1999 ? `Pay in ${from} was worked out from weekly pay. ` : "") +
-    (known.includes(LAST) ? `Pay in ${LAST} is provisional. ` : "")
   return (
     `${council.name}, ${council.region}. ${costs(council)} ` +
-    `See it on the map: ${page}#${slugOf(council)} ` +
-    cautions +
+    `See it on the map: ${page}/${slugOf(council)} ` +
+    cautions(council) +
     `${RATIO_SOURCE.name}, ${RATIO_SOURCE.url}, accessed ${ACCESSED}.`
   )
 }

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 import {
   BY_REGION,
   copyText,
+  councilMeta,
   COUNCILS,
   countIn,
   COUNTS,
@@ -34,6 +35,19 @@ describe("the night map's figures", () => {
     expect(new Set(slugs).size).toBe(318)
     for (const slug of slugs) expect(slug).toMatch(/^[a-z]+(-[a-z]+)*$/)
     expect(slugOf(council("King's Lynn and West Norfolk"))).toBe("kings-lynn-and-west-norfolk")
+  })
+
+  it("says in a link's own words what the picture shows, with the cautions", () => {
+    expect(councilMeta(council("Isles of Scilly"))).toEqual({
+      title: "Isles of Scilly: a typical home cost 14.22 years' pay in 1998 and 16.96 in 2019",
+      description:
+        "ONS figures. Pay in 1998 was worked out from weekly pay. " +
+        "The middle price of homes sold there, divided by the middle full-time pay for jobs there. " +
+        "Press play and watch the map from 1997 to 2025.",
+      imageAlt:
+        "Isles of Scilly. A typical home cost 14.22 years' pay in 1998 and 16.96 in 2019. " +
+        "Source: ONS. A map of England and Wales shows where it is.",
+    })
   })
 
   it("copies only the cautions of the years it quotes", () => {
