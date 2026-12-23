@@ -1,0 +1,75 @@
+import { mount, RouterLinkStub } from "@vue/test-utils"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { COUNCILS } from "@/utils/nightMap"
+import NightMapView from "../NightMapView.vue"
+
+const mountView = () => mount(NightMapView, { global: { stubs: { RouterLink: RouterLinkStub } } })
+const code = (name: string) => COUNCILS.find((council) => council.name === name)!.code
+
+describe("NightMapView", () => {
+  beforeEach(() => vi.useFakeTimers())
+  afterEach(() => vi.useRealTimers())
+
+  it("starts in 1997 and stands still until play is pressed", async () => {
+    const wrapper = mountView()
+    await vi.advanceTimersByTimeAsync(5000)
+    expect(wrapper.find(".night-year").text()).toBe("1997")
+    expect(wrapper.find(".night-count").text()).toBe("255 of 289 lit")
+    const main = wrapper.find(".night-land")
+    expect(main.findAll(".is-lit")).toHaveLength(255)
+    expect(main.findAll(".is-none")).toHaveLength(29)
+    expect(wrapper.find(".night-map").attributes("aria-label")).toContain(
+      "255 of 289 council areas are lit",
+    )
+  })
+
+  it("plays to 2025, stops there, and plays again from 1997", async () => {
+    const wrapper = mountView()
+    const button = wrapper.find(".night-play")
+    await button.trigger("click")
+    expect(button.text()).toBe("Pause")
+    await vi.advanceTimersByTimeAsync(20_000)
+    expect(wrapper.find(".night-year").text()).toBe("2025")
+    expect(wrapper.find(".night-land").findAll(".is-lit")).toHaveLength(23)
+    expect(button.text()).toBe("Play again")
+    await button.trigger("click")
+    expect(wrapper.find(".night-year").text()).toBe("1997")
+  })
+
+  it("pauses, and moving the year stops the run", async () => {
+    const wrapper = mountView()
+    const button = wrapper.find(".night-play")
+    await button.trigger("click")
+    await vi.advanceTimersByTimeAsync(1000)
+    await button.trigger("click")
+    const paused = wrapper.find(".night-year").text()
+    await vi.advanceTimersByTimeAsync(3000)
+    expect(wrapper.find(".night-year").text()).toBe(paused)
+    await button.trigger("click")
+    await wrapper.find(".night-slider").setValue(2010)
+    await vi.advanceTimersByTimeAsync(3000)
+    expect(wrapper.find(".night-year").text()).toBe("2010")
+    expect(wrapper.find(".night-slider").attributes("aria-valuetext")).toMatch(/^2010: \d+ of 317/)
+  })
+
+  it("shows a council from the list or a tap, and closes it with a second tap", async () => {
+    const wrapper = mountView()
+    await wrapper.find("select").setValue(code("Leeds"))
+    expect(wrapper.find(".night-place").text()).toContain("Lit in 7 of 29 years")
+    const camden = wrapper.find(`.is-inset [data-code="${code("Camden")}"]`)
+    await camden.trigger("click")
+    expect(wrapper.find(".night-place h2").text()).toBe("Camden")
+    // Outlined on the map and on the larger London.
+    expect(wrapper.findAll(".night-chosen")).toHaveLength(2)
+    await camden.trigger("click")
+    expect(wrapper.find(".night-place").exists()).toBe(false)
+  })
+
+  it("names its sources and uses no em or en dash", () => {
+    const wrapper = mountView()
+    const links = wrapper.findAll("footer a").map((link) => link.attributes("href"))
+    expect(links).toHaveLength(3)
+    expect(wrapper.find("footer").text()).toContain("Contains OS data © Crown copyright")
+    expect(wrapper.text()).not.toMatch(/[–—]/)
+  })
+})

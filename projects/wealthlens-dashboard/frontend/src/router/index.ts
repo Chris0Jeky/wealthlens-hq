@@ -104,6 +104,11 @@ const router = createRouter({
       component: () => import("@/views/CapitalGainsGuessView.vue"),
     },
     {
+      path: "/tools/night-map",
+      name: "night-map",
+      component: () => import("@/views/NightMapView.vue"),
+    },
+    {
       path: "/tools/wealth-scale",
       name: "wealth-scale",
       component: () => import("@/views/WealthScaleView.vue"),
