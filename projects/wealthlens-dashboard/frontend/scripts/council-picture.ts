@@ -100,7 +100,8 @@ const box = (style: Record<string, string | number>, children: unknown) => ({
   props: { style: { display: "flex", ...style }, children },
 })
 
-function words(council: Council): SatoriNode {
+/** The words on the left, as satori takes them. */
+export function words(council: Council): SatoriNode {
   const { length } = council.name
   const span = spanOf(council)
   // The same width for both figures, so that the words after them line up.

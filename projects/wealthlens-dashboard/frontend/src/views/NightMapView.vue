@@ -131,26 +131,36 @@ function tapMap(event: MouseEvent) {
 onMounted(() => {
   openFromAddress()
   window.addEventListener("hashchange", openFromAddress)
+  window.addEventListener("popstate", openFromAddress)
 })
-onBeforeUnmount(() => window.removeEventListener("hashchange", openFromAddress))
+onBeforeUnmount(() => {
+  window.removeEventListener("hashchange", openFromAddress)
+  window.removeEventListener("popstate", openFromAddress)
+})
 
-/** A # that is no council, such as the skip link's, changes nothing. */
+/** Open the council in the path, or in an older link's #. A # like the skip link's is no council. */
 function openFromAddress() {
   const { hash, pathname } = window.location
-  const slug = hash.slice(1) || (pathname.match(/\/night-map\/([^/]+)/)?.[1] ?? "")
-  const council = COUNCILS.find((entry) => slugOf(entry) === slug)
-  if (council || !slug) chosenCode.value = council?.code ?? ""
+  const inPath = pathname.match(/\/night-map(?:\/([^/]*))?/)
+  if (!inPath) return // Back to another page: this one is about to go.
+  const named = (slug = "") => COUNCILS.find((council) => slugOf(council) === slug.toLowerCase())
+  chosenCode.value = (named(hash.slice(1)) ?? named(inPath[1]))?.code ?? ""
+  if (inPath[1] && !chosenCode.value) writeAddress()
 }
 
-watch(place, (end) => {
-  copied.value = { what: "", says: "" }
+/** Put the council in the address without adding a step to the back button. */
+function writeAddress() {
   const { pathname, search } = window.location
-  const move = (path: string) => path.replace(/\/night-map[^?#]*/, `/night-map${end}`)
-  // Adds no step to the back button. The router writes `current` back when the visitor leaves, so
-  // it has to say the same as the address.
+  const move = (path: string) => path.replace(/\/night-map[^?#]*/, `/night-map${place.value}`)
+  // The router writes `current` back when the visitor leaves, so it has to say the same.
   const state = window.history.state
   const current = state?.current && move(state.current).replace(/#.*/, "")
   window.history.replaceState(current ? { ...state, current } : state, "", move(pathname) + search)
+}
+
+watch(place, () => {
+  copied.value = { what: "", says: "" }
+  writeAddress()
 })
 
 /* --- The drawing ----------------------------------------------------------- */

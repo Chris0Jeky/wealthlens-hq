@@ -11,7 +11,7 @@
 import type { Page } from "@playwright/test"
 import { mkdirSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
-import { COUNCILS, slugOf } from "../src/utils/nightMap"
+import { councilMeta, COUNCILS, slugOf } from "../src/utils/nightMap"
 import { SITE_URL } from "../src/constants/site"
 import { councilPicture } from "./council-picture"
 import { containsPreviewOrigin } from "./prerender-assets"
@@ -47,6 +47,7 @@ export async function writeCouncilPages(page: Page, origin: string, dist: string
     const slug = slugOf(council)
     const html = await page.evaluate(chooseAndSerialise, council.code)
     for (const wanted of [
+      `property="og:title" data-wl-meta="" content="${councilMeta(council).title}"`,
       `property="og:url" data-wl-meta="" content="${SITE_URL}${NIGHT_MAP_PATH}/${slug}"`,
       `property="og:image" data-wl-meta="" content="${SITE_URL}/og/night-map/${slug}.png"`,
     ])

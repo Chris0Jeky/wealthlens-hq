@@ -41,8 +41,8 @@ describe("the night map's figures", () => {
     expect(councilMeta(council("Isles of Scilly"))).toEqual({
       title: "Isles of Scilly: a typical home cost 14.22 years' pay in 1998 and 16.96 in 2019",
       description:
-        "The middle price of homes sold there, divided by the middle full-time pay for jobs there. " +
         "ONS figures. Pay in 1998 was worked out from weekly pay. " +
+        "The middle price of homes sold there, divided by the middle full-time pay for jobs there. " +
         "Press play and watch the map from 1997 to 2025.",
       imageAlt:
         "Isles of Scilly. A typical home cost 14.22 years' pay in 1998 and 16.96 in 2019. " +

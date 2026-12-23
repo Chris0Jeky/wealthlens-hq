@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest"
 import { Resvg } from "@resvg/resvg-js"
-import { boxOf, councilPicture } from "../council-picture"
+import { boxOf, councilPicture, words } from "../council-picture"
 import { encodePalettePng } from "../palette-png"
 import { COUNCILS } from "../../src/utils/nightMap"
 
@@ -34,10 +34,28 @@ describe("council pictures", () => {
     expect(png.length).toBeLessThan(100 * 1024)
     const pixels = pixelsOf(png, 1200, 630)
     expect([...pixels.slice(0, 3)]).toEqual([14, 13, 11])
-    // The figure of 1997 is lit, the one of 2025 is not, so the yellow is in the picture.
-    const lit = pixels.findIndex(
-      (_, i) => i % 4 === 0 && pixels[i] === 255 && pixels[i + 1] === 203 && pixels[i + 2] === 82,
-    )
-    expect(lit).toBeGreaterThan(0)
+    // Leeds is bright, and the light patch around it ends at the ring.
+    const bright = new Set<number>()
+    for (let i = 0; i < pixels.length; i += 4)
+      if ((i / 4) % 1200 > 690 && pixels[i] === 244) bright.add((i / 4) % 1200)
+    const middle = (Math.min(...bright) + Math.max(...bright)) / 2
+    const { x } = boxOf(leeds.path)
+    const land = COUNCILS.map((council) => boxOf(council.path).x)
+    expect(Math.max(...bright) - Math.min(...bright)).toBeLessThan(100)
+    // Leeds lies in the eastern half of the map, which stands at the right of the picture.
+    expect(x).toBeGreaterThan((Math.min(...land) + Math.max(...land)) / 2)
+    expect(middle).toBeGreaterThan(900)
   }, 30_000)
+
+  it("says the name, both figures with their years, and the source, lit figures in yellow", () => {
+    const said = (name: string) =>
+      JSON.stringify(words(COUNCILS.find((council) => council.name === name)!))
+    const leeds = said("Leeds")
+    for (const part of ["Leeds", "3.36", "years' pay in 1997", "6.48", "years' pay in 2025"])
+      expect(leeds).toContain(JSON.stringify(part))
+    expect(leeds).toContain("Source: ONS")
+    expect(leeds.match(/#ffcb52/g)).toHaveLength(1)
+    expect(said("Camden")).not.toContain("#ffcb52")
+    expect(said("Isles of Scilly")).toContain("years' pay in 2019")
+  })
 })

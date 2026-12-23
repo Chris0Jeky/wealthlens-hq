@@ -184,8 +184,8 @@ export function councilMeta(council: Council) {
   return {
     title: `${name}: ${cost[0].toLowerCase()}${cost.slice(1, -1)}`,
     description:
-      `The middle price of homes sold there, divided by the middle full-time pay for jobs there. ONS figures. ` +
-      `${cautions(council)}Press play and watch the map from ${FIRST} to ${LAST}.`,
+      `ONS figures. ${cautions(council)}The middle price of homes sold there, divided by the middle ` +
+      `full-time pay for jobs there. Press play and watch the map from ${FIRST} to ${LAST}.`,
     imageAlt: `${name}. ${cost} Source: ONS. A map of England and Wales shows where it is.`,
   }
 }

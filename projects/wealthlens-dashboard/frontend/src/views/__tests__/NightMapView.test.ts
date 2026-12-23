@@ -140,7 +140,7 @@ describe("NightMapView", () => {
     }
     await go("#cornwall")
     expect(wrapper.find(".night-place h2").text()).toBe("Cornwall")
-    await go("#main-content")
+    await go("/cornwall#main-content")
     expect(wrapper.find(".night-place h2").text()).toBe("Cornwall")
     await go("")
     expect(wrapper.find(".night-place").exists()).toBe(false)
@@ -149,11 +149,30 @@ describe("NightMapView", () => {
     expect(wrapper.find(".night-place").exists()).toBe(false)
   })
 
-  it("ignores a link to a place it does not know", async () => {
-    window.history.replaceState(null, "", "/tools/night-map#atlantis")
+  it("keeps the council in the path when the # is only the skip link's", async () => {
+    window.history.replaceState(null, "", "/tools/night-map/Leeds/#main-content")
+    const wrapper = mountView()
+    await nextTick()
+    expect(wrapper.find(".night-place h2").text()).toBe("Leeds")
+    expect(window.location.pathname).toBe("/tools/night-map/leeds")
+    // Back to an address without a #, which is no hashchange.
+    window.history.replaceState(null, "", "/tools/night-map/cornwall")
+    window.dispatchEvent(new PopStateEvent("popstate"))
+    await nextTick()
+    expect(wrapper.find(".night-place h2").text()).toBe("Cornwall")
+    // Back to another page leaves that page's address alone.
+    window.history.replaceState(null, "", "/tools")
+    window.dispatchEvent(new PopStateEvent("popstate"))
+    await nextTick()
+    expect(window.location.pathname).toBe("/tools")
+  })
+
+  it.each(["#atlantis", "/atlantis"])("opens the whole map for an unknown %s", async (end) => {
+    window.history.replaceState(null, "", `/tools/night-map${end}`)
     const wrapper = mountView()
     await nextTick()
     expect(wrapper.find(".night-place").exists()).toBe(false)
+    expect(window.location.pathname).toBe("/tools/night-map")
   })
 
   it("copies one council's figures with its link, and says so beside that button only", async () => {
