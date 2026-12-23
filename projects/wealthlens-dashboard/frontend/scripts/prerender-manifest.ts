@@ -8,6 +8,7 @@
  * (tsx) and under vitest.
  */
 import { VALID_CHART_NAMES } from "../src/constants/charts"
+import { CALCULATOR_PATH, TENTHS } from "../src/utils/wealthResult"
 
 export interface PrerenderRoute {
   /** Route path as registered in src/router (no base, no trailing slash except "/"). */
@@ -80,7 +81,15 @@ export function buildPrerenderRoutes(datasetSlugs: readonly string[]): Prerender
     priority: 0.1,
   }))
 
-  return [...STATIC_ROUTES, ...chartRoutes, ...datasetRoutes, ...embedRoutes]
+  // A shared result of the wealth calculator: the same page with one line above it.
+  const resultRoutes: PrerenderRoute[] = TENTHS.map((tenth) => ({
+    path: `${CALCULATOR_PATH}/${tenth}`,
+    sitemap: false,
+    changefreq: "monthly" as const,
+    priority: 0.1,
+  }))
+
+  return [...STATIC_ROUTES, ...chartRoutes, ...datasetRoutes, ...embedRoutes, ...resultRoutes]
 }
 
 /**
