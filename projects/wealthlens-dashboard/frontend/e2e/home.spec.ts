@@ -6,12 +6,24 @@ test.describe("Home page (editorial front page)", () => {
     await expect(page).toHaveTitle(/WealthLens UK$/)
   })
 
-  test("leads with the sourced 57% headline figure", async ({ page }) => {
+  test("one press on the first screen of a phone sets the night map going", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 700 })
     await page.goto("/")
-    const h1 = page.getByRole("heading", { level: 1 })
-    await expect(h1).toBeVisible()
-    await expect(h1).toContainText("wealthiest 10%")
-    await expect(h1).toContainText("57")
+    const play = page.getByText("Play 1997 to 2025")
+    await expect(play).toBeInViewport({ ratio: 1 })
+    await play.click()
+    await expect(page).toHaveURL(/\/tools\/night-map$/)
+    await expect(page.locator(".night-year")).toHaveText("2025", { timeout: 20000 })
+    // The page starts at the map, below its title.
+    await expect(page.locator(".night-map")).toBeInViewport({ ratio: 1 })
+  })
+
+  test("gives the sourced 57% headline figure", async ({ page }) => {
+    await page.goto("/")
+    const headline = page.locator(".lead-claim")
+    await expect(headline).toBeVisible()
+    await expect(headline).toContainText("wealthiest 10%")
+    await expect(headline).toContainText("57")
     // The claim is cited right below the figure
     await expect(page.locator(".lead-source")).toContainText("World Inequality Database")
   })
@@ -27,7 +39,7 @@ test.describe("Home page (editorial front page)", () => {
   // working path into the charts (F12 — only e2e can catch this, since view
   // unit tests mock the cards).
   test("a View Chart link exists and navigates to a chart page", async ({ page }) => {
-    await page.goto("/")
+    await page.goto("#datasets")
     const viewChart = page.getByRole("link", { name: /^view chart: /i }).first()
     await expect(viewChart).toBeVisible()
     await viewChart.click()
@@ -62,16 +74,19 @@ test.describe("Home page (editorial front page)", () => {
 
   // The webServer builds with VITE_STATIC_DATA=true, so cards render from
   // the committed static JSON — deterministic, no live API needed.
-  test("dataset cards render", async ({ page }) => {
+  test("dataset cards unfold", async ({ page }) => {
     await page.goto("/")
     const cards = page.locator('[role="listitem"]')
+    await expect(cards.first()).toBeHidden()
+    await page.waitForLoadState("networkidle") // The app has taken over the baked page.
+    await page.getByText("10 datasets to download").click()
     await expect(cards.first()).toBeVisible({ timeout: 10000 })
   })
 
   test("the permanent-red Expired wall is gone (F3 — cadence-aware freshness)", async ({
     page,
   }) => {
-    await page.goto("/")
+    await page.goto("#datasets")
     // Wait for the dataset cards' freshness badges to settle
     await page.waitForLoadState("networkidle")
     await expect(page.locator('[data-testid="freshness-label"]').first()).toBeVisible()

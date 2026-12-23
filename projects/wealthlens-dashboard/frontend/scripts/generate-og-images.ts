@@ -14,7 +14,7 @@
  * Usage: npx tsx scripts/generate-og-images.ts
  *
  * Output: public/og/<chart-slug>.png, public/og/<question-slug>.png, public/og/night-map.png,
- * public/og/og-default.png, and src/assets/night-map.png for the front page
+ * public/og/og-default.png, and src/assets/night-1997.png for the front page
  */
 
 import satori from "satori"
@@ -28,6 +28,7 @@ import { VALID_CHART_NAMES } from "../src/constants/charts"
 import { SITE_URL } from "../src/constants/site"
 import { COUNCILS, countIn, FIRST, LAST, lightOf, MAP, MAP_CREDIT } from "../src/utils/nightMap"
 import { loadFonts, type OgFont } from "./og-fonts"
+import { encodePalettePng } from "./palette-png"
 
 // --- Configuration ---
 
@@ -284,21 +285,26 @@ function buildQuestionLayout({ slug, question, task }: MinuteQuestion): SatoriNo
   } as SatoriNode
 }
 
-/** The night map of one year, in the colours of NightMapView, as an image for satori. */
-function nightMapImage(year: number, height: number): SatoriNode {
+/** The night map of one year, in the colours of NightMapView. */
+function nightMapSvg(year: number): string {
   const fills = { lit: "#ffcb52", dark: "#675f52", none: "url(#hatch)" }
   const councils = COUNCILS.map(
     (council) => `<path d="${council.path}" fill="${fills[lightOf(council, year)]}"/>`,
   ).join("")
-  const svg =
+  return (
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${MAP.width} ${MAP.height}">` +
     '<defs><pattern id="hatch" width="26" height="26" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">' +
     '<path d="M0 0V26" stroke="#857c6e" stroke-width="9"/></pattern></defs>' +
     `<g stroke="${NIGHT}" stroke-width="5">${councils}</g></svg>`
+  )
+}
+
+/** The same map as an image for satori. */
+function nightMapImage(year: number, height: number): SatoriNode {
   return {
     type: "img",
     props: {
-      src: `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`,
+      src: `data:image/svg+xml;base64,${Buffer.from(nightMapSvg(year)).toString("base64")}`,
       width: Math.round((height * MAP.width) / MAP.height),
       height,
     },
@@ -338,22 +344,14 @@ function nightMapPair(height: number): SatoriNode[] {
   )
 }
 
-/** The front page's picture of the night map: the two maps and nothing else. */
-const buildNightMapPicture = (): SatoriNode =>
-  ({
-    type: "div",
-    props: {
-      style: {
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "space-evenly",
-        width: "100%",
-        height: "100%",
-        backgroundColor: NIGHT,
-      },
-      children: nightMapPair(610),
-    },
-  }) as SatoriNode
+/** The front page's picture of the night map: the first year, and nothing else. */
+function buildFrontPageMap(): Buffer {
+  const map = new Resvg(nightMapSvg(FIRST), {
+    background: NIGHT,
+    fitTo: { mode: "width", value: 800 },
+  }).render()
+  return encodePalettePng(map.pixels, map.width, map.height)
+}
 
 /** The night map's share picture: the two maps, and what a light is. */
 function buildNightMapLayout(): SatoriNode {
@@ -526,10 +524,10 @@ function buildDefaultLayout(): SatoriNode {
 /**
  * Render a satori layout to a PNG buffer.
  */
-async function renderToPng(layout: SatoriNode, fonts: OgFont[], height = HEIGHT): Promise<Buffer> {
+async function renderToPng(layout: SatoriNode, fonts: OgFont[]): Promise<Buffer> {
   const svg = await satori(layout, {
     width: WIDTH,
-    height,
+    height: HEIGHT,
     fonts,
   })
 
@@ -587,9 +585,9 @@ async function main() {
   writeFileSync(join(OUTPUT_DIR, "night-map.png"), nightMap)
   console.log(`  Generated: night-map.png (${(nightMap.length / 1024).toFixed(1)} KB)`)
   generated++
-  const picture = await renderToPng(buildNightMapPicture(), fonts, 760)
-  writeFileSync(resolve(__dirname, "../src/assets/night-map.png"), picture)
-  console.log(`  Generated: src/assets/night-map.png (${(picture.length / 1024).toFixed(1)} KB)`)
+  const picture = buildFrontPageMap()
+  writeFileSync(resolve(__dirname, "../src/assets/night-1997.png"), picture)
+  console.log(`  Generated: src/assets/night-1997.png (${(picture.length / 1024).toFixed(1)} KB)`)
 
   // Generate default OG image
   const defaultLayout = buildDefaultLayout()
