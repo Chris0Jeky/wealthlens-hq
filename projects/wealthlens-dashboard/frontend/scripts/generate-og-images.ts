@@ -13,7 +13,7 @@
  *
  * Usage: npx tsx scripts/generate-og-images.ts
  *
- * Output: public/og/<chart-slug>.png + public/og/og-default.png
+ * Output: public/og/<chart-slug>.png, public/og/<question-slug>.png and public/og/og-default.png
  */
 
 import satori from "satori"
@@ -22,6 +22,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync } from "fs"
 import { resolve, join, dirname } from "path"
 import { fileURLToPath } from "url"
 import { OG_METADATA, type OgMetadataEntry } from "../src/constants/ogMetadata"
+import { MINUTE_QUESTIONS } from "../src/config/questions"
 import { VALID_CHART_NAMES } from "../src/constants/charts"
 import { SITE_URL } from "../src/constants/site"
 
@@ -39,6 +40,7 @@ const WIDTH = 1200
 const HEIGHT = 630
 const OUTPUT_DIR = resolve(__dirname, "../public/og")
 const FONTS_DIR = resolve(__dirname, "fonts")
+const DRAWINGS_DIR = resolve(__dirname, "../src/assets/questions")
 
 // Colors matching broadsheet newspaper design
 const COLORS = {
@@ -49,6 +51,7 @@ const COLORS = {
   accent: "#cc0000",
   footer: "#555555",
   footerBg: "#f0eeeb",
+  questionPaper: "#f4efe6",
 }
 
 // --- Font loading ---
@@ -248,6 +251,100 @@ function buildChartLayout(metadata: OgMetadataEntry): SatoriNode {
 }
 
 /**
+ * Build the picture for a one-minute question: the question on the left, its drawing on the right.
+ */
+function buildQuestionLayout(slug: string, question: string): SatoriNode {
+  const drawing = readFileSync(join(DRAWINGS_DIR, `${slug}.svg`)).toString("base64")
+  const text = (style: Record<string, string | number>, children: string) => ({
+    type: "div",
+    props: { style, children },
+  })
+  return {
+    type: "div",
+    props: {
+      style: {
+        display: "flex",
+        flexDirection: "column",
+        width: "100%",
+        height: "100%",
+        backgroundColor: COLORS.questionPaper,
+      },
+      children: [
+        {
+          type: "div",
+          props: {
+            style: { display: "flex", flex: "1", alignItems: "center", padding: "0 50px 0 70px" },
+            children: [
+              {
+                type: "div",
+                props: {
+                  style: { display: "flex", flexDirection: "column", width: "540px" },
+                  children: [
+                    {
+                      type: "div",
+                      props: {
+                        style: {
+                          width: "80px",
+                          height: "4px",
+                          backgroundColor: COLORS.accent,
+                          marginBottom: "28px",
+                        },
+                      },
+                    },
+                    text(
+                      {
+                        fontFamily: "Playfair Display",
+                        fontSize: "52px",
+                        fontWeight: 700,
+                        color: COLORS.headline,
+                        lineHeight: "1.18",
+                        marginBottom: "26px",
+                      },
+                      question,
+                    ),
+                    text(
+                      { fontFamily: "Inter", fontSize: "26px", color: COLORS.subtitle },
+                      "Guess, then see the ONS figure.",
+                    ),
+                  ],
+                },
+              },
+              {
+                type: "img",
+                props: {
+                  src: `data:image/svg+xml;base64,${drawing}`,
+                  width: 500,
+                  height: 375,
+                  style: { marginLeft: "40px" },
+                },
+              },
+            ],
+          },
+        },
+        {
+          type: "div",
+          props: {
+            style: {
+              display: "flex",
+              justifyContent: "space-between",
+              backgroundColor: COLORS.footerBg,
+              padding: "20px 70px",
+              borderTop: "1px solid #ddd",
+              fontFamily: "Inter",
+              color: COLORS.footer,
+            },
+            children: [
+              text({ fontSize: "18px", fontWeight: 700 }, "WealthLens UK"),
+              text({ fontSize: "16px" }, SITE_ADDRESS),
+            ],
+          },
+        },
+      ],
+    },
+  } as SatoriNode
+}
+
+/**
  * Build layout for the default OG image (non-chart pages).
  */
 function buildDefaultLayout(): SatoriNode {
@@ -414,6 +511,13 @@ async function main() {
 
     const sizeKb = (png.length / 1024).toFixed(1)
     console.log(`  Generated: ${chartName}.png (${sizeKb} KB)`)
+    generated++
+  }
+
+  for (const { slug, question } of MINUTE_QUESTIONS) {
+    const png = await renderToPng(buildQuestionLayout(slug, question), fonts)
+    writeFileSync(join(OUTPUT_DIR, `${slug}.png`), png)
+    console.log(`  Generated: ${slug}.png (${(png.length / 1024).toFixed(1)} KB)`)
     generated++
   }
 

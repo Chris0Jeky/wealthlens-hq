@@ -3,7 +3,7 @@
  * HomeView — the editorial front page.
  *
  * Broadsheet structure: one sourced headline figure (the lead), the featured
- * chart inline, a tools row, the full chart index grouped by pillar, then
+ * chart inline, the one-minute questions, a tools row, the full chart index grouped by pillar, then
  * the dataset/download layer. Every figure on this page is grounded in the
  * WID p90p100/p99p100 series the wealth-shares article plots (values
  * verified 2026-06-19 against public/data/wealth-shares.json — see the
@@ -16,12 +16,14 @@ import DatasetSearch from "@/components/DatasetSearch.vue"
 import ResponsiveGrid from "@/components/ResponsiveGrid.vue"
 import ChartSkeleton from "@/components/ChartSkeleton.vue"
 import ChartLoadError from "@/components/ChartLoadError.vue"
+import MinuteQuestions from "@/components/MinuteQuestions.vue"
 import { CHART_METADATA } from "@/utils/chartConstants"
 import { prefetchRouteComponents } from "@/utils/prefetch"
 import { usePageMeta } from "@/composables/usePageMeta"
 import { SITE_URL } from "@/constants/site"
 import { chartDisplayTitle } from "@/config/chartArticles"
 import { HOME_PILLARS } from "@/config/homePillars"
+import { MINUTE_QUESTIONS, questionPath } from "@/config/questions"
 import { STORY_ON_FRONT_PAGE, TOOLS } from "@/config/tools"
 
 /** Featured chart is lazy so the echarts chunk loads after first paint. */
@@ -49,8 +51,14 @@ usePageMeta({
   twitterCard: "summary_large_image",
 })
 
-/** With the story switched off here, its line in the tools list goes too. */
-const tools = TOOLS.filter((tool) => STORY_ON_FRONT_PAGE || tool.to !== "/story")
+/**
+ * The tools list leaves out the questions, which have their own section above it. With the story
+ * switched off here, its line goes too.
+ */
+const asked = new Set(MINUTE_QUESTIONS.map(({ slug }) => questionPath(slug)))
+const tools = TOOLS.filter(
+  (tool) => !asked.has(tool.to) && (STORY_ON_FRONT_PAGE || tool.to !== "/story"),
+)
 
 /** All 10 datasets in display order (the downloadable data layer). */
 const ALL_DATASETS = [
@@ -193,6 +201,9 @@ onMounted(async () => {
         Source: ONS Wealth and Assets Survey, April 2020 to March 2022, households in Great Britain.
       </p>
     </section>
+
+    <!-- ================= ONE-MINUTE QUESTIONS ================= -->
+    <MinuteQuestions />
 
     <!-- ================= FEATURED CHART ================= -->
     <section class="featured" aria-labelledby="featured-heading">

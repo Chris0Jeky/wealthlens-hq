@@ -16,6 +16,7 @@ import SourceCitation from "@/components/SourceCitation.vue"
 import { useReducedMotion } from "@/composables/useReducedMotion"
 import { usePageMeta } from "@/composables/usePageMeta"
 import { SITE_URL } from "@/constants/site"
+import { questionShare } from "@/config/questions"
 import {
   addressFor,
   ALL_REGIONS,
@@ -58,6 +59,7 @@ usePageMeta({
   description:
     "The year you turned 18, how many years' pay was a home? Pick a place and a year, guess today's figure, then see the ONS data. One question, one minute.",
   url: PAGE_URL,
+  ...questionShare("year-you-turned-18"),
 })
 
 const { prefersReducedMotion } = useReducedMotion()

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+  <!-- A house three and a half storeys tall beside the dashed outline of a second one, with a question mark. -->
+  <path d="M40 171H168V262H40Z" fill="#e6dfcf"/>
+  <path d="M40 249H168M56 262v-13M88 262v-13M120 262v-13M152 262v-13" stroke="#cdc4b0" stroke-width="1.5" fill="none"/>
+  <path d="M40 236H168M72 249v-13M104 249v-13M136 249v-13" stroke="#cdc4b0" stroke-width="1.5" fill="none"/>
+  <path d="M40 223H168M56 236v-13M88 236v-13M120 236v-13M152 236v-13" stroke="#cdc4b0" stroke-width="1.5" fill="none"/>
+  <path d="M40 210H168M72 223v-13M104 223v-13M136 223v-13" stroke="#cdc4b0" stroke-width="1.5" fill="none"/>
+  <path d="M40 197H168M56 210v-13M88 210v-13M120 210v-13M152 210v-13" stroke="#cdc4b0" stroke-width="1.5" fill="none"/>
+  <path d="M40 184H168M72 197v-13M104 197v-13M136 197v-13" stroke="#cdc4b0" stroke-width="1.5" fill="none"/>
+  <path d="M40 171H168M56 184v-13M88 184v-13M120 184v-13M152 184v-13" stroke="#cdc4b0" stroke-width="1.5" fill="none"/>
+  <path d="M40 236H168M40 210H168M40 184H168" stroke="#111111" stroke-width="2.5"/>
+  <path d="M58 242h22v14h-22zM58 216h22v14h-22zM128 216h22v14h-22zM58 190h22v14h-22zM128 190h22v14h-22z" fill="#ffffff" stroke="#2f7a6b" stroke-width="3"/>
+  <path d="M126 262V239H146V262Z" fill="#c8161d" stroke="#111111" stroke-width="2"/>
+  <path d="M136 133h14v34h-14z" fill="#55504b" stroke="#111111" stroke-width="2.5"/>
+  <path d="M30 171L104 137L178 171Z" fill="#55504b" stroke="#111111" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M40 171V262H168V171" fill="none" stroke="#111111" stroke-width="3"/>
+  <path d="M232 262V112H360V262M222 112L296 72L370 112Z" fill="none" stroke="#55504b" stroke-width="3" stroke-dasharray="9 7"/>
+  <path fill="#c8161d" d="M294.2 137.5Q301.9 137.5 307.7 139.9Q313.5 142.2 316.8 146.6Q320.1 150.9 320.1 157Q320.1 163 316.6 167.8Q313.1 172.5 306.9 175.8Q300.8 179.1 292.5 181V196.7H290.4V180Q296.4 177.3 299.5 174Q302.5 170.8 303.6 167Q304.6 163.2 304.6 159Q304.6 148.8 300.9 144.2Q297.2 139.7 291.4 139.7Q288.4 139.7 285.9 140.4Q283.4 141 282 142.5Q284.9 143.5 286.4 145.4Q288 147.3 288 150.4Q288 153.7 285.6 156Q283.3 158.2 279.5 158.2Q276 158.2 273.9 156Q271.8 153.7 271.8 150.7Q271.8 147.4 273.6 145.2Q275.4 142.9 278 141.3Q280.6 139.8 284.6 138.7Q288.7 137.5 294.2 137.5ZM291.6 206.9Q295.8 206.9 298.3 209.1Q300.8 211.3 300.8 215.2Q300.8 219.1 298.3 221.3Q295.8 223.5 291.6 223.5Q287.4 223.5 284.9 221.3Q282.4 219.1 282.4 215.2Q282.4 211.3 284.9 209.1Q287.4 206.9 291.6 206.9Z"/>
+  <path d="M12 262H388" stroke="#111111" stroke-width="3"/>
+</svg>

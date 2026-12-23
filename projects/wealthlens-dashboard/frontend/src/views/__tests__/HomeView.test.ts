@@ -114,6 +114,29 @@ describe("HomeView", () => {
     })
   })
 
+  describe("one-minute questions", () => {
+    it("asks each question once, before the featured chart, and gives no answer away", () => {
+      const wrapper = mount(HomeView, createMountOptions())
+      const section = wrapper.find('[aria-labelledby="minute-heading"]')
+      const links = section.findAll("a")
+      expect(links.map((link) => link.attributes("href"))).toEqual([
+        "/tools/middle-household",
+        "/tools/hundred-children",
+        "/tools/year-you-turned-18",
+      ])
+      for (const link of links) {
+        // Asked here, so not listed a second time among the tools.
+        expect(wrapper.findAll(`a[href="${link.attributes("href")}"]`)).toHaveLength(1)
+        expect(link.text()).toMatch(/\?$/)
+        expect(link.find("img").attributes("src")).toMatch(/svg/)
+      }
+      const html = wrapper.html()
+      expect(html.indexOf("minute-heading")).toBeLessThan(html.indexOf("featured-heading"))
+      // Only the numbers the questions themselves need.
+      expect(section.text().match(/\d+/g)).toEqual(["100", "1", "18"])
+    })
+  })
+
   describe("chart index by pillar", () => {
     it("links all 12 charts exactly once each", () => {
       const wrapper = mount(HomeView, createMountOptions())
