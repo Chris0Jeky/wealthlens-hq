@@ -89,6 +89,11 @@ const router = createRouter({
       component: () => import("@/views/YearYouTurned18View.vue"),
     },
     {
+      path: "/tools/inheritance-tax-guess",
+      name: "inheritance-tax-guess",
+      component: () => import("@/views/InheritanceTaxGuessView.vue"),
+    },
+    {
       path: "/tools/wealth-scale",
       name: "wealth-scale",
       component: () => import("@/views/WealthScaleView.vue"),

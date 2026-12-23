@@ -29,7 +29,7 @@ describe("buildPrerenderRoutes", () => {
     }
   })
 
-  it("covers the home page, every static page, the tools index, and all four tools", () => {
+  it("covers the home page, every static page, the tools index, and every tool", () => {
     for (const p of [
       "/",
       "/story",
@@ -44,6 +44,7 @@ describe("buildPrerenderRoutes", () => {
       "/tools/middle-household",
       "/tools/hundred-children",
       "/tools/year-you-turned-18",
+      "/tools/inheritance-tax-guess",
       "/tools/wealth-scale",
       "/tools/wealth-tax-simulator",
       "/tools/tax-calculator",

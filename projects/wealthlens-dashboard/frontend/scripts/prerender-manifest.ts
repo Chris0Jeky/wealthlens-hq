@@ -39,6 +39,7 @@ const STATIC_ROUTES: PrerenderRoute[] = [
   { path: "/tools/middle-household", sitemap: true, changefreq: "monthly", priority: 0.7 },
   { path: "/tools/hundred-children", sitemap: true, changefreq: "monthly", priority: 0.7 },
   { path: "/tools/year-you-turned-18", sitemap: true, changefreq: "monthly", priority: 0.7 },
+  { path: "/tools/inheritance-tax-guess", sitemap: true, changefreq: "monthly", priority: 0.7 },
   { path: "/tools/wealth-scale", sitemap: true, changefreq: "monthly", priority: 0.7 },
   { path: "/tools/wealth-tax-simulator", sitemap: true, changefreq: "monthly", priority: 0.7 },
   { path: "/tools/tax-calculator", sitemap: true, changefreq: "monthly", priority: 0.7 },
