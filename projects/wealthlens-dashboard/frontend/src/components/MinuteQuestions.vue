@@ -147,4 +147,20 @@ const count = NUMBER_WORDS[MINUTE_QUESTIONS.length] ?? String(MINUTE_QUESTIONS.l
     font-size: 23px;
   }
 }
+
+/* Room for all four in a row. */
+@media (min-width: 1080px) {
+  .minute-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .minute-link img {
+    padding: 14px 16px;
+  }
+
+  .minute-question {
+    padding: 16px 16px 20px;
+    font-size: 20px;
+  }
+}
 </style>

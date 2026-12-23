@@ -79,7 +79,9 @@ describe("InheritanceTaxGuessView", () => {
       "HMRC's figure is 4.72%, for deaths from April 2023 to March 2024.",
     )
     expect(wrapper.text()).toContain("You guessed 30, which is 25 too many.")
-    expect((await answerFor(5)).text()).toContain("You guessed 5. That is the published figure.")
+    expect((await answerFor(5)).text()).toContain(
+      "You guessed 5. That is right to the nearest whole number.",
+    )
     expect((await answerFor()).text()).toContain("You did not guess.")
   })
 
@@ -135,10 +137,16 @@ describe("InheritanceTaxGuessView", () => {
   it("lists the cautions, with the changes since and where they come from", async () => {
     const wrapper = await answerFor()
     const care = wrapper.find(".iht-care").text()
-    expect(care).toContain("The 5 counts deaths, not families.")
-    expect(care).toContain("So the 6 and the 89 cannot be compared with earlier years. The 5 can.")
-    expect(care).toContain("100% only up to £2.5 million, and 50% above that")
-    expect(care).toContain("10,500 more estates will pay in 2027-28")
+    expect(wrapper.find(".iht-verdict").text()).toBe(
+      "This counts deaths, not families. Married couples and civil partners can leave everything to each other with no tax. The estates of widowed people paid 59% of the tax.",
+    )
+    expect(care).toContain(
+      "So the 6 and the 89 cannot be compared with earlier years. The 5 can be.",
+    )
+    expect(care).toContain(
+      "full relief for farms and businesses stops at £2.5 million, with half relief above that",
+    )
+    expect(care).toContain("The government estimates that 10,500 more estates will pay in 2027-28")
     expect(care).toContain("about 38,500 will pay more")
     expect(care).toContain("Most estates will continue to have no Inheritance Tax liability")
     expect(care).toContain("scheduled for July 2027")

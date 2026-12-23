@@ -42,7 +42,7 @@ export const MINUTE_QUESTIONS: readonly MinuteQuestion[] = [
     question:
       "Of 100 people who die in the UK, how many leave an estate that pays inheritance tax?",
     task: "Guess, then see the HMRC figure.",
-    drawing: "A hundred closed envelopes, one with a red seal and a question mark.",
+    drawing: "A closed envelope with a question mark on its red seal.",
   },
 ]
 

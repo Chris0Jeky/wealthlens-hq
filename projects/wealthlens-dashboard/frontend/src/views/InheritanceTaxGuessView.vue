@@ -31,6 +31,7 @@ import {
   RELIEF_SOURCE,
   scoreLine,
   SHARE_SOURCE,
+  WIDOWED_SHARE,
   YEARLY,
   yearlyLabel,
 } from "@/utils/inheritanceTaxGuess"
@@ -274,9 +275,8 @@ async function copyFigure() {
 
     <section v-else aria-label="About these figures">
       <p class="iht-verdict">
-        <strong>{{ ENVELOPES.paid }}</strong> paid tax. <strong>{{ ENVELOPES.sent }}</strong> were
-        sent to HMRC and owed nothing. <strong>{{ ENVELOPES.plain }}</strong> did not need to be
-        reported to HMRC at all.
+        This counts deaths, not families. Married couples and civil partners can leave everything to
+        each other with no tax. The estates of widowed people paid {{ WIDOWED_SHARE }}% of the tax.
       </p>
 
       <h2 class="iht-h2">Has it always been so few?</h2>
@@ -317,9 +317,9 @@ async function copyFigure() {
 
       <h2 class="iht-h2">What share of the estate goes in tax?</h2>
       <p class="iht-body">
-        The rate everyone knows is {{ HEADLINE_RATE }}%. For the estates that paid, HMRC's average
-        was {{ AVERAGE_RATE }}%. It says tax-free allowances, exemptions and reliefs bring the share
-        down.
+        The tax rate is {{ HEADLINE_RATE }}%, but tax-free allowances, exemptions and reliefs come
+        off first. As a share of the whole estate, HMRC's average for the estates that paid was
+        {{ AVERAGE_RATE }}%.
       </p>
       <ul class="iht-rates" role="list">
         <li class="is-headline">
@@ -349,29 +349,24 @@ async function copyFigure() {
       </ul>
       <p class="iht-body">
         The share is highest for estates of £2 million to £7.5 million. It is lower for the largest
-        estates because, HMRC says, they often use more exemptions and reliefs, such as business
-        property relief. HMRC gives no figure in words for estates between £400,000 and £1 million,
-        where it says the share rises gradually.
+        estates because, HMRC says, they often make greater use of exemptions and reliefs for their
+        size, such as business property relief. HMRC gives no figure in words for estates between
+        £400,000 and £1 million, where it says the share rises gradually.
       </p>
 
       <h2 class="iht-h2">Before you quote this</h2>
       <ul class="iht-care">
         <li>
-          Married couples and civil partners can leave everything to each other with no tax. HMRC
-          says this is the largest exemption, so tax often comes at the second death. The
-          {{ ENVELOPES.paid }} counts deaths, not families.
-        </li>
-        <li>
           Since January 2022 most estates that owe nothing no longer need to report. So the
           {{ ENVELOPES.sent }} and the {{ ENVELOPES.plain }} cannot be compared with earlier years.
-          The {{ ENVELOPES.paid }} can.
+          The {{ ENVELOPES.paid }} can be.
         </li>
         <li>
           These deaths were in {{ LATEST_YEAR }}. Two rules have changed since. For deaths from 6
-          April 2026, the relief for farms and businesses is 100% only up to £2.5 million, and 50%
+          April 2026, full relief for farms and businesses stops at £2.5 million, with half relief
           above that <a :href="RELIEF_SOURCE.url">(GOV.UK)</a>. For deaths from 6 April 2027, most
-          unused pensions count as part of the estate. HMRC estimates that 10,500 more estates will
-          pay in 2027-28 and that about 38,500 will pay more
+          unused pensions count as part of the estate. The government estimates that 10,500 more
+          estates will pay in 2027-28 and that about 38,500 will pay more
           <a :href="PENSION_SOURCE.url">(GOV.UK)</a>. It also says: "Most estates will continue to
           have no Inheritance Tax liability after 6 April 2027."
         </li>
@@ -401,7 +396,8 @@ async function copyFigure() {
             >.
           </li>
           <li>
-            Share of the estate paid in tax: <a :href="RATE_SOURCE.url">{{ RATE_SOURCE.name }}</a
+            Share of the estate paid in tax, and share paid by widowed people's estates (section
+            7.3): <a :href="RATE_SOURCE.url">{{ RATE_SOURCE.name }}</a
             >. HMRC states these figures in words, not in a table.
           </li>
           <li>

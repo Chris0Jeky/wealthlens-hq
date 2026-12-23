@@ -45,9 +45,12 @@ export const percent = (value: number) => String(Number(value.toFixed(2)))
 export function scoreLine(guess: number | null): string {
   if (guess === null) return "You did not guess."
   const gap = guess - ENVELOPES.paid
-  if (gap === 0) return `You guessed ${guess}. That is the published figure.`
+  if (gap === 0) return `You guessed ${guess}. That is right to the nearest whole number.`
   return `You guessed ${guess}, which is ${Math.abs(gap)} too ${gap > 0 ? "many" : "few"}.`
 }
+
+/** Percent of all the tax due in 2023-24 that came from widowed people's estates (section 7.3). */
+export const WIDOWED_SHARE = 59
 
 /** The tax rate everyone knows, and HMRC's average rate for the estates that paid. */
 export const HEADLINE_RATE = 40

@@ -67,7 +67,7 @@ describe("inheritance tax figures", () => {
   it("scores a guess against the 5", () => {
     expect(scoreLine(2)).toBe("You guessed 2, which is 3 too few.")
     expect(scoreLine(30)).toBe("You guessed 30, which is 25 too many.")
-    expect(scoreLine(5)).toBe("You guessed 5. That is the published figure.")
+    expect(scoreLine(5)).toBe("You guessed 5. That is right to the nearest whole number.")
     expect(scoreLine(null)).toBe("You did not guess.")
   })
 
