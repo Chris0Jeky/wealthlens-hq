@@ -4,19 +4,21 @@
  *
  * A council is lit while a typical home there costs less than five years of typical pay. The
  * visitor presses play, or moves the year, and watches the lights change. Tapping a council, or
- * choosing it from the list, shows its own years. Nothing is stored or sent. Every figure and its
- * source is in src/utils/nightMap.ts.
+ * choosing it from the list, shows its own years, and puts it in the address after a #, which
+ * browsers do not send. So a link can open on one council. Every figure and its source is in
+ * src/utils/nightMap.ts.
  *
  * Route: /tools/night-map
  */
-import { computed, onBeforeUnmount, ref } from "vue"
+import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue"
 import { usePageMeta } from "@/composables/usePageMeta"
 import { SITE_URL } from "@/constants/site"
 import {
   ACCESSED,
   BOUNDARY_SOURCE,
   BY_REGION,
-  copyText as buildCopyText,
+  copyText,
+  costIn,
   COUNCILS,
   countIn,
   COUNTS,
@@ -31,8 +33,10 @@ import {
   LONDON,
   MAP,
   MAP_CREDIT,
+  placeText,
   RATIO_SOURCE,
   share,
+  slugOf,
   story,
   YEARS,
 } from "@/utils/nightMap"
@@ -96,6 +100,16 @@ const playLabel = computed(() =>
 
 /* --- One council ----------------------------------------------------------- */
 
+const copied = ref<{ what: "" | "place" | "figures"; says: string }>({ what: "", says: "" })
+async function copy(what: "place" | "figures", text: string) {
+  try {
+    await navigator.clipboard.writeText(text)
+    copied.value = { what, says: "Copied" }
+  } catch {
+    copied.value = { what, says: "Copying was blocked by the browser" }
+  }
+}
+
 const chosenCode = ref("")
 const chosen = computed(() => COUNCILS.find((council) => council.code === chosenCode.value))
 
@@ -103,6 +117,31 @@ function tapMap(event: MouseEvent) {
   const code = (event.target as Element).getAttribute("data-code")
   if (code) chosenCode.value = code === chosenCode.value ? "" : code
 }
+
+// After mounting, not before: the built page is the same for every council.
+onMounted(() => {
+  openFromAddress()
+  window.addEventListener("hashchange", openFromAddress)
+})
+onBeforeUnmount(() => window.removeEventListener("hashchange", openFromAddress))
+
+/** A # that is no council, such as the skip link's, changes nothing. */
+function openFromAddress() {
+  const slug = window.location.hash.slice(1)
+  const council = COUNCILS.find((entry) => slugOf(entry) === slug)
+  if (council || !slug) chosenCode.value = council?.code ?? ""
+}
+
+watch(chosen, (council) => {
+  copied.value = { what: "", says: "" }
+  const { pathname, search } = window.location
+  const hash = council ? `#${slugOf(council)}` : ""
+  // Adds no step to the back button. The router writes `current` back when the visitor leaves, so
+  // it has to say the same as the address.
+  const state = window.history.state
+  const current = state?.current?.replace(/#.*|$/, hash)
+  window.history.replaceState(current ? { ...state, current } : state, "", pathname + search + hash)
+})
 
 /* --- The drawing ----------------------------------------------------------- */
 
@@ -117,16 +156,6 @@ const mapLabel = computed(
     `Map of England and Wales in ${year.value}. ${now.value.lit} of ${now.value.known} council ` +
     `areas are lit: a typical home there cost less than ${LINE} years' pay.`,
 )
-
-const copied = ref<"" | "Copied" | "Copying was blocked by the browser">("")
-async function copyFigure() {
-  try {
-    await navigator.clipboard.writeText(buildCopyText(PAGE_URL))
-    copied.value = "Copied"
-  } catch {
-    copied.value = "Copying was blocked by the browser"
-  }
-}
 </script>
 
 <template>
@@ -175,6 +204,9 @@ async function copyFigure() {
           <span class="night-year">{{ year }}</span>
           <span class="night-count"
             ><b>{{ now.lit }}</b> of {{ now.known }} lit</span
+          >
+          <span v-if="chosen" class="night-here"
+            ><b>{{ chosen.name }}</b> {{ costIn(chosen, year) }}</span
           >
         </div>
 
@@ -270,6 +302,18 @@ async function copyFigure() {
           </p>
         </div>
       </div>
+      <div v-if="chosen" class="night-actions">
+        <button
+          type="button"
+          class="night-link"
+          @click="copy('place', placeText(chosen, PAGE_URL))"
+        >
+          Copy this with its link
+        </button>
+        <span class="night-copied" role="status">{{
+          copied.what === "place" ? copied.says : ""
+        }}</span>
+      </div>
     </section>
 
     <section aria-label="About these figures">
@@ -320,10 +364,12 @@ async function copyFigure() {
       </ul>
 
       <div class="night-actions">
-        <button type="button" class="night-link" @click="copyFigure">
+        <button type="button" class="night-link" @click="copy('figures', copyText(PAGE_URL))">
           Copy the figures with their source
         </button>
-        <span class="night-copied" role="status">{{ copied }}</span>
+        <span class="night-copied" role="status">{{
+          copied.what === "figures" ? copied.says : ""
+        }}</span>
       </div>
       <p class="night-body">
         Now guess for one place:
@@ -431,6 +477,18 @@ async function copyFigure() {
 }
 .night-count b {
   color: var(--night-light);
+}
+.night-here {
+  /* Narrow enough to stay in the Irish Sea, left of the land. */
+  width: min(30vw, 200px);
+  margin-top: 12px;
+  font-size: clamp(14px, 3.7vw, 18px);
+  line-height: 1.3;
+  color: var(--night-soft);
+}
+.night-here b {
+  display: block;
+  color: var(--night-text);
 }
 .night-map {
   display: block;

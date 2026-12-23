@@ -109,20 +109,37 @@ export function yearRuns(years: readonly number[]): string {
     : words.join("")
 }
 
-/** One council's years in words: everything its strip of colours shows. */
-export function story(council: Council): string {
-  const known = YEARS.filter((year) => lightOf(council, year) !== "none")
+/** The part of a link that opens the map on one council: "Stoke-on-Trent" is "stoke-on-trent". */
+export const slugOf = (council: Council) =>
+  council.name
+    .toLowerCase()
+    .replace(/['’.]/g, "")
+    .replace(/[^a-z]+/g, "-")
+
+const knownYears = (council: Council) => YEARS.filter((year) => lightOf(council, year) !== "none")
+
+/** The first and the latest figure for one council, in a sentence. */
+export function costs(council: Council): string {
+  const known = knownYears(council)
   const from = known[0]
   const to = known[known.length - 1]
   const ratio = (year: number) => council.ratio[year - FIRST]
+  return `A typical home cost ${ratio(from)} years' pay in ${from} and ${ratio(to)} in ${to}.`
+}
+
+/** What one council's figure is in one year, for the line under the year. */
+export function costIn(council: Council, year: number): string {
+  const ratio = council.ratio[year - FIRST]
+  return lightOf(council, year) === "none" ? "no figure" : `${ratio} years' pay`
+}
+
+/** One council's years in words: everything its strip of colours shows. */
+export function story(council: Council): string {
+  const known = knownYears(council)
   const lit = known.filter((year) => lightOf(council, year) === "lit")
   const gap = known.length < YEARS.length ? ` The ONS has figures for ${yearRuns(known)}.` : ""
   const lights = lit.length ? `Lit in ${yearRuns(lit)}.` : "Not lit in any year with a figure."
-  return (
-    `A typical home cost ${ratio(from)} years' pay in ${from} and ${ratio(to)} in ${to}. ` +
-    lights +
-    gap
-  )
+  return `${costs(council)} ${lights}${gap}`
 }
 
 export interface Source {
@@ -144,6 +161,21 @@ export const BOUNDARY_SOURCE: Source = {
 }
 export { MAP_CREDIT } from "../config/mapCredit"
 export const ACCESSED = "2026-12-23"
+
+/** What the copy button of one council puts on the clipboard, with the cautions of its own years. */
+export function placeText(council: Council, page: string): string {
+  const known = knownYears(council)
+  const from = known[0]
+  const cautions =
+    (from < 1999 ? `Pay in ${from} was worked out from weekly pay. ` : "") +
+    (known.includes(LAST) ? `Pay in ${LAST} is provisional. ` : "")
+  return (
+    `${council.name}, ${council.region}. ${costs(council)} ` +
+    `See it on the map: ${page}#${slugOf(council)} ` +
+    cautions +
+    `${RATIO_SOURCE.name}, ${RATIO_SOURCE.url}, accessed ${ACCESSED}.`
+  )
+}
 
 export const copyText = (page: string) => {
   const first = countIn(FIRST)

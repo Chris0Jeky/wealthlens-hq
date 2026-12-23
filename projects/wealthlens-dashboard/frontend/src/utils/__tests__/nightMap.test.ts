@@ -9,7 +9,9 @@ import {
   FULL_FROM,
   lightOf,
   LONDON,
+  placeText,
   share,
+  slugOf,
   LIT_NOW,
   story,
   yearRuns,
@@ -25,6 +27,24 @@ describe("the night map's figures", () => {
     expect(LONDON).toHaveLength(33)
     expect(BY_REGION.flatMap(({ councils }) => councils)).toHaveLength(318)
     expect(BY_REGION.map(({ region }) => region)).toHaveLength(10)
+  })
+
+  it("gives every council its own plain link", () => {
+    const slugs = COUNCILS.map(slugOf)
+    expect(new Set(slugs).size).toBe(318)
+    for (const slug of slugs) expect(slug).toMatch(/^[a-z]+(-[a-z]+)*$/)
+    expect(slugOf(council("King's Lynn and West Norfolk"))).toBe("kings-lynn-and-west-norfolk")
+  })
+
+  it("copies only the cautions of the years it quotes", () => {
+    const text = (name: string) => placeText(council(name), "PAGE")
+    // Figures for 1998, 2009 and 2019 only.
+    expect(text("Isles of Scilly")).toContain("Pay in 1998 was worked out from weekly pay.")
+    expect(text("Isles of Scilly")).not.toContain("provisional")
+    // The first figure is for 2003.
+    expect(text("Cornwall")).not.toContain("weekly pay")
+    expect(text("Cornwall")).toContain("Pay in 2025 is provisional.")
+    for (const entry of COUNCILS) expect(placeText(entry, "PAGE")).toContain("accessed 2026-12-23.")
   })
 
   it("counts what the ONS bulletin of 26 March 2026 counts", () => {
