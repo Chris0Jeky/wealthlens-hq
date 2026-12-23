@@ -44,6 +44,12 @@ export const MINUTE_QUESTIONS: readonly MinuteQuestion[] = [
     task: "Guess, then see the HMRC figure.",
     drawing: "A closed envelope with a question mark on its red seal.",
   },
+  {
+    slug: "pay-since-2008",
+    question: "Average pay was rising before 2008. Where did it go next?",
+    task: "Draw the line, then see the ONS figures.",
+    drawing: "A line that climbs, then splits into three dashed paths around a question mark.",
+  },
 ]
 
 export const questionPath = (slug: string) => `/tools/${slug}`

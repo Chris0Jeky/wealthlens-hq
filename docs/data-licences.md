@@ -42,6 +42,15 @@ Every dataset used in WealthLens UK must document its source, licence, URL, and 
 - **Access date:** 2026-12-23
 - **Update frequency:** One-off comparison; ONS may correct the 2018-20 figures
 
+## ONS: average weekly earnings
+
+- **Source:** Office for National Statistics (ONS), Average Weekly Earnings, whole economy
+- **Description:** Average total weekly pay in Great Britain, in 2015 prices (series A3WX) and in the money of the day (series KAB9), with the CPIH and CPI indices (series L522 and D7BT)
+- **URL:** <https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/earningsandworkinghours/timeseries/a3wx/lms>
+- **Licence:** [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/)
+- **Attribution:** "Source: Office for National Statistics licensed under the Open Government Licence v3.0"
+- **Access date:** 2026-12-23
+
 ## HMRC — Capital Gains Tax Statistics
 
 - **Dataset:** `hmrc_cgt_concentration.csv`
