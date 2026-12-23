@@ -90,6 +90,7 @@ describe("YearYouTurned18View", () => {
     expect(wrapper.find(".hy-then").text()).toBe(
       "In 1997 a typical home in England cost 3.5 years of typical pay.",
     )
+    expect(wrapper.find(".hy-ask").text()).toBe("And in 2025? Drag the second roof to guess.")
     // Both houses are on the page, the second one still a ghost, and no number is suggested.
     expect(wrapper.findAll(".ph-house")).toHaveLength(2)
     expect(wrapper.find(".ph-house.is-now").classes()).toContain("is-ghost")

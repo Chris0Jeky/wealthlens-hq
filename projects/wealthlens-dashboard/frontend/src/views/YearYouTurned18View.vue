@@ -462,7 +462,12 @@ onBeforeUnmount(() => {
     <div ref="answerLive" class="hy-live" aria-live="polite" aria-atomic="true">
       <p v-if="revealed && answer" class="hy-answer">{{ answer.headline }}</p>
     </div>
-    <p v-if="!revealed" class="hy-then">{{ thenLine }}</p>
+    <template v-if="!revealed">
+      <p class="hy-then">{{ thenLine }}</p>
+      <p class="hy-then hy-ask">
+        And in {{ nowFigure?.year ?? LAST_YEAR }}? Drag the second roof to guess.
+      </p>
+    </template>
 
     <PayHouses
       :top="top"
@@ -499,10 +504,7 @@ onBeforeUnmount(() => {
       <button type="button" class="hy-go" @click="reveal">
         {{ guess === null ? "Show me without a guess" : "Show me" }}
       </button>
-      <p class="hy-note">
-        Drag the roof of the second house to guess today's, or use the arrow keys. Your guess is not
-        stored or sent.
-      </p>
+      <p class="hy-note">The arrow keys move the roof too. Your guess is not stored or sent.</p>
     </section>
 
     <section class="hy-answer-block" aria-label="About this answer">
