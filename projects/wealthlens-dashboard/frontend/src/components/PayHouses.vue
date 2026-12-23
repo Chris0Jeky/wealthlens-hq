@@ -341,6 +341,11 @@ const hitStyle = {
   height: auto;
   overflow: visible;
 }
+/* The range input is hidden, but focusing it scrolls to it: keep it over the right-hand house. */
+.ph > input {
+  top: 45%;
+  left: 60%;
+}
 .ph-hit {
   position: absolute;
   top: 0;
