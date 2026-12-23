@@ -51,6 +51,16 @@ describe("NightMapView", () => {
     expect(wrapper.find(".night-year").text()).toBe("1997")
   })
 
+  it("runs at once for a visitor who pressed play on the front page", async () => {
+    window.history.replaceState(null, "", "/tools/night-map#play")
+    const wrapper = mountView()
+    await nextTick()
+    expect(wrapper.find(".night-play").text()).toBe("Pause")
+    expect(wrapper.find("#play .night-map").exists()).toBe(true)
+    await vi.advanceTimersByTimeAsync(20_000)
+    expect(wrapper.find(".night-year").text()).toBe("2025")
+  })
+
   it("stops the run when the visitor leaves", async () => {
     const wrapper = mountView()
     await wrapper.find(".night-play").trigger("click")

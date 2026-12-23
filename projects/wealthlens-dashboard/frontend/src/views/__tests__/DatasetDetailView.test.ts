@@ -134,7 +134,7 @@ describe("DatasetDetailView", () => {
     mockFetchMetadata.mockReturnValue(new Promise(() => {}))
     mockFetchDataset.mockReturnValue(new Promise(() => {}))
     const wrapper = mountView()
-    const backLink = wrapper.find('a[href="/"]')
+    const backLink = wrapper.find('a[href="/#datasets"]')
     expect(backLink.exists()).toBe(true)
     expect(backLink.text()).toContain("Back to datasets")
   })

@@ -1,7 +1,7 @@
-import { describe, it, expect, vi } from "vitest"
-import { mount, flushPromises } from "@vue/test-utils"
+import { afterEach, beforeEach, describe, it, expect, vi } from "vitest"
+import { mount, flushPromises, type VueWrapper } from "@vue/test-utils"
 import { createTestingPinia } from "@pinia/testing"
-import { createRouter, createMemoryHistory } from "vue-router"
+import { createRouter, createMemoryHistory, type Router } from "vue-router"
 import HomeView from "../HomeView.vue"
 import { useDataStore } from "@/stores/data"
 
@@ -59,12 +59,12 @@ function createMountOptions(storeOverrides = {}) {
 
 describe("HomeView", () => {
   describe("lead story", () => {
-    it("leads with the sourced 57% headline figure in the h1", () => {
+    it("gives the sourced 57% headline figure", () => {
       const wrapper = mount(HomeView, createMountOptions())
-      const h1 = wrapper.find("h1")
-      expect(h1.text()).toContain("wealthiest 10%")
-      expect(h1.text()).toContain("57")
-      expect(h1.text()).toContain("UK personal wealth")
+      const headline = wrapper.find("#headline-heading")
+      expect(headline.text()).toContain("wealthiest 10%")
+      expect(headline.text()).toContain("57")
+      expect(headline.text()).toContain("UK personal wealth")
     })
 
     it("cites the WID source with access date next to the figure", () => {
@@ -97,7 +97,7 @@ describe("HomeView", () => {
   })
 
   describe("tools row (de-orphaning, F6)", () => {
-    it("links every tool and the FAQ", () => {
+    it("links every tool and the FAQ, each once", () => {
       const wrapper = mount(HomeView, createMountOptions())
       for (const href of [
         "/tools/middle-household",
@@ -112,13 +112,13 @@ describe("HomeView", () => {
         "/tools/wealth-tax-simulator",
         "/faq",
       ]) {
-        expect(wrapper.find(`a[href="${href}"]`).exists()).toBe(true)
+        expect(wrapper.findAll(`a[href="${href}"]`)).toHaveLength(1)
       }
     })
   })
 
   describe("one-minute questions", () => {
-    it("asks each question once, before the featured chart, and gives no answer away", () => {
+    it("asks each question once, right after the map, and gives no answer away", () => {
       const wrapper = mount(HomeView, createMountOptions())
       const section = wrapper.find('[aria-labelledby="minute-heading"]')
       const links = section.findAll("a")
@@ -137,7 +137,7 @@ describe("HomeView", () => {
         expect(link.find("img").attributes("src")).toMatch(/svg/)
       }
       const html = wrapper.html()
-      expect(html.indexOf("minute-heading")).toBeLessThan(html.indexOf("featured-heading"))
+      expect(html.indexOf("minute-heading")).toBeLessThan(html.indexOf("headline-heading"))
       // The heading counts the questions.
       expect(section.find("h2").text()).toBe("Six questions, a minute each")
       // Only the numbers the questions themselves need.
@@ -155,10 +155,16 @@ describe("HomeView", () => {
   })
 
   describe("the night map", () => {
-    it("leads to the map, and credits both sources of its picture", () => {
-      const section = mount(HomeView, createMountOptions()).find('[aria-labelledby="map-heading"]')
-      expect(section.find("a").attributes("href")).toBe("/tools/night-map")
-      expect(section.find("img").attributes("alt")).toMatch(/1997 .* hatched .* 2025/)
+    it("comes first, starts the years with one press, and credits both sources", () => {
+      const wrapper = mount(HomeView, createMountOptions())
+      const section = wrapper.find("section")
+      expect(section.find("h1").text()).toContain("less than five years' pay")
+      expect(section.findAll("a").map((link) => link.attributes("href"))).toEqual([
+        "/tools/night-map#play",
+        "/tools/night-map#find",
+      ])
+      expect(section.find("a").text()).toContain("Play 1997 to 2025")
+      expect(section.find("img").attributes("alt")).toMatch(/1997.*hatched/)
       expect(section.text()).toMatch(/Source: ONS.*Contains OS data © Crown copyright/s)
     })
   })
@@ -195,6 +201,37 @@ describe("HomeView", () => {
       const caption = wrapper.find(".featured-caption")
       expect(caption.text()).toContain("World Inequality Database")
       expect(caption.text()).toContain("1820–2025")
+    })
+  })
+
+  describe("the folded datasets", () => {
+    const isOpen = (wrapper: VueWrapper) =>
+      wrapper.find<HTMLDetailsElement>("details.fold").element.open
+    beforeEach(() => window.history.replaceState(null, ""))
+    afterEach(() => window.history.replaceState(null, ""))
+
+    it("start closed, with every card still on the page", () => {
+      const wrapper = mount(HomeView, createMountOptions())
+      expect(isOpen(wrapper)).toBe(false)
+      expect(wrapper.findAll('details.fold [role="listitem"]')).toHaveLength(10)
+    })
+
+    it("are open for a link to #datasets", async () => {
+      const options = createMountOptions()
+      await (options.global.plugins[0] as Router).push("/#datasets")
+      const wrapper = mount(HomeView, options)
+      expect(isOpen(wrapper)).toBe(true)
+      expect(wrapper.find("#datasets").exists()).toBe(true)
+    })
+
+    it("are open again for a visitor who comes back from a card", async () => {
+      window.history.replaceState({ current: "/" }, "")
+      const wrapper = mount(HomeView, createMountOptions())
+      const fold = wrapper.find<HTMLDetailsElement>("details.fold")
+      fold.element.open = true
+      await fold.trigger("toggle")
+      expect(window.history.state).toEqual({ current: "/", datasetsOpen: true })
+      expect(isOpen(mount(HomeView, createMountOptions()))).toBe(true)
     })
   })
 
@@ -352,10 +389,10 @@ describe("HomeView", () => {
   })
 
   describe("accessibility", () => {
-    it("has aria-labelledby on the lead section", () => {
+    it("labels the first section with the page's only h1", () => {
       const wrapper = mount(HomeView, createMountOptions())
-      const section = wrapper.find('[aria-labelledby="lead-heading"]')
-      expect(section.exists()).toBe(true)
+      expect(wrapper.findAll("h1")).toHaveLength(1)
+      expect(wrapper.find('[aria-labelledby="lead-heading"] h1#lead-heading').exists()).toBe(true)
     })
 
     it("has aria-labelledby on datasets section", () => {

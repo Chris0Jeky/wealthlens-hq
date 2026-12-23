@@ -2,20 +2,22 @@
 /**
  * HomeView — the editorial front page.
  *
- * Broadsheet structure: one sourced headline figure (the lead), the story, the one-minute
- * questions, the featured chart inline, a tools row, the full chart index grouped by pillar, then
- * the dataset/download layer. Every figure on this page is grounded in the
+ * Structure: the night map with one button, the one-minute questions, the sourced headline figure
+ * (the lead), the story, the featured chart inline, a tools row, the full chart index grouped by
+ * pillar, then the dataset/download layer, folded away. The headline figures are grounded in the
  * WID p90p100/p99p100 series the wealth-shares article plots (values
  * verified 2026-06-19 against public/data/wealth-shares.json — see the
  * provenance comment in chartArticles.ts).
  */
 import { onMounted, computed, ref, defineAsyncComponent } from "vue"
+import { useRoute } from "vue-router"
 import { useDataStore } from "@/stores/data"
 import DatasetCard from "@/components/DatasetCard.vue"
 import DatasetSearch from "@/components/DatasetSearch.vue"
 import ResponsiveGrid from "@/components/ResponsiveGrid.vue"
 import ChartSkeleton from "@/components/ChartSkeleton.vue"
 import ChartLoadError from "@/components/ChartLoadError.vue"
+import NightMapLead from "@/components/NightMapLead.vue"
 import MinuteQuestions from "@/components/MinuteQuestions.vue"
 import { CHART_METADATA } from "@/utils/chartConstants"
 import { prefetchRouteComponents } from "@/utils/prefetch"
@@ -24,7 +26,6 @@ import { SITE_URL } from "@/constants/site"
 import { chartDisplayTitle } from "@/config/chartArticles"
 import { HOME_PILLARS } from "@/config/homePillars"
 import { MINUTE_QUESTIONS, questionPath } from "@/config/questions"
-import { MAP_CREDIT } from "@/config/mapCredit"
 import { STORY_ON_FRONT_PAGE, TOOLS } from "@/config/tools"
 
 /** Featured chart is lazy so the echarts chunk loads after first paint. */
@@ -52,14 +53,13 @@ usePageMeta({
   twitterCard: "summary_large_image",
 })
 
-/**
- * The tools list leaves out the questions, which have their own section above it. With the story
- * switched off here, its line goes too.
- */
-const asked = new Set(MINUTE_QUESTIONS.map(({ slug }) => questionPath(slug)))
-const tools = TOOLS.filter(
-  (tool) => !asked.has(tool.to) && (STORY_ON_FRONT_PAGE || tool.to !== "/story"),
-)
+/** The tools list leaves out what has its own place above it: the map, the story, the questions. */
+const above = new Set([
+  "/tools/night-map",
+  "/story",
+  ...MINUTE_QUESTIONS.map(({ slug }) => questionPath(slug)),
+])
+const tools = TOOLS.filter((tool) => !above.has(tool.to))
 
 /** All 10 datasets in display order (the downloadable data layer). */
 const ALL_DATASETS = [
@@ -89,6 +89,18 @@ const FALLBACK_DESCRIPTIONS: Record<string, string> = {
   "boe-rates":
     "Monthly-average official Bank Rate (BoE IUMABEDR) and CPI annual rate (ONS D7G7, MM23)",
   "child-poverty": "Children in relative poverty by UK region and nation (DWP)",
+}
+
+/**
+ * The cards list charts that "All 12 charts" links already, so they start folded. They are open
+ * for a visitor who comes for them (/#datasets), or comes back from one with the back button.
+ */
+const route = useRoute()
+const datasetsOpen = ref(route.hash === "#datasets" || window.history.state?.datasetsOpen === true)
+function onFold(event: Event) {
+  const { open } = event.target as HTMLDetailsElement
+  datasetsOpen.value = open
+  window.history.replaceState({ ...window.history.state, datasetsOpen: open }, "")
 }
 
 /** Local state for metadata enrichment (does not gate card rendering). */
@@ -150,17 +162,21 @@ onMounted(async () => {
 </script>
 
 <template>
+  <NightMapLead />
   <div class="front max-w-6xl mx-auto px-6 py-10">
+    <!-- ================= ONE-MINUTE QUESTIONS ================= -->
+    <MinuteQuestions />
+
     <!-- ================= LEAD STORY ================= -->
-    <section class="lead" aria-labelledby="lead-heading">
+    <section class="lead" aria-labelledby="headline-heading">
       <p class="kicker">The headline</p>
-      <h1 id="lead-heading" class="lead-claim">
+      <h2 id="headline-heading" class="lead-claim">
         The wealthiest 10% hold
         <span class="lead-figure"
           >57<sup aria-hidden="true">%</sup><span class="sr-only"> per cent</span></span
         >
         of all UK personal wealth
-      </h1>
+      </h2>
       <p class="lead-standfirst">
         The top 1% alone hold 21%. The other nine in ten adults share 43%, less than the top tenth
         holds by itself. In every year of the series, back to 1820, the top tenth has held more than
@@ -200,35 +216,6 @@ onMounted(async () => {
       </router-link>
       <p class="story-source">
         Source: ONS Wealth and Assets Survey, April 2020 to March 2022, households in Great Britain.
-      </p>
-    </section>
-
-    <!-- ================= ONE-MINUTE QUESTIONS ================= -->
-    <MinuteQuestions />
-
-    <!-- ================= THE NIGHT MAP ================= -->
-    <section class="map-lead" aria-labelledby="map-heading">
-      <router-link to="/tools/night-map" class="story-link">
-        <img
-          src="@/assets/night-map.png"
-          width="1200"
-          height="760"
-          loading="lazy"
-          alt="Two maps of England and Wales by night: 1997 with most councils lit and some hatched for want of a figure, 2025 with few lit."
-        />
-        <span class="story-text">
-          <span class="kicker">One map, twelve seconds</span>
-          <span id="map-heading" class="story-name">The lights of 1997</span>
-          <span class="story-blurb"
-            >Every light is a council where a typical home cost less than five years' pay. Press
-            play, and look for your own.</span
-          >
-          <span class="wl-btn wl-btn--red">See the map</span>
-        </span>
-      </router-link>
-      <p class="story-source">
-        Source: ONS, House price to workplace-based earnings ratio, 1997 to 2025, England and Wales.
-        Hatched: no figure that year. {{ MAP_CREDIT }}.
       </p>
     </section>
 
@@ -282,45 +269,52 @@ onMounted(async () => {
     </section>
 
     <!-- ================= DATA LAYER ================= -->
-    <section class="datasets" aria-labelledby="datasets-heading">
+    <section id="datasets" class="datasets" aria-labelledby="datasets-heading">
       <div class="rule-head"><span>Downloads</span></div>
       <h2 id="datasets-heading" class="section-title">Datasets &amp; downloads</h2>
 
-      <!-- Dataset search/filter -->
-      <DatasetSearch @filtered-change="onSearchFiltered" />
+      <details class="fold" :open="datasetsOpen" @toggle="onFold">
+        <summary>
+          <span class="fold-name">The 10 datasets behind the charts</span>
+          <span class="fold-blurb">Search them, read the details, or take the CSV files.</span>
+        </summary>
 
-      <!-- Dataset connectivity warning (non-blocking — cards are hardcoded) -->
-      <div
-        v-if="datasetsError"
-        role="status"
-        class="rounded-lg border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950 p-4 mb-4"
-      >
-        <p class="text-sm text-amber-800 dark:text-amber-200">
-          Unable to reach the data service — showing cached dataset list.
-        </p>
-      </div>
+        <!-- Dataset search/filter -->
+        <DatasetSearch @filtered-change="onSearchFiltered" />
 
-      <!-- Metadata enrichment error (non-blocking) -->
-      <div
-        v-if="metadataError"
-        role="status"
-        class="rounded-lg border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950 p-4 mb-4"
-      >
-        <p class="text-sm text-amber-800 dark:text-amber-200">
-          Metadata enrichment unavailable — showing default descriptions.
-        </p>
-      </div>
-
-      <!-- Dataset cards always render (hardcoded data, no API dependency) -->
-      <ResponsiveGrid min-width="280px" gap="1.5rem" role="list">
-        <div v-for="name in visibleDatasets" :key="name" role="listitem">
-          <DatasetCard
-            :name="name"
-            :description="getDescription(name)"
-            :freshness="store.freshness?.[name]"
-          />
+        <!-- Dataset connectivity warning (non-blocking — cards are hardcoded) -->
+        <div
+          v-if="datasetsError"
+          role="status"
+          class="rounded-lg border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950 p-4 mb-4"
+        >
+          <p class="text-sm text-amber-800 dark:text-amber-200">
+            Unable to reach the data service — showing cached dataset list.
+          </p>
         </div>
-      </ResponsiveGrid>
+
+        <!-- Metadata enrichment error (non-blocking) -->
+        <div
+          v-if="metadataError"
+          role="status"
+          class="rounded-lg border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950 p-4 mb-4"
+        >
+          <p class="text-sm text-amber-800 dark:text-amber-200">
+            Metadata enrichment unavailable — showing default descriptions.
+          </p>
+        </div>
+
+        <!-- Dataset cards always render (hardcoded data, no API dependency) -->
+        <ResponsiveGrid min-width="280px" gap="1.5rem" role="list">
+          <div v-for="name in visibleDatasets" :key="name" role="listitem">
+            <DatasetCard
+              :name="name"
+              :description="getDescription(name)"
+              :freshness="store.freshness?.[name]"
+            />
+          </div>
+        </ResponsiveGrid>
+      </details>
     </section>
   </div>
 </template>
@@ -376,14 +370,6 @@ section {
   color: inherit;
   text-decoration: none;
   background: #f4efe6;
-}
-
-.map-lead {
-  margin-bottom: 56px;
-}
-
-.map-lead .story-link {
-  background: #0e0d0b; /* the night of the picture */
 }
 
 .story-link img {
@@ -607,5 +593,41 @@ section {
 
 .pillar-link:hover {
   color: var(--wl-red);
+}
+
+/* ---------- the folded datasets ---------- */
+.fold summary {
+  padding: 16px;
+  border: 1px solid var(--wl-ink);
+  background: var(--wl-card);
+  cursor: pointer;
+}
+
+.fold summary:hover .fold-name {
+  color: var(--wl-red);
+}
+
+.fold summary:focus-visible {
+  outline: 3px solid var(--wl-red);
+  outline-offset: 3px;
+}
+
+.fold[open] summary {
+  margin-bottom: 20px;
+}
+
+.fold-name {
+  font-family: var(--wl-serif);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--wl-ink);
+}
+
+.fold-blurb {
+  display: block;
+  margin-top: 4px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--wl-ink-muted);
 }
 </style>

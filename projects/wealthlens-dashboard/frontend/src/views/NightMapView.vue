@@ -8,7 +8,7 @@
  * page and a share picture for each council (scripts/council-pages.ts), so its link shows the
  * place in a messenger. Every figure and its source is in src/utils/nightMap.ts.
  *
- * Route: /tools/night-map and /tools/night-map/<council>; older links end in #<council>
+ * Route: /tools/night-map (with #play the years start at once) and /tools/night-map/<council>; older links end in #<council>
  */
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue"
 import { usePageMeta } from "@/composables/usePageMeta"
@@ -130,6 +130,8 @@ function tapMap(event: MouseEvent) {
 
 onMounted(() => {
   openFromAddress()
+  // The front page's "Play" ends here, so the years run at once.
+  if (window.location.hash === "#play") play()
   window.addEventListener("hashchange", openFromAddress)
   window.addEventListener("popstate", openFromAddress)
 })
@@ -189,7 +191,7 @@ const mapLabel = computed(
       </p>
     </header>
 
-    <div class="night-stage">
+    <div id="play" class="night-stage">
       <div class="night-controls">
         <button type="button" class="night-play" @click="play">{{ playLabel }}</button>
         <div class="night-time">
@@ -297,7 +299,7 @@ const mapLabel = computed(
       </ul>
     </div>
 
-    <section class="night-find" aria-labelledby="night-find-label">
+    <section id="find" class="night-find" aria-labelledby="night-find-label">
       <label id="night-find-label" for="night-council" class="night-label"
         >Find a council, or tap one on the map</label
       >
