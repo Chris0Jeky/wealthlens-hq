@@ -41,7 +41,7 @@ describe("one-minute questions", () => {
     for (const slug of Object.values(CHART_QUESTIONS)) expect(slugs).toContain(slug)
     // The charts whose page or card gives a question's answer, or enough to spoil the guess.
     const spoilers: Record<string, string[]> = {
-      "middle-household": ["wealth-by-decile"],
+      "middle-household": ["wealth-by-decile", "wealth-by-age"],
       "hundred-children": [],
       "year-you-turned-18": ["housing-affordability"],
       "inheritance-tax-guess": ["inheritance-tax"],
