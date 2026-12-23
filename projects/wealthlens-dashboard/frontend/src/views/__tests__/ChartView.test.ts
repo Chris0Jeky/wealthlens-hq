@@ -53,6 +53,16 @@ describe("ChartView", () => {
     expect(link.text()).toContain("Home")
   })
 
+  it("shows the chart before the figures and the facts that go below it", async () => {
+    const wrapper = await createWrapper("wealth-shares")
+    const order = [".facts-beside", ".chart-stage", ".stats-below", ".facts-below"].map(
+      (part) => wrapper.find(part).element,
+    )
+    for (const [i, part] of order.slice(1).entries())
+      expect(order[i].compareDocumentPosition(part)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+    expect(wrapper.find(".facts-below").text()).toBe(wrapper.find(".facts-beside").text())
+  })
+
   it("renders chart title for known dataset", async () => {
     const wrapper = await createWrapper("wealth-shares")
     expect(wrapper.find("h1").text()).toContain("Who owns wealth in the UK?")

@@ -15,6 +15,7 @@
 import { computed, defineAsyncComponent, ref, watch } from "vue"
 import { useRoute } from "vue-router"
 import ChartQuestion from "@/components/ChartQuestion.vue"
+import ChartFacts from "@/components/ChartFacts.vue"
 import StatStrip from "@/components/StatStrip.vue"
 import ChartToolbar from "@/components/ChartToolbar.vue"
 import ShareBar from "@/components/ShareBar.vue"
@@ -317,35 +318,8 @@ usePageMeta({
         <DataFreshnessBadge :dataset="chartName" />
         <p class="article-head__lede">{{ toPlainText(config.lede) }}</p>
       </div>
-      <aside class="meta-card" aria-label="Chart metadata">
-        <h2 class="meta-card__heading">Chart facts</h2>
-        <dl class="meta-card__list">
-          <template v-for="(m, i) in config.meta" :key="i">
-            <dt>{{ m.label }}</dt>
-            <dd>
-              <a
-                v-if="m.href"
-                :href="m.href"
-                target="_blank"
-                rel="noopener"
-                class="meta-card__link"
-              >
-                {{ m.value }}
-              </a>
-              <span
-                v-else
-                :class="{ 'wl-num': m.label === 'Data points' || m.label === 'Chart ID' }"
-              >
-                {{ m.value }}
-              </span>
-            </dd>
-          </template>
-        </dl>
-      </aside>
+      <ChartFacts class="facts-beside" :facts="config.meta" />
     </header>
-
-    <!-- Stat strip -->
-    <StatStrip :stats="config.stats" />
 
     <!-- Chart card -->
     <div class="chart-wrap">
@@ -450,6 +424,10 @@ usePageMeta({
         :chart-title="chartTitle"
       />
     </div>
+
+    <!-- After the chart: on a phone these came first and the chart began two screens down. -->
+    <StatStrip class="stats-below" :stats="config.stats" />
+    <ChartFacts class="facts-below" :facts="config.meta" />
 
     <!-- Article body -->
     <article class="article-body">
@@ -743,45 +721,13 @@ usePageMeta({
 }
 
 /* Metadata card */
-.meta-card {
-  background: var(--wl-card);
-  border: 1px solid var(--wl-ink);
-  padding: 24px;
-  font-family: var(--wl-mono);
-  font-size: 12px;
+/* The facts stand beside the headline where there is room, and otherwise after the chart. Only one
+   of the two is shown, so only one is read out. */
+.facts-below {
+  display: none;
 }
-.meta-card__heading {
-  margin: 0 0 16px;
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0.16em;
-  color: var(--wl-ink-muted);
-  text-transform: uppercase;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--wl-rule);
-}
-.meta-card__list {
-  margin: 0;
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 10px 18px;
-}
-.meta-card__list dt {
-  color: var(--wl-ink-muted);
-}
-.meta-card__list dd {
-  margin: 0;
-  color: var(--wl-ink);
-  font-weight: 500;
-}
-.meta-card__link {
-  color: var(--wl-red);
-  text-decoration: none;
-  border-bottom: 1px solid var(--wl-red);
-}
-.meta-card__link:focus-visible {
-  outline: 2px solid var(--wl-red);
-  outline-offset: 2px;
+.stats-below {
+  margin-top: 32px;
 }
 
 /* ============================================================ */
@@ -1154,6 +1100,13 @@ usePageMeta({
     grid-template-columns: 1fr;
     gap: 32px;
   }
+  .facts-beside {
+    display: none;
+  }
+  .facts-below {
+    display: block;
+    margin: 0 32px 32px;
+  }
 }
 
 @media (max-width: 768px) {
@@ -1163,6 +1116,10 @@ usePageMeta({
   .article-body {
     padding-left: 16px;
     padding-right: 16px;
+  }
+
+  .facts-below {
+    margin: 0 16px 32px;
   }
 
   .article-head__title {

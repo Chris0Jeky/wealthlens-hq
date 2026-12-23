@@ -11,6 +11,7 @@
  * Accessed: 2026-12-22
  */
 import { ref, computed, onMounted, onBeforeUnmount, useId } from "vue"
+import { useReducedMotion } from "@/composables/useReducedMotion"
 import { WAS_ACCREDITATION_LOSS } from "@/constants/wasCaveat"
 import { COMPARISON_STATS, PENSION_VALUATION_NOTE } from "@/utils/wealthPosition"
 
@@ -133,7 +134,7 @@ const MARKERS: WealthMarker[] = [
  */
 const TOTAL_WIDTH_PX = 20_000
 
-/** Median position used for the "you are here" marker */
+/** Where the middle household is on the scale */
 const MEDIAN_PX = COMPARISON_STATS.medianGB / SCALE_FACTOR
 
 // --- Segment boundaries for background color bands ---
@@ -161,6 +162,7 @@ const SEGMENTS: Segment[] = [
 ]
 
 // --- Reactive state ---
+const { prefersReducedMotion } = useReducedMotion()
 const scrollContainer = ref<HTMLElement | null>(null)
 const scrollLeft = ref(0)
 const containerWidth = ref(0)
@@ -221,14 +223,20 @@ function onKeydown(event: KeyboardEvent) {
   }
 }
 
-/** Scroll to the median marker for initial orientation */
-function scrollToMedian() {
-  if (scrollContainer.value) {
-    scrollContainer.value.scrollTo({
-      left: Math.max(0, MEDIAN_PX - containerWidth.value / 2),
-      behavior: "smooth",
-    })
-  }
+/** Where the buttons go. By swiping, the end is some fifty swipes away on a phone. */
+const JUMPS = [
+  { to: 0, label: "Start" },
+  { to: TOP10_BOUNDARY_PX, label: "Top 10%" },
+  { to: TOP1_BOUNDARY_PX, label: "Top 1%" },
+  { to: TOTAL_WIDTH_PX, label: "End" },
+]
+
+/** Put a point of the scale a third from the left, so what comes after it shows as well. */
+function jumpTo(position: number) {
+  scrollContainer.value?.scrollTo({
+    left: Math.max(0, position - containerWidth.value / 3),
+    behavior: prefersReducedMotion.value ? "auto" : "smooth",
+  })
 }
 
 // --- Lifecycle ---
@@ -260,14 +268,17 @@ onBeforeUnmount(() => {
       <span class="wealth-scroller__scale-label" aria-hidden="true">
         &larr; 1 pixel = £1,000 &rarr;
       </span>
-      <button
-        class="wealth-scroller__reset-btn"
-        type="button"
-        @click="scrollToMedian"
-        aria-label="Scroll to median household wealth"
-      >
-        Jump to median
-      </button>
+      <div class="wealth-scroller__jumps" role="group" aria-label="Jump along the scale">
+        <button
+          v-for="jump in JUMPS"
+          :key="jump.label"
+          class="wealth-scroller__jump"
+          type="button"
+          @click="jumpTo(jump.to)"
+        >
+          {{ jump.label }}
+        </button>
+      </div>
     </div>
 
     <!-- Progress indicator -->
@@ -311,14 +322,14 @@ onBeforeUnmount(() => {
           :aria-label="`${seg.label} wealth band`"
         />
 
-        <!-- "You are here" median indicator -->
+        <!-- The middle household -->
         <div
           class="wealth-scroller__you-marker"
           :style="{ left: `${MEDIAN_PX}px` }"
           aria-hidden="true"
         >
           <div class="wealth-scroller__you-pin" />
-          <span class="wealth-scroller__you-label">You are here (median)</span>
+          <span class="wealth-scroller__you-label">The middle household</span>
         </div>
 
         <!-- Wealth markers -->
@@ -385,7 +396,8 @@ onBeforeUnmount(() => {
 
     <!-- Screen reader summary -->
     <div id="wealth-scale-current-position" class="sr-only" aria-live="polite" aria-atomic="true">
-      Currently viewing approximately {{ formatShortGBP(currentWealthPosition) }} on the wealth
+      Showing {{ formatShortGBP(currentWealthPosition) }} to
+      {{ formatShortGBP(currentWealthPosition + containerWidth * SCALE_FACTOR) }} of the wealth
       scale.
     </div>
   </div>
@@ -430,11 +442,18 @@ onBeforeUnmount(() => {
   color: var(--wl-ink-muted);
 }
 
-.wealth-scroller__reset-btn {
+.wealth-scroller__jumps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.wealth-scroller__jump {
   font-family: var(--wl-mono);
   font-size: 11px;
   letter-spacing: 0.04em;
   text-transform: uppercase;
+  min-height: 40px;
   padding: 4px 12px;
   border: 1px solid var(--wl-rule-strong);
   border-radius: 3px;
@@ -445,11 +464,11 @@ onBeforeUnmount(() => {
     border-color 0.15s,
     color 0.15s;
 }
-.wealth-scroller__reset-btn:hover {
+.wealth-scroller__jump:hover {
   border-color: var(--wl-red);
   color: var(--wl-red);
 }
-.wealth-scroller__reset-btn:focus-visible {
+.wealth-scroller__jump:focus-visible {
   outline: 2px solid var(--wl-red);
   outline-offset: 2px;
 }
@@ -596,14 +615,15 @@ onBeforeUnmount(() => {
 .wealth-scroller__end-indicator {
   position: absolute;
   top: 50%;
+  width: 190px; /* Inside the scale's last 200 pixels, so a phone shows the whole sentence. */
   transform: translateY(-50%);
   z-index: 5;
 }
 .wealth-scroller__end-text {
-  font-size: 11px;
-  color: var(--wl-ink-muted);
-  font-style: italic;
-  white-space: nowrap;
+  display: block;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--wl-ink);
 }
 
 /* Segment legend */

@@ -11,10 +11,13 @@
  * Accessed: 2026-05-17
  */
 import { ref, computed } from "vue"
+import { useShowResult } from "@/composables/useShowResult"
 import { calculateEffectiveRate, formatPercent, type EffectiveRates } from "@/utils/taxCalculator"
 
 const salaryInput = ref("")
 const hasCalculated = ref(false)
+const resultSection = ref<HTMLElement | null>(null)
+const show = useShowResult(resultSection)
 
 const parsedSalary = computed(() => {
   const cleaned = salaryInput.value.replace(/[£,\s]/g, "")
@@ -32,12 +35,13 @@ const results = computed((): EffectiveRates | null => {
 
 function applyPreset(value: number) {
   salaryInput.value = value.toLocaleString("en-GB")
-  hasCalculated.value = false
+  calculate()
 }
 
 function calculate() {
   if (isValid.value) {
     hasCalculated.value = true
+    show()
   }
 }
 
@@ -50,6 +54,8 @@ function onKeydown(e: KeyboardEvent) {
 function reset() {
   salaryInput.value = ""
   hasCalculated.value = false
+  // The button that was pressed goes away with the answer.
+  document.getElementById("salary-input")?.focus()
 }
 
 function formatGBP(value: number): string {
@@ -130,6 +136,8 @@ function formatGBP(value: number): string {
     <!-- Results section -->
     <section
       v-if="results"
+      ref="resultSection"
+      tabindex="-1"
       class="calc__results"
       aria-live="polite"
       aria-label="Tax calculation results"
@@ -383,6 +391,7 @@ function formatGBP(value: number): string {
 }
 
 .calc__input {
+  scroll-margin-top: 260px; /* Its question shows too, below the sticky header. */
   flex: 1;
   min-width: 0;
   padding: 12px 16px;
@@ -436,6 +445,8 @@ function formatGBP(value: number): string {
 }
 
 .calc__results {
+  scroll-margin-top: 110px; /* The sticky header. */
+  outline: none; /* Focus only starts a screen reader here; there is nothing to press. */
   animation: fadeIn 0.3s ease-out;
 }
 

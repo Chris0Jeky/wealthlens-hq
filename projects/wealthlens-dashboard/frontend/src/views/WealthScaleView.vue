@@ -49,8 +49,8 @@ usePageMeta({
         the left, but the richest family would be 38 million pixels away.
       </p>
       <p class="scale-page__instructions">
-        <strong>How to use:</strong> Scroll horizontally, swipe on mobile, or use arrow keys
-        (Shift+Arrow for larger jumps). Press Home/End to jump to the start or end.
+        <strong>How to use:</strong> Swipe or scroll the bar sideways, or jump with the buttons. On
+        a keyboard, use the arrow keys (with Shift for larger steps), Home and End.
       </p>
     </header>
 
