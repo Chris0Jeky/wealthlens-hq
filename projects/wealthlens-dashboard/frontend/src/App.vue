@@ -54,7 +54,8 @@ watch(
     <AppHeader v-if="!isEmbed" />
     <main id="main-content" tabindex="-1">
       <ErrorBoundary>
-        <RouterView />
+        <!-- An embed picks its chart once, when it mounts, so a new address needs a new one. -->
+        <RouterView :key="isEmbed ? route.path : undefined" />
       </ErrorBoundary>
     </main>
     <AppFooter v-if="!isEmbed" />
