@@ -550,8 +550,8 @@ function getOrdinal(n: number): string {
           </button>
           <span role="status">{{ copySays }}</span>
           <p>
-            The link says "{{ decile === null ? "" : tenthName(decile) }}". The amount you typed is
-            not in it.
+            The link says "{{ tenthName(decile) }}" ({{ DECILE_DATA[decile - 1].rangeLabel }}). The
+            amount you typed is not in it.
           </p>
         </div>
 

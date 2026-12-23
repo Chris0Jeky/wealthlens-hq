@@ -57,7 +57,9 @@ describe("WealthCalculatorView", () => {
     )
     expect(text).not.toMatch(/612|345|£/)
     expect(wrapper.find(".calc__share").text()).toContain("Copied")
-    expect(wrapper.find(".calc__share").text()).toContain("the 8th tenth")
+    expect(wrapper.find(".calc__share").text()).toMatch(
+      /says "the 8th tenth" \(~£[\d,]+ – ~£[\d,]+\)/,
+    )
     expect(memory.currentRoute.value.fullPath).toBe("/tools/wealth-calculator")
     wrapper.unmount()
   })
