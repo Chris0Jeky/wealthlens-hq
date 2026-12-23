@@ -12,7 +12,7 @@ test.describe("Home page (editorial front page)", () => {
     const play = page.getByText("Play 1997 to 2025")
     await expect(play).toBeInViewport({ ratio: 1 })
     await play.click()
-    await expect(page).toHaveURL(/\/tools\/night-map#play$/)
+    await expect(page).toHaveURL(/\/tools\/night-map$/)
     await expect(page.locator(".night-year")).toHaveText("2025", { timeout: 20000 })
     await expect(page.locator(".night-year")).toBeInViewport()
   })
@@ -77,7 +77,8 @@ test.describe("Home page (editorial front page)", () => {
     await page.goto("/")
     const cards = page.locator('[role="listitem"]')
     await expect(cards.first()).toBeHidden()
-    await page.getByText("The 10 datasets behind the charts").click()
+    await page.waitForLoadState("networkidle") // The app has taken over the baked page.
+    await page.getByText("10 datasets to download").click()
     await expect(cards.first()).toBeVisible({ timeout: 10000 })
   })
 

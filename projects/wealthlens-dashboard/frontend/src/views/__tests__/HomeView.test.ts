@@ -224,6 +224,18 @@ describe("HomeView", () => {
       expect(wrapper.find("#datasets").exists()).toBe(true)
     })
 
+    it("open for a link to them on the page itself, and stay open for one to the charts", async () => {
+      const options = createMountOptions()
+      const router = options.global.plugins[0] as Router
+      const wrapper = mount(HomeView, options)
+      await router.push("/#datasets")
+      expect(isOpen(wrapper)).toBe(true)
+      window.history.replaceState(null, "")
+      await router.push("/#charts")
+      expect(isOpen(wrapper)).toBe(true)
+      expect(window.history.state).toEqual({ datasetsOpen: true })
+    })
+
     it("are open again for a visitor who comes back from a card", async () => {
       window.history.replaceState({ current: "/" }, "")
       const wrapper = mount(HomeView, createMountOptions())
