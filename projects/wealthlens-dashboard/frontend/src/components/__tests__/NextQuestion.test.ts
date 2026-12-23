@@ -5,6 +5,7 @@ import { MINUTE_QUESTIONS, questionPath } from "@/config/questions"
 import HundredChildrenView from "@/views/HundredChildrenView.vue"
 import InheritanceTaxGuessView from "@/views/InheritanceTaxGuessView.vue"
 import MiddleHouseholdView from "@/views/MiddleHouseholdView.vue"
+import PayDrawingView from "@/views/PayDrawingView.vue"
 import YearYouTurned18View from "@/views/YearYouTurned18View.vue"
 
 const VIEWS: Record<string, Component> = {
@@ -12,6 +13,7 @@ const VIEWS: Record<string, Component> = {
   "hundred-children": HundredChildrenView,
   "year-you-turned-18": YearYouTurned18View,
   "inheritance-tax-guess": InheritanceTaxGuessView,
+  "pay-since-2008": PayDrawingView,
 }
 
 const press = (wrapper: VueWrapper, text: string) =>

@@ -8,6 +8,7 @@ import { MINUTE_QUESTIONS, questionPath } from "@/config/questions"
 import hundredChildren from "@/assets/questions/hundred-children.svg"
 import middleHousehold from "@/assets/questions/middle-household.svg"
 import inheritanceTaxGuess from "@/assets/questions/inheritance-tax-guess.svg"
+import paySince2008 from "@/assets/questions/pay-since-2008.svg"
 import yearYouTurned18 from "@/assets/questions/year-you-turned-18.svg"
 
 const DRAWINGS: Record<string, string> = {
@@ -15,6 +16,7 @@ const DRAWINGS: Record<string, string> = {
   "hundred-children": hundredChildren,
   "year-you-turned-18": yearYouTurned18,
   "inheritance-tax-guess": inheritanceTaxGuess,
+  "pay-since-2008": paySince2008,
 }
 
 const props = defineProps<{
@@ -91,24 +93,20 @@ const question = computed(
   }
 
   .is-stacked img {
-    height: auto;
-    padding: 18px 24px;
-  }
-
-  .is-stacked .question-card__text {
-    padding: 18px 20px 22px;
-    font-size: 23px;
-  }
-}
-
-@media (min-width: 1080px) {
-  .is-stacked img {
+    height: 170px;
     padding: 14px 16px;
   }
 
   .is-stacked .question-card__text {
-    padding: 16px 16px 20px;
-    font-size: 20px;
+    padding: 18px 20px 22px;
+    font-size: 21px;
+  }
+}
+
+@media (min-width: 1080px) {
+  .is-stacked .question-card__text {
+    padding: 14px 14px 18px;
+    font-size: 19px;
   }
 }
 </style>

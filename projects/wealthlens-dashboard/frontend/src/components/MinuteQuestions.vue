@@ -70,17 +70,30 @@ const count = NUMBER_WORDS[MINUTE_QUESTIONS.length] ?? String(MINUTE_QUESTIONS.l
   color: var(--wl-ink-muted);
 }
 
+/* Five cards: three above two on a tablet, then all in one row. */
 @media (min-width: 760px) {
   .minute-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(6, 1fr);
     gap: 20px;
+  }
+
+  .minute-grid li {
+    grid-column: span 2;
+  }
+
+  .minute-grid li:nth-child(n + 4) {
+    grid-column: span 3;
   }
 }
 
-/* Room for all four in a row. */
 @media (min-width: 1080px) {
   .minute-grid {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(5, 1fr);
+    gap: 14px;
+  }
+
+  .minute-grid li:nth-child(n) {
+    grid-column: auto;
   }
 }
 </style>
