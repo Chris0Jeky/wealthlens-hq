@@ -27,6 +27,12 @@ export const TOOLS: readonly ToolDefinition[] = [
     blurb: "Guess what it has where you live, then see the figure. One minute.",
   },
   {
+    to: "/tools/hundred-children",
+    name: "A hundred children",
+    blurb:
+      "How many live in a household with £1 million of wealth or more? Guess, then see. One minute.",
+  },
+  {
     to: "/tools/wealth-scale",
     name: "The wealth scale",
     blurb: "1 pixel = £1,000. Scroll household wealth in Great Britain, drawn to scale.",
