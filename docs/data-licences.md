@@ -22,6 +22,16 @@ Every dataset used in WealthLens UK must document its source, licence, URL, and 
 - **Access date:** 2026-05-14
 - **Update frequency:** Annual (March)
 
+## ONS: council boundaries
+
+- **Dataset:** `frontend/src/assets/maps/councils.json`, drawn by `automation/data-pipelines/build_council_map.py`
+- **Description:** Local Authority Districts (December 2025) Boundaries UK BUC, England and Wales, corners rounded to 250 metres. Drawn on `/tools/night-map` with the council ratios (Table 5c) of the dataset above, released 2026-03-26
+- **URL:** <https://www.arcgis.com/home/item.html?id=837dd9c41a7b458c974caf6e4ca56e7b>
+- **Licence:** [Open Government Licence v3.0](https://www.ons.gov.uk/methodology/geography/licences)
+- **Attribution:** "Source: Office for National Statistics licensed under the Open Government Licence v3.0. Contains OS data © Crown copyright and database right 2025"
+- **Access date:** 2026-12-23
+- **Update frequency:** When councils change
+
 ## ONS — Wealth and Assets Survey
 
 - **Dataset:** `ons_wealth_by_decile.csv`

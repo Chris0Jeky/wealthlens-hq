@@ -42,6 +42,7 @@ const STATIC_ROUTES: PrerenderRoute[] = [
   { path: "/tools/inheritance-tax-guess", sitemap: true, changefreq: "monthly", priority: 0.7 },
   { path: "/tools/pay-since-2008", sitemap: true, changefreq: "monthly", priority: 0.7 },
   { path: "/tools/capital-gains-guess", sitemap: true, changefreq: "monthly", priority: 0.7 },
+  { path: "/tools/night-map", sitemap: true, changefreq: "monthly", priority: 0.7 },
   { path: "/tools/wealth-scale", sitemap: true, changefreq: "monthly", priority: 0.7 },
   { path: "/tools/wealth-tax-simulator", sitemap: true, changefreq: "monthly", priority: 0.7 },
   { path: "/tools/tax-calculator", sitemap: true, changefreq: "monthly", priority: 0.7 },

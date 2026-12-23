@@ -24,6 +24,7 @@ import { SITE_URL } from "@/constants/site"
 import { chartDisplayTitle } from "@/config/chartArticles"
 import { HOME_PILLARS } from "@/config/homePillars"
 import { MINUTE_QUESTIONS, questionPath } from "@/config/questions"
+import { MAP_CREDIT } from "@/config/mapCredit"
 import { STORY_ON_FRONT_PAGE, TOOLS } from "@/config/tools"
 
 /** Featured chart is lazy so the echarts chunk loads after first paint. */
@@ -205,6 +206,32 @@ onMounted(async () => {
     <!-- ================= ONE-MINUTE QUESTIONS ================= -->
     <MinuteQuestions />
 
+    <!-- ================= THE NIGHT MAP ================= -->
+    <section class="map-lead" aria-labelledby="map-heading">
+      <router-link to="/tools/night-map" class="story-link">
+        <img
+          src="@/assets/night-map.png"
+          width="1200"
+          height="760"
+          loading="lazy"
+          alt="Two maps of England and Wales by night: 1997 with most councils lit and some hatched for want of a figure, 2025 with few lit."
+        />
+        <span class="story-text">
+          <span class="kicker">One map, twelve seconds</span>
+          <span id="map-heading" class="story-name">The lights of 1997</span>
+          <span class="story-blurb"
+            >Every light is a council where a typical home cost less than five years' pay. Press
+            play, and look for your own.</span
+          >
+          <span class="wl-btn wl-btn--red">See the map</span>
+        </span>
+      </router-link>
+      <p class="story-source">
+        Source: ONS, House price to workplace-based earnings ratio, 1997 to 2025, England and Wales.
+        Hatched: no figure that year. {{ MAP_CREDIT }}.
+      </p>
+    </section>
+
     <!-- ================= FEATURED CHART ================= -->
     <section class="featured" aria-labelledby="featured-heading">
       <div class="rule-head"><span>Featured chart</span></div>
@@ -349,6 +376,14 @@ section {
   color: inherit;
   text-decoration: none;
   background: #f4efe6;
+}
+
+.map-lead {
+  margin-bottom: 56px;
+}
+
+.map-lead .story-link {
+  background: #0e0d0b; /* the night of the picture */
 }
 
 .story-link img {

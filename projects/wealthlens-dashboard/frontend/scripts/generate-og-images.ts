@@ -13,7 +13,8 @@
  *
  * Usage: npx tsx scripts/generate-og-images.ts
  *
- * Output: public/og/<chart-slug>.png, public/og/<question-slug>.png and public/og/og-default.png
+ * Output: public/og/<chart-slug>.png, public/og/<question-slug>.png, public/og/night-map.png,
+ * public/og/og-default.png, and src/assets/night-map.png for the front page
  */
 
 import satori from "satori"
@@ -25,6 +26,7 @@ import { OG_METADATA, type OgMetadataEntry } from "../src/constants/ogMetadata"
 import { MINUTE_QUESTIONS, type MinuteQuestion } from "../src/config/questions"
 import { VALID_CHART_NAMES } from "../src/constants/charts"
 import { SITE_URL } from "../src/constants/site"
+import { COUNCILS, countIn, FIRST, LAST, lightOf, MAP, MAP_CREDIT } from "../src/utils/nightMap"
 
 // --- Configuration ---
 
@@ -341,6 +343,135 @@ function buildQuestionLayout({ slug, question, task }: MinuteQuestion): SatoriNo
   } as SatoriNode
 }
 
+/** The night map of one year, in the colours of NightMapView, as an image for satori. */
+function nightMapImage(year: number, height: number): SatoriNode {
+  const fills = { lit: "#ffcb52", dark: "#675f52", none: "url(#hatch)" }
+  const councils = COUNCILS.map(
+    (council) => `<path d="${council.path}" fill="${fills[lightOf(council, year)]}"/>`,
+  ).join("")
+  const svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${MAP.width} ${MAP.height}">` +
+    '<defs><pattern id="hatch" width="26" height="26" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">' +
+    '<path d="M0 0V26" stroke="#857c6e" stroke-width="9"/></pattern></defs>' +
+    `<g stroke="${NIGHT}" stroke-width="5">${councils}</g></svg>`
+  return {
+    type: "img",
+    props: {
+      src: `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`,
+      width: Math.round((height * MAP.width) / MAP.height),
+      height,
+    },
+  } as SatoriNode
+}
+
+const NIGHT = "#0e0d0b"
+
+/** The first and the latest year side by side, with the year above each map. */
+function nightMapPair(height: number): SatoriNode[] {
+  return [FIRST, LAST].map(
+    (year) =>
+      ({
+        type: "div",
+        props: {
+          style: { display: "flex", flexDirection: "column", position: "relative" },
+          children: [
+            nightMapImage(year, height),
+            {
+              type: "div",
+              props: {
+                style: {
+                  position: "absolute",
+                  top: 0,
+                  left: 0,
+                  fontFamily: "Playfair Display",
+                  fontSize: `${Math.round(height / 9)}px`,
+                  fontWeight: 700,
+                  color: "#f4efe6",
+                },
+                children: String(year),
+              },
+            },
+          ],
+        },
+      }) as SatoriNode,
+  )
+}
+
+/** The front page's picture of the night map: the two maps and nothing else. */
+const buildNightMapPicture = (): SatoriNode =>
+  ({
+    type: "div",
+    props: {
+      style: {
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "space-evenly",
+        width: "100%",
+        height: "100%",
+        backgroundColor: NIGHT,
+      },
+      children: nightMapPair(610),
+    },
+  }) as SatoriNode
+
+/** The night map's share picture: the two maps, and what a light is. */
+function buildNightMapLayout(): SatoriNode {
+  const line = (style: Record<string, string | number>, children: string) => ({
+    type: "div",
+    props: { style, children },
+  })
+  const lit = (year: number) => `${year}: ${countIn(year).lit} of ${countIn(year).known} lit`
+  return {
+    type: "div",
+    props: {
+      style: {
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "space-between",
+        width: "100%",
+        height: "100%",
+        boxSizing: "border-box",
+        padding: "0 32px 0 56px",
+        backgroundColor: NIGHT,
+        fontFamily: "Inter",
+        color: "#f4efe6",
+      },
+      children: [
+        {
+          type: "div",
+          props: {
+            style: { display: "flex", flexDirection: "column", width: "310px", flexShrink: 0 },
+            children: [
+              line(
+                {
+                  fontFamily: "Playfair Display",
+                  fontSize: "38px",
+                  fontWeight: 700,
+                  lineHeight: "1.2",
+                  marginBottom: "24px",
+                },
+                "Every light is a place where a typical home cost less than five years' pay",
+              ),
+              line({ fontSize: "24px", color: "#ffcb52", marginBottom: "6px" }, lit(FIRST)),
+              line({ fontSize: "24px", color: "#ffcb52", marginBottom: "24px" }, lit(LAST)),
+              line(
+                { fontSize: "16px", color: "#b9b1a4", marginBottom: "4px" },
+                "Source: ONS. Hatched: no figure",
+              ),
+              line({ fontSize: "16px", color: "#b9b1a4", marginBottom: "18px" }, SITE_ADDRESS),
+              line({ fontSize: "12px", color: "#b9b1a4" }, MAP_CREDIT),
+            ],
+          },
+        },
+        {
+          type: "div",
+          props: { style: { display: "flex", gap: "16px" }, children: nightMapPair(440) },
+        },
+      ],
+    },
+  } as SatoriNode
+}
+
 /**
  * Build layout for the default OG image (non-chart pages).
  */
@@ -457,10 +588,11 @@ function buildDefaultLayout(): SatoriNode {
 async function renderToPng(
   layout: SatoriNode,
   fonts: Awaited<ReturnType<typeof loadFonts>>,
+  height = HEIGHT,
 ): Promise<Buffer> {
   const svg = await satori(layout, {
     width: WIDTH,
-    height: HEIGHT,
+    height,
     fonts: fonts.map((f) => ({
       name: f.name,
       data: f.data,
@@ -518,6 +650,14 @@ async function main() {
     console.log(`  Generated: ${slug}.png (${(png.length / 1024).toFixed(1)} KB)`)
     generated++
   }
+
+  const nightMap = await renderToPng(buildNightMapLayout(), fonts)
+  writeFileSync(join(OUTPUT_DIR, "night-map.png"), nightMap)
+  console.log(`  Generated: night-map.png (${(nightMap.length / 1024).toFixed(1)} KB)`)
+  generated++
+  const picture = await renderToPng(buildNightMapPicture(), fonts, 760)
+  writeFileSync(resolve(__dirname, "../src/assets/night-map.png"), picture)
+  console.log(`  Generated: src/assets/night-map.png (${(picture.length / 1024).toFixed(1)} KB)`)
 
   // Generate default OG image
   const defaultLayout = buildDefaultLayout()

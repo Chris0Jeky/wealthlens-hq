@@ -53,6 +53,12 @@ export const TOOLS: readonly ToolDefinition[] = [
     blurb: "Share £100 of gains between 200 people, then see the HMRC figure. One minute.",
   },
   {
+    to: "/tools/night-map",
+    name: "The night map",
+    blurb:
+      "Where a typical home cost less than five years' pay, council by council, 1997 to 2025. Press play.",
+  },
+  {
     to: "/tools/wealth-scale",
     name: "The wealth scale",
     blurb: "1 pixel = £1,000. Scroll household wealth in Great Britain, drawn to scale.",

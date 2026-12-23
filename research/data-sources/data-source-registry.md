@@ -54,6 +54,7 @@ Track every source used by WealthLens. Do not use a dataset in a public chart un
 | Source | URL | Publisher | Format | Licence | Update | Coverage | Notes |
 |---|---|---|---|---|---|---|---|
 | ONS Housing Affordability | ons.gov.uk/.../housingaffordabilityinenglandandwales/latest | ONS | XLSX | OGL v3.0 | Annual | England & Wales | 1997-2024. LA/constituency/MSOA granularity. |
+| ONS council boundaries (LAD, December 2025, BUC) | arcgis.com/home/item.html?id=837dd9c41a7b458c974caf6e4ca56e7b | ONS Geography | JSON, SHP | OGL v3.0, contains OS data | When councils change | UK | Codes match the 318 councils of the affordability workbook. Used by the night map. |
 | ONS HPSSA (small-area prices) | ons.gov.uk/.../medianhousepricesforadministrativegeographies | ONS | XLSX, CSV | OGL v3.0 | Quarterly rolling | England & Wales | |
 | UK House Price Index | gov.uk/government/statistical-data-sets/uk-house-price-index | Land Registry | CSV, SPARQL | OGL v3.0 | Monthly | UK | LA granularity. |
 | Land Registry Price Paid Data | gov.uk/government/statistical-data-sets/price-paid-data-downloads | Land Registry | CSV (~5GB) | OGL v3.0 | Monthly | England & Wales | 1995-present. |

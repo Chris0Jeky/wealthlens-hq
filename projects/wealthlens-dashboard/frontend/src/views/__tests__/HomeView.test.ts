@@ -154,6 +154,15 @@ describe("HomeView", () => {
     })
   })
 
+  describe("the night map", () => {
+    it("leads to the map, and credits both sources of its picture", () => {
+      const section = mount(HomeView, createMountOptions()).find('[aria-labelledby="map-heading"]')
+      expect(section.find("a").attributes("href")).toBe("/tools/night-map")
+      expect(section.find("img").attributes("alt")).toMatch(/1997 .* hatched .* 2025/)
+      expect(section.text()).toMatch(/Source: ONS.*Contains OS data © Crown copyright/s)
+    })
+  })
+
   describe("chart index by pillar", () => {
     it("links all 12 charts exactly once each", () => {
       const wrapper = mount(HomeView, createMountOptions())
