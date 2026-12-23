@@ -49,7 +49,7 @@ const PAGE_URL = `${SITE_URL}/tools/capital-gains-guess`
 usePageMeta({
   title: "Who makes the capital gains?",
   description:
-    "Of every £100 of taxed capital gains, how much went to the 1 in 200 who gained most? Guess, then see the HMRC figure. One question, one minute.",
+    "Of every £100 gained by people who paid capital gains tax, how much went to the 1 in 200 who gained most? Guess, then see the HMRC figure. One question, one minute.",
   url: PAGE_URL,
   ...questionShare("capital-gains-guess"),
 })
@@ -209,9 +209,8 @@ async function copyFigure() {
   <div class="cgg">
     <header v-if="!answered">
       <h1 ref="heading" key="question" tabindex="-1" class="cgg-question">
-        Of every £{{ POUNDS }} of taxed capital gains, how much went to the 1&nbsp;in&nbsp;{{
-          PEOPLE
-        }}
+        Of every £{{ POUNDS }} gained by people who paid capital gains tax, how much went to the
+        1&nbsp;in&nbsp;{{ PEOPLE }}
         who gained most?
       </h1>
       <p id="cgg-what" class="cgg-body">

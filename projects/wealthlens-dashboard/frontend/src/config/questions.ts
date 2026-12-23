@@ -53,7 +53,7 @@ export const MINUTE_QUESTIONS: readonly MinuteQuestion[] = [
   {
     slug: "capital-gains-guess",
     question:
-      "Of every £100 of taxed capital gains, how much went to the 1\u00a0in\u00a0200 who gained most?",
+      "Of every £100 gained by people who paid capital gains tax, how much went to the 1\u00a0in\u00a0200 who gained most?",
     task: "Guess, then see the HMRC figure.",
     drawing: "A pile of pound coins under a question mark, between one red figure and a crowd.",
   },
