@@ -734,6 +734,7 @@ async function copyFigure() {
 .iht-care {
   margin: 0 0 16px;
   padding-left: 20px;
+  list-style: disc;
   font-size: 16px;
   line-height: 1.55;
 }
@@ -776,6 +777,7 @@ async function copyFigure() {
 .iht-sources ul {
   margin: 0;
   padding-left: 18px;
+  list-style: disc;
 }
 
 /* Touch screens keep :hover after a tap, so it is for pointers that can hover. */
