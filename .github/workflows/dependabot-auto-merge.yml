@@ -9,8 +9,8 @@ name: Dependabot auto-merge
 #     change runtime behaviour even on a minor bump.
 #
 # Security: this uses `pull_request`, GitHub's documented trigger for this job.
-# GitHub blocks `pull_request_target` on public repositories by default, and every
-# run failed at startup while this file used it. The `permissions:` block below
+# GitHub now blocks `pull_request_target`, used here before, on public repositories
+# by default: from 7 December 2026 every run failed at startup. The `permissions:` block below
 # gives Dependabot's otherwise read-only token the write access auto-merge needs;
 # a pull request from a fork still gets a read-only one. A `pull_request` run
 # takes this file from the pull request itself, so Dependabot's own bumps of
