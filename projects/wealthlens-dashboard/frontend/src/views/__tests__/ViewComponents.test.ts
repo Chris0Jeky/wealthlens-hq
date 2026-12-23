@@ -105,6 +105,7 @@ vi.mock("@/composables/useChartData", () => ({
 
 describe("HomeView", () => {
   beforeEach(() => {
+    vi.mocked(useRoute).mockReturnValue({ hash: "" } as ReturnType<typeof useRoute>)
     mockFetchDatasets.mockClear()
     mockFetchAllMetadata.mockClear()
     mockFetchFreshness.mockClear()
@@ -117,9 +118,9 @@ describe("HomeView", () => {
 
   it("renders the lead headline claim", () => {
     const wrapper = mount(HomeView)
-    const h1 = wrapper.find("h1")
-    expect(h1.text()).toContain("wealthiest 10%")
-    expect(h1.text()).toContain("57")
+    const claim = wrapper.find(".lead-claim")
+    expect(claim.text()).toContain("wealthiest 10%")
+    expect(claim.text()).toContain("57")
   })
 
   it("calls fetchDatasets on mount", () => {
