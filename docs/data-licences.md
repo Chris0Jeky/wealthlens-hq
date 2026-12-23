@@ -31,6 +31,17 @@ Every dataset used in WealthLens UK must document its source, licence, URL, and 
 - **Access date:** 2026-05-14
 - **Update frequency:** Biennial (suspended — WAS lost accredited-official-statistics status, June 2025)
 
+## ONS: wealth by age of household reference person
+
+- **Dataset:** `wealth_by_age.csv`
+- **Description:** Median total household wealth by age of the household reference person, Great Britain, July 2006 to June 2008 and April 2018 to March 2020
+- **URL (2006-08, ad hoc 006054, released 2016-08-25):** <https://www.ons.gov.uk/peoplepopulationandcommunity/personalandhouseholdfinances/incomeandwealth/adhocs/006054breakdownoftotalwealthbyagebandjuly2006tojune2014>
+- **URL (2018-20, ad hoc 14240, released 2022-02-03, corrected 2025-05-16):** <https://www.ons.gov.uk/peoplepopulationandcommunity/personalandhouseholdfinances/incomeandwealth/adhocs/14240meanandmedianwealthbycomponentandageofhouseholdreferencepersonhrpgreatbritainapril2018tomarch2020>
+- **URL (CPIH deflators, Total wealth Table 2.15, published 2025-01-24):** <https://www.ons.gov.uk/peoplepopulationandcommunity/personalandhouseholdfinances/incomeandwealth/datasets/totalwealthwealthingreatbritain>
+- **Licence:** Open Government Licence v3.0
+- **Access date:** 2026-12-23
+- **Update frequency:** One-off comparison; ONS may correct the 2018-20 figures
+
 ## HMRC — Capital Gains Tax Statistics
 
 - **Dataset:** `hmrc_cgt_concentration.csv`

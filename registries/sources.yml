@@ -196,6 +196,26 @@ sources:
       committed in the pipeline: 2008 £388.8 nominal (£614.6 in 2024 prices),
       2024 £613.5.
 
+  - id: ons-was-wealth-by-age
+    name: ONS Wealth and Assets Survey tables of wealth by age of household reference person
+    url: https://www.ons.gov.uk/peoplepopulationandcommunity/personalandhouseholdfinances/incomeandwealth/adhocs/14240meanandmedianwealthbycomponentandageofhouseholdreferencepersonhrpgreatbritainapril2018tomarch2020
+    access_date: "2026-12-23"
+    format: xlsx
+    licence: OGL-3.0
+    update_pattern: ad-hoc
+    pipeline: fetch_wealth_by_age.py
+    notes: >
+      Median total household wealth by age of household reference person, Great
+      Britain. April 2018 to March 2020 from ad hoc 14240, Table 1 (released
+      2022-02-03, corrected 2025-05-16), the url above. July 2006 to June 2008
+      from ad hoc 006054 (released 2016-08-25):
+      https://www.ons.gov.uk/peoplepopulationandcommunity/personalandhouseholdfinances/incomeandwealth/adhocs/006054breakdownoftotalwealthbyagebandjuly2006tojune2014
+      Put into 2018-20 prices by WealthLens with the CPIH deflators in Total
+      wealth Table 2.15 (published 2025-01-24):
+      https://www.ons.gov.uk/peoplepopulationandcommunity/personalandhouseholdfinances/incomeandwealth/datasets/totalwealthwealthingreatbritain
+      The 65 and over figure for 2006-08 is an upper limit, not a published
+      median. Official extract committed in the pipeline (static_published).
+
   - id: wid-wealth-shares
     name: World Inequality Database (WID.world)
     url: https://wid.world/

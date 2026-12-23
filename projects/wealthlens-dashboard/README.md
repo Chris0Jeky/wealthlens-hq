@@ -10,7 +10,7 @@ Source-backed, mobile-first, accessible chart pages that make UK wealth inequali
 - **Data:** Reproducible pipelines in `automation/data-pipelines/`
 - **CI:** GitHub Actions — backend lint/mypy/bandit/pytest, frontend lint/typecheck/vitest/build
 
-## Chart datasets (11)
+## Chart datasets (12)
 
 | Slug | Source | CSV |
 |------|--------|-----|
@@ -25,6 +25,7 @@ Source-backed, mobile-first, accessible chart pages that make UK wealth inequali
 | tax-composition | HMRC Tax Receipts | `tax_composition.csv` |
 | boe-rates | Bank of England | `boe_rates.csv` |
 | child-poverty | DWP / HBAI | `child_poverty_by_region.csv` |
+| wealth-by-age | ONS Wealth & Assets Survey (ad hoc tables) | `wealth_by_age.csv` |
 
 ## API Endpoints
 
@@ -39,11 +40,11 @@ The API serves its currently listed datasets; its endpoints are prefixed with `/
 - `GET /{dataset}` — paginated rows (query: `page`, `limit`)
 - `GET /health` — health check
 
-The full 11-chart provenance list also includes two static chart data sources; `GET /` is the authoritative list of datasets served by the API.
+The full 12-chart provenance list also includes two static chart data sources; `GET /` is the authoritative list of datasets served by the API.
 
 ## Charts
 
-Eleven interactive chart pages with broadsheet newspaper styling:
+Twelve interactive chart pages with broadsheet newspaper styling:
 
 - **Top 1% Wealth Share Since 1820** (`WealthSharesChart`)
 - **Housing Affordability by Region** (`HousingAffordabilityChart`)
@@ -56,6 +57,7 @@ Eleven interactive chart pages with broadsheet newspaper styling:
 - **What Britain Taxes** (`TaxCompositionChart`)
 - **Bank Rate and Inflation** (`BoeRatesChart`)
 - **Child Poverty by Region** (`ChildPovertyChart`)
+- **The Same Age, Twelve Years On** (`WealthByAgeChart`)
 
 Each chart includes source citation and methodology note; downloadable CSVs are provided where licensing permits.
 
