@@ -6,6 +6,7 @@ import i18n from "@/i18n"
 import { stripPrerenderedMeta } from "@/utils/prerenderedMeta"
 import { START_LOCATION } from "vue-router"
 import { notePulseboardNavigation, startObservatory } from "@/utils/observatory"
+import { leaveFor } from "@/utils/leaveFor"
 import "./style.css"
 
 const app = createApp(App)
@@ -51,6 +52,15 @@ router
       mountApp()
     })
   })
+
+// Each deploy removes the previous build's files, so a tab opened before it can no longer import
+// the next page and its links would do nothing. Load that page from the server instead. Never on
+// the first route: that failure is handled above, and loading it again could go round for ever.
+router.onError((error, to, from) => {
+  if (from === START_LOCATION) return
+  console.error("[App] Page import failed, loading it in full:", error)
+  leaveFor(router.resolve(to.fullPath).href)
+})
 
 // Register service worker in production
 if (import.meta.env.PROD && "serviceWorker" in navigator) {
