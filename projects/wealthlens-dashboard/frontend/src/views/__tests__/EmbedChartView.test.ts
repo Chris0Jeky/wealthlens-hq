@@ -102,7 +102,9 @@ describe("EmbedChartView (RFC-001f)", () => {
     const wrapper = mountEmbed()
     await flushPromises()
     const notice = wrapper.find(".embed-replacement")
-    expect(notice.text()).toMatch(/There is now a chart from published ONS tables:\s+wealth by age/)
+    expect(notice.text()).toMatch(
+      /There is now a chart from published ONS tables:\s+The same age, twelve years on/,
+    )
     expect(notice.find("a").attributes("href")).toBe(
       "https://chris0jeky.github.io/wealthlens-hq/charts/wealth-by-age",
     )

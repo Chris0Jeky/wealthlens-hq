@@ -10,7 +10,7 @@
  * median_2018_20_gbp, households_2006_08, households_2018_20, then_is_upper_limit
  *
  * Where then_is_upper_limit is set (65 and over), the earlier figure is not a
- * published median. It is only ever shown with "at most" in front of it.
+ * median. It is only ever shown with "at most" in front of it.
  */
 import { computed, ref } from "vue"
 import { use } from "echarts/core"
@@ -122,7 +122,7 @@ const tableRows = computed(() =>
   bands.value.map((b) => ({
     "Age of household head": b.age,
     "2006 to 2008, as published": b.upperLimit
-      ? `Not published (at most ${pounds(b.thenPublished)})`
+      ? `No usable median (at most ${pounds(b.thenPublished)})`
       : pounds(b.thenPublished),
     "2006 to 2008, in 2018 to 2020 prices": thenWords(b),
     "2018 to 2020": pounds(b.now),
@@ -298,9 +298,14 @@ const option = computed(() => {
 
     <div id="wealth-by-age-notes" role="note" class="text-sm text-[var(--wl-ink-muted)] mt-4">
       <p>
-        At 65 and over, ONS did not publish one median for 2006 to 2008, so that bar is the most it
-        could have been. ONS gives no margin of error with these tables, so small gaps may be
-        chance. Putting 2006 to 2008 into later prices is WealthLens arithmetic on ONS figures.
+        At 65 and over, the 2006 to 2008 bar is the most the median could have been. The figure in
+        the ONS file, £702,300, is the medians of three older groups added together, so it is not a
+        median. ONS gives no margin of error with these tables, so small gaps may be chance. Putting
+        2006 to 2008 into later prices is WealthLens arithmetic on ONS figures.
+      </p>
+      <p class="mt-2">
+        ONS did not value pensions the same way in both periods, so part of a difference may come
+        from the method. It is preparing one consistent series back to 2006.
       </p>
       <p class="mt-2">
         Source: ONS Wealth and Assets Survey. The survey's accredited official statistics status was

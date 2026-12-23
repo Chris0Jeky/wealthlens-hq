@@ -938,7 +938,7 @@ export const chartConfigs: Record<string, ChartConfig> = {
     ],
     headline: "The same age,",
     headlineEmphasis: "twelve years on.",
-    lede: "In April 2018 to March 2020 the middle household headed by someone aged 25 to 34 had <strong>£76,800</strong>. In July 2006 to June 2008, at the same age and in the same prices, it had £78,300. For ages 55 to 64 the figure went from £506,600 to <strong>£556,100</strong>.",
+    lede: "In April 2018 to March 2020 the middle household headed by someone aged 25 to 34 had <strong>£76,800</strong>. In July 2006 to June 2008, at the same age and in the same prices, it had £78,300, a gap that may be chance. For ages 55 to 64 the figure went from £506,600 to <strong>£556,100</strong>.",
     meta: [
       {
         label: "Source",
@@ -1014,14 +1014,15 @@ export const chartConfigs: Record<string, ChartConfig> = {
           paragraphs: [
             "It asks whether a household headed by someone of a given age had more in 2018 to 2020 than a household headed by someone of that same age in 2006 to 2008. The figure for each group is the median: the household in the middle, with half above it and half below. Across all ages the middle household went from £252,900 to £302,500.",
             "Wealth here means property less mortgages, private pensions, savings and other financial wealth less debts, and belongings. Both periods are in April 2018 to March 2020 prices. Putting the 2006 to 2008 figures into those prices is our arithmetic on ONS figures.",
-            '"Aged" means the age of the household reference person: the person with the highest income among joint householders, or the older one if their incomes are equal. Someone living with their parents is not counted in the young groups.',
+            '"Aged" means the age of the household reference person: the person with the highest income among joint householders, or the older one if their incomes are equal. Young adults who live with their parents are usually counted in that household, under the age of a parent.',
           ],
         },
         {
           heading: "What it",
           headingEmphasis: "does not show",
           paragraphs: [
-            "These are different households in each period, not the same people followed over time.",
+            "It compares people of the same age in two periods. It does not follow the same households over time.",
+            "ONS did not value pensions the same way in both periods. For pensions that promise a set income, it turned future payments into today's money using company bond yields before July 2010 and the government's own pension discount rate after that. Part of a difference here may come from that change. ONS made the same comparison for all ages in its own report on 2018 to 2020, and is preparing one consistent series back to 2006. We will redo this page when it is out.",
             "ONS gives no margin of error with these tables, so small differences, such as those at 25 to 44, may be chance. Only 130 households aged 16 to 24 were surveyed in 2018 to 2020, so treat that pair with caution. ONS says the 2006 to 2008 figures rest on half the sample.",
             "It says nothing about why the figures differ.",
           ],
@@ -1030,13 +1031,13 @@ export const chartConfigs: Record<string, ChartConfig> = {
           heading: "Why 65 and over says",
           headingEmphasis: "at most",
           paragraphs: [
-            "For 2006 to 2008 ONS published ages 65 to 74 (£300,200), 75 to 84 (£225,200) and 85 and over (£176,900) separately. For 2018 to 2020 it published only 65 and over together. The median of a combined group cannot be higher than the highest median among its parts, so the 2006 to 2008 median for 65 and over was at most £300,200. That is at most £386,000 in 2018 to 2020 prices, and the rise since is at least £81,700.",
+            "The ONS file for 2006 to 2008 does give a 65 and over figure, £702,300, but it is the medians of three older groups added together, so it is not a median and we do not use it. Those groups are ages 65 to 74 (£300,200), 75 to 84 (£225,200) and 85 and over (£176,900). For 2018 to 2020 the table gives only 65 and over together. The median of a combined group cannot be higher than the highest median among its parts, so the 2006 to 2008 median for 65 and over was at most £300,200. That is at most £386,000 in 2018 to 2020 prices, and the rise since is about £81,700 or more.",
           ],
         },
         {
           heading: "Why it stops in March 2020",
           paragraphs: [
-            "ONS changed how it values private pensions from April 2020 and says totals from then on are not comparable with earlier ones.",
+            "ONS changed how it values private pensions again from April 2020 and says totals from then on are not comparable with earlier ones. On the new method it puts the middle household in 2018 to 2020 at £282,200, not £302,500, and it has not yet published 2006 to 2008 on that method.",
             "In a notice of 3 December 2026 ONS said errors in some pensions affect April 2018 to March 2022. It will publish corrected tables, so the 2018 to 2020 figures on this page may change.",
           ],
         },
@@ -1056,6 +1057,7 @@ export const chartConfigs: Record<string, ChartConfig> = {
         <li>ONS Total wealth: wealth in Great Britain, Table 2.15, CPIH deflators, published 24 January 2025.</li>
       </ul>
       <p>Formula: value in April 2018 to March 2020 prices = July 2006 to June 2008 value × 1.331203 ÷ 1.035277, rounded to the nearest £100.</p>
+      <p>On how pensions were valued: ONS, <a href="https://www.ons.gov.uk/peoplepopulationandcommunity/personalandhouseholdfinances/incomeandwealth/articles/estimatingdefinedbenefitpensionwealthingreatbritain/december2024">Estimating defined benefit pension wealth in Great Britain</a>, 6 December 2024. On the £282,200: ONS, <a href="https://www.ons.gov.uk/peoplepopulationandcommunity/personalandhouseholdfinances/incomeandwealth/bulletins/applyingupdatedpensionmethodologytohouseholdtotalwealthingreatbritainestimates/april2018tomarch2020">Applying updated pension methodology to household total wealth estimates</a>, 7 July 2026.</p>
       <p>The 65 and over median in ad hoc 006054 is the three older groups' medians added together, so it is not used. The 2012 to 2014 column of that file was later revised by ONS and is not used.</p>
     `,
     related: [

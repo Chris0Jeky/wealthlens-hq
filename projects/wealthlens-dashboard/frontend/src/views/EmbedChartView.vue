@@ -139,7 +139,7 @@ usePageMeta({
       <p v-if="withdrawn.replacement" class="embed-withdrawn embed-replacement">
         There is now a chart from published ONS tables:
         <a :href="`${SITE_URL}/charts/${withdrawn.replacement}`" target="_blank" rel="noopener">{{
-          withdrawn.replacement.replace(/-/g, " ")
+          chartDisplayTitle(withdrawn.replacement).replace(/\.$/, "")
         }}</a>
       </p>
       <a class="embed-backlink" :href="`${SITE_URL}/`" target="_blank" rel="noopener">

@@ -32,7 +32,7 @@ import { SITE_URL } from "@/constants/site"
 import { withdrawnChart } from "@/constants/charts"
 import ChartSkeleton from "@/components/ChartSkeleton.vue"
 import ChartLoadError from "@/components/ChartLoadError.vue"
-import { chartConfigs, simpleChartTitles } from "@/config/chartArticles"
+import { chartConfigs, chartDisplayTitle, simpleChartTitles } from "@/config/chartArticles"
 import { COLOR_TOP_1 } from "@/config/chartColors"
 import { useChartTheme } from "@/composables/useChartTheme"
 
@@ -238,8 +238,7 @@ const withdrawn = computed(() => withdrawnChart(chartName.value))
 
 const chartTitle = computed(() => {
   if (withdrawn.value) return "This chart has been taken down"
-  if (config.value) return config.value.headline
-  return simpleChartTitles[chartName.value] ?? chartName.value
+  return chartDisplayTitle(chartName.value).replace(/\.$/, "")
 })
 
 const chartDescription = computed(() => {
@@ -447,7 +446,7 @@ usePageMeta({
         v-if="sharePanelOpen"
         id="share-panel"
         :chart-name="chartName"
-        :chart-title="config.headline"
+        :chart-title="chartTitle"
       />
     </div>
 
@@ -609,7 +608,7 @@ usePageMeta({
       <p v-if="withdrawn?.replacement" class="not-found__text">
         There is now a chart from published ONS tables:
         <router-link :to="`/charts/${withdrawn.replacement}`" class="not-found__link">{{
-          withdrawn.replacement.replace(/-/g, " ")
+          chartDisplayTitle(withdrawn.replacement).replace(/\.$/, "")
         }}</router-link>
       </p>
       <router-link to="/" class="wl-btn wl-btn--ghost"> Return to dashboard </router-link>

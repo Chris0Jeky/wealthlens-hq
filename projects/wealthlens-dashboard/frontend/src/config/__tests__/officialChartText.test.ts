@@ -286,13 +286,17 @@ describe("wealth-by-age page text matches the ONS by-age data", () => {
     expect(page).toContain(`from ${then("All ages")} to ${now("All ages")}`)
   })
 
-  it("words the 65 and over figure as a limit everywhere and the rise as a floor", () => {
+  it("words the 65 and over figure as a limit everywhere and says why the ONS one is not used", () => {
     const rise =
       Number(row("65 and over").median_2018_20_gbp) -
       Number(row("65 and over").median_2006_08_in_2018_20_prices_gbp)
-    expect(page).toContain(`at least ${pounds(rise)}`)
+    expect(page).toContain(`about ${pounds(rise)} or more`)
     expect(page.match(/386,000/g)!.length).toBe(page.match(/at most \u00a3386,000/g)!.length)
-    expect(page).not.toContain("702,300")
+    // The figure in the ONS file is a sum of medians: named only to say it is not used.
+    expect(page.match(/702,300/g)).toHaveLength(1)
+    expect(page).toContain("£702,300, but it is the medians of three older groups added together")
+    expect(300_200 + 225_200 + 176_900).toBe(702_300)
+    for (const part of [300_200, 225_200, 176_900]) expect(page).toContain(`(${pounds(part)})`)
   })
 
   it("shares the same figures on the social card", () => {

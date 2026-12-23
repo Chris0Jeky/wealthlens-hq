@@ -147,7 +147,7 @@ describe("WealthByAgeChart", () => {
     )
     expectAlwaysAtMost(label)
     const table = wrapper.find("table").text()
-    expect(table).toContain("Not published (at most £300,200)")
+    expect(table).toContain("No usable median (at most £300,200)")
     expectAlwaysAtMost(table)
     expect(table).not.toContain("702,300")
   })
