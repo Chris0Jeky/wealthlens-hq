@@ -35,6 +35,9 @@ describe("NightMapView", () => {
     expect(wrapper.find(".night-stage [role=status]").text()).toBe(
       "2025: 23 of 317 councils are lit.",
     )
+    await wrapper.find(".night-slider").setValue(2000)
+    expect(wrapper.find(".night-stage [role=status]").text()).toBe("")
+    await wrapper.find(".night-slider").setValue(2025)
     await button.trigger("click")
     expect(wrapper.find(".night-year").text()).toBe("1997")
   })

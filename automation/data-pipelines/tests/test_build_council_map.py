@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
@@ -47,3 +48,14 @@ def test_a_ring_smaller_than_the_grid_is_left_out_but_a_council_is_not() -> None
 def test_refuses_a_file_without_our_councils() -> None:
     with pytest.raises(ValueError, match="No council"):
         build.build([_council("S12000005", _square(0, 0, 10 * G))])
+
+
+def test_refuses_the_first_page_of_a_longer_answer(tmp_path: Path) -> None:
+    features = [_council("E06000001", _square(0, 0, 10 * G))]
+    whole = tmp_path / "whole.json"
+    whole.write_text(json.dumps({"features": features}), encoding="utf-8")
+    assert build.read_features(whole) == features
+    page = tmp_path / "page.json"
+    page.write_text(json.dumps({"features": features, "exceededTransferLimit": True}), encoding="utf-8")
+    with pytest.raises(ValueError, match="only a part"):
+        build.read_features(page)

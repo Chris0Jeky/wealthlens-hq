@@ -345,7 +345,7 @@ function buildQuestionLayout({ slug, question, task }: MinuteQuestion): SatoriNo
 
 /** The night map of one year, in the colours of NightMapView, as an image for satori. */
 function nightMapImage(year: number, height: number): SatoriNode {
-  const fills = { lit: "#ffcb52", dark: "#453f36", none: "url(#hatch)" }
+  const fills = { lit: "#ffcb52", dark: "#675f52", none: "url(#hatch)" }
   const councils = COUNCILS.map(
     (council) => `<path d="${council.path}" fill="${fills[lightOf(council, year)]}"/>`,
   ).join("")

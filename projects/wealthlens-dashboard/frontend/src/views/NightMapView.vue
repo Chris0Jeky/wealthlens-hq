@@ -83,6 +83,7 @@ function play() {
 
 function setYear(event: Event) {
   stop()
+  ended.value = false
   year.value = Number((event.target as HTMLInputElement).value)
 }
 
@@ -356,7 +357,7 @@ async function copyFigure() {
 <style scoped>
 .night {
   --night-sky: #0e0d0b;
-  --night-off: #453f36;
+  --night-off: #675f52;
   --night-light: #ffcb52;
   --night-text: #f4efe6;
   --night-soft: #b9b1a4;
@@ -469,7 +470,7 @@ async function copyFigure() {
 }
 .night-chosen .night-casing {
   stroke: var(--night-sky);
-  stroke-width: 9px;
+  stroke-width: 7px;
 }
 .night-inset-name {
   font-size: 80px;

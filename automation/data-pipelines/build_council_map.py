@@ -58,6 +58,14 @@ def ring_path(points: list[Point]) -> str:
     return "".join(steps).strip().replace(" -", "-") + "z"
 
 
+def read_features(path: Path) -> list[dict[str, Any]]:
+    """The features of an ONS answer, which must be the whole set and not its first page."""
+    source = json.loads(path.read_text(encoding="utf-8"))
+    if source.get("exceededTransferLimit"):
+        raise ValueError(f"{path} holds only a part of the councils: ask the service for the rest")
+    return list(source["features"])
+
+
 def build(features: list[dict[str, Any]]) -> dict[str, Any]:
     """Turn the ONS features into the drawing. North is up, so y is turned over."""
     wanted = {
@@ -92,8 +100,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("boundaries", type=Path, help="the JSON answer of the ONS service")
     args = parser.parse_args()
-    source = json.loads(args.boundaries.read_text(encoding="utf-8"))
-    drawing = build(source["features"])
+    drawing = build(read_features(args.boundaries))
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(drawing, separators=(",", ":")) + "\n", encoding="utf-8", newline="\n")
     print(f"{len(drawing['paths'])} councils, {OUT.stat().st_size / 1024:.0f} KB: {OUT}")
