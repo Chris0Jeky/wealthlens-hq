@@ -489,6 +489,12 @@ async function copyFigure() {
   max-width: 440px;
   margin: 12px auto;
 }
+/* On a low, wide screen: the coins and the slider that moves them in one view. */
+@media (min-width: 760px) and (max-height: 900px) {
+  .cgg-picture {
+    max-width: 330px;
+  }
+}
 .cgg-coin {
   fill: var(--wl-paper);
   stroke: var(--wl-ink-muted);

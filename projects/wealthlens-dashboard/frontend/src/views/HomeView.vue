@@ -24,6 +24,7 @@ import { SITE_URL } from "@/constants/site"
 import { chartDisplayTitle } from "@/config/chartArticles"
 import { HOME_PILLARS } from "@/config/homePillars"
 import { MINUTE_QUESTIONS, questionPath } from "@/config/questions"
+import { MAP_CREDIT } from "@/config/mapCredit"
 import { STORY_ON_FRONT_PAGE, TOOLS } from "@/config/tools"
 
 /** Featured chart is lazy so the echarts chunk loads after first paint. */
@@ -213,7 +214,7 @@ onMounted(async () => {
           width="1200"
           height="760"
           loading="lazy"
-          alt="Two maps of England and Wales by night: 1997 with most councils lit, 2025 with few."
+          alt="Two maps of England and Wales by night: 1997 with most councils lit and some hatched for want of a figure, 2025 with few lit."
         />
         <span class="story-text">
           <span class="kicker">One map, twelve seconds</span>
@@ -227,6 +228,7 @@ onMounted(async () => {
       </router-link>
       <p class="story-source">
         Source: ONS, House price to workplace-based earnings ratio, 1997 to 2025, England and Wales.
+        Hatched: no figure that year. {{ MAP_CREDIT }}.
       </p>
     </section>
 

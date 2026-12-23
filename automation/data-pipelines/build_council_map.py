@@ -38,7 +38,7 @@ Point = tuple[int, int]
 
 
 def tidy_ring(points: list[Point]) -> list[Point]:
-    """Drop the closing point, repeats, and points in the middle of a level or upright run."""
+    """Drop the closing point and corners that rounding made the same as the one before."""
     kept: list[Point] = []
     for point in points:
         if not kept or kept[-1] != point:

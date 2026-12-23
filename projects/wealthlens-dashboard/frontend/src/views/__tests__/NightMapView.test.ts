@@ -32,8 +32,19 @@ describe("NightMapView", () => {
     expect(wrapper.find(".night-year").text()).toBe("2025")
     expect(wrapper.find(".night-land").findAll(".is-lit")).toHaveLength(23)
     expect(button.text()).toBe("Play again")
+    expect(wrapper.find(".night-stage [role=status]").text()).toBe(
+      "2025: 23 of 317 councils are lit.",
+    )
     await button.trigger("click")
     expect(wrapper.find(".night-year").text()).toBe("1997")
+  })
+
+  it("stops the run when the visitor leaves", async () => {
+    const wrapper = mountView()
+    await wrapper.find(".night-play").trigger("click")
+    expect(vi.getTimerCount()).toBe(1)
+    wrapper.unmount()
+    expect(vi.getTimerCount()).toBe(0)
   })
 
   it("pauses, and moving the year stops the run", async () => {
@@ -55,7 +66,7 @@ describe("NightMapView", () => {
   it("shows a council from the list or a tap, and closes it with a second tap", async () => {
     const wrapper = mountView()
     await wrapper.find("select").setValue(code("Leeds"))
-    expect(wrapper.find(".night-place").text()).toContain("Lit in 7 of 29 years")
+    expect(wrapper.find(".night-place").text()).toContain("Lit in 1997 to 2003.")
     const camden = wrapper.find(`.is-inset [data-code="${code("Camden")}"]`)
     await camden.trigger("click")
     expect(wrapper.find(".night-place h2").text()).toBe("Camden")

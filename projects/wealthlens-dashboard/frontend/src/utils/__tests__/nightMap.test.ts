@@ -10,8 +10,9 @@ import {
   lightOf,
   LONDON,
   share,
-  STILL_LIT,
+  LIT_NOW,
   story,
+  yearRuns,
 } from "../nightMap"
 
 const council = (name: string) => COUNCILS.find((entry) => entry.name === name)!
@@ -34,7 +35,7 @@ describe("the night map's figures", () => {
     expect([1997, 2003, 2024, 2025].map((year) => Math.round(share(countIn(year))))).toEqual([
       88, 31, 8, 7,
     ])
-    expect(STILL_LIT).toHaveLength(23)
+    expect(LIT_NOW).toHaveLength(23)
   })
 
   it("supports the other sentences on the page", () => {
@@ -57,12 +58,18 @@ describe("the night map's figures", () => {
 
   it("tells one council's years", () => {
     expect(story(council("Leeds"))).toBe(
-      "A typical home cost 3.36 years' pay in 1997 and 6.48 in 2025. Lit in 7 of 29 years, the last one 2003.",
+      "A typical home cost 3.36 years' pay in 1997 and 6.48 in 2025. Lit in 1997 to 2003.",
     )
-    expect(story(council("Hartlepool"))).toMatch(/Lit in 26 of 29 years, including 2025\.$/)
-    expect(story(council("Kensington and Chelsea"))).toMatch(/Never lit\.$/)
-    // County Durham has no figure before 2003.
-    expect(story(council("County Durham"))).toMatch(/in 2003 and .* of 23 years|every year/)
+    // Dark at 5.02 and 5.23, and at exactly 5.
+    expect(story(council("Hartlepool"))).toMatch(
+      /Lit in 1997 to 2006, 2009 to 2018 and 2020 to 2025\.$/,
+    )
+    expect(story(council("Kensington and Chelsea"))).toMatch(/Not lit in any year with a figure\.$/)
+    expect(story(council("County Durham"))).toMatch(/The ONS has figures for 2003 to 2025\.$/)
+    expect(story(council("Isles of Scilly"))).toMatch(
+      /Not lit in any year with a figure\. The ONS has figures for 1998, 2009 and 2019\.$/,
+    )
+    expect(yearRuns([])).toBe("")
   })
 
   it("copies the figures with their source", () => {

@@ -27,11 +27,12 @@ import {
   lightOf,
   LINE,
   LINE_SOURCE,
+  LIT_NOW,
   LONDON,
   MAP,
+  MAP_CREDIT,
   RATIO_SOURCE,
   share,
-  STILL_LIT,
   story,
   YEARS,
 } from "@/utils/nightMap"
@@ -44,7 +45,8 @@ usePageMeta({
     "Every light is a council in England and Wales where a typical home cost less than five years of typical pay. Press play and watch 1997 become 2025. ONS figures.",
   url: PAGE_URL,
   image: `${SITE_URL}/og/night-map.png`,
-  imageAlt: "Two maps of England and Wales by night: 1997 with most councils lit, 2025 with few.",
+  imageAlt:
+    "Two maps of England and Wales by night: 1997 with most councils lit and some hatched for want of a figure, 2025 with few lit.",
 })
 
 const first = countIn(FIRST)
@@ -57,6 +59,8 @@ const STEP = 420
 
 const year = ref(FIRST)
 const playing = ref(false)
+/** Set when a run reaches the last year, to say its count to a screen reader once. */
+const ended = ref(false)
 let timer: ReturnType<typeof setInterval> | undefined
 
 function stop() {
@@ -66,11 +70,14 @@ function stop() {
 
 function play() {
   if (playing.value) return stop()
+  ended.value = false
   if (year.value === LAST) year.value = FIRST
   playing.value = true
   timer = setInterval(() => {
     year.value += 1
-    if (year.value >= LAST) stop()
+    if (year.value < LAST) return
+    stop()
+    ended.value = true
   }, STEP)
 }
 
@@ -197,12 +204,15 @@ async function copyFigure() {
               :class="`is-${lightOf(council, year)}`"
             />
           </g>
-          <path v-if="chosen" class="night-chosen" :d="chosen.path" />
+          <g v-if="chosen" class="night-chosen">
+            <path class="night-casing" :d="chosen.path" />
+            <path :d="chosen.path" />
+          </g>
 
           <text
             class="night-inset-name"
             :x="INSET.x + (LONDON_AT.width * ZOOM) / 2"
-            :y="INSET.y + LONDON_AT.height * ZOOM + 80"
+            :y="INSET.y + LONDON_AT.height * ZOOM + 92"
             text-anchor="middle"
           >
             London, larger
@@ -215,10 +225,17 @@ async function copyFigure() {
               :data-code="council.code"
               :class="`is-${lightOf(council, year)}`"
             />
-            <path v-if="chosen?.code.startsWith('E09')" class="night-chosen" :d="chosen.path" />
+            <g v-if="chosen?.code.startsWith('E09')" class="night-chosen">
+              <path class="night-casing" :d="chosen.path" />
+              <path :d="chosen.path" />
+            </g>
           </g>
         </svg>
       </div>
+
+      <p class="sr-only" role="status">
+        {{ ended ? `${LAST}: ${last.lit} of ${last.known} councils are lit.` : "" }}
+      </p>
 
       <ul class="night-key">
         <li class="is-lit">Less than {{ LINE }} years' pay</li>
@@ -257,21 +274,22 @@ async function copyFigure() {
     <section aria-label="About these figures">
       <p class="night-verdict">
         In {{ FIRST }}, {{ first.lit }} of {{ first.known }} councils were lit. In {{ LAST }},
-        {{ last.lit }} of {{ last.known }} are.
+        {{ last.lit }} of {{ last.known }} were.
       </p>
       <p class="night-body">
         The darkest year was {{ DARKEST.year }}, with {{ DARKEST.lit }} lights. These are the
-        {{ last.lit }} still lit in {{ LAST }}:
+        {{ last.lit }} lit in {{ LAST }}, some of them after dark years:
       </p>
-      <p class="night-lit">{{ STILL_LIT.map((council) => council.name).join(", ") }}.</p>
+      <p class="night-lit">{{ LIT_NOW.map((council) => council.name).join(", ") }}.</p>
 
       <h2 class="night-h2">What a light means</h2>
       <ul class="night-care">
         <li>
           Take the middle price of the homes sold in a council area in the year to September. Divide
-          it by the middle full-time pay, before tax, of the people who work there. Below
-          {{ LINE }}, the light is on. That is the line the ONS uses for affordability
-          <a :href="LINE_SOURCE.url">(ONS)</a>. It is not a rule that lenders follow.
+          it by the middle full-time pay, before tax, for jobs there, which is not the pay of the
+          people who live there. Below
+          {{ LINE }}, the light is on. The ONS uses that line as "a broad indicator of
+          affordability" <a :href="LINE_SOURCE.url">(ONS)</a>. It is not a rule that lenders follow.
         </li>
         <li>
           A dark council can still have cheaper homes, and a lit one dear ones. The light is about
@@ -291,8 +309,12 @@ async function copyFigure() {
           {{ last.known }} in {{ LAST }}.
         </li>
         <li>
+          The ONS worked out the pay of 1997 and 1998 from weekly pay, so be careful with those two
+          years. Pay for {{ LAST }} is provisional.
+        </li>
+        <li>
           Pay comes from a survey, so a council close to the line can go on and off from one year to
-          the next. The ONS revises these figures every March.
+          the next.
         </li>
       </ul>
 
@@ -325,7 +347,7 @@ async function copyFigure() {
       </p>
       <p>
         Source: Office for National Statistics licensed under the Open Government Licence v3.0.
-        Contains OS data © Crown copyright and database right 2025.
+        {{ MAP_CREDIT }}.
       </p>
     </footer>
   </div>
@@ -334,7 +356,7 @@ async function copyFigure() {
 <style scoped>
 .night {
   --night-sky: #0e0d0b;
-  --night-off: #35312b;
+  --night-off: #453f36;
   --night-light: #ffcb52;
   --night-text: #f4efe6;
   --night-soft: #b9b1a4;
@@ -414,13 +436,13 @@ async function copyFigure() {
   width: 100%;
   margin: 0 auto;
 }
-.night-land path {
+.night-land > path {
   stroke: var(--night-sky);
   stroke-width: 4;
   cursor: pointer;
   transition: fill 0.5s;
 }
-.night-land.is-inset path {
+.night-land.is-inset > path {
   stroke-width: 1.6;
 }
 .night-land .is-lit {
@@ -436,7 +458,8 @@ async function copyFigure() {
   stroke: #857c6e;
   stroke-width: 9;
 }
-.night-chosen {
+/* White on a dark casing, so that it shows among lit councils too. */
+.night-chosen path {
   fill: none;
   stroke: #fff;
   stroke-width: 3px;
@@ -444,8 +467,12 @@ async function copyFigure() {
   vector-effect: non-scaling-stroke;
   pointer-events: none;
 }
+.night-chosen .night-casing {
+  stroke: var(--night-sky);
+  stroke-width: 9px;
+}
 .night-inset-name {
-  font-size: 64px;
+  font-size: 80px;
   fill: var(--night-soft);
 }
 
@@ -671,7 +698,7 @@ async function copyFigure() {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .night-land path {
+  .night-land > path {
     transition: none;
   }
 }

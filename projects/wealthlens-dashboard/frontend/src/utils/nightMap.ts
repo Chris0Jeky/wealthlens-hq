@@ -78,9 +78,9 @@ export const DARKEST = COUNTS.reduce((low, row) => (share(row) < share(low) ? ro
 /** From this year on at most two councils have no figure; before it, more than twenty. */
 export const FULL_FROM = COUNTS.find((row) => row.known >= COUNCILS.length - 2)!.year
 
-/** Councils lit in the latest year, by name. */
-export const STILL_LIT = COUNCILS.filter((council) => lightOf(council, LAST) === "lit").sort(
-  (a, b) => a.name.localeCompare(b.name, "en-GB"),
+/** Councils lit in the latest year, by name. Not all of them were lit all along. */
+export const LIT_NOW = COUNCILS.filter((council) => lightOf(council, LAST) === "lit").sort((a, b) =>
+  a.name.localeCompare(b.name, "en-GB"),
 )
 
 /** Councils by region, both in alphabetical order, for the chooser. */
@@ -95,22 +95,34 @@ export const BY_REGION: readonly { region: string; councils: readonly Council[] 
     ),
   }))
 
-/** One council's years, in a sentence or two. */
+/** "1997 to 2003 and 2009": runs of years in words. */
+export function yearRuns(years: readonly number[]): string {
+  const runs: [number, number][] = []
+  for (const year of years) {
+    const run = runs[runs.length - 1]
+    if (run && run[1] === year - 1) run[1] = year
+    else runs.push([year, year])
+  }
+  const words = runs.map(([from, to]) => (from === to ? `${from}` : `${from} to ${to}`))
+  return words.length > 1
+    ? `${words.slice(0, -1).join(", ")} and ${words[words.length - 1]}`
+    : words.join("")
+}
+
+/** One council's years in words: everything its strip of colours shows. */
 export function story(council: Council): string {
   const known = YEARS.filter((year) => lightOf(council, year) !== "none")
   const from = known[0]
   const to = known[known.length - 1]
   const ratio = (year: number) => council.ratio[year - FIRST]
   const lit = known.filter((year) => lightOf(council, year) === "lit")
-  const figures =
-    from === to
-      ? `A typical home cost ${ratio(from)} years' pay in ${from}, the only year with a figure.`
-      : `A typical home cost ${ratio(from)} years' pay in ${from} and ${ratio(to)} in ${to}.`
-  if (!lit.length) return `${figures} Never lit.`
-  if (lit.length === known.length) return `${figures} Lit in every year with a figure.`
-  const last = lit[lit.length - 1]
-  const when = last === to ? `including ${to}` : `the last one ${last}`
-  return `${figures} Lit in ${lit.length} of ${known.length} years, ${when}.`
+  const gap = known.length < YEARS.length ? ` The ONS has figures for ${yearRuns(known)}.` : ""
+  const lights = lit.length ? `Lit in ${yearRuns(lit)}.` : "Not lit in any year with a figure."
+  return (
+    `A typical home cost ${ratio(from)} years' pay in ${from} and ${ratio(to)} in ${to}. ` +
+    lights +
+    gap
+  )
 }
 
 export interface Source {
@@ -130,6 +142,7 @@ export const BOUNDARY_SOURCE: Source = {
   name: "ONS, Local Authority Districts (December 2025) Boundaries UK BUC",
   url: "https://www.arcgis.com/home/item.html?id=837dd9c41a7b458c974caf6e4ca56e7b",
 }
+export { MAP_CREDIT } from "../config/mapCredit"
 export const ACCESSED = "2026-12-23"
 
 export const copyText = (page: string) => {
@@ -138,6 +151,7 @@ export const copyText = (page: string) => {
   return (
     `In ${FIRST} a typical home cost less than ${LINE} years of typical full-time pay in ${first.lit} of the ` +
     `${first.known} council areas of England and Wales with a figure. In ${LAST} it did in ${last.lit} of ${last.known}. ` +
+    `Pay in ${FIRST} was worked out from weekly pay, and in ${LAST} is provisional. ` +
     `${RATIO_SOURCE.name}, ${RATIO_SOURCE.url}, accessed ${ACCESSED}. ${page}`
   )
 }

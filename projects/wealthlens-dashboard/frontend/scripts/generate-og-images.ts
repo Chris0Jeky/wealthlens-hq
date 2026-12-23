@@ -26,7 +26,7 @@ import { OG_METADATA, type OgMetadataEntry } from "../src/constants/ogMetadata"
 import { MINUTE_QUESTIONS, type MinuteQuestion } from "../src/config/questions"
 import { VALID_CHART_NAMES } from "../src/constants/charts"
 import { SITE_URL } from "../src/constants/site"
-import { COUNCILS, countIn, FIRST, LAST, lightOf, MAP } from "../src/utils/nightMap"
+import { COUNCILS, countIn, FIRST, LAST, lightOf, MAP, MAP_CREDIT } from "../src/utils/nightMap"
 
 // --- Configuration ---
 
@@ -345,7 +345,7 @@ function buildQuestionLayout({ slug, question, task }: MinuteQuestion): SatoriNo
 
 /** The night map of one year, in the colours of NightMapView, as an image for satori. */
 function nightMapImage(year: number, height: number): SatoriNode {
-  const fills = { lit: "#ffcb52", dark: "#35312b", none: "url(#hatch)" }
+  const fills = { lit: "#ffcb52", dark: "#453f36", none: "url(#hatch)" }
   const councils = COUNCILS.map(
     (council) => `<path d="${council.path}" fill="${fills[lightOf(council, year)]}"/>`,
   ).join("")
@@ -454,8 +454,12 @@ function buildNightMapLayout(): SatoriNode {
               ),
               line({ fontSize: "24px", color: "#ffcb52", marginBottom: "6px" }, lit(FIRST)),
               line({ fontSize: "24px", color: "#ffcb52", marginBottom: "24px" }, lit(LAST)),
-              line({ fontSize: "16px", color: "#b9b1a4", marginBottom: "4px" }, "Source: ONS"),
-              line({ fontSize: "16px", color: "#b9b1a4" }, SITE_ADDRESS),
+              line(
+                { fontSize: "16px", color: "#b9b1a4", marginBottom: "4px" },
+                "Source: ONS. Hatched: no figure",
+              ),
+              line({ fontSize: "16px", color: "#b9b1a4", marginBottom: "18px" }, SITE_ADDRESS),
+              line({ fontSize: "12px", color: "#b9b1a4" }, MAP_CREDIT),
             ],
           },
         },

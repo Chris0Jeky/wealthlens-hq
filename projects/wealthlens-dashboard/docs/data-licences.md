@@ -29,6 +29,8 @@ Every dataset used in WealthLens charts is listed here with its licence and attr
 
 | Tool | Estimate/source | Publisher | Licence | Access date | URL |
 |---|---|---|---|---|---|
+| The night map | Local Authority Districts (December 2025) Boundaries UK BUC | ONS, contains OS data | OGL v3.0, "Contains OS data © Crown copyright and database right 2025" | 2026-12-23 | https://www.arcgis.com/home/item.html?id=837dd9c41a7b458c974caf6e4ca56e7b |
+| The night map | House price to workplace-based earnings ratio, Table 5c (release 2026-03-26) | ONS | OGL v3.0 | 2026-12-23 | https://www.ons.gov.uk/peoplepopulationandcommunity/housing/datasets/ratioofhousepricetoworkplacebasedearningslowerquartileandmedian |
 | Wealth tax simulator | Total wealth and household wealth distribution anchors | ONS | OGL v3.0 | 2026-05-16 | https://www.ons.gov.uk/peoplepopulationandcommunity/personalandhouseholdfinances/incomeandwealth/bulletins/totalwealthingreatbritain/april2018tomarch2020 |
 | Wealth tax simulator | UK GDP at current market prices, 2023 (YBHA, QNA, release 2026-09-30), denominator for revenue as % of GDP | ONS | OGL v3.0 | 2026-10-22 | https://www.ons.gov.uk/economy/grossdomesticproductgdp/timeseries/ybha/qna |
 | WealthLens-Sim synth generator | WAS total wealth, median, top-decile/top-1% thresholds, wealth component shares | ONS | OGL v3.0 | 2026-05-30 | https://www.ons.gov.uk/peoplepopulationandcommunity/personalandhouseholdfinances/incomeandwealth/datasets/totalwealthwealthingreatbritain |
