@@ -10,6 +10,7 @@ import {
   lightOf,
   LONDON,
   share,
+  slugOf,
   LIT_NOW,
   story,
   yearRuns,
@@ -25,6 +26,13 @@ describe("the night map's figures", () => {
     expect(LONDON).toHaveLength(33)
     expect(BY_REGION.flatMap(({ councils }) => councils)).toHaveLength(318)
     expect(BY_REGION.map(({ region }) => region)).toHaveLength(10)
+  })
+
+  it("gives every council its own plain link", () => {
+    const slugs = COUNCILS.map(slugOf)
+    expect(new Set(slugs).size).toBe(318)
+    for (const slug of slugs) expect(slug).toMatch(/^[a-z]+(-[a-z]+)*$/)
+    expect(slugOf(council("King's Lynn and West Norfolk"))).toBe("kings-lynn-and-west-norfolk")
   })
 
   it("counts what the ONS bulletin of 26 March 2026 counts", () => {

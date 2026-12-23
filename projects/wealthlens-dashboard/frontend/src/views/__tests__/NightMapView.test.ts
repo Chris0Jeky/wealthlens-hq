@@ -1,5 +1,6 @@
 import { mount, RouterLinkStub } from "@vue/test-utils"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { nextTick } from "vue"
 import { COUNCILS } from "@/utils/nightMap"
 import NightMapView from "../NightMapView.vue"
 
@@ -7,8 +8,14 @@ const mountView = () => mount(NightMapView, { global: { stubs: { RouterLink: Rou
 const code = (name: string) => COUNCILS.find((council) => council.name === name)!.code
 
 describe("NightMapView", () => {
-  beforeEach(() => vi.useFakeTimers())
-  afterEach(() => vi.useRealTimers())
+  beforeEach(() => {
+    vi.useFakeTimers()
+    window.history.replaceState(null, "", "/tools/night-map")
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.unstubAllGlobals()
+  })
 
   it("starts in 1997 and stands still until play is pressed", async () => {
     const wrapper = mountView()
@@ -77,6 +84,53 @@ describe("NightMapView", () => {
     expect(wrapper.findAll(".night-chosen")).toHaveLength(2)
     await camden.trigger("click")
     expect(wrapper.find(".night-place").exists()).toBe(false)
+  })
+
+  it("opens on the council in the link, and follows the choice in the address", async () => {
+    window.history.replaceState(
+      { position: 3, current: "/tools/night-map#stoke-on-trent" },
+      "",
+      "/tools/night-map#stoke-on-trent",
+    )
+    const wrapper = mountView()
+    await nextTick()
+    expect(wrapper.find(".night-place h2").text()).toBe("Stoke-on-Trent")
+    expect(wrapper.find(".night-here").text()).toMatch(/^Stoke-on-Trent \d\.\d+ years' pay$/)
+    await wrapper.find("select").setValue(code("Cornwall"))
+    expect(window.location.hash).toBe("#cornwall")
+    expect(window.history.state).toEqual({
+      position: 3,
+      current: "/tools/night-map#cornwall",
+    })
+    expect(wrapper.find(".night-here").text()).toBe("Cornwall no figure")
+    await wrapper.find("select").setValue("")
+    expect(window.location.href).toMatch(/\/tools\/night-map$/)
+    expect(wrapper.find(".night-here").exists()).toBe(false)
+  })
+
+  it("ignores a link to a place it does not know", async () => {
+    window.history.replaceState(null, "", "/tools/night-map#atlantis")
+    const wrapper = mountView()
+    await nextTick()
+    expect(wrapper.find(".night-place").exists()).toBe(false)
+  })
+
+  it("copies one council's figures with its link, and says so beside that button only", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    vi.stubGlobal("navigator", { ...navigator, clipboard: { writeText } })
+    const wrapper = mountView()
+    await wrapper.find("select").setValue(code("Leeds"))
+    const row = wrapper.find(".night-find .night-actions")
+    await row.find("button").trigger("click")
+    await nextTick()
+    expect(writeText.mock.calls[0][0]).toBe(
+      "Leeds, Yorkshire and the Humber. A typical home cost 3.36 years' pay in 1997 and 6.48 in 2025. " +
+        "ONS figures; pay in 2025 is provisional. " +
+        "See it on the map: https://chris0jeky.github.io/wealthlens-hq/tools/night-map#leeds",
+    )
+    expect(wrapper.findAll(".night-copied").map((said) => said.text())).toEqual(["Copied", ""])
+    await wrapper.find("select").setValue(code("Camden"))
+    expect(wrapper.find(".night-copied").text()).toBe("")
   })
 
   it("names its sources and uses no em or en dash", () => {
