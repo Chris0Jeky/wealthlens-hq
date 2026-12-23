@@ -21,7 +21,7 @@ export interface PageMetaOptions {
   /** Twitter card type: "summary" or "summary_large_image" */
   twitterCard?: "summary" | "summary_large_image"
   /** Robots directive, e.g. "noindex" for the 404 and embed pages */
-  robots?: string
+  robots?: string | Ref<string | undefined>
 }
 
 /**
@@ -170,6 +170,7 @@ export function usePageMeta(options: PageMetaOptions): void {
   const resolvedUrl = computed(() => unwrap(options.url))
   const resolvedImage = computed(() => unwrap(options.image))
   const resolvedImageAlt = computed(() => unwrap(options.imageAlt))
+  const resolvedRobots = computed(() => unwrap(options.robots))
 
   watchEffect(() => {
     const title = resolvedTitle.value
@@ -214,7 +215,7 @@ export function usePageMeta(options: PageMetaOptions): void {
     setMeta("property", "og:image:alt", imageAlt)
 
     // Robots directive (e.g. noindex on the 404 page)
-    setMeta("name", "robots", options.robots)
+    setMeta("name", "robots", resolvedRobots.value)
   })
 
   // Cleanup: remove only the elements this instance created

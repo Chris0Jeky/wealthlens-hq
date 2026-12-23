@@ -79,6 +79,24 @@ describe("EmbedChartView (RFC-001f)", () => {
     expect(backlink.attributes("target")).toBe("_blank")
   })
 
+  it("shows only the taken-down notice and a site link for a withdrawn chart", async () => {
+    mockRoute.params.name = "generational-wealth"
+    const wrapper = mountEmbed()
+    await flushPromises()
+    expect(wrapper.find(".embed-title").text()).toBe("This chart has been taken down")
+    expect(wrapper.find(".embed-withdrawn").text()).toContain("please do not use them")
+    expect(wrapper.text()).not.toMatch(/[£%]/)
+    expect(wrapper.find(".embed-backlink").attributes("href")).toBe(
+      "https://chris0jeky.github.io/wealthlens-hq/",
+    )
+    expect(wrapper.find(".embed-source").exists()).toBe(false)
+    expect(mockFetchMetadata).not.toHaveBeenCalled()
+    expect(document.head.querySelector('meta[name="robots"]')?.getAttribute("content")).toBe(
+      "noindex",
+    )
+    expect(document.head.querySelector('link[rel="canonical"]')).toBeNull()
+  })
+
   it("shows the source line with licence from the single provenance source", async () => {
     const wrapper = mountEmbed()
     await flushPromises()

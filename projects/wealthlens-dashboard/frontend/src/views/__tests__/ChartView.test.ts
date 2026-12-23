@@ -1,5 +1,5 @@
-import { describe, it, expect, vi } from "vitest"
-import { mount } from "@vue/test-utils"
+import { describe, it, expect, vi, beforeEach } from "vitest"
+import { flushPromises, mount } from "@vue/test-utils"
 import { createTestingPinia } from "@pinia/testing"
 import { createRouter, createMemoryHistory } from "vue-router"
 import ChartView from "../ChartView.vue"
@@ -42,6 +42,10 @@ async function createWrapper(chartName: string) {
 }
 
 describe("ChartView", () => {
+  beforeEach(() => {
+    document.head.querySelectorAll("[data-wl-meta]").forEach((el) => el.remove())
+  })
+
   it("renders back link to home", async () => {
     const wrapper = await createWrapper("wealth-shares")
     const link = wrapper.find('a[href="/"]')
@@ -74,5 +78,30 @@ describe("ChartView", () => {
     const links = wrapper.findAll("a")
     const returnLink = links.find((l) => l.text().includes("Return to dashboard"))
     expect(returnLink).toBeDefined()
+  })
+
+  it("says a withdrawn chart was taken down, with no figures and noindex", async () => {
+    const wrapper = await createWrapper("generational-wealth")
+    expect(wrapper.find("h1").text()).toBe("This chart has been taken down")
+    expect(wrapper.find(".not-found__text").text()).toBe(
+      "We took down the chart of wealth by generation on 23 December 2026. We could not match its figures to a published table, so please do not use them. It will come back only if a published source gives the figures.",
+    )
+    expect(wrapper.text()).not.toContain("Chart not found")
+    expect(wrapper.text()).not.toMatch(/[£%]/)
+    expect(wrapper.find('a.wl-btn[href="/"]').exists()).toBe(true)
+    const head = document.head
+    expect(head.querySelector('meta[name="robots"]')?.getAttribute("content")).toBe("noindex")
+    expect(head.querySelector('link[rel="canonical"]')).toBeNull()
+    expect(head.innerHTML).not.toContain("generational-wealth.png")
+    wrapper.unmount()
+  })
+
+  it("drops noindex again on the next published chart", async () => {
+    const wrapper = await createWrapper("generational-wealth")
+    await wrapper.vm.$router.push("/charts/wealth-shares")
+    await flushPromises()
+    expect(wrapper.find("h1").text()).toContain("Who owns wealth in the UK?")
+    expect(document.head.querySelector('meta[name="robots"]')).toBeNull()
+    wrapper.unmount()
   })
 })
