@@ -13,7 +13,11 @@ import { MAP_CREDIT } from "@/config/mapCredit"
 <template>
   <section class="night-lead" aria-labelledby="lead-heading">
     <div class="night-lead__inner">
-      <router-link to="/tools/night-map#play" class="night-lead__link">
+      <router-link
+        to="/tools/night-map#play"
+        class="night-lead__link"
+        aria-labelledby="night-lead-press lead-heading"
+      >
         <span class="night-lead__kicker">Wealth in the UK, from public figures</span>
         <h1 id="lead-heading" class="night-lead__title">
           Every light is a place where a typical home cost less than five years' pay
@@ -32,7 +36,7 @@ import { MAP_CREDIT } from "@/config/mapCredit"
             alt="England and Wales by night in 1997: most councils are lit, some are dark, and some are hatched for want of a figure."
           />
         </span>
-        <span class="night-lead__press">
+        <span id="night-lead-press" class="night-lead__press">
           <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
             <path d="M3 1.5v13l11-6.5z" fill="currentColor" />
           </svg>
@@ -53,6 +57,7 @@ import { MAP_CREDIT } from "@/config/mapCredit"
 <style scoped>
 /* Always night, in both themes, in the colours of NightMapView. */
 .night-lead {
+  margin-bottom: 0;
   background: #0e0d0b;
   color: #f4efe6;
 }
@@ -87,7 +92,7 @@ import { MAP_CREDIT } from "@/config/mapCredit"
 .night-lead__title {
   margin: 0;
   font-family: var(--wl-serif);
-  font-size: clamp(27px, 7.2vw, 52px);
+  font-size: clamp(27px, min(7.2vw, 8svh), 52px);
   font-weight: 700;
   line-height: 1.12;
   letter-spacing: -0.02em;
@@ -144,7 +149,7 @@ import { MAP_CREDIT } from "@/config/mapCredit"
 .night-lead__year {
   color: #f4efe6;
   font-family: var(--wl-serif);
-  font-size: clamp(44px, 13vw, 72px);
+  font-size: clamp(44px, min(13vw, 16svh), 72px);
   font-weight: 700;
   line-height: 1;
   letter-spacing: -0.03em;
@@ -218,7 +223,7 @@ import { MAP_CREDIT } from "@/config/mapCredit"
   }
 
   .night-lead__map img {
-    height: clamp(360px, calc(100svh - 240px), 600px);
+    height: clamp(220px, calc(100svh - 240px), 600px);
   }
 
   .night-lead__press {

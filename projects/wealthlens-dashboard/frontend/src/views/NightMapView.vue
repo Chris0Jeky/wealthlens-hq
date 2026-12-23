@@ -130,8 +130,12 @@ function tapMap(event: MouseEvent) {
 
 onMounted(() => {
   openFromAddress()
-  // The front page's "Play" ends here, so the years run at once.
-  if (window.location.hash === "#play") play()
+  // The front page's "Play" ends here, so the years run at once. Only once: the # goes, so that
+  // coming back to the page or loading it again does not start them behind the reader's back.
+  if (window.location.hash === "#play") {
+    play()
+    writeAddress()
+  }
   window.addEventListener("hashchange", openFromAddress)
   window.addEventListener("popstate", openFromAddress)
 })

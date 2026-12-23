@@ -9,7 +9,7 @@
  * verified 2026-06-19 against public/data/wealth-shares.json — see the
  * provenance comment in chartArticles.ts).
  */
-import { onMounted, computed, ref, defineAsyncComponent } from "vue"
+import { onMounted, computed, ref, watch, defineAsyncComponent } from "vue"
 import { useRoute } from "vue-router"
 import { useDataStore } from "@/stores/data"
 import DatasetCard from "@/components/DatasetCard.vue"
@@ -97,11 +97,22 @@ const FALLBACK_DESCRIPTIONS: Record<string, string> = {
  */
 const route = useRoute()
 const datasetsOpen = ref(route.hash === "#datasets" || window.history.state?.datasetsOpen === true)
-function onFold(event: Event) {
-  const { open } = event.target as HTMLDetailsElement
-  datasetsOpen.value = open
-  window.history.replaceState({ ...window.history.state, datasetsOpen: open }, "")
+/** Kept with the page's step in the history, for the back button. */
+function rememberFold() {
+  window.history.replaceState({ ...window.history.state, datasetsOpen: datasetsOpen.value }, "")
 }
+function onFold(event: Event) {
+  datasetsOpen.value = (event.target as HTMLDetailsElement).open
+  rememberFold()
+}
+// A link to a part of this page, such as /#charts, is a new step with nothing kept yet.
+watch(
+  () => route.hash,
+  (hash) => {
+    if (hash === "#datasets") datasetsOpen.value = true
+    rememberFold()
+  },
+)
 
 /** Local state for metadata enrichment (does not gate card rendering). */
 const metadataLoading = ref(true)
@@ -275,8 +286,10 @@ onMounted(async () => {
 
       <details class="fold" :open="datasetsOpen" @toggle="onFold">
         <summary>
-          <span class="fold-name">The 10 datasets behind the charts</span>
-          <span class="fold-blurb">Search them, read the details, or take the CSV files.</span>
+          <span class="fold-name">10 datasets to download</span>
+          <span class="fold-blurb"
+            >Search them, read where they come from, or take the CSV files.</span
+          >
         </summary>
 
         <!-- Dataset search/filter -->

@@ -57,6 +57,10 @@ describe("NightMapView", () => {
     await nextTick()
     expect(wrapper.find(".night-play").text()).toBe("Pause")
     expect(wrapper.find("#play .night-map").exists()).toBe(true)
+    // The front page's other link ends at the list.
+    expect(wrapper.find("#find select").exists()).toBe(true)
+    // Coming back to the page must not start it again.
+    expect(window.location.href).toMatch(/\/tools\/night-map$/)
     await vi.advanceTimersByTimeAsync(20_000)
     expect(wrapper.find(".night-year").text()).toBe("2025")
   })
