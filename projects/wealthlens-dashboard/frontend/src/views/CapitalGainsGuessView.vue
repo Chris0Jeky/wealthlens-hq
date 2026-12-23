@@ -334,10 +334,10 @@ async function copyFigure() {
           Until then its rise in value is not in these figures.
         </li>
         <li>
-          <b>Gains with no tax to pay.</b> That is usually so for a person's
-          <a :href="HOME_SOURCE.url">only home</a>, always for
-          <a :href="RULES_SOURCE.url">what is held in an ISA</a>, and for people whose gains in the
-          year fit inside the tax-free allowance of £3,000.
+          <b>Gains with no tax to pay.</b> What is held in
+          <a :href="RULES_SOURCE.url">an ISA</a> has none. It is usually the same for a person's
+          <a :href="HOME_SOURCE.url">only home</a>, and for people whose gains in the year fit
+          inside the tax-free allowance of £3,000.
         </li>
         <li>
           <b>Trusts.</b> HMRC counts {{ TRUSTS.count }},000 of them separately, with
@@ -357,7 +357,7 @@ async function copyFigure() {
           This is 1 in {{ PEOPLE }} of the people who paid capital gains tax, not of everybody.
         </li>
         <li>
-          HMRC counts people to the nearest thousand, so its {{ TOP_PEOPLE }},000 can be anything
+          HMRC gives the number of people in thousands, so its {{ TOP_PEOPLE }},000 can be anything
           from 2,500 to 3,500. "1 in {{ PEOPLE }}" stands for something between about 1 in 160 and 1
           in 220. The £{{ ANSWER }} does not depend on that.
         </li>

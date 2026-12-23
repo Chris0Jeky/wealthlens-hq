@@ -55,9 +55,6 @@ describe("HMRC Table 2, individuals", () => {
     expect(TAX_POUNDS).toBe(44) // 9,939 / 22,503
     expect(WITH_TRUSTS).toBe(41) // 52,740 / 127,315
     expect(YEARLY.map((row) => percent(topShare(row)))).toEqual(["40.4", "37.3", "35.5", "40.6"])
-    // "Between about 1 in 160 and 1 in 220": HMRC rounds people to the nearest thousand.
-    expect(551 / 3.5).toBeCloseTo(157, 0)
-    expect(551 / 2.5).toBeCloseTo(220, 0)
   })
 
   it("scores a guess", () => {
@@ -115,7 +112,11 @@ describe("CapitalGainsGuessView", () => {
     expect(text).toContain("551,000 people paid capital gains tax. About 3,000 of them")
     expect(text).toContain("£48.5 billion of the £119.3 billion")
     expect(text).toContain("What this leaves out")
-    expect(text).toContain("32,000 of them separately, with £8.1 billion of gains")
+    expect(text).toContain("32,000 of them separately, with £8.1 billion of gains") // People come in thousands, so 3 stands for 2.5 to 3.5.
+    const oneIn = (thousands: number) => Math.round(ALL_PEOPLE / thousands / 10) * 10
+    expect(text).toContain(
+      `between about 1 in ${oneIn(TOP_PEOPLE + 0.5)} and 1 in ${oneIn(TOP_PEOPLE - 0.5)}.`,
+    )
     const piles = (tone: string) => wrapper.findAll(`.cgg-coin.is-${tone}`).length
     expect(["top", "middle", "small"].map(piles)).toEqual([41, 57, 2])
     // Each crowd is one path, with one move for the head and one for the shoulders.
@@ -131,11 +132,13 @@ describe("CapitalGainsGuessView", () => {
   })
 
   it("starts again clean", async () => {
-    const wrapper = await answerFor()
-    expect(wrapper.text()).toContain("You did not guess.")
+    const wrapper = await answerFor(20)
     await press(wrapper, "Ask me again")
     await vi.waitFor(() => expect(wrapper.find(".cgg-question").exists()).toBe(true))
     expect(wrapper.find("output").text()).toBe("?")
+    expect(wrapper.findAll(".cgg-coin.is-none")).toHaveLength(100)
+    await press(wrapper, "Show me without a guess")
+    await vi.waitFor(() => expect(wrapper.text()).toContain("You did not guess."))
   })
 
   it("copies the figures with their source", async () => {
