@@ -243,8 +243,6 @@ sources:
       verbatim quote-with-citation + link to the full report, never
       paraphrase-as-ours; no code enforces this yet, so it is documented here
       as a downstream obligation. PDF URL typo ("Intergenerationl") is real.
-      Distinct from the pipeline-fed resolution-generational-wealth entry (that
-      is the derived chart series).
 
   - id: ifs-r188-inheritances-lifecycle
     name: "IFS R188 — Inheritances and inequality over the life cycle (2021)"
