@@ -8,10 +8,18 @@ name: Dependabot auto-merge
 #   - direct PRODUCTION dependency bumps (e.g. echarts, vue, fastapi) — these can
 #     change runtime behaviour even on a minor bump.
 #
-# Security: this uses `pull_request_target` (needs write access to enable
-# auto-merge), but it never checks out or executes the PR's code — it only reads
-# Dependabot metadata and runs `gh` against the PR. The job is gated on the actor
-# being dependabot[bot], and every value taken from an action output or the event
+# Security: this uses `pull_request`, GitHub's documented trigger for this job.
+# GitHub now blocks `pull_request_target`, used here before, on public repositories
+# by default: from 7 December 2026 every run failed at startup. The `permissions:` block below
+# gives Dependabot's otherwise read-only token the write access auto-merge needs;
+# a pull request from a fork still gets a read-only one. A `pull_request` run
+# takes this file from the pull request itself, so Dependabot's own bumps of
+# GitHub Actions are left out of the job: a new version of the action used below
+# must not run with a write token before someone has read it. (Those bumps are
+# direct production dependencies, which were never auto-merged anyway.)
+# The job never checks out or executes the PR's code — it only reads Dependabot
+# metadata and runs `gh` against the PR. It is gated on the actor being
+# dependabot[bot], and every value taken from an action output or the event
 # payload is passed through `env:` rather than pasted into a `run:` string.
 #
 # Why there is no `gh pr review --approve` step: GitHub structurally forbids the
@@ -48,7 +56,7 @@ name: Dependabot auto-merge
 #      workflow can confirm it for them.
 
 on:
-  pull_request_target:
+  pull_request:
     branches: [main]
 
 permissions:
@@ -62,7 +70,7 @@ concurrency:
 jobs:
   auto-merge:
     runs-on: ubuntu-latest
-    if: ${{ github.actor == 'dependabot[bot]' }}
+    if: ${{ github.actor == 'dependabot[bot]' && !startsWith(github.head_ref, 'dependabot/github_actions/') }}
     timeout-minutes: 5
     steps:
       - name: Fetch Dependabot metadata
