@@ -81,5 +81,7 @@ def test_chart_words_the_older_figure_as_a_limit(tmp_path: Path, monkeypatch: py
     monkeypatch.setattr(wa, "CHART_DIR", tmp_path)
     wa.build_chart(wa.build_rows())
     page = (tmp_path / "wealth_by_age.html").read_text(encoding="utf-8")
+    # Plotly writes the pound sign raw or escaped, depending on the JSON library installed.
+    page = page.replace("\\u00a3", "£")
     assert "at most £386,000" in page
     assert page.count("386,000") == page.count("at most £386,000")
