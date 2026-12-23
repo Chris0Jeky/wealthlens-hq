@@ -285,6 +285,11 @@ async function handleSubmit() {
     flex-direction: column;
   }
 
+  /* In a column the 200px basis would be a height. */
+  .newsletter__input {
+    flex: none;
+  }
+
   .newsletter__btn {
     width: 100%;
     justify-content: center;

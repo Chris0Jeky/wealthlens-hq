@@ -132,6 +132,23 @@ describe("ChartView", () => {
     wrapper.unmount()
   })
 
+  it.each([
+    ["wealth-shares", "/tools/hundred-children"],
+    ["housing-affordability", "/tools/middle-household"],
+  ])("leads from %s to a one-minute question", async (chart, question) => {
+    const wrapper = await createWrapper(chart)
+    expect(wrapper.findAll(".chart-question a").map((link) => link.attributes("href"))).toEqual([
+      question,
+    ])
+    wrapper.unmount()
+  })
+
+  it("asks no question on a chart that was taken down", async () => {
+    const wrapper = await createWrapper("generational-wealth")
+    expect(wrapper.find(".chart-question").exists()).toBe(false)
+    wrapper.unmount()
+  })
+
   it("drops noindex again on the next published chart", async () => {
     const wrapper = await createWrapper("generational-wealth")
     await wrapper.vm.$router.push("/charts/wealth-shares")

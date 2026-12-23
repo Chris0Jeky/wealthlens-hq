@@ -60,6 +60,26 @@ export function nextQuestion(slug: string): string {
   return MINUTE_QUESTIONS[(at + 1) % MINUTE_QUESTIONS.length].slug
 }
 
+/**
+ * The question each chart page leads to, by chart. Never one that the chart itself answers: the
+ * inheritance tax chart, for example, shows the share of deaths that the envelopes ask for. The
+ * page's text and its cards for other charts count too.
+ */
+export const CHART_QUESTIONS: Readonly<Record<string, string>> = {
+  "wealth-shares": "hundred-children",
+  "wealth-by-decile": "pay-since-2008",
+  "wealth-by-age": "hundred-children",
+  "child-poverty": "hundred-children",
+  "housing-affordability": "middle-household",
+  "gdhi-by-region": "middle-household",
+  "inheritance-tax": "middle-household",
+  "cgt-concentration": "inheritance-tax-guess",
+  "tax-composition": "inheritance-tax-guess",
+  "boe-rates": "middle-household",
+  "wage-stagnation": "year-you-turned-18",
+  "productivity-pay": "year-you-turned-18",
+}
+
 /** Share picture and its description, for the page's meta tags. */
 export function questionShare(slug: string) {
   const found = MINUTE_QUESTIONS.find((entry) => entry.slug === slug)
