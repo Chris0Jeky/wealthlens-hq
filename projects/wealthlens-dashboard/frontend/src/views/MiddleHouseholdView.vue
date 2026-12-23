@@ -11,6 +11,7 @@
  */
 import { computed, nextTick, ref, useTemplateRef } from "vue"
 import gdhi from "../../public/data/gdhi-by-region.json"
+import NextQuestion from "@/components/NextQuestion.vue"
 import SourceCitation from "@/components/SourceCitation.vue"
 import { usePageMeta } from "@/composables/usePageMeta"
 import { SITE_URL } from "@/constants/site"
@@ -302,10 +303,11 @@ const unitedKingdom = income("United Kingdom")
         <span class="mh-copied" role="status">{{ copied }}</span>
       </div>
       <p class="mh-body">
-        Next:
+        You can also
         <router-link to="/tools/wealth-calculator">see where your household fits</router-link>, or
         <router-link to="/story">walk along the whole line</router-link>.
       </p>
+      <NextQuestion after="middle-household" />
       <p id="mh-caveat" class="mh-note">
         Figures are for whole households, April 2020 to March 2022. ONS publishes none for areas
         smaller than a region. The Wealth and Assets Survey {{ WAS_ACCREDITATION_LOSS }}.

@@ -10,6 +10,7 @@
  * Route: /tools/hundred-children
  */
 import { computed, nextTick, ref, shallowRef, useTemplateRef } from "vue"
+import NextQuestion from "@/components/NextQuestion.vue"
 import SourceCitation from "@/components/SourceCitation.vue"
 import { usePageMeta } from "@/composables/usePageMeta"
 import { SITE_URL } from "@/constants/site"
@@ -307,11 +308,9 @@ async function copyFigure() {
         <button type="button" class="hc-link" @click="again">Ask me again</button>
       </div>
       <p class="hc-body">
-        Next:
-        <router-link to="/tools/middle-household"
-          >guess what the household in the middle has</router-link
-        >, or <router-link to="/story">see all household wealth as 1,000 coins</router-link>.
+        You can also <router-link to="/story">see all household wealth as 1,000 coins</router-link>.
       </p>
+      <NextQuestion after="hundred-children" />
       <p id="hc-caveat" class="hc-note">
         The wealth is the whole household's, not the child's. Someone who lives with their parents
         counts in their parents' household. Great Britain, April 2020 to March 2022, from a survey

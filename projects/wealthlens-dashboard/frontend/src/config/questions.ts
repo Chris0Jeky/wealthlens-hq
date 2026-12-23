@@ -48,6 +48,12 @@ export const MINUTE_QUESTIONS: readonly MinuteQuestion[] = [
 
 export const questionPath = (slug: string) => `/tools/${slug}`
 
+/** The question after this one, going round: the last leads to the first. */
+export function nextQuestion(slug: string): string {
+  const at = MINUTE_QUESTIONS.findIndex((entry) => entry.slug === slug)
+  return MINUTE_QUESTIONS[(at + 1) % MINUTE_QUESTIONS.length].slug
+}
+
 /** Share picture and its description, for the page's meta tags. */
 export function questionShare(slug: string) {
   const found = MINUTE_QUESTIONS.find((entry) => entry.slug === slug)

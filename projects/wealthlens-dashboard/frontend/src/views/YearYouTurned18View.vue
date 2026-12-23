@@ -11,6 +11,7 @@
  */
 import { computed, nextTick, onBeforeUnmount, ref, shallowRef, useTemplateRef, watch } from "vue"
 import AccessibleDataTable from "@/components/AccessibleDataTable.vue"
+import NextQuestion from "@/components/NextQuestion.vue"
 import PayHouses from "@/components/PayHouses.vue"
 import SourceCitation from "@/components/SourceCitation.vue"
 import { useReducedMotion } from "@/composables/useReducedMotion"
@@ -640,12 +641,7 @@ onBeforeUnmount(() => {
         </button>
         <span class="hy-copied" role="status">{{ copied }}</span>
       </div>
-      <p class="hy-body">
-        Next:
-        <router-link to="/tools/middle-household"
-          >guess what the household in the middle has</router-link
-        >.
-      </p>
+      <NextQuestion after="year-you-turned-18" />
     </section>
 
     <section class="hy-read" aria-labelledby="hy-read-title">

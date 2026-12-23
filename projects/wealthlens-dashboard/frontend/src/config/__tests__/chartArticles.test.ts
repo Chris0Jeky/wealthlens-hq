@@ -104,3 +104,26 @@ describe("chartArticles: wealth-shares stat cards match the WID series", () => {
     expect(cfg.lede).not.toContain("1910 levels")
   })
 })
+
+/**
+ * ChartView renders paragraphs and methodology with v-html. The text is written in this
+ * repository; this keeps it to plain text markup and https links, whoever edits it next.
+ */
+describe("chartArticles: markup the chart page renders", () => {
+  const TAGS = ["A", "B", "BR", "EM", "LI", "P", "STRONG", "UL"]
+
+  it.each(Object.entries(chartConfigs))("%s uses only plain text markup", (_name, config) => {
+    const paragraphs = config.article.sections.flatMap((section) => section.paragraphs)
+    for (const html of [config.methodology, ...paragraphs]) {
+      const { body } = new DOMParser().parseFromString(html, "text/html")
+      for (const element of body.querySelectorAll("*")) {
+        expect(TAGS, element.outerHTML).toContain(element.tagName)
+        const attributes = element.getAttributeNames()
+        expect(attributes, element.outerHTML).toEqual(element.tagName === "A" ? ["href"] : [])
+        if (element.tagName === "A") {
+          expect(element.getAttribute("href")).toMatch(/^https:\/\//)
+        }
+      }
+    }
+  })
+})
