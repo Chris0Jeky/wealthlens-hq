@@ -23,6 +23,7 @@ import { resolve, join, dirname } from "path"
 import { fileURLToPath } from "url"
 import { OG_METADATA, type OgMetadataEntry } from "../src/constants/ogMetadata"
 import { VALID_CHART_NAMES } from "../src/constants/charts"
+import { SITE_URL } from "../src/constants/site"
 
 // --- Configuration ---
 
@@ -30,6 +31,9 @@ type SatoriNode = Parameters<typeof satori>[0]
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = dirname(__filename)
+
+/** The address printed on every picture: the one people can actually open. */
+const SITE_ADDRESS = SITE_URL.replace(/^https?:\/\//, "")
 
 const WIDTH = 1200
 const HEIGHT = 630
@@ -232,7 +236,7 @@ function buildChartLayout(metadata: OgMetadataEntry): SatoriNode {
                     fontWeight: 400,
                     color: COLORS.footer,
                   },
-                  children: "wealthlens.uk · Open-source · Source-backed data",
+                  children: `${SITE_ADDRESS} · Open-source · Source-backed data`,
                 },
               },
             ],
@@ -342,7 +346,7 @@ function buildDefaultLayout(): SatoriNode {
                     fontWeight: 400,
                     color: COLORS.footer,
                   },
-                  children: "wealthlens.uk · Open-source · Source-backed data",
+                  children: `${SITE_ADDRESS} · Open-source · Source-backed data`,
                 },
               },
             ],
