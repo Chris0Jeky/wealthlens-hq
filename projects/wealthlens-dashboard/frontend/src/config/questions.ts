@@ -62,11 +62,12 @@ export function nextQuestion(slug: string): string {
 
 /**
  * The question each chart page leads to, by chart. Never one that the chart itself answers: the
- * inheritance tax chart, for example, shows the share of deaths that the envelopes ask for.
+ * inheritance tax chart, for example, shows the share of deaths that the envelopes ask for. The
+ * page's text and its cards for other charts count too.
  */
 export const CHART_QUESTIONS: Readonly<Record<string, string>> = {
   "wealth-shares": "hundred-children",
-  "wealth-by-decile": "hundred-children",
+  "wealth-by-decile": "pay-since-2008",
   "wealth-by-age": "hundred-children",
   "child-poverty": "hundred-children",
   "housing-affordability": "middle-household",
@@ -74,7 +75,7 @@ export const CHART_QUESTIONS: Readonly<Record<string, string>> = {
   "inheritance-tax": "middle-household",
   "cgt-concentration": "inheritance-tax-guess",
   "tax-composition": "inheritance-tax-guess",
-  "boe-rates": "pay-since-2008",
+  "boe-rates": "year-you-turned-18",
   "wage-stagnation": "year-you-turned-18",
   "productivity-pay": "year-you-turned-18",
 }
