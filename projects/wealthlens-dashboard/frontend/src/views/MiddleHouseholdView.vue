@@ -14,6 +14,7 @@ import gdhi from "../../public/data/gdhi-by-region.json"
 import SourceCitation from "@/components/SourceCitation.vue"
 import { usePageMeta } from "@/composables/usePageMeta"
 import { SITE_URL } from "@/constants/site"
+import { questionShare } from "@/config/questions"
 import { WAS_ACCREDITATION_LOSS } from "@/constants/wasCaveat"
 import {
   comparedWithBritain,
@@ -30,6 +31,7 @@ usePageMeta({
   description:
     "Guess what the household in the middle has where you live, then see the ONS figure for your region. One question, one minute.",
   url: PAGE_URL,
+  ...questionShare("middle-household"),
 })
 
 /** Where each place sits on the picker: column, row, rows down, columns across. */

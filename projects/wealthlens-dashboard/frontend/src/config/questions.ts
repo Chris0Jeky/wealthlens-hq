@@ -1,0 +1,51 @@
+/**
+ * The one-minute questions: pages where the visitor guesses one figure, then sees it.
+ *
+ * The front page asks them, and each one's share picture (scripts/generate-og-images.ts) prints
+ * the same words beside the same drawing. The drawings are in src/assets/questions/, named after
+ * the page's address, and never give an answer away.
+ */
+import { SITE_URL } from "../constants/site"
+
+export interface MinuteQuestion {
+  /** Last part of the address, and the name of the drawing and of the share picture. */
+  slug: string
+  /** The question as the page asks it, short enough for a card. */
+  question: string
+  /** What the visitor does there, printed under the question on the share picture. */
+  task: string
+  /** What the drawing shows, for the share picture's description. */
+  drawing: string
+}
+
+export const MINUTE_QUESTIONS: readonly MinuteQuestion[] = [
+  {
+    slug: "middle-household",
+    question: "What does the household in the middle have where you live?",
+    task: "Guess, then see the ONS figure.",
+    drawing: "Eleven houses in a line, the middle one red under a pound sign and a question mark.",
+  },
+  {
+    slug: "hundred-children",
+    question: "Of 100 children, how many live in a household with £1\u00a0million or more?",
+    task: "Guess, then see the ONS figure.",
+    drawing: "A hundred small figures of children, all alike.",
+  },
+  {
+    slug: "year-you-turned-18",
+    question: "The year you turned 18, how many years' pay was a home?",
+    task: "See that year's home, then guess today's.",
+    drawing: "A brick house beside the dashed outline of another, with a question mark inside.",
+  },
+]
+
+export const questionPath = (slug: string) => `/tools/${slug}`
+
+/** Share picture and its description, for the page's meta tags. */
+export function questionShare(slug: string) {
+  const found = MINUTE_QUESTIONS.find((entry) => entry.slug === slug)
+  return {
+    image: `${SITE_URL}/og/${slug}.png`,
+    imageAlt: found && `${found.question} ${found.drawing}`,
+  }
+}

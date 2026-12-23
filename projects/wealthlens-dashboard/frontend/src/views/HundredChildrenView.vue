@@ -13,6 +13,7 @@ import { computed, nextTick, ref, shallowRef, useTemplateRef } from "vue"
 import SourceCitation from "@/components/SourceCitation.vue"
 import { usePageMeta } from "@/composables/usePageMeta"
 import { SITE_URL } from "@/constants/site"
+import { questionShare } from "@/config/questions"
 import { WAS_ACCREDITATION_LOSS } from "@/constants/wasCaveat"
 import {
   AGE_GROUPS,
@@ -31,6 +32,7 @@ usePageMeta({
   description:
     "Of 100 children in Great Britain, how many live in a household with £1 million or more? Guess, then see the ONS figure. One question, one minute.",
   url: PAGE_URL,
+  ...questionShare("hundred-children"),
 })
 
 const answered = ref(false)
