@@ -114,6 +114,13 @@ NOW_PUBLISHED: dict[str, tuple[int, int]] = {
     "All ages": (302_500, 17_541),  # row 21, "All persons"
 }
 
+# Carried in every row, so a downloaded file explains itself.
+THEN_MEDIAN_NOTE = "Median published by ONS"
+THEN_LIMIT_NOTE = (
+    "Upper limit, not a median: the highest of the medians of "
+    "ages 65 to 74, 75 to 84 and 85 and over"
+)
+
 logger = logging.getLogger(__name__)
 
 
@@ -145,6 +152,7 @@ def build_rows() -> pd.DataFrame:
                 "households_2006_08": then_households,
                 "households_2018_20": now_households,
                 "then_is_upper_limit": upper_limit,
+                "note_2006_08": THEN_LIMIT_NOTE if upper_limit else THEN_MEDIAN_NOTE,
             }
         )
     return pd.DataFrame(rows)

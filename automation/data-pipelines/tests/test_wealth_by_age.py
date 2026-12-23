@@ -30,8 +30,13 @@ EXPECTED = {
 def test_rows_match_the_published_tables_in_age_order() -> None:
     df = wa.build_rows()
     assert list(df["age_band"]) == list(EXPECTED)
-    got = {row[0]: tuple(row[1:]) for row in df.itertuples(index=False, name=None)}
+    got = {row[0]: tuple(row[1:-1]) for row in df.itertuples(index=False, name=None)}
     assert got == EXPECTED
+
+
+def test_a_downloaded_row_says_when_the_older_figure_is_only_a_limit() -> None:
+    for _, row in wa.build_rows().iterrows():
+        assert row["note_2006_08"].startswith("Upper limit, not a median") == row["then_is_upper_limit"]
 
 
 def test_real_prices_recompute_from_the_two_deflators() -> None:

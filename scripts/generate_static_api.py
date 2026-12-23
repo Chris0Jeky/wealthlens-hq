@@ -123,6 +123,13 @@ DATASET_META: dict[str, dict[str, Any]] = {
         "rounding": "Published whole percentages; counts converted from published 0.1 million",
     },
     "wealth-by-age": {
+        "price_basis": "median_2006_08_in_2018_20_prices_gbp and median_2018_20_gbp are in April 2018 to March 2020 prices (CPIH)",
+        "formula": "median_2006_08_in_2018_20_prices_gbp = median_2006_08_gbp * 1.331203 / 1.035277, rounded to the nearest 100 pounds (WealthLens arithmetic on ONS figures)",
+        "notes": [
+            "Where then_is_upper_limit is true (65 and over), the 2006 to 2008 figures are the most the median could have been, not a median. Always write 'at most' with them.",
+            "ONS did not value pensions the same way in both periods, so part of a difference may come from the method.",
+            "ONS said on 3 December 2026 that it will correct tables for April 2018 to March 2022.",
+        ],
         "description": "Median household wealth by age of the household head, Great Britain, 2006 to 2008 and 2018 to 2020",
         "source": "ONS Wealth and Assets Survey (ad hoc 006054 and 14240) and CPIH deflators (Table 2.15)",
         "source_url": "https://www.ons.gov.uk/peoplepopulationandcommunity/personalandhouseholdfinances/incomeandwealth/adhocs/14240meanandmedianwealthbycomponentandageofhouseholdreferencepersonhrpgreatbritainapril2018tomarch2020",
@@ -542,7 +549,9 @@ def _generate_static_api(out_dir: Path) -> None:
             meta_response["sources"] = sources
         if slug == "wealth-by-age":
             # Three ONS tables feed one figure set; the provenance page links all of them.
-            meta_response["sources"] = meta["sources"]
+            # The rest travels with a download: the older 65 and over figure is a limit.
+            for key in ("sources", "price_basis", "formula", "notes"):
+                meta_response[key] = meta[key]
         meta_path = out_dir / f"{slug}-metadata.json"
         meta_path.write_text(
             json.dumps(meta_response, allow_nan=False), encoding="utf-8"

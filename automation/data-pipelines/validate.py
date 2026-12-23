@@ -188,6 +188,7 @@ CHECKS: list[dict] = [
             "households_2006_08",
             "households_2018_20",
             "then_is_upper_limit",
+            "note_2006_08",
         },
         "min_rows": 7,
         "dtypes": {

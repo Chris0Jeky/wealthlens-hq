@@ -252,3 +252,18 @@ def test_bad_data_with_no_last_good_publishes_nothing(
     assert not (out_dir / "gdhi-by-region.json").exists()
     assert "::warning::" in capsys.readouterr().out
     assert not (out_dir / "datasets.json").exists()
+
+
+@pytest.mark.parametrize(
+    ("age", "change"),
+    [
+        ("65 and over", {"then_is_upper_limit": False}),
+        ("65 and over", {"note_2006_08": "Median published by ONS"}),
+        ("65 and over", {"median_2006_08_in_2018_20_prices_gbp": 903_100}),
+        ("25 to 34", {"then_is_upper_limit": True}),
+        ("25 to 34", {"median_2018_20_gbp": 76_900}),
+    ],
+)
+def test_wealth_by_age_rejects_an_unmarked_limit_or_a_changed_figure(age: str, change: dict) -> None:
+    rows = [{**r, **change} if r["age_band"] == age else dict(r) for r in _committed_rows("wealth-by-age")]
+    assert dc.contract_problems("wealth-by-age", rows)

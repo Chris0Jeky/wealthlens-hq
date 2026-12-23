@@ -403,6 +403,10 @@ def check_wealth_by_age(rows: Rows) -> list[str]:
         if row.get("then_is_upper_limit") is not (row.get("age_band") == "65 and over"):
             problems.append("then_is_upper_limit must be true for '65 and over' and for no other row")
             break
+        limit_note = str(row.get("note_2006_08") or "").startswith("Upper limit, not a median")
+        if limit_note is not row["then_is_upper_limit"]:
+            problems.append("note_2006_08 must say 'Upper limit, not a median' exactly where it is one")
+            break
     _quoted_figures(rows, "age_band", PUBLISHED_AGE_FIGURES, problems)
     return problems
 
