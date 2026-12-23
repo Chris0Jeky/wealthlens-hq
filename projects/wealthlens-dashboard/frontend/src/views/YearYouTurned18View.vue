@@ -22,7 +22,6 @@ import {
   BASE_SCALE,
   buildAnswer,
   CHART_PATH,
-  clampGuess,
   COUNTRIES,
   councilPlaces,
   DEFAULT_YEAR,
@@ -69,6 +68,8 @@ const place = shallowRef<Place>(ENGLAND)
 const year = ref(DEFAULT_YEAR)
 /** Null until the visitor moves the roof, so the page never suggests a number. */
 const guess = ref<number | null>(null)
+/** True once the visitor pressed the button without a guess for this place. */
+const skipped = ref(false)
 const revealed = ref(false)
 /** The address only carries a place and a year once the visitor has chosen one. */
 const chose = ref(false)
@@ -83,7 +84,6 @@ const scaleNote = ref("")
 watch(top, (next, before) => {
   if (next === before) return
   scaleNote.value = `The scale has changed. It now goes up to ${next} years of pay, so that the highest year for ${inText(place.value)} fits.`
-  if (guess.value !== null) guess.value = clampGuess(guess.value, next)
 })
 
 const answerLive = useTemplateRef<HTMLElement>("answerLive")
@@ -174,6 +174,11 @@ function walk(event: KeyboardEvent) {
 /* --- Choosing --------------------------------------------------------------------- */
 
 function choosePlace(next: Place) {
+  // A guess is about one place's houses: a new place starts without one. A new year keeps it.
+  if (next.code !== place.value.code) {
+    guess.value = null
+    skipped.value = false
+  }
   place.value = next
   chose.value = true
   addressNote.value = ""
@@ -200,6 +205,7 @@ async function reveal() {
     return
   }
   copied.value = ""
+  skipped.value = guess.value === null
   revealed.value = true
   await nextTick()
   answerLive.value?.scrollIntoView({
@@ -231,7 +237,9 @@ async function readAddress() {
     await loadCouncils()
     const council = councils.value.find((candidate) => candidate.code === wanted.placeCode)
     if (council) place.value = council
-    else addressNote.value = "Councils could not be loaded, so England is shown instead."
+    else if (councilStatus.value === "ready") {
+      addressNote.value = "That council is not in the ONS table, so England is shown instead."
+    } else addressNote.value = "Councils could not be loaded, so England is shown instead."
   }
 }
 void readAddress()
@@ -250,10 +258,11 @@ const thenLine = computed(() => {
 
 const score = computed(() => {
   if (!nowFigure.value) return ""
-  if (guess.value === null) return "You did not guess."
-  const gap = roundTenth(guess.value - nowFigure.value.ratio)
+  if (guess.value === null) return skipped.value ? "You did not guess." : ""
+  // Worked out from the two numbers on the page, so 7.0 against 6.0 is 1.0 and not 1.1.
+  const gap = roundTenth(roundTenth(guess.value) - roundTenth(nowFigure.value.ratio))
   const said = tenths(guess.value)
-  if (Math.abs(gap) < 0.05) return `You guessed ${said}. That is the published figure.`
+  if (Math.abs(gap) < 0.05) return `You guessed ${said}. That matches the figure shown.`
   return `You guessed ${said}, which is ${Math.abs(gap).toFixed(1)} ${gap > 0 ? "too high" : "too low"}.`
 })
 
@@ -499,7 +508,7 @@ onBeforeUnmount(() => {
     <section class="hy-answer-block" aria-label="About this answer">
       <template v-if="revealed && answer">
         <p v-if="answer.missing" class="hy-score">{{ answer.missing }}</p>
-        <p class="hy-score">{{ score }}</p>
+        <p v-if="score" class="hy-score">{{ score }}</p>
         <p class="hy-note hy-money-lead">A typical home's price against a typical year's pay</p>
         <ul class="hy-money">
           <li v-for="row in money" :key="row.year">
@@ -514,7 +523,7 @@ onBeforeUnmount(() => {
       </template>
     </section>
 
-    <section class="hy-chart" aria-labelledby="hy-chart-title">
+    <section v-if="revealed" class="hy-chart" aria-labelledby="hy-chart-title">
       <h2 id="hy-chart-title" class="hy-sub">Every year for {{ placeName }}</h2>
       <svg
         class="hy-bars"
@@ -561,7 +570,7 @@ onBeforeUnmount(() => {
       />
     </section>
 
-    <section class="hy-share" aria-label="Share this answer">
+    <section v-if="revealed" class="hy-share" aria-label="Share this answer">
       <p class="hy-body">
         This link shows the same place and year:
         <a :href="pageLink">{{ pageLink }}</a>
@@ -577,7 +586,7 @@ onBeforeUnmount(() => {
         Next:
         <router-link to="/tools/middle-household"
           >guess what the household in the middle has</router-link
-        >, or <router-link :to="CHART_PATH">see the full housing chart</router-link>.
+        >.
       </p>
     </section>
 
@@ -607,10 +616,9 @@ onBeforeUnmount(() => {
         </li>
       </ul>
       <p class="hy-note">
-        {{ SOURCE.name }}, tables {{ SOURCE.tables }}, released {{ releaseDate }}. Next release
-        March 2027. Contains public sector information licensed under the {{ SOURCE.licence }}. Read
-        on 23 December 2026.
-        <router-link :to="CHART_PATH">The full chart is here.</router-link>
+        Tables {{ SOURCE.tables }}, released {{ releaseDate }}. Next release March 2027. Contains
+        public sector information licensed under the {{ SOURCE.licence }}.
+        <router-link :to="CHART_PATH">See the full chart for every region.</router-link>
       </p>
       <SourceCitation
         :source="SOURCE.name"

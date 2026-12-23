@@ -163,7 +163,7 @@ describe("YearYouTurned18View", () => {
       ["2025", "£300,000", "£39,298"],
     ])
     expect(wrapper.find(".hy-verdict").text()).toBe(
-      "The highest year ONS has for England is 2021, at 9.1 years of pay. By 2025 it was 7.6.",
+      "The highest year ONS has for England is 2021, at 9.1 years of pay. It has come down since.",
     )
     expect(wrapper.find(".hy-cap.is-now b").text()).toBe("7.6")
     // The real height, with the guess line kept beside it.
@@ -221,16 +221,22 @@ describe("YearYouTurned18View", () => {
     const wrapper = mountView("?place=E92000001&year=2021")
     await guessAndReveal(wrapper, 9)
     expect(wrapper.text()).toContain("Between 2021 and 2025 it came down by 1.5 years of pay.")
-    expect(wrapper.find(".hy-verdict").text()).toContain(
-      "2021, the year you turned 18, is the highest year ONS has for England: 9.1 years of pay.",
-    )
+    // The headline has 9.1 and 7.6, so the box does not say them again.
+    expect(wrapper.find(".hy-verdict").text()).toBe("2021 is the highest year ONS has for England.")
+    const page = wrapper.find(".hy-live").text() + wrapper.find(".hy-verdict").text()
+    expect(page.match(/9\.1/g)).toHaveLength(1)
     expect(wrapper.text()).not.toMatch(/better|worse|fault|blame/i)
   })
 
   it("says it plainly when the figure has barely moved", async () => {
     const wrapper = mountView("?place=W92000004&year=2010")
     await guessAndReveal(wrapper, 6)
-    expect(wrapper.text()).toContain("Between 2010 and 2025 it barely moved: 5.8 then, 6.0 now.")
+    expect(live(wrapper).text()).toBe(
+      "In 2025 a typical home in Wales cost 6.0 years of typical pay. In 2010 it was 5.8.",
+    )
+    // The headline said both numbers: no second sentence about a change.
+    expect(wrapper.text()).not.toContain("barely moved")
+    expect(wrapper.text()).not.toContain("Between 2010 and 2025")
     expect(wrapper.find(".hy-verdict").text()).toBe(
       "The highest year ONS has for Wales is 2007, at 6.6 years of pay.",
     )
@@ -254,15 +260,73 @@ describe("YearYouTurned18View", () => {
     expect(live(wrapper).text()).toContain("a typical home in London cost 10.6 years")
   })
 
-  it("holds a guess above a smaller scale to that scale", async () => {
-    const wrapper = mountView("?place=E12000007&year=2003")
-    await wrapper.find("input[type=range]").setValue(13)
+  it("scores a guess from the two numbers on the page", async () => {
+    // Wales 2025 is 6.0 on the page (published 5.95): 7.0 against 6.0 is 1.0, not 1.1.
+    const wrapper = mountView("?place=W92000004&year=2010")
+    await guessAndReveal(wrapper, 7)
+    expect(wrapper.find(".hy-cap.is-now b").text()).toBe("6.0")
+    expect(wrapper.find(".hy-score").text()).toBe("You guessed 7.0, which is 1.0 too high.")
+  })
+
+  it("lets go of the guess when the place changes, and says nothing about it", async () => {
+    const wrapper = mountView()
+    await guessAndReveal(wrapper, 8)
+    expect(wrapper.find(".hy-score").text()).toContain("You guessed 8.0")
+    await placeSelect(wrapper).setValue("E12000007")
+    expect(wrapper.find(".hy-score").exists()).toBe(false)
+    expect(wrapper.text()).not.toContain("You did not guess")
+    expect(wrapper.find(".ph-guess").exists()).toBe(false)
+    expect(wrapper.find("svg.ph-svg").attributes("aria-label")).not.toContain("your guess")
+    // A new year keeps a guess made for this place.
+    await press(wrapper, "Guess again")
+    await wrapper.find("input[type=range]").setValue(9)
+    await press(wrapper, "Show me")
+    await yearSelect(wrapper).setValue("2010")
+    expect(wrapper.find(".hy-score").text()).toBe("You guessed 9.0, which is 1.6 too low.")
+    // Before a reveal, a new place clears a guess that was only on the roof.
+    await press(wrapper, "Guess again")
+    await placeSelect(wrapper).setValue("E92000001")
+    expect(wrapper.find(".hy-cap.is-now b").text()).toBe("?")
+    expect(wrapper.find(".ph-house.is-now").classes()).toContain("is-ghost")
+  })
+
+  it("says 'You did not guess' only when the button was pressed without a guess here", async () => {
+    const wrapper = mountView()
+    await guessAndReveal(wrapper)
+    expect(wrapper.find(".hy-score").text()).toBe("You did not guess.")
     await placeSelect(wrapper).setValue("E12000001")
-    expect(wrapper.find(".hy-cap.is-now b").text()).toBe("8.0")
+    expect(wrapper.find(".hy-score").exists()).toBe(false)
+    await yearSelect(wrapper).setValue("2003")
+    expect(wrapper.find(".hy-score").exists()).toBe(false)
+  })
+
+  it("keeps the every-year chart and table back until the answer is shown", async () => {
+    const wrapper = mountView("?place=E92000001&year=2003")
+    expect(wrapper.find(".hy-chart").exists()).toBe(false)
+    expect(wrapper.findAll(".hy-bar")).toHaveLength(0)
+    expect(wrapper.find("table").exists()).toBe(false)
+    for (const given of [
+      "Every year for",
+      "7.63",
+      "7.6",
+      "300,000",
+      "39,298",
+      "View data as table",
+    ]) {
+      expect(wrapper.text(), given).not.toContain(given)
+    }
+    expect(wrapper.html()).not.toContain("7.63")
+    await guessAndReveal(wrapper, 6)
+    expect(wrapper.find(".hy-chart").exists()).toBe(true)
+    expect(wrapper.text()).toContain("Every year for England")
+    // Guess again takes it away again.
+    await press(wrapper, "Guess again")
+    expect(wrapper.find(".hy-chart").exists()).toBe(false)
   })
 
   it("draws every year as a bar, marks the chosen year and 2025, and has a table", async () => {
     const wrapper = mountView("?place=E92000001&year=2003")
+    await guessAndReveal(wrapper, 6)
     expect(wrapper.findAll(".hy-bar")).toHaveLength(29)
     expect(wrapper.findAll(".hy-bar.is-chosen")).toHaveLength(1)
     expect(wrapper.findAll(".hy-bar.is-now")).toHaveLength(1)
@@ -393,6 +457,16 @@ describe("YearYouTurned18View", () => {
     )
   })
 
+  it("says so when a well-formed council code is not in the ONS table", async () => {
+    const wrapper = mountView("?place=E06999999&year=2010")
+    await flushPromises()
+    expect(placeSelect(wrapper).element.value).toBe("E92000001")
+    expect(wrapper.text()).toContain(
+      "That council is not in the ONS table, so England is shown instead.",
+    )
+    expect(wrapper.text()).not.toContain("could not be loaded")
+  })
+
   it("falls back to England when the address names a council that cannot load", async () => {
     stubCouncils(false)
     const wrapper = mountView("?place=E06000001&year=2010")
@@ -457,7 +531,7 @@ describe("YearYouTurned18View", () => {
     expect(live(wrapper).text()).toBe("")
   })
 
-  it("says everything the brief asks to be careful about, with its source", () => {
+  it("says everything the brief asks to be careful about, with its source", async () => {
     const text = mountView().find(".hy-read").text()
     for (const part of [
       "Typical means the median",
@@ -470,17 +544,26 @@ describe("YearYouTurned18View", () => {
       "England and Wales only",
       "Scotland and Northern Ireland",
       "Pay for 2025 is provisional",
-      "tables 1a, 1b, 1c, 5a, 5b, 5c",
+      "Tables 1a, 1b, 1c, 5a, 5b, 5c",
       "released 26 March 2026",
       "Open Government Licence v3.0",
-      "Read on 23 December 2026",
     ]) {
       expect(text, part).toContain(part)
     }
-    const links = mountView()
-      .findAllComponents(RouterLinkStub)
-      .map((link) => link.props("to"))
-    expect(links).toContain("/charts/housing-affordability")
+    // The source and the full chart are each named once, before and after the reveal.
+    for (const revealedToo of [false, true]) {
+      document.body.innerHTML = ""
+      const wrapper = mountView()
+      if (revealedToo) await guessAndReveal(wrapper, 5)
+      const links = wrapper.findAllComponents(RouterLinkStub).map((link) => link.props("to"))
+      expect(links.filter((to) => to === "/charts/housing-affordability")).toHaveLength(1)
+      const source =
+        wrapper.text().split("House price to workplace-based earnings ratio").length - 1
+      expect(source).toBe(1)
+      const citation = wrapper.find("footer")
+      expect(citation.text()).toContain("Accessed 2026-12-23")
+      expect(citation.find("a").attributes("href")).toContain("ons.gov.uk")
+    }
   })
 
   it("uses no em or en dash in what it says", async () => {

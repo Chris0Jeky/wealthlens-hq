@@ -189,7 +189,7 @@ export interface Answer {
   highest: Figure
   movement: Movement
   headline: string
-  /** What happened between the two years, in a sentence. */
+  /** What happened between the two years, in a sentence; empty when it barely moved. */
   change: string
   /** The highest year, and whether it has come down since. */
   peak: string
@@ -239,6 +239,7 @@ export function buildAnswer(place: Place, year: number): Answer | null {
       (tenths(now.ratio) === tenths(then.ratio)
         ? `In ${then.year} it was also ${tenths(then.ratio)}.`
         : `In ${then.year} it was ${tenths(then.ratio)}.`)
+    // "Barely moved" needs no second sentence: the headline already gives both numbers.
     const span = `Between ${then.year} and ${now.year}`
     const size = Math.abs(difference).toFixed(1)
     change =
@@ -246,7 +247,7 @@ export function buildAnswer(place: Place, year: number): Answer | null {
         ? `${span} it went up by ${size} years of pay.`
         : movement === "down"
           ? `${span} it came down by ${size} years of pay.`
-          : `${span} it barely moved: ${tenths(then.ratio)} then, ${tenths(now.ratio)} now.`
+          : ""
   }
 
   const peak = peakSentence(place, highest, now, then)
@@ -260,21 +261,17 @@ export function buildAnswer(place: Place, year: number): Answer | null {
       `ONS worked out pay for ${now.year} from weekly pay, so take that year with care.`,
     )
   }
-  if (now.year === LAST_YEAR) cautions.push(`Pay for ${LAST_YEAR} is provisional.`)
 
   return { place, year, then, now, highest, movement, headline, change, peak, missing, cautions }
 }
 
+/** The highest year, without repeating numbers the headline has already given. */
 function peakSentence(place: Place, highest: Figure, now: Figure, then: Figure | null): string {
   const where = inText(place)
-  if (highest.year === now.year) {
-    return `${now.year} is the highest year ONS has for ${where}: ${years(now.ratio)}.`
+  if (highest.year === now.year || highest.year === then?.year) {
+    return `${highest.year} is the highest year ONS has for ${where}.`
   }
-  const comedown = `By ${now.year} it was ${tenths(now.ratio)}.`
-  if (then !== null && highest.year === then.year) {
-    return `${then.year}, the year you turned 18, is the highest year ONS has for ${where}: ${years(highest.ratio)}. ${comedown}`
-  }
-  const since = highest.year > (then?.year ?? FIRST_YEAR) ? ` ${comedown}` : ""
+  const since = highest.year > (then?.year ?? FIRST_YEAR) ? " It has come down since." : ""
   return `The highest year ONS has for ${where} is ${highest.year}, at ${years(highest.ratio)}.${since}`
 }
 

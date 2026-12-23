@@ -129,19 +129,24 @@ describe("words", () => {
     )
     expect(up?.movement).toBe("up")
     expect(up?.change).toBe("Between 1997 and 2025 it went up by 4.1 years of pay.")
+    expect(up?.peak).toBe(
+      "The highest year ONS has for England is 2021, at 9.1 years of pay. It has come down since.",
+    )
 
     const down = buildAnswer(ENGLAND, 2021)
     expect(down?.headline).toContain("In 2021 it was 9.1.")
     expect(down?.movement).toBe("down")
     expect(down?.change).toBe("Between 2021 and 2025 it came down by 1.5 years of pay.")
-    expect(down?.peak).toContain(
-      "2021, the year you turned 18, is the highest year ONS has for England: 9.1 years of pay.",
-    )
-    expect(down?.peak).toContain("By 2025 it was 7.6.")
+    // The headline has 9.1 and 7.6 already: the box does not say them again.
+    expect(down?.peak).toBe("2021 is the highest year ONS has for England.")
 
     const flat = buildAnswer(region("Wales"), 2010)
     expect(flat?.movement).toBe("flat")
-    expect(flat?.change).toBe("Between 2010 and 2025 it barely moved: 5.8 then, 6.0 now.")
+    // Barely moved: the headline already says both numbers, so there is no second sentence.
+    expect(flat?.change).toBe("")
+    expect(flat?.headline).toBe(
+      "In 2025 a typical home in Wales cost 6.0 years of typical pay. In 2010 it was 5.8.",
+    )
     expect(flat?.peak).toBe("The highest year ONS has for Wales is 2007, at 6.6 years of pay.")
 
     for (const answer of [up, down, flat]) {
@@ -174,12 +179,23 @@ describe("words", () => {
     expect(scilly?.headline).toContain("In 2019 a typical home in Isles of Scilly")
   })
 
-  it("flags the years ONS worked out from weekly pay, and provisional 2025 pay", () => {
+  it("never says the same year is both the headline and the box", () => {
+    expect(buildAnswer(region("London"), 2025)?.peak).toBe(
+      "The highest year ONS has for London is 2021, at 12.9 years of pay.",
+    )
+    // 2025 is the highest year for a place that peaks in 2025: said without the figure again.
+    const risen = councils.find((place) => highestFigure(place)?.year === 2025) as Place
+    expect(buildAnswer(risen, 2010)?.peak).toBe(
+      `2025 is the highest year ONS has for ${plainName(risen.name)}.`,
+    )
+  })
+
+  it("flags the years ONS worked out from weekly pay, and leaves provisional pay to the page", () => {
     const answer = buildAnswer(ENGLAND, 1997)
     expect(answer?.cautions).toContain(
       "ONS worked out pay for 1997 from weekly pay, so take that year with care.",
     )
-    expect(answer?.cautions).toContain("Pay for 2025 is provisional.")
+    expect(answer?.cautions.join(" ")).not.toContain("provisional")
     expect(buildAnswer(ENGLAND, 2003)?.cautions.join(" ")).not.toContain("weekly")
   })
 
