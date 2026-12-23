@@ -26,7 +26,7 @@ GREY_BOLD = Font(bold=True, color="FFD3D3D3")
 
 def _sheet(wb: Workbook, name: str, header: Sequence[object], rows: Sequence[Sequence[object]]) -> None:
     ws = wb.create_sheet(name)
-    ws.append([f"Table {name} - made up for a test"])
+    ws.append([f"Table {name} - Median, made up for a test"])
     ws.append(header)
     for row in rows:
         ws.append(row)
@@ -172,9 +172,20 @@ def test_refuses_price_and_pay_tables_that_have_swapped_places(tmp_path: Path) -
 
 
 def test_refuses_a_ratio_that_is_not_price_over_pay(tmp_path: Path) -> None:
-    # A lower-quartile table under the name 5c would look like this.
     path = make_workbook(tmp_path / "aff.xlsx", bad_cell=2.31)
     with pytest.raises(build.WorkbookError, match=r"E06000001, 1999: 44000 over 16000 is not the ratio 2\.31"):
+        build.build(path, "2026-03-26", "2026-12-23")
+
+
+@pytest.mark.parametrize("title", ["Table 5c - Ratio of lower quartile house price", "Table 5c", None])
+def test_refuses_a_table_whose_title_does_not_say_median(tmp_path: Path, title: str | None) -> None:
+    path = make_workbook(tmp_path / "aff.xlsx")
+    from openpyxl import load_workbook
+
+    wb = load_workbook(path)
+    wb["5c"]["A1"] = title
+    wb.save(path)
+    with pytest.raises(build.WorkbookError, match="Table 5c is not a table of medians"):
         build.build(path, "2026-03-26", "2026-12-23")
 
 

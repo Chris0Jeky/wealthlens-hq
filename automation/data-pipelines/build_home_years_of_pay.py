@@ -163,6 +163,10 @@ def _read_trio(workbook: Any, sheets: tuple[str, str, str], lead: int) -> tuple[
     for name in sheets:
         if name not in workbook.sheetnames:
             raise WorkbookError(f"The workbook has no sheet {name}")
+        # The lower-quartile tables have the same layout, and only their titles say so.
+        title = str(workbook[name].cell(row=1, column=1).value or "").lower()
+        if "median" not in title or "quartile" in title:
+            raise WorkbookError(f"Table {name} is not a table of medians: {title!r}")
     price_years, prices = _read_table(workbook[sheets[0]], lead, 2, sheets[0])
     pay_years, pays = _read_table(workbook[sheets[1]], lead, 2, sheets[1])
     ratio_years, ratios = _read_table(workbook[sheets[2]], lead, 2, sheets[2])
@@ -173,8 +177,8 @@ def _read_trio(workbook: Any, sheets: tuple[str, str, str], lead: int) -> tuple[
     places: dict[str, Row] = {}
     for code, (lead_cells, ratio, _flags) in ratios.items():
         weekly_flags = pays[code][2]
-        # The three tables look alike, so prove each is the one its name says: the median price
-        # over the median pay has to give the ratio ONS printed, to its two decimal places.
+        # Prove the three belong together: price over pay has to give the ratio ONS printed,
+        # to its two decimal places.
         for year, price, pay, printed in zip(ratio_years, prices[code][1], pays[code][1], ratio, strict=True):
             if price is None or pay is None or printed is None:
                 continue
