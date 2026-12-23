@@ -6,8 +6,8 @@
  * - Copy link / Copy embed: Clipboard API with visible + live-region feedback
  * - PNG / SVG: emitted up to ChartView, which owns the chart ref and calls
  *   useChartExport (same path as ExportButton)
- * - CSV: direct link to the static data mirror (RFC-001a); hidden for the
- *   NC-ND-restricted dataset until ACTION-REQUIRED #10 is decided
+ * - CSV: direct link to the static data mirror (RFC-001a); hidden for slugs
+ *   in CSV_DOWNLOAD_EXCLUDED (constants/downloads.ts)
  * - Bluesky / LinkedIn / X: share-intent URLs (same builder as SharePanel)
  *
  * @example

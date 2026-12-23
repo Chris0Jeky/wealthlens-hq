@@ -89,13 +89,6 @@ export const OG_METADATA: Record<string, OgMetadataEntry> = {
     source: "DWP HBAI, tables 4.16ts and 4.17ts",
     sourceAccessDate: "2026-12-22",
   },
-  "generational-wealth": {
-    title: "The Generational Wealth Gap",
-    subtitle:
-      "Median household wealth at the same age differs by generation (figures not matched to a published table)",
-    source: "Resolution Foundation and ONS WAS",
-    sourceAccessDate: "2026-05-16",
-  },
   "inheritance-tax": {
     title: "Who Pays Inheritance Tax?",
     subtitle: "4.72% of UK deaths in 2023-24 led to an inheritance tax charge (HMRC Table 12.1)",

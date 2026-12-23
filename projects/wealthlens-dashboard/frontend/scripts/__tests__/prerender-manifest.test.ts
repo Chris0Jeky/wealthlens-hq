@@ -22,8 +22,8 @@ describe("buildPrerenderRoutes", () => {
   const routes = buildPrerenderRoutes(committedDatasetSlugs())
   const paths = routes.map((r) => r.path)
 
-  it("covers every chart in VALID_CHART_NAMES (all 12)", () => {
-    expect(VALID_CHART_NAMES.size).toBe(12)
+  it("covers every chart in VALID_CHART_NAMES (all 11)", () => {
+    expect(VALID_CHART_NAMES.size).toBe(11)
     for (const name of VALID_CHART_NAMES) {
       expect(paths).toContain(`/charts/${name}`)
     }

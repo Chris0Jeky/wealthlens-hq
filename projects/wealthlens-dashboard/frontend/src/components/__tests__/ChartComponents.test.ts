@@ -100,7 +100,6 @@ import GdhiByRegionChart from "@/components/GdhiByRegionChart.vue"
 import TaxCompositionChart from "@/components/TaxCompositionChart.vue"
 import BoeRatesChart from "@/components/BoeRatesChart.vue"
 import ChildPovertyChart from "@/components/ChildPovertyChart.vue"
-import GenerationalWealthChart from "@/components/GenerationalWealthChart.vue"
 
 /**
  * Chart component test matrix.
@@ -122,11 +121,6 @@ const chartComponents = [
   { name: "TaxCompositionChart", component: TaxCompositionChart, dataset: "tax-composition" },
   { name: "BoeRatesChart", component: BoeRatesChart, dataset: "boe-rates" },
   { name: "ChildPovertyChart", component: ChildPovertyChart, dataset: "child-poverty" },
-  {
-    name: "GenerationalWealthChart",
-    component: GenerationalWealthChart,
-    dataset: "generational-wealth",
-  },
 ] as const
 
 describe("Chart components", () => {
@@ -207,10 +201,6 @@ describe("Chart components", () => {
         children_in_poverty: 100000,
         national_avg_pct: 30,
       },
-    },
-    {
-      component: GenerationalWealthChart,
-      row: { generation: "Baby Boomers", age_milestone: 30, median_wealth_gbp: 100000 },
     },
   ]
 
@@ -541,36 +531,6 @@ describe("Chart components", () => {
         },
       ]
       const wrapper = mount(ChildPovertyChart)
-
-      const vchart = wrapper.find(".vchart-stub")
-      expect(vchart.exists()).toBe(true)
-      expect(wrapper.text()).not.toContain("No data available")
-    })
-  })
-
-  describe("GenerationalWealthChart happy path", () => {
-    it("renders VChart when data loads successfully", async () => {
-      mockLoading.value = false
-      mockError.value = null
-      mockRows.value = [
-        {
-          generation: "Baby Boomers",
-          birth_years: "1946-1964",
-          age_milestone: 30,
-          median_wealth_gbp: 68000,
-          year_measured: 1994,
-          projected: false,
-        },
-        {
-          generation: "Millennials",
-          birth_years: "1981-1996",
-          age_milestone: 30,
-          median_wealth_gbp: 27000,
-          year_measured: 2016,
-          projected: false,
-        },
-      ]
-      const wrapper = mount(GenerationalWealthChart)
 
       const vchart = wrapper.find(".vchart-stub")
       expect(vchart.exists()).toBe(true)

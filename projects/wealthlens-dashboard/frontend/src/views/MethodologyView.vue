@@ -127,13 +127,6 @@ const DATASET_CITATIONS: Omit<DatasetSource, "updateFrequency">[] = [
     accessDate: childPovertySource.access_date,
   },
   {
-    name: "generational-wealth",
-    description: "Median household wealth by generation at equivalent ages",
-    source: "Resolution Foundation / ONS Wealth and Assets Survey",
-    sourceUrl: "https://www.resolutionfoundation.org/publications/",
-    accessDate: "2026-05-16",
-  },
-  {
     name: "wage-stagnation",
     description: "Median gross weekly pay, all employees, nominal and in 2024 prices (£/week)",
     source: "ONS Annual Survey of Hours and Earnings (ASHE), Table 1.1a, with CPI D7BT",
@@ -213,9 +206,8 @@ const datasets: DatasetSource[] = DATASET_CITATIONS.map((d) => ({
             <strong class="step-label">Process</strong>
             <span class="step-desc">
               Raw data is cleaned and written to standard CSV files. Calculations are limited to
-              steps such as rebasing to an index or adjusting for prices. Wealth by generation is
-              the exception: some of its values are estimates, and the chart says which. If a source
-              cannot be reached, the last good data is used.
+              steps such as rebasing to an index or adjusting for prices. If a source cannot be
+              reached, the last good data is used.
             </span>
           </li>
           <li class="pipeline-step">
@@ -241,8 +233,7 @@ const datasets: DatasetSource[] = DATASET_CITATIONS.map((d) => ({
         <span class="wl-eyebrow">Provenance</span>
         <h2 id="sources-heading" class="section-heading">Source Citations</h2>
         <p class="section-body">
-          Of the 12 datasets, ten come from official statistics and one from an academic database.
-          The figures of the last, wealth by generation, could not be matched to a published table.
+          Of the 11 datasets, ten come from official statistics and one from an academic database.
           Each entry below gives the source name, URL, access date, and update frequency.
         </p>
         <div class="sources-grid">
@@ -464,8 +455,7 @@ const datasets: DatasetSource[] = DATASET_CITATIONS.map((d) => ({
         <ul class="verification-list">
           <li>
             <strong>Check the source data</strong> — every chart links to its source, so you can
-            compare the numbers. The exception is wealth by generation: we could not match its
-            figures to a published table.
+            compare the numbers.
           </li>
           <li>
             <strong>Read the pipeline code</strong> — all data processing scripts are open source at
@@ -479,8 +469,7 @@ const datasets: DatasetSource[] = DATASET_CITATIONS.map((d) => ({
           </li>
           <li>
             <strong>Download the processed data</strong> — the home-page cards and each chart's
-            toolbar link to a CSV file. Wealth by generation has none. Compare our processed output
-            against the raw source.
+            toolbar link to a CSV file. Compare our processed output against the raw source.
           </li>
           <li>
             <strong>Run it yourself</strong> — clone the repository and run the pipeline locally.

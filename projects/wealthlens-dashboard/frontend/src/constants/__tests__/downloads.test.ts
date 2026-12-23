@@ -7,13 +7,20 @@ describe("downloads", () => {
     expect(csvDownloadUrl("wealth-shares")).toBe("/data/wealth-shares.csv")
   })
 
-  it("excludes only the NC-ND dataset until ACTION-REQUIRED #10 is decided", () => {
-    expect([...CSV_DOWNLOAD_EXCLUDED]).toEqual(["generational-wealth"])
-    expect(hasCsvDownload("generational-wealth")).toBe(false)
+  it("offers a CSV for every published chart", () => {
+    expect([...CSV_DOWNLOAD_EXCLUDED]).toEqual([])
     for (const slug of VALID_CHART_NAMES) {
-      if (slug !== "generational-wealth") {
-        expect(hasCsvDownload(slug), slug).toBe(true)
-      }
+      expect(hasCsvDownload(slug), slug).toBe(true)
+    }
+  })
+
+  it("offers none for a slug in CSV_DOWNLOAD_EXCLUDED", () => {
+    const excluded = CSV_DOWNLOAD_EXCLUDED as Set<string>
+    excluded.add("restricted-set")
+    try {
+      expect(hasCsvDownload("restricted-set")).toBe(false)
+    } finally {
+      excluded.delete("restricted-set")
     }
   })
 })

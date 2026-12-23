@@ -7,13 +7,11 @@
  */
 
 /**
- * Slugs with NO CSV mirror until the output-licence decision lands
- * (ACTION-REQUIRED #10): the upstream Resolution Foundation series is
- * CC BY-NC-ND 4.0, and a download affordance invites exactly the
- * redistribution ND forbids. Mirrors CSV_MIRROR_EXCLUDED in
- * scripts/generate_static_api.py — change both together.
+ * Slugs with NO CSV mirror, for a dataset whose licence does not allow a
+ * download. None at present. Mirrors CSV_MIRROR_EXCLUDED in
+ * scripts/generate_static_api.py; change both together.
  */
-export const CSV_DOWNLOAD_EXCLUDED: ReadonlySet<string> = new Set(["generational-wealth"])
+export const CSV_DOWNLOAD_EXCLUDED: ReadonlySet<string> = new Set<string>()
 
 /** URL of a dataset's CSV mirror on the static deploy. */
 export function csvDownloadUrl(slug: string): string {

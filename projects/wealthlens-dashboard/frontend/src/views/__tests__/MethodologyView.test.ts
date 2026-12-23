@@ -25,7 +25,7 @@ describe("MethodologyView", () => {
     expect(wrapper.find("h1").text()).toBe("Methodology")
   })
 
-  it("contains all 12 dataset source citations", () => {
+  it("contains all 11 dataset source citations", () => {
     const wrapper = mountWithRouter()
     const expectedDatasets = [
       "wealth-shares",
@@ -37,7 +37,6 @@ describe("MethodologyView", () => {
       "tax-composition",
       "boe-rates",
       "child-poverty",
-      "generational-wealth",
       "wage-stagnation",
       "inheritance-tax",
     ]

@@ -111,13 +111,6 @@ const ChildPovertyChart = defineAsyncComponent({
   delay: 200,
   timeout: 10000,
 })
-const GenerationalWealthChart = defineAsyncComponent({
-  loader: () => import("@/components/GenerationalWealthChart.vue"),
-  loadingComponent: ChartSkeleton,
-  errorComponent: ChartLoadError,
-  delay: 200,
-  timeout: 10000,
-})
 const InheritanceTaxChart = defineAsyncComponent({
   loader: () => import("@/components/InheritanceTaxChart.vue"),
   loadingComponent: ChartSkeleton,
@@ -372,10 +365,6 @@ usePageMeta({
             :range="activeRange"
           />
           <ChildPovertyChart v-else-if="chartName === 'child-poverty'" ref="chartComponentRef" />
-          <GenerationalWealthChart
-            v-else-if="chartName === 'generational-wealth'"
-            ref="chartComponentRef"
-          />
           <InheritanceTaxChart
             v-else-if="chartName === 'inheritance-tax'"
             ref="chartComponentRef"

@@ -82,15 +82,6 @@ const mockMetadata: DatasetMetadata[] = [
   },
   childPovertySource,
   {
-    name: "generational-wealth",
-    description: "Median household wealth by generation at equivalent ages",
-    source: "Resolution Foundation / ONS Wealth and Assets Survey",
-    source_url: "https://www.resolutionfoundation.org/publications/",
-    access_date: "2026-05-16",
-    row_count: 50,
-    columns: ["generation", "age", "wealth"],
-  },
-  {
     // Static (committed-JSON) datasets appended to all-metadata by the generator.
     name: "wage-stagnation",
     description: "UK median real weekly earnings have barely recovered since 2008",
@@ -167,12 +158,12 @@ describe("DataSourcesView", () => {
     expect(wrapper.text()).toContain("Server unavailable")
   })
 
-  it("renders all 12 datasets after loading", async () => {
+  it("renders all 11 datasets after loading", async () => {
     mockFetchAllMetadata.mockResolvedValue(mockMetadata)
     const wrapper = mountView()
     await flushPromises()
-    // Should mention all 12 sources (10 CSV-pipeline + 2 static-JSON datasets)
-    expect(wrapper.text()).toContain("Showing 12 of 12 data sources")
+    // Should mention all 11 sources (9 CSV-pipeline + 2 static-JSON datasets)
+    expect(wrapper.text()).toContain("Showing 11 of 11 data sources")
   })
 
   it("shows source links as external links with correct URLs", async () => {
@@ -265,9 +256,9 @@ describe("DataSourcesView", () => {
     await new Promise((r) => setTimeout(r, 250))
     await flushPromises()
 
-    // "wealth" matches wealth-shares, wealth-by-decile, generational-wealth,
-    // and tax-composition (description contains "wealth taxes") — 4 of 12 total.
-    expect(wrapper.text()).toContain("Showing 4 of 12 data sources")
+    // "wealth" matches wealth-shares, wealth-by-decile and tax-composition
+    // (description contains "wealth taxes"): 3 of 11 total.
+    expect(wrapper.text()).toContain("Showing 3 of 11 data sources")
   })
 
   it("shows no results message when filter matches nothing", async () => {
@@ -282,15 +273,6 @@ describe("DataSourcesView", () => {
     await flushPromises()
 
     expect(wrapper.text()).toContain("No data sources match your search")
-  })
-
-  it("says which dataset could not be matched to a published table", async () => {
-    mockFetchAllMetadata.mockResolvedValue(mockMetadata)
-    const wrapper = mountView()
-    await flushPromises()
-    expect(wrapper.text()).toContain(
-      "wealth by generation could not be matched to a published table",
-    )
   })
 
   it("renders table headers on desktop view", async () => {

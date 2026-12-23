@@ -13,7 +13,7 @@
  * `research/data-sources/data-source-registry.md` and, for licences, the
  * Analyst registry `registries/sources.yml` + `docs/data-licences.md`. A
  * `datasetProvenance.test.ts` guard asserts the keyset stays in lockstep with
- * the 12 routed charts.
+ * the 11 routed charts.
  *
  * Notes on specific values:
  * - `boe-rates` licence is "Open Government Licence v3.0" (NOT the registry's
@@ -51,7 +51,6 @@ export const DATASET_PROVENANCE: Record<string, DatasetProvenance> = {
   "tax-composition": { licence: "Open Government Licence v3.0", updateFrequency: "Monthly" },
   "boe-rates": { licence: "Open Government Licence v3.0", updateFrequency: "Monthly" },
   "child-poverty": { licence: "Open Government Licence v3.0", updateFrequency: "Annual" },
-  "generational-wealth": { licence: "CC BY-NC-ND 4.0", updateFrequency: "Annual" },
   "wage-stagnation": { licence: "Open Government Licence v3.0", updateFrequency: "Annual" },
   "inheritance-tax": { licence: "Open Government Licence v3.0", updateFrequency: "Annual" },
 }

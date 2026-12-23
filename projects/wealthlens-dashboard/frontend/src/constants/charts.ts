@@ -10,5 +10,4 @@ export const VALID_CHART_NAMES = new Set([
   "tax-composition",
   "boe-rates",
   "child-poverty",
-  "generational-wealth",
 ])

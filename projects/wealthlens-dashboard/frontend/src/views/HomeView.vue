@@ -52,7 +52,7 @@ usePageMeta({
 /** With the story switched off here, its line in the tools list goes too. */
 const tools = TOOLS.filter((tool) => STORY_ON_FRONT_PAGE || tool.to !== "/story")
 
-/** All 10 datasets in display order (the downloadable data layer). */
+/** All 9 datasets in display order (the downloadable data layer). */
 const ALL_DATASETS = [
   "wealth-shares",
   "housing-affordability",
@@ -63,7 +63,6 @@ const ALL_DATASETS = [
   "tax-composition",
   "boe-rates",
   "child-poverty",
-  "generational-wealth",
 ] as const
 
 /** Fallback descriptions for datasets without chart metadata. */
@@ -78,7 +77,6 @@ const FALLBACK_DESCRIPTIONS: Record<string, string> = {
   "boe-rates":
     "Monthly-average official Bank Rate (BoE IUMABEDR) and CPI annual rate (ONS D7G7, MM23)",
   "child-poverty": "Children in relative poverty by UK region and nation (DWP)",
-  "generational-wealth": "Wealth by generation in Great Britain (not matched to a published table)",
 }
 
 /** Local state for metadata enrichment (does not gate card rendering). */
@@ -227,7 +225,7 @@ onMounted(async () => {
     <!-- ================= ALL CHARTS BY PILLAR ================= -->
     <section id="charts" class="pillars" aria-labelledby="charts-heading">
       <div class="rule-head"><span>The data</span></div>
-      <h2 id="charts-heading" class="section-title">All 12 charts</h2>
+      <h2 id="charts-heading" class="section-title">All 11 charts</h2>
       <div class="pillars-grid">
         <div v-for="pillar in HOME_PILLARS" :key="pillar.label" class="pillar">
           <h3 class="pillar-label">{{ pillar.label }}</h3>

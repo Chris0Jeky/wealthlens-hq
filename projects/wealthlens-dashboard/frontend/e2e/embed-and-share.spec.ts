@@ -124,18 +124,4 @@ test.describe("ShareBar (F7) and CSV mirrors (F8)", () => {
     const res = await request.get(href as string)
     expect(res.status()).toBe(200)
   })
-
-  test("no CSV affordance for the NC-ND dataset until AR #10", async ({ page, request }) => {
-    await page.goto("charts/generational-wealth")
-    const toolbar = page.getByRole("toolbar", { name: /share and download/i })
-    await expect(toolbar).toBeVisible()
-    await expect(toolbar.locator("a[download]")).toHaveCount(0)
-    // And the mirror genuinely does not exist. (vite preview answers unknown
-    // paths with the SPA fallback shell; GitHub Pages returns a real 404 —
-    // so assert "not a CSV" rather than a status code.)
-    const res = await request.get("data/generational-wealth.csv")
-    const body = await res.text()
-    expect(body).not.toContain("generation,")
-    expect(res.headers()["content-type"] ?? "").not.toContain("csv")
-  })
 })

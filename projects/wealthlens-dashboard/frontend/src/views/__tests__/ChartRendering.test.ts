@@ -147,7 +147,7 @@ describe("chart rendering regressions", () => {
     expect(shortRange.attributes("aria-selected")).toBe("true")
     expect(drawn(option())).toEqual(at([2000, 2024], 50, 20))
 
-    await router.push("/charts/generational-wealth")
+    await router.push("/charts/tax-composition")
     await flushPromises()
     expect(wrapper.find('[role="tablist"]').exists()).toBe(false)
     await router.push("/charts/wealth-shares")
