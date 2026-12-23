@@ -165,7 +165,9 @@ describe("PayDrawingView", () => {
     expect(wrapper.text()).toMatch(
       /gained £78 a week in the 8 years to 2008,\s+and £23 in the 17 years after/,
     )
-    expect(wrapper.find("svg").attributes("aria-label")).toContain("a low of £473 in 2014")
+    expect(wrapper.find("svg").attributes("aria-label")).toContain(
+      "a low since then of £473 in 2014",
+    )
     expect(wrapper.text()).toMatch(/yearly gain as 2000 to 2008: £671\s+\(our sum\)/)
     expect(wrapper.findAll(".pay-key li")).toHaveLength(3)
     expect(wrapper.find(".pay-guess-line").exists()).toBe(true)

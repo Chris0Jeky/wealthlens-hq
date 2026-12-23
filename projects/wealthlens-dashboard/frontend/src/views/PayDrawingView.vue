@@ -127,7 +127,7 @@ const score = computed(() => scoreLine(guess.value))
 
 const chartLabel =
   `Line chart of average weekly pay after rising prices. £${REAL_PAY[FIRST]} in ${FIRST}, ` +
-  `£${REAL_PAY[TURN]} in ${TURN}, a low of £${REAL_PAY[LOWEST_YEAR]} in ${LOWEST_YEAR}, ` +
+  `£${REAL_PAY[TURN]} in ${TURN}, a low since then of £${REAL_PAY[LOWEST_YEAR]} in ${LOWEST_YEAR}, ` +
   `£${ANSWER} in ${LAST}. At the pace of ${FIRST} to ${TURN} it would have been £${PACE_2025}.`
 
 const tableRows = YEARS.map((year) => ({
@@ -215,7 +215,7 @@ async function copyFigure() {
         class="pay-dot is-guess"
         :cx="x(LAST)"
         :cy="handleY"
-        r="5"
+        r="8"
       />
       <!-- On the side of the line away from the visitor's own. -->
       <text v-if="answered" class="pay-real-label" :x="x(LAST)" :y="labelY" text-anchor="end">
@@ -303,7 +303,8 @@ async function copyFigure() {
       <ul class="pay-care">
         <li>
           This is the average (mean) for employees in Great Britain, so very high pay lifts it. It
-          leaves out self-employed people. The middle employee's pay grew less, by about 1% from
+          leaves out self-employed people. After rising prices, the middle employee's pay grew less,
+          by about 1% from
           {{ TURN }} to {{ LAST }}, on
           <router-link to="/charts/wage-stagnation">our chart of it</router-link>. That chart uses
           another survey, the whole UK and the CPI index.
@@ -316,8 +317,9 @@ async function copyFigure() {
           The average also moves when the mix of jobs changes, not only when people get a rise.
         </li>
         <li>
-          The start year matters. {{ TURN }} was a high point: count from {{ LOWEST_YEAR }}, the low
-          point, and the gain to {{ LAST }} is £{{ ANSWER - REAL_PAY[LOWEST_YEAR] }} a week.
+          The start year matters. {{ TURN }} was a high point: count from {{ LOWEST_YEAR }}, the
+          lowest year after it, and the gain to {{ LAST }} is £{{ ANSWER - REAL_PAY[LOWEST_YEAR] }}
+          a week.
         </li>
         <li>
           The dashed line is arithmetic, not a forecast: about £{{
@@ -503,8 +505,9 @@ async function copyFigure() {
 .pay-dot.is-real {
   fill: var(--wl-red);
 }
+/* A ring, so that a guess of exactly the answer still shows the red dot inside it. */
 .pay-dot.is-guess {
-  fill: var(--wl-paper);
+  fill: none;
   stroke: var(--wl-ink-muted);
   stroke-width: 2.5;
 }
