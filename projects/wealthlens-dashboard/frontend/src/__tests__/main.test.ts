@@ -15,6 +15,7 @@ afterEach(() => {
     .querySelectorAll("script[data-wl-observatory]")
     .forEach((element) => element.remove())
   vi.doUnmock("@/router")
+  vi.doUnmock("@/utils/leaveFor")
   vi.restoreAllMocks()
   vi.unstubAllEnvs()
   vi.unstubAllGlobals()
@@ -129,6 +130,8 @@ describe("initial route bootstrap", () => {
     const bakedMeta = document.head.querySelector("[data-wl-meta]")!
     const error = new Error("Route download failed")
     const report = vi.spyOn(console, "error").mockImplementation(() => {})
+    const leaveFor = vi.fn()
+    vi.doMock("@/utils/leaveFor", () => ({ leaveFor }))
     router = createRouter({
       history: createMemoryHistory(),
       routes: [{ path: "/", component: () => Promise.reject(error) }],
@@ -140,6 +143,7 @@ describe("initial route bootstrap", () => {
     await expect(router.isReady()).rejects.toBe(error)
     await nextTick()
 
+    expect(leaveFor).not.toHaveBeenCalled()
     expect(bakedMain.isConnected).toBe(true)
     expect(bakedMeta.isConnected).toBe(true)
     expect(
@@ -152,6 +156,31 @@ describe("initial route bootstrap", () => {
     await nextTick()
     expect(document.querySelector("main h1")?.textContent).toBe("Recovered route")
     expect(bakedMain.isConnected).toBe(false)
+  })
+
+  it("loads the next page in full when its file is gone, as after a deploy", async () => {
+    document.body.innerHTML = '<div id="app"></div>'
+    vi.spyOn(console, "error").mockImplementation(() => {})
+    const leaveFor = vi.fn()
+    vi.doMock("@/utils/leaveFor", () => ({ leaveFor }))
+    router = createRouter({
+      history: createMemoryHistory("/wealthlens-hq/"),
+      routes: [
+        { path: "/", component: { render: () => h("h1", "Front page") } },
+        {
+          path: "/tools/:slug",
+          component: () => Promise.reject(new TypeError("Failed to fetch module")),
+        },
+      ],
+    })
+    vi.doMock("@/router", () => ({ default: router }))
+
+    await import("@/main")
+    await router.isReady()
+    expect(leaveFor).not.toHaveBeenCalled()
+
+    await router.push("/tools/x?place=E1#answer").catch(() => {})
+    expect(leaveFor).toHaveBeenCalledExactlyOnceWith("/wealthlens-hq/tools/x?place=E1#answer")
   })
 
   it("keeps navigation usable after an empty entry fails and recovers on a later route", async () => {
