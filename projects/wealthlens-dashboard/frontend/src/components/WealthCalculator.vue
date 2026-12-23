@@ -132,6 +132,8 @@ function onKeydown(e: KeyboardEvent) {
 function reset() {
   wealthInput.value = ""
   hasCalculated.value = false
+  // The button that was pressed goes away with the answer.
+  document.getElementById("wealth-input")?.focus()
 }
 
 // ============================================================
@@ -242,6 +244,7 @@ function resetCompare() {
   compareInputA.value = ""
   compareInputB.value = ""
   hasCompared.value = false
+  document.getElementById("compare-input-a")?.focus()
 }
 
 /** Switch mode */
@@ -960,6 +963,7 @@ function getOrdinal(n: number): string {
 }
 
 .calc__input {
+  scroll-margin-top: 260px; /* Its question shows too, below the sticky header. */
   flex: 1;
   min-width: 0;
   padding: 12px 16px;

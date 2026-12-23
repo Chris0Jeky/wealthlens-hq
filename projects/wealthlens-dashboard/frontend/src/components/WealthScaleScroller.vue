@@ -396,7 +396,8 @@ onBeforeUnmount(() => {
 
     <!-- Screen reader summary -->
     <div id="wealth-scale-current-position" class="sr-only" aria-live="polite" aria-atomic="true">
-      Currently viewing approximately {{ formatShortGBP(currentWealthPosition) }} on the wealth
+      Showing {{ formatShortGBP(currentWealthPosition) }} to
+      {{ formatShortGBP(currentWealthPosition + containerWidth * SCALE_FACTOR) }} of the wealth
       scale.
     </div>
   </div>

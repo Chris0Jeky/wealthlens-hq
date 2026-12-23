@@ -48,6 +48,17 @@ describe("a calculator's answer", () => {
     expect(scrollIntoView).not.toHaveBeenCalled()
   })
 
+  it("comes at once from a salary, and another salary starts in the box", async () => {
+    top = window.innerHeight + 500
+    wrapper = mount(TaxCalculator, { attachTo: document.body })
+    await press(".calc__presets button")
+    expect(wrapper.find(".calc__rate-value").text()).toMatch(/^\d+\.\d%$/)
+    expect(scrollIntoView).toHaveBeenCalledTimes(1)
+    await press(".calc__reset")
+    expect(wrapper.find(".calc__results").exists()).toBe(false)
+    expect(document.activeElement?.id).toBe("salary-input")
+  })
+
   it("comes at once from a quick estimate, also when comparing two", async () => {
     top = window.innerHeight + 500
     wrapper = mount(WealthCalculator, { attachTo: document.body })
