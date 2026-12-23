@@ -21,6 +21,8 @@ const props = defineProps<{
   top: number
   /** Height of the left house, or null when ONS has no figure for that year. */
   then: number | null
+  /** Said in place of the left house when `then` is null. */
+  thenNote: string
   /** Height of the right house when it is not being guessed: today's real figure. */
   now: number
   /** The visitor's guess, or null before one is made. */
@@ -169,6 +171,10 @@ function onFocus(event: FocusEvent) {
   }
 }
 
+const slider = useTemplateRef<HTMLInputElement>("slider")
+/** For the page: put the keyboard on the roof, once there is one to move. */
+defineExpose({ focusGuess: () => slider.value?.focus() })
+
 const guessLineY = computed(() => (props.guess === null ? 0 : yOf(props.guess)))
 const hitStyle = {
   left: `${((X_NOW - 14) / VB_W) * 100}%`,
@@ -274,7 +280,7 @@ const hitStyle = {
         :y="GROUND - 20"
         text-anchor="middle"
       >
-        No figure
+        {{ thenNote }}
       </text>
 
       <!-- The guess, kept beside the real height once the answer is showing. -->
@@ -310,6 +316,7 @@ const hitStyle = {
 
     <input
       v-if="!revealed"
+      ref="slider"
       class="sr-only"
       type="range"
       min="0.5"

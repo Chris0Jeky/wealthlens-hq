@@ -78,15 +78,28 @@ const top = computed(() => scaleTop(place.value))
 const answer = computed(() => buildAnswer(place.value, year.value))
 const chosenFigure = computed(() => figureAt(place.value, year.value))
 const nowFigure = computed(() => answer.value?.now ?? null)
+/** The year chosen is the year to guess: its figure is held back until the reveal. */
+const sameYear = computed(
+  () => chosenFigure.value !== null && chosenFigure.value.year === nowFigure.value?.year,
+)
+const heldBack = computed(() => sameYear.value && !revealed.value)
+/** The left house as the page may show it now. */
+const thenFigure = computed(() => (heldBack.value ? null : chosenFigure.value))
 
 /** The scale is shared by both houses and set by the place; say so when it changes. */
 const scaleNote = ref("")
-watch(top, (next, before) => {
-  if (next === before) return
+watch([top, place], ([next], [before]) => {
+  // A place from the address is the first the visitor sees, so nothing has changed for them.
+  if (next === before || !chose.value) {
+    scaleNote.value = ""
+    return
+  }
   scaleNote.value = `The scale has changed. It now goes up to ${next} years of pay, so that the highest year for ${inText(place.value)} fits.`
 })
 
 const answerLive = useTemplateRef<HTMLElement>("answerLive")
+const answerBlock = useTemplateRef<HTMLElement>("answerBlock")
+const houses = useTemplateRef<InstanceType<typeof PayHouses>>("houses")
 
 /* --- Councils: the file is fetched only once the search is opened ------------------- */
 
@@ -97,7 +110,7 @@ const typed = ref("")
 const councilBox = useTemplateRef<HTMLElement>("councilBox")
 const councilToggle = useTemplateRef<HTMLButtonElement>("councilToggle")
 const councilInput = useTemplateRef<HTMLInputElement>("councilInput")
-/** Set when the address named a council that could not be loaded. */
+/** Set while a council named in the address loads, and when it cannot be shown. */
 const addressNote = ref("")
 
 let loading: Promise<void> | null = null
@@ -173,7 +186,11 @@ function walk(event: KeyboardEvent) {
 
 /* --- Choosing --------------------------------------------------------------------- */
 
+/** Once the visitor picks a place, a council still loading from the address is dropped. */
+let placePicked = false
+
 function choosePlace(next: Place) {
+  placePicked = true
   // A guess is about one place's houses: a new place starts without one. A new year keeps it.
   if (next.code !== place.value.code) {
     guess.value = null
@@ -202,12 +219,17 @@ function takeGuess(value: number) {
 async function reveal() {
   if (revealed.value) {
     revealed.value = false
+    await nextTick()
+    // The button that was pressed is gone: the next thing to do is move the roof.
+    houses.value?.focusGuess()
     return
   }
   copied.value = ""
   skipped.value = guess.value === null
   revealed.value = true
   await nextTick()
+  // The button that was pressed is gone, so focus moves on to the rest of the answer.
+  answerBlock.value?.focus({ preventScroll: true })
   answerLive.value?.scrollIntoView({
     block: "start",
     behavior: prefersReducedMotion.value ? "auto" : "smooth",
@@ -219,8 +241,17 @@ async function reveal() {
 /** Put the place and year in the address bar without a new history entry or a scroll. */
 watch([place, year, chose], () => {
   if (!chose.value || typeof window === "undefined") return
-  const url = `${window.location.pathname}${addressFor(place.value.code, year.value)}${window.location.hash}`
-  window.history.replaceState(window.history.state, "", url)
+  const { pathname, hash } = window.location
+  const ending = `${addressFor(place.value.code, year.value)}${hash}`
+  // The router writes `current` back over this entry when the visitor leaves the page, so it
+  // has to carry the choice too, or Back would open on England and 1997.
+  const state = window.history.state as { current?: unknown } | null
+  const current = state?.current
+  const next =
+    typeof current === "string"
+      ? { ...state, current: `${current.split(/[?#]/)[0]}${ending}` }
+      : state
+  window.history.replaceState(next, "", `${pathname}${ending}`)
 })
 
 /** Anything in the address that is not a place or year ONS covers is ignored. */
@@ -234,10 +265,18 @@ async function readAddress() {
   if (region) {
     place.value = region
   } else if (isCouncilCode(wanted.placeCode)) {
+    addressNote.value = "Loading the council in this link. England is shown until then."
     await loadCouncils()
+    if (placePicked) return
+    addressNote.value = ""
     const council = councils.value.find((candidate) => candidate.code === wanted.placeCode)
-    if (council) place.value = council
-    else if (councilStatus.value === "ready") {
+    if (council) {
+      // Anything guessed so far was about England.
+      guess.value = null
+      skipped.value = false
+      revealed.value = false
+      place.value = council
+    } else if (councilStatus.value === "ready") {
       addressNote.value = "That council is not in the ONS table, so England is shown instead."
     } else addressNote.value = "Councils could not be loaded, so England is shown instead."
   }
@@ -252,9 +291,16 @@ const placeName = computed(() => plainName(place.value.name))
 /** The year's home, said before the guess, or what ONS lacks for that year. */
 const thenLine = computed(() => {
   if (!answer.value) return `ONS has no figures for ${placeName.value}.`
-  if (!chosenFigure.value) return missingYear(place.value, year.value)
+  if (sameYear.value) return `${year.value} is the latest year ONS has for ${where.value}.`
+  if (!chosenFigure.value) return missingYear(place.value, year.value, nowFigure.value?.year)
   return `In ${year.value} a typical home in ${where.value} cost ${tenths(chosenFigure.value.ratio)} years of typical pay.`
 })
+
+const askLine = computed(() =>
+  sameYear.value
+    ? `How many years of typical pay did a typical home cost? Drag the second roof to guess.`
+    : `And in ${nowFigure.value?.year ?? LAST_YEAR}? Drag the second roof to guess.`,
+)
 
 const score = computed(() => {
   if (!nowFigure.value) return ""
@@ -267,9 +313,11 @@ const score = computed(() => {
 })
 
 const pictureLabel = computed(() => {
-  const left = chosenFigure.value
-    ? `${year.value}, ${tenths(chosenFigure.value.ratio)} years of pay`
-    : `${year.value}, no figure from ONS`
+  const left = thenFigure.value
+    ? `${year.value}, ${tenths(thenFigure.value.ratio)} years of pay`
+    : heldBack.value
+      ? `${year.value}, the year to guess`
+      : `${year.value}, no figure from ONS`
   const right = revealed.value
     ? `${nowFigure.value?.year}, ${tenths(nowFigure.value?.ratio ?? 0)} years of pay` +
       (guess.value === null ? "" : `, and your guess, ${tenths(guess.value)}`)
@@ -325,18 +373,22 @@ const chartLabel = computed(() => {
   return (
     `Years of pay for a typical home in ${where.value}, ${FIRST_YEAR} to ${LAST_YEAR}. ` +
     (peak ? `Highest: ${tenths(peak.ratio)} in ${peak.year}. ` : "") +
-    `${year.value} is marked in red and ${nowFigure.value?.year ?? LAST_YEAR} in black. The table below has every year.`
+    (sameYear.value
+      ? `${year.value} is marked in red. `
+      : `${year.value} is marked in red and ${nowFigure.value?.year ?? LAST_YEAR} in black. `) +
+    `The table below has every year.`
   )
 })
 
 const tableRows = computed(() =>
-  YEARS.map((y) => {
-    const figure = figureAt(place.value, y)
+  YEARS.map((y, at) => {
+    // Read one by one: ONS can have a year's price and no pay, and then no ratio.
+    const ratio = place.value.ratio[at]
     return {
       Year: place.value.weekly.includes(y) ? `${y}*` : String(y),
-      "Years of pay": figure ? figure.ratio.toFixed(2) : null,
-      "Home price (£)": figure?.price ?? null,
-      "Yearly pay (£)": figure?.pay ?? null,
+      "Years of pay": ratio === null ? null : ratio.toFixed(2),
+      "Home price (£)": place.value.price[at],
+      "Yearly pay (£)": place.value.pay[at],
     }
   }),
 )
@@ -360,9 +412,10 @@ const releaseDate = new Date(`${SOURCE.released}T00:00:00Z`).toLocaleDateString(
 const copyLine = computed(() => {
   const found = answer.value
   if (!found) return pageLink.value
-  const now = `In ${found.now.year} ${found.then ? "it cost" : `a typical home in ${where.value} cost`} ${tenths(found.now.ratio)}.`
-  const first = found.then
-    ? `In ${found.then.year} a typical home in ${where.value} cost ${tenths(found.then.ratio)} years of typical pay. `
+  const before = sameYear.value ? null : found.then
+  const now = `In ${found.now.year} ${before ? "it cost" : `a typical home in ${where.value} cost`} ${tenths(found.now.ratio)}${before ? "" : " years of typical pay"}.`
+  const first = before
+    ? `In ${before.year} a typical home in ${where.value} cost ${tenths(before.ratio)} years of typical pay. `
     : ""
   return `${first}${now} ONS, House price to workplace-based earnings ratio, released ${releaseDate}. ${pageLink.value}`
 })
@@ -464,14 +517,14 @@ onBeforeUnmount(() => {
     </div>
     <template v-if="!revealed">
       <p class="hy-then">{{ thenLine }}</p>
-      <p class="hy-then hy-ask">
-        And in {{ nowFigure?.year ?? LAST_YEAR }}? Drag the second roof to guess.
-      </p>
+      <p class="hy-then hy-ask">{{ askLine }}</p>
     </template>
 
     <PayHouses
+      ref="houses"
       :top="top"
-      :then="chosenFigure?.ratio ?? null"
+      :then="thenFigure?.ratio ?? null"
+      :then-note="heldBack ? 'Guess first' : 'No figure'"
       :now="nowFigure?.ratio ?? 0"
       :guess="guess"
       :revealed="revealed"
@@ -481,10 +534,10 @@ onBeforeUnmount(() => {
     />
 
     <div class="hy-caps">
-      <p class="hy-cap is-then" :class="{ 'is-missing': !chosenFigure }">
+      <p class="hy-cap is-then" :class="{ 'is-missing': !thenFigure }">
         <span>{{ year }}</span>
-        <b>{{ chosenFigure ? tenths(chosenFigure.ratio) : "No figure" }}</b>
-        <i v-if="chosenFigure">years</i>
+        <b>{{ thenFigure ? tenths(thenFigure.ratio) : heldBack ? "?" : "No figure" }}</b>
+        <i v-if="thenFigure">years</i>
       </p>
       <p class="hy-cap is-now">
         <span>{{ revealed ? (nowFigure?.year ?? LAST_YEAR) : "Your guess" }}</span>
@@ -507,7 +560,7 @@ onBeforeUnmount(() => {
       <p class="hy-note">The arrow keys move the roof too. Your guess is not stored or sent.</p>
     </section>
 
-    <section class="hy-answer-block" aria-label="About this answer">
+    <section ref="answerBlock" class="hy-answer-block" aria-label="About this answer" tabindex="-1">
       <template v-if="revealed && answer">
         <p v-if="answer.missing" class="hy-score">{{ answer.missing }}</p>
         <p v-if="score" class="hy-score">{{ score }}</p>
@@ -557,7 +610,8 @@ onBeforeUnmount(() => {
           {{ year }}
         </text>
         <text
-          :x="CHART_W - 14"
+          v-if="!sameYear"
+          :x="labelX(bars[(nowFigure?.year ?? LAST_YEAR) - FIRST_YEAR].x)"
           :y="CHART_BASE + (closeYears ? 25 : 13)"
           class="hy-bar-label is-now"
         >
@@ -642,7 +696,8 @@ onBeforeUnmount(() => {
   outline: 2px solid var(--wl-red);
   outline-offset: 2px;
 }
-.hy h1:focus {
+.hy h1:focus,
+.hy-answer-block:focus {
   outline: none;
 }
 .hy-question,
@@ -892,7 +947,8 @@ onBeforeUnmount(() => {
   stroke-width: 1;
 }
 .hy-bar {
-  fill: var(--wl-rule-strong);
+  /* Lighter than the black and red bars, and still over 3:1 against the page. */
+  fill: color-mix(in srgb, var(--wl-ink-muted) 74%, var(--wl-paper));
 }
 .hy-bar.is-chosen {
   fill: var(--wl-red);

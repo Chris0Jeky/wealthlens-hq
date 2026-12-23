@@ -184,9 +184,10 @@ describe("YearYouTurned18View", () => {
       ).text(),
     ).toContain("You did not guess.")
     document.body.innerHTML = ""
-    const right = mountView()
-    await guessAndReveal(right, 7.5)
-    expect(right.text()).not.toContain("You did not guess")
+    // The North East in 2025 is 5.0 on the page.
+    const right = mountView("?place=E12000001&year=1997")
+    await guessAndReveal(right, 5)
+    expect(right.find(".hy-score").text()).toBe("You guessed 5.0. That matches the figure shown.")
   })
 
   it("announces the answer once: one live region, empty until the reveal", async () => {
@@ -437,10 +438,158 @@ describe("YearYouTurned18View", () => {
     expect(wrapper.findAll(".hy-bar")).toHaveLength(23)
     expect(wrapper.findAll(".hy-gap")).toHaveLength(6)
     expect(wrapper.findAll(".hy-money li")).toHaveLength(1)
-    const first = wrapper.findAll("tbody tr")[0]
-    expect(first.text()).toContain("1997")
-    expect(first.text()).toContain("—")
-    expect(first.text()).not.toMatch(/\b0\b/)
+    // ONS has the 1997 price and no 1997 pay, so only the pay and the ratio are dashes.
+    const first = wrapper.findAll("tbody tr")[0].findAll("th, td")
+    expect(first.map((cell) => cell.text())).toEqual(["1997", "—", "42,000", "—"])
+  })
+
+  it("holds the figure back when the year chosen is the year to guess", async () => {
+    const wrapper = mountView("?place=E92000001&year=2025")
+    expect(wrapper.find(".hy-then").text()).toBe("2025 is the latest year ONS has for England.")
+    expect(wrapper.find(".hy-ask").text()).toBe(
+      "How many years of typical pay did a typical home cost? Drag the second roof to guess.",
+    )
+    expect(wrapper.find(".hy-cap.is-then b").text()).toBe("?")
+    expect(wrapper.find(".ph-house.is-then").classes()).toContain("is-ghost")
+    const spoken = wrapper.find("svg.ph-svg").attributes("aria-label")
+    expect(spoken).toContain("Left: 2025, the year to guess.")
+    expect(wrapper.text() + spoken).not.toContain("7.6")
+    await guessAndReveal(wrapper, 7)
+    expect(wrapper.find(".hy-cap.is-then b").text()).toBe("7.6")
+    expect(wrapper.findAll(".hy-bar-label")).toHaveLength(1)
+    expect(wrapper.find(".hy-bars").attributes("aria-label")).toContain(
+      "2025 is marked in red. The table",
+    )
+  })
+
+  it("holds the figure back when a missing year sits next to the year to guess", async () => {
+    // Isles of Scilly: ONS has 1998, 2009 and 2019 only, and 2019 is 17.0.
+    for (const [year, line] of [
+      ["2025", "ONS has no figure for Isles of Scilly in 2025. The latest is 2019."],
+      ["2019", "2019 is the latest year ONS has for Isles of Scilly."],
+    ]) {
+      document.body.innerHTML = ""
+      const wrapper = mountView(`?place=E06000053&year=${year}`)
+      await flushPromises()
+      expect(wrapper.find(".hy-then").text()).toBe(line)
+      expect(wrapper.html()).not.toMatch(/17\.0|16\.96/)
+    }
+    document.body.innerHTML = ""
+    const between = mountView("?place=E06000053&year=2012")
+    await flushPromises()
+    expect(between.find(".hy-then").text()).toMatch(
+      /The nearest are 2009, at [\d.]+ .*, and 2019\.$/,
+    )
+    await guessAndReveal(between, 9)
+    expect(between.text()).toContain("and 2019, at 17.0 years of pay.")
+    // The label sits under its own bar, not at the end of the line.
+    expect(Number(between.find(".hy-bar-label.is-now").attributes("x"))).toBe(223.5)
+  })
+
+  it("copies one plain sentence when the year chosen is the latest", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    vi.stubGlobal("navigator", { clipboard: { writeText } })
+    const wrapper = mountView("?place=E92000001&year=2025")
+    await guessAndReveal(wrapper, 7)
+    await press(wrapper, "Copy a sentence with its source")
+    expect(writeText.mock.calls[0][0]).toMatch(
+      /^In 2025 a typical home in England cost 7\.6 years of typical pay\. ONS, /,
+    )
+  })
+
+  describe("while a council from the address is still loading", () => {
+    /** The council file arrives only when the test says so. */
+    function slowCouncils() {
+      let arrive!: (ok: boolean) => void
+      vi.stubGlobal(
+        "fetch",
+        vi.fn(
+          () =>
+            new Promise((resolve, reject) => {
+              arrive = (ok) =>
+                ok
+                  ? resolve({ ok: true, status: 200, json: async () => JSON.parse(COUNCILS) })
+                  : reject(new TypeError("Failed to fetch"))
+            }),
+        ),
+      )
+      return async (ok = true) => {
+        arrive(ok)
+        await flushPromises()
+      }
+    }
+
+    it("says so, and drops a guess that was about England", async () => {
+      const arrive = slowCouncils()
+      const wrapper = mountView("?place=E06000001&year=1997")
+      expect(wrapper.text()).toContain("Loading the council in this link.")
+      await guessAndReveal(wrapper, 8)
+      expect(wrapper.find(".hy-score").text()).toContain("You guessed 8.0")
+      await arrive()
+      expect(wrapper.find(".hy-then").text()).toContain("in Hartlepool")
+      expect(wrapper.find(".hy-cap.is-now b").text()).toBe("?")
+      expect(wrapper.find(".hy-score").exists()).toBe(false)
+      expect(wrapper.text()).not.toContain("Loading the council")
+    })
+
+    it("keeps the place the visitor picked meanwhile, whether or not the file arrives", async () => {
+      for (const ok of [true, false]) {
+        document.body.innerHTML = ""
+        const arrive = slowCouncils()
+        const wrapper = mountView("?place=E06000001&year=1997")
+        await placeSelect(wrapper).setValue("E12000007")
+        await arrive(ok)
+        expect(placeSelect(wrapper).element.value).toBe("E12000007")
+        expect(window.location.search).toBe("?place=E12000007&year=1997")
+        expect(wrapper.text()).not.toContain("England is shown")
+      }
+    })
+  })
+
+  it("leaves the choice where the router looks for it, so Back returns to it", async () => {
+    const wrapper = mountView()
+    window.history.replaceState({ current: "/tools/year-you-turned-18", position: 3 }, "")
+    await placeSelect(wrapper).setValue("E12000007")
+    await yearSelect(wrapper).setValue("2010")
+    expect(window.history.state).toEqual({
+      current: "/tools/year-you-turned-18?place=E12000007&year=2010",
+      position: 3,
+    })
+  })
+
+  it("moves the keyboard to the answer, and back to the roof to guess again", async () => {
+    const wrapper = mountView()
+    await guessAndReveal(wrapper, 6)
+    expect(document.activeElement).toBe(wrapper.find(".hy-answer-block").element)
+    await press(wrapper, "Guess again")
+    await flushPromises()
+    expect(document.activeElement).toBe(wrapper.find("input[type=range]").element)
+  })
+
+  it("names the scale's place only when that place changed the scale", async () => {
+    // A link that opens on London has changed nothing for the visitor.
+    const wrapper = mountView("?place=E12000007&year=1997")
+    await nextTick()
+    expect(wrapper.find(".hy-scale").text()).toBe(
+      "One storey is one year of pay. The scale goes up to 14.",
+    )
+    await placeSelect(wrapper).setValue("E12000008")
+    expect(wrapper.find(".hy-scale").text()).toContain("the highest year for the South East fits")
+    // The East of England uses the same scale: the note must not go on naming the South East.
+    await placeSelect(wrapper).setValue("E12000006")
+    expect(wrapper.find(".hy-scale").text()).toBe(
+      "One storey is one year of pay. The scale goes up to 12.",
+    )
+  })
+
+  it("does not say a figure has come down when both years read the same", async () => {
+    // Dudley: 6.84 in 2023 and 6.80 in 2025 are both 6.8 on the page.
+    const wrapper = mountView("?place=E08000027&year=1997")
+    await flushPromises()
+    await guessAndReveal(wrapper, 6)
+    expect(wrapper.find(".hy-verdict").text()).toBe(
+      "The highest year ONS has for Dudley is 2023, at 6.8 years of pay.",
+    )
   })
 
   it("keeps the regions working and says so when the councils cannot be loaded", async () => {

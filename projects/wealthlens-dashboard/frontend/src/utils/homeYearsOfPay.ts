@@ -271,18 +271,25 @@ function peakSentence(place: Place, highest: Figure, now: Figure, then: Figure |
   if (highest.year === now.year || highest.year === then?.year) {
     return `${highest.year} is the highest year ONS has for ${where}.`
   }
-  const since = highest.year > (then?.year ?? FIRST_YEAR) ? " It has come down since." : ""
+  // Not said when both read the same on the page, as 6.84 and 6.80 do.
+  const fell =
+    highest.year > (then?.year ?? FIRST_YEAR) && tenths(highest.ratio) !== tenths(now.ratio)
+  const since = fell ? " It has come down since." : ""
   return `The highest year ONS has for ${where} is ${highest.year}, at ${years(highest.ratio)}.${since}`
 }
 
-/** "ONS has no figure for Gateshead in 1997. The first is 2000, at 3.1 years of pay." */
-export function missingYear(place: Place, year: number): string {
+/**
+ * "ONS has no figure for Gateshead in 1997. The first is 2003, at 4.2 years of pay."
+ * `heldBack` is the year still to be guessed: it is named without its figure.
+ */
+export function missingYear(place: Place, year: number, heldBack?: number): string {
   const name = plainName(place.name)
   const have = figuresOf(place)
   const lead = `ONS has no figure for ${name} in ${year}.`
   const before = have.filter((f) => f.year < year).at(-1)
   const after = have.find((f) => f.year > year)
-  const said = (f: Figure) => `${f.year}, at ${years(f.ratio)}`
+  const said = (f: Figure) =>
+    f.year === heldBack ? `${f.year}` : `${f.year}, at ${years(f.ratio)}`
   if (!before && after) return `${lead} The first is ${said(after)}.`
   if (before && !after) return `${lead} The latest is ${said(before)}.`
   if (before && after) return `${lead} The nearest are ${said(before)}, and ${said(after)}.`
