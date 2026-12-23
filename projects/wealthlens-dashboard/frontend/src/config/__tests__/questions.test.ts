@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs"
 import { resolve } from "node:path"
 import { describe, expect, it } from "vitest"
 import { SITE_URL } from "@/constants/site"
-import { MINUTE_QUESTIONS, questionPath, questionShare } from "../questions"
+import { MINUTE_QUESTIONS, nextQuestion, questionPath, questionShare } from "../questions"
 import { TOOLS } from "../tools"
 
 const frontend = resolve(__dirname, "../../..")
@@ -18,6 +18,14 @@ describe("one-minute questions", () => {
       expect([picture.readUInt32BE(16), picture.readUInt32BE(20)]).toEqual([1200, 630])
     },
   )
+
+  it("leads through every question once and back to the start", () => {
+    const slugs = MINUTE_QUESTIONS.map(({ slug }) => slug)
+    const visited = [slugs[0]]
+    while (visited.length < slugs.length) visited.push(nextQuestion(visited.at(-1)!))
+    expect(visited).toEqual(slugs)
+    expect(nextQuestion(slugs.at(-1)!)).toBe(slugs[0])
+  })
 
   it("describes the share picture with the question and the drawing", () => {
     expect(questionShare("hundred-children")).toEqual({

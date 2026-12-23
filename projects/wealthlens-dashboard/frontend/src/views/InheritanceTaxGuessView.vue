@@ -11,6 +11,7 @@
  * Route: /tools/inheritance-tax-guess
  */
 import { computed, nextTick, ref, useTemplateRef } from "vue"
+import NextQuestion from "@/components/NextQuestion.vue"
 import { usePageMeta } from "@/composables/usePageMeta"
 import { SITE_URL } from "@/constants/site"
 import { questionShare } from "@/config/questions"
@@ -384,11 +385,10 @@ async function copyFigure() {
         <button type="button" class="iht-link" @click="again">Ask me again</button>
       </div>
       <p class="iht-body">
-        Next:
-        <router-link to="/tools/middle-household"
-          >guess what the household in the middle has</router-link
-        >, or <router-link to="/charts/inheritance-tax">see the inheritance tax chart</router-link>.
+        You can also
+        <router-link to="/charts/inheritance-tax">see the inheritance tax chart</router-link>.
       </p>
+      <NextQuestion after="inheritance-tax-guess" />
 
       <footer class="iht-sources">
         <p>Sources, all accessed {{ SHARE_SOURCE.accessed }}:</p>

@@ -467,17 +467,15 @@ usePageMeta({
           <p>{{ toPlainText(config.article.pullQuote.text) }}</p>
         </div>
 
-        <p v-for="(para, j) in section.paragraphs" :key="`p-${i}-${j}`">
-          {{ toPlainText(para) }}
-        </p>
+        <!-- eslint-disable-next-line vue/no-v-html -- trusted hardcoded config, not user input -->
+        <p v-for="(para, j) in section.paragraphs" :key="`p-${i}-${j}`" v-html="para"></p>
       </template>
 
       <!-- Methodology accordion -->
       <details class="method">
         <summary>Methodology &amp; data quality</summary>
-        <div class="method__body method__body--plain">
-          {{ toPlainText(config.methodology) }}
-        </div>
+        <!-- eslint-disable-next-line vue/no-v-html -- trusted hardcoded config, not user input -->
+        <div class="method__body" v-html="config.methodology"></div>
       </details>
     </article>
 
@@ -978,12 +976,26 @@ usePageMeta({
   color: var(--wl-ink-body);
   line-height: 1.65;
 }
-.method__body :deep(p) {
+.article-body .method__body :deep(p) {
   margin: 0 0 14px;
   font-size: 15px;
+  line-height: 1.65;
+}
+.article-body :deep(a) {
+  color: var(--wl-link);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.article-body :deep(a:hover) {
+  color: var(--wl-link-hover);
+}
+.article-body :deep(a:focus-visible) {
+  outline: 2px solid var(--wl-red);
+  outline-offset: 2px;
 }
 .method__body :deep(ul) {
   padding-left: 18px;
+  list-style: disc;
   margin: 8px 0 12px;
 }
 .method__body :deep(li) {

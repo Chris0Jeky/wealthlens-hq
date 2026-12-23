@@ -114,6 +114,24 @@ describe("ChartView", () => {
     wrapper.unmount()
   })
 
+  it("shows the methodology as a list with working links, not as one block of text", async () => {
+    const wrapper = await createWrapper("wealth-by-age")
+    const method = wrapper.find(".method__body")
+    expect(method.findAll("li").length).toBeGreaterThan(1)
+    const links = method.findAll("a").map((link) => link.attributes("href"))
+    expect(links.length).toBeGreaterThan(0)
+    for (const link of links) expect(link).toMatch(/^https:\/\/www\.ons\.gov\.uk\//)
+    expect(wrapper.text()).not.toMatch(/<\/?(p|li|strong|em)>/)
+    wrapper.unmount()
+  })
+
+  it("shows emphasis in the article's paragraphs, not its tags", async () => {
+    const wrapper = await createWrapper("wealth-shares")
+    expect(wrapper.findAll(".article-body > p em").length).toBeGreaterThan(0)
+    expect(wrapper.text()).not.toMatch(/<\/?(p|li|strong|em)>/)
+    wrapper.unmount()
+  })
+
   it("drops noindex again on the next published chart", async () => {
     const wrapper = await createWrapper("generational-wealth")
     await wrapper.vm.$router.push("/charts/wealth-shares")

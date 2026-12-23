@@ -3,7 +3,7 @@
  *
  * The front page asks them, and each one's share picture (scripts/generate-og-images.ts) prints
  * the same words beside the same drawing. The drawings are in src/assets/questions/, named after
- * the page's address, and never give an answer away.
+ * the page's address, and never give an answer away. Each answer ends with the next question.
  */
 import { SITE_URL } from "../constants/site"
 
@@ -47,6 +47,12 @@ export const MINUTE_QUESTIONS: readonly MinuteQuestion[] = [
 ]
 
 export const questionPath = (slug: string) => `/tools/${slug}`
+
+/** The question after this one, going round: the last leads to the first. */
+export function nextQuestion(slug: string): string {
+  const at = MINUTE_QUESTIONS.findIndex((entry) => entry.slug === slug)
+  return MINUTE_QUESTIONS[(at + 1) % MINUTE_QUESTIONS.length].slug
+}
 
 /** Share picture and its description, for the page's meta tags. */
 export function questionShare(slug: string) {
