@@ -37,7 +37,7 @@ Track every source used by WealthLens. Do not use a dataset in a public chart un
 
 | Source | URL | Publisher | Format | Licence | Update | Coverage | Notes |
 |---|---|---|---|---|---|---|---|
-| HMRC Capital Gains Tax Statistics | gov.uk/government/statistics/capital-gains-tax-statistics | HMRC | ODS/XLSX | OGL v3.0 | Annual (July/Aug) | UK | 92% of gains accrue to top 1%. |
+| HMRC Capital Gains Tax Statistics | gov.uk/government/statistics/capital-gains-tax-statistics | HMRC | ODS/XLSX | OGL v3.0 | Annual (July/Aug) | UK | Table 2.1a, 2024-25: gains of £5 million or more were 41% of gains, made by 0.5% of the individuals with tax to pay. |
 | HMRC Inheritance Tax Statistics | gov.uk/government/statistics/inheritance-tax-liabilities-statistics | HMRC | ODS/XLSX | OGL v3.0 | Annual | UK | Only ~4-5% of estates pay IHT. |
 | HMRC Personal Incomes / SPI | gov.uk/government/collections/personal-incomes-statistics | HMRC | ODS/XLSX | OGL v3.0 | Annual (~2-year lag) | UK | Percentile points; region/LA/constituency. Excludes non-taxpayers. |
 | HMRC Tax Receipts & NICs | gov.uk/government/statistics/hmrc-tax-receipts-and-national-insurance-contributions-for-the-uk | HMRC | ODS, HTML | OGL v3.0 | Annual + monthly | UK | Cleanest source for tax composition chart. |

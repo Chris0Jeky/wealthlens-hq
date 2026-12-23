@@ -46,6 +46,7 @@ describe("buildPrerenderRoutes", () => {
       "/tools/year-you-turned-18",
       "/tools/inheritance-tax-guess",
       "/tools/pay-since-2008",
+      "/tools/capital-gains-guess",
       "/tools/wealth-scale",
       "/tools/wealth-tax-simulator",
       "/tools/tax-calculator",

@@ -2,6 +2,7 @@ import { flushPromises, mount, RouterLinkStub, type VueWrapper } from "@vue/test
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import type { Component } from "vue"
 import { MINUTE_QUESTIONS, questionPath } from "@/config/questions"
+import CapitalGainsGuessView from "@/views/CapitalGainsGuessView.vue"
 import HundredChildrenView from "@/views/HundredChildrenView.vue"
 import InheritanceTaxGuessView from "@/views/InheritanceTaxGuessView.vue"
 import MiddleHouseholdView from "@/views/MiddleHouseholdView.vue"
@@ -14,6 +15,7 @@ const VIEWS: Record<string, Component> = {
   "year-you-turned-18": YearYouTurned18View,
   "inheritance-tax-guess": InheritanceTaxGuessView,
   "pay-since-2008": PayDrawingView,
+  "capital-gains-guess": CapitalGainsGuessView,
 }
 
 const press = (wrapper: VueWrapper, text: string) =>

@@ -50,6 +50,13 @@ export const MINUTE_QUESTIONS: readonly MinuteQuestion[] = [
     task: "Draw the line, then see the ONS figures.",
     drawing: "A line that climbs, then splits into three dashed paths around a question mark.",
   },
+  {
+    slug: "capital-gains-guess",
+    question:
+      "Of every £100 of taxed capital gains, how much went to the 1\u00a0in\u00a0200 who gained most?",
+    task: "Guess, then see the HMRC figure.",
+    drawing: "A pile of pound coins under a question mark, between one red figure and a crowd.",
+  },
 ]
 
 export const questionPath = (slug: string) => `/tools/${slug}`
@@ -72,7 +79,7 @@ export const CHART_QUESTIONS: Readonly<Record<string, string>> = {
   "child-poverty": "hundred-children",
   "housing-affordability": "middle-household",
   "gdhi-by-region": "middle-household",
-  "inheritance-tax": "middle-household",
+  "inheritance-tax": "capital-gains-guess",
   "cgt-concentration": "inheritance-tax-guess",
   "tax-composition": "inheritance-tax-guess",
   "boe-rates": "middle-household",

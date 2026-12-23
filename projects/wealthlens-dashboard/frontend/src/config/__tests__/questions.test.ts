@@ -46,6 +46,7 @@ describe("one-minute questions", () => {
       "year-you-turned-18": ["housing-affordability"],
       "inheritance-tax-guess": ["inheritance-tax"],
       "pay-since-2008": ["productivity-pay", "wage-stagnation"],
+      "capital-gains-guess": ["cgt-concentration"],
     }
     expect(Object.keys(spoilers).sort()).toEqual([...slugs].sort())
     for (const [chart, slug] of Object.entries(CHART_QUESTIONS)) {

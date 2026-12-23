@@ -34,6 +34,7 @@ const DEEP_LINKS = [
     "year-you-turned-18",
     "inheritance-tax-guess",
     "pay-since-2008",
+    "capital-gains-guess",
   ].map((slug) => ({
     path: `tools/${slug}`,
     ogUrl: `${SITE_URL}/tools/${slug}`,

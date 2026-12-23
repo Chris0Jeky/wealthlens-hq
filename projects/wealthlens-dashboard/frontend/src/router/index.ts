@@ -99,6 +99,11 @@ const router = createRouter({
       component: () => import("@/views/PayDrawingView.vue"),
     },
     {
+      path: "/tools/capital-gains-guess",
+      name: "capital-gains-guess",
+      component: () => import("@/views/CapitalGainsGuessView.vue"),
+    },
+    {
       path: "/tools/wealth-scale",
       name: "wealth-scale",
       component: () => import("@/views/WealthScaleView.vue"),
