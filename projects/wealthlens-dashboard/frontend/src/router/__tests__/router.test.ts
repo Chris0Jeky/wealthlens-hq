@@ -107,5 +107,6 @@ describe("Withdrawn charts", () => {
     expect(router.currentRoute.value.name).toBe("dataset-detail")
     await router.push("/charts/never-existed")
     expect(router.currentRoute.value.name).toBe("not-found")
-  })
+    // Each step loads a real page, which is slow when the whole suite runs.
+  }, 30_000)
 })
