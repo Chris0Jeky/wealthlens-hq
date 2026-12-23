@@ -76,7 +76,7 @@ describe("InheritanceTaxGuessView", () => {
       "of 100 deaths in the UK led to an inheritance tax charge",
     )
     expect(wrapper.text()).toContain(
-      "HMRC's figure is 4.72%, for deaths from April 2023 to March 2024.",
+      "HMRC's figure is 4.72%, for deaths from 6 April 2023 to 5 April 2024.",
     )
     expect(wrapper.text()).toContain("You guessed 30, which is 25 too many.")
     expect((await answerFor(5)).text()).toContain(
@@ -92,13 +92,13 @@ describe("InheritanceTaxGuessView", () => {
     expect(wrapper.findAll(".iht-envelope.is-sent")).toHaveLength(6)
     expect(wrapper.findAll(".iht-envelope.is-plain")).toHaveLength(89)
     expect(wrapper.find('[role="img"].iht-field').attributes("aria-label")).toContain(
-      "Paid tax: 5. Sent to HMRC, no tax due: 6. No need to report: 89.",
+      "Paid tax: 5. Sent to HMRC, no tax due: 6. Not reported to HMRC: 89.",
     )
     // The groups are named in words, not only in colour.
     expect(wrapper.findAll(".iht-group").map((group) => group.text())).toEqual([
       "Paid tax5",
       "Sent to HMRC, no tax due6",
-      "No need to report89",
+      "Not reported to HMRC89",
     ])
   })
 
@@ -113,7 +113,7 @@ describe("InheritanceTaxGuessView", () => {
       .map((bar) => parseFloat(bar.attributes("style")!.split(":")[1]))
     expect(Math.max(...bars)).toBeCloseTo((5.96 / 6) * 100, 1)
     expect(wrapper.find(".iht-years").attributes("aria-label")).toContain(
-      "Highest 5.96% in 2006-07, lowest 2.65% in 2009-10, 4.72% in 2023-24.",
+      "Highest 5.96% in 2006-07, lowest 2.65% in 2009-10, 4.72% in 2023-24, the highest since 2006-07.",
     )
   })
 
@@ -141,13 +141,16 @@ describe("InheritanceTaxGuessView", () => {
       "This counts deaths, not families. Married couples and civil partners can leave everything to each other with no tax. The estates of widowed people paid 59% of the tax.",
     )
     expect(care).toContain(
-      "So the 6 and the 89 cannot be compared with earlier years. The 5 can be.",
+      "So the 6 and the 89 cannot be compared with years before 2022-23. The 5 can be.",
     )
     expect(care).toContain(
       "full relief for farms and businesses stops at £2.5 million, with half relief above that",
     )
-    expect(care).toContain("The government estimates that 10,500 more estates will pay in 2027-28")
-    expect(care).toContain("about 38,500 will pay more")
+    expect(care).toContain(
+      "The government estimates that up to 10,500 more estates will pay in 2027-28",
+    )
+    expect(care).toContain("up to about 38,500 will pay more")
+    expect(care).toContain("It says to treat both numbers as a maximum.")
     expect(care).toContain("Most estates will continue to have no Inheritance Tax liability")
     expect(care).toContain("scheduled for July 2027")
     const links = wrapper.findAll(".iht-care a").map((a) => a.attributes("href"))
@@ -165,7 +168,19 @@ describe("InheritanceTaxGuessView", () => {
     await press(wrapper, "Copy the figures with their source")
     await vi.waitFor(() => expect(wrapper.find(".iht-copied").text()).toBe("Copied"))
     expect(writeText.mock.calls[0][0]).toContain("5 led to an inheritance tax charge")
-    expect(writeText.mock.calls[0][0]).toContain("Table 12.1")
+    const copied = writeText.mock.calls[0][0]
+    expect(copied).toContain(
+      "For the estates that paid, the average share of the estate paid in tax",
+    )
+    // Each figure's own source, with its address: the 13% is not in Table 12.1.
+    for (const part of [
+      "Table 12.1",
+      "commentary, Figure 3",
+      "liabilities-statistics;",
+      "-commentary;",
+    ]) {
+      expect(copied).toContain(part)
+    }
     await press(wrapper, "Copy the figures with their source")
     await vi.waitFor(() => expect(wrapper.find(".iht-copied").text()).toContain("blocked"))
     vi.unstubAllGlobals()

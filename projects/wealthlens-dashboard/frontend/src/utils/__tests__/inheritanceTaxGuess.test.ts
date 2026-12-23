@@ -47,6 +47,11 @@ describe("inheritance tax figures", () => {
     expect([LOWEST.year, LOWEST.taxedPct]).toEqual(["2009-10", 2.65])
   })
 
+  it("says 'highest since' only while every year between is lower", () => {
+    const between = YEARLY.slice(YEARLY.indexOf(HIGHEST) + 1, -1)
+    expect(Math.max(...between.map((row) => row.taxedPct))).toBeLessThan(LATEST.taxed_pct)
+  })
+
   it("prints shares the way HMRC does", () => {
     expect(percent(4.72)).toBe("4.72")
     expect(percent(3.9)).toBe("3.9")
@@ -74,7 +79,7 @@ describe("inheritance tax figures", () => {
   it("describes the bars to a screen reader with the three figures it marks", () => {
     expect(yearlyLabel()).toBe(
       "Share of UK deaths that led to an inheritance tax charge, 2001-02 to 2023-24. " +
-        "Highest 5.96% in 2006-07, lowest 2.65% in 2009-10, 4.72% in 2023-24.",
+        "Highest 5.96% in 2006-07, lowest 2.65% in 2009-10, 4.72% in 2023-24, the highest since 2006-07.",
     )
   })
 })

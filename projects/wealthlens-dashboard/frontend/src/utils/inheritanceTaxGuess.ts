@@ -112,11 +112,12 @@ export const NEXT_RELEASE = "July 2027"
 export const yearlyLabel = () =>
   `Share of UK deaths that led to an inheritance tax charge, ${YEARLY[0].year} to ${LATEST_YEAR}. ` +
   `Highest ${percent(HIGHEST.taxedPct)}% in ${HIGHEST.year}, lowest ${percent(LOWEST.taxedPct)}% in ` +
-  `${LOWEST.year}, ${percent(LATEST.taxed_pct)}% in ${LATEST_YEAR}.`
+  `${LOWEST.year}, ${percent(LATEST.taxed_pct)}% in ${LATEST_YEAR}, the highest since ${HIGHEST.year}.`
 
 /** The text the copy button puts on the clipboard. */
 export const copyText = (pageUrl: string) =>
   `Of 100 deaths in the UK in ${LATEST_YEAR}, ${ENVELOPES.paid} led to an inheritance tax charge ` +
-  `(HMRC: ${percent(LATEST.taxed_pct)}%). The average share of the estate paid in tax was ` +
-  `${AVERAGE_RATE}%, against a headline rate of ${HEADLINE_RATE}%. ${SHARE_SOURCE.name}, ` +
-  `accessed ${ACCESSED}. ${pageUrl}`
+  `(HMRC: ${percent(LATEST.taxed_pct)}%). For the estates that paid, the average share of the ` +
+  `estate paid in tax was ${AVERAGE_RATE}%, against a headline rate of ${HEADLINE_RATE}%. ` +
+  `Sources: ${SHARE_SOURCE.name}, ${SHARE_SOURCE.url}; ${RATE_SOURCE.name}, ${RATE_SOURCE.url}; ` +
+  `both accessed ${ACCESSED}. ${pageUrl}`

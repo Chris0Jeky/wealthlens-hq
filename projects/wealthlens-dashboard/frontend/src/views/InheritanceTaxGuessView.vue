@@ -90,7 +90,7 @@ type Tone = "none" | "picked" | "paid" | "sent" | "plain"
 const GROUPS = [
   { tone: "paid", name: "Paid tax", count: ENVELOPES.paid },
   { tone: "sent", name: "Sent to HMRC, no tax due", count: ENVELOPES.sent },
-  { tone: "plain", name: "No need to report", count: ENVELOPES.plain },
+  { tone: "plain", name: "Not reported to HMRC", count: ENVELOPES.plain },
 ] as const
 
 /** Top of each group's label: hundredths of the field, then px. */
@@ -208,7 +208,8 @@ async function copyFigure() {
         of 100 deaths in the UK led to an inheritance tax charge
       </h1>
       <p class="iht-body">
-        HMRC's figure is {{ percent(LATEST.taxed_pct) }}%, for deaths from April 2023 to March 2024.
+        HMRC's figure is {{ percent(LATEST.taxed_pct) }}%, for deaths from 6 April 2023 to 5 April
+        2024.
       </p>
       <p class="iht-score">{{ score }}</p>
     </header>
@@ -282,7 +283,8 @@ async function copyFigure() {
       <h2 class="iht-h2">Has it always been so few?</h2>
       <p class="iht-body">
         Since {{ YEARLY[0].year }}, no year has gone above {{ percent(HIGHEST.taxedPct) }}% of
-        deaths. The share of deaths that led to a charge, year by year:
+        deaths. The latest figure is the highest since {{ HIGHEST.year }}. The share of deaths that
+        led to a charge, year by year:
       </p>
       <div class="iht-years" role="img" :aria-label="yearlyLabel()">
         <div
@@ -305,14 +307,10 @@ async function copyFigure() {
       </p>
       <ul class="iht-key">
         <li class="is-high">
-          Darkest bar: highest, {{ percent(HIGHEST.taxedPct) }}% in {{ HIGHEST.year }}
+          Highest year: {{ percent(HIGHEST.taxedPct) }}% in {{ HIGHEST.year }}
         </li>
-        <li class="is-low">
-          Outlined bar: lowest, {{ percent(LOWEST.taxedPct) }}% in {{ LOWEST.year }}
-        </li>
-        <li class="is-last">
-          Red bar: the last year, {{ percent(LATEST.taxed_pct) }}% in {{ LATEST_YEAR }}
-        </li>
+        <li class="is-low">Lowest year: {{ percent(LOWEST.taxedPct) }}% in {{ LOWEST.year }}</li>
+        <li class="is-last">Latest year: {{ percent(LATEST.taxed_pct) }}% in {{ LATEST_YEAR }}</li>
       </ul>
 
       <h2 class="iht-h2">What share of the estate goes in tax?</h2>
@@ -358,17 +356,18 @@ async function copyFigure() {
       <ul class="iht-care">
         <li>
           Since January 2022 most estates that owe nothing no longer need to report. So the
-          {{ ENVELOPES.sent }} and the {{ ENVELOPES.plain }} cannot be compared with earlier years.
-          The {{ ENVELOPES.paid }} can be.
+          {{ ENVELOPES.sent }} and the {{ ENVELOPES.plain }} cannot be compared with years before
+          2022-23. The {{ ENVELOPES.paid }} can be.
         </li>
         <li>
-          These deaths were in {{ LATEST_YEAR }}. Two rules have changed since. For deaths from 6
-          April 2026, full relief for farms and businesses stops at £2.5 million, with half relief
-          above that <a :href="RELIEF_SOURCE.url">(GOV.UK)</a>. For deaths from 6 April 2027, most
-          unused pensions count as part of the estate. The government estimates that 10,500 more
-          estates will pay in 2027-28 and that about 38,500 will pay more
-          <a :href="PENSION_SOURCE.url">(GOV.UK)</a>. It also says: "Most estates will continue to
-          have no Inheritance Tax liability after 6 April 2027."
+          These deaths were in {{ LATEST_YEAR }}. The rules have changed since, and will change
+          again. For deaths from 6 April 2026, full relief for farms and businesses stops at £2.5
+          million, with half relief above that <a :href="RELIEF_SOURCE.url">(GOV.UK)</a>. For deaths
+          from 6 April 2027, most unused pensions count as part of the estate. The government
+          estimates that up to 10,500 more estates will pay in 2027-28 and that up to about 38,500
+          will pay more <a :href="PENSION_SOURCE.url">(GOV.UK)</a>. It says to treat both numbers as
+          a maximum. It also says: "Most estates will continue to have no Inheritance Tax liability
+          after 6 April 2027."
         </li>
         <li>These are UK figures. HMRC rounds them to three significant figures.</li>
         <li>HMRC's next release is scheduled for {{ NEXT_RELEASE }}.</li>
@@ -398,7 +397,7 @@ async function copyFigure() {
           <li>
             Share of the estate paid in tax, and share paid by widowed people's estates (section
             7.3): <a :href="RATE_SOURCE.url">{{ RATE_SOURCE.name }}</a
-            >. HMRC states these figures in words, not in a table.
+            >. HMRC gives the rates by size of estate in words, not in a table.
           </li>
           <li>
             Relief for farms and businesses:
@@ -703,13 +702,16 @@ async function copyFigure() {
   line-height: 1.3;
   color: var(--wl-ink);
 }
+/* Room at the end for the longest bar's label: the bars themselves must not shrink to fit it. */
 .iht-rate-line {
   display: flex;
   align-items: center;
   gap: 8px;
+  padding-right: 48px;
 }
 .iht-rate-bar {
   display: block;
+  flex: none;
   height: 18px;
   background: var(--wl-ink-muted);
 }
@@ -781,6 +783,7 @@ async function copyFigure() {
   .iht-go:hover {
     border-color: var(--wl-red-deep);
     background: var(--wl-red-deep);
+    color: #fff;
   }
 }
 
