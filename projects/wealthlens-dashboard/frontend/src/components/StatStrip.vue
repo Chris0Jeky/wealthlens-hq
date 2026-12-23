@@ -34,7 +34,7 @@ defineProps<{
       :class="['stat-strip__cell', { 'stat-strip__cell--headline': stat.headline }]"
     >
       <span class="stat-strip__label">
-        <template v-if="stat.headline">&uarr; </template>{{ stat.label }}
+        {{ stat.label }}
       </span>
       <span class="stat-strip__value">
         {{ stat.value }}<sup v-if="stat.unit">{{ stat.unit }}</sup>
