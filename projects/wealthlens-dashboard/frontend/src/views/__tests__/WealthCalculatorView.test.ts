@@ -24,6 +24,8 @@ describe("WealthCalculatorView", () => {
     expect(wrapper.find(".shared").text()).toContain("than about 6 in 10 households")
     expect(meta("og:url")).toBe(`${PAGE}/7`)
     expect(meta("og:title")).toContain("the 7th tenth by wealth. And yours?")
+    // The picture is seen without the page, so the description repeats the caveat.
+    expect(meta("og:description")).toContain("status suspended in June 2025")
     expect(meta("og:image")).toBe(
       "https://chris0jeky.github.io/wealthlens-hq/og/wealth-calculator/7.png",
     )

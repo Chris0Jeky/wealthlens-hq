@@ -26,10 +26,7 @@ const OTHER = "#8a8378"
 
 /** Billions of pounds held by each tenth, the poorest first (ONS Table 2.2). */
 const WEALTH = wealthByDecile.data.map((row) => row.total_wealth_bn)
-const TALLEST = 372
-
-/** WAS_ACCREDITATION_LOSS, short enough for a picture. */
-const CAVEAT = "Survey's accreditation suspended in June 2025"
+const TALLEST = 420
 
 const fonts = loadFonts()
 
@@ -38,8 +35,11 @@ const box = (style: Record<string, string | number>, children?: unknown) => ({
   props: { style: { display: "flex", ...style }, children },
 })
 
-/** One tenth: its bar, and below it a square, since the first bars are almost flat. */
-const column = (wealth: number, isThis: boolean) =>
+/**
+ * One tenth: its bar, and below it a square, since the first bars are almost flat. The square of
+ * the marked one has its number, for whoever cannot tell the red from the grey.
+ */
+const column = (wealth: number, tenth: number, isThis: boolean) =>
   box({ flexDirection: "column", justifyContent: "flex-end", height: "100%" }, [
     box({
       width: 44,
@@ -47,7 +47,19 @@ const column = (wealth: number, isThis: boolean) =>
       marginBottom: 10,
       backgroundColor: isThis ? RED : OTHER,
     }),
-    box({ width: 44, height: 44, backgroundColor: isThis ? RED : OTHER }),
+    box(
+      {
+        width: 44,
+        height: 44,
+        backgroundColor: isThis ? RED : OTHER,
+        alignItems: "center",
+        justifyContent: "center",
+        fontSize: 32,
+        fontWeight: 700,
+        color: "#ffffff",
+      },
+      isThis ? String(tenth) : "",
+    ),
   ])
 
 export function layout(tenth: number): SatoriNode {
@@ -78,15 +90,15 @@ export function layout(tenth: number): SatoriNode {
         ),
         box({ fontSize: 38, lineHeight: 1.3 }, tenthMeans(tenth)),
         box({ fontSize: 46, fontWeight: 700, marginTop: 26 }, "And yours?"),
-        box({ fontSize: 34, color: SOFT, marginTop: 26 }, "Source: ONS, 2020 to 2022"),
+        box({ fontSize: 34, color: SOFT, marginTop: 26 }, "Source: ONS survey, 2020 to 2022;"),
+        box({ fontSize: 34, color: SOFT }, "accreditation suspended in 2025"),
       ]),
       box({ flexDirection: "column", alignItems: "flex-end" }, [
         box(
           { flexGrow: 1, gap: 8 },
-          WEALTH.map((wealth, i) => column(wealth, i + 1 === tenth)),
+          WEALTH.map((wealth, i) => column(wealth, i + 1, i + 1 === tenth)),
         ),
         box({ fontSize: 26, color: SOFT, marginTop: 12 }, "The wealth of each tenth of households"),
-        box({ fontSize: 22, color: SOFT, marginTop: 6 }, CAVEAT),
       ]),
     ],
   ) as SatoriNode

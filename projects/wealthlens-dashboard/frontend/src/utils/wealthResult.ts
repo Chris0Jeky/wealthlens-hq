@@ -9,6 +9,7 @@
  * The tax calculator has no such link. A tax rate, even in whole per cent, gives the salary away:
  * 18% can only be a salary of about £33,500 to £37,000 in 2026-27.
  */
+import { WAS_ACCREDITATION_LOSS } from "../constants/wasCaveat"
 import { WAS_ROUND_8 } from "./wealthDistribution"
 
 export const CALCULATOR_PATH = "/tools/wealth-calculator"
@@ -33,7 +34,7 @@ export function tenthMeans(tenth: number): string {
 export function tenthMeta(tenth: number) {
   return {
     title: `This household is in ${tenthName(tenth)} by wealth. And yours?`,
-    description: `${tenthMeans(tenth)}. Find your own place: the amount you type stays in your browser. ONS figures, April 2020 to March 2022.`,
+    description: `${tenthMeans(tenth)}. Find your own place: the amount you type stays in your browser. ONS survey, April 2020 to March 2022, which ${WAS_ACCREDITATION_LOSS}.`,
     imageAlt: `Ten bars, the wealth of each tenth of households in Great Britain, with ${tenthName(tenth)} marked in red.`,
   }
 }
