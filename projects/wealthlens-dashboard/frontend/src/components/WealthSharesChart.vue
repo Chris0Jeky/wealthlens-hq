@@ -230,8 +230,10 @@ const option = computed(() => {
         connectNulls: false,
         lineStyle: { width: 2.5, color: markColor(COLOR_TOP_10) },
         itemStyle: { color: markColor(COLOR_TOP_10) },
-        // Dots only for points with no neighbour (see gapAwareSeries).
+        // Dots only for points with no neighbour (see gapAwareSeries). Without the second line
+        // ECharts leaves out dots whose year has no label: 1850 and 1880 were missing.
         symbol: "none",
+        showAllSymbol: true,
       },
       {
         name: "Top 1%",
@@ -242,6 +244,7 @@ const option = computed(() => {
         lineStyle: { width: 2.5, color: markColor(COLOR_TOP_1) },
         itemStyle: { color: markColor(COLOR_TOP_1) },
         symbol: "none",
+        showAllSymbol: true,
       },
     ],
   }
