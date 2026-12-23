@@ -21,6 +21,9 @@ logger = logging.getLogger(__name__)
 ROOT = Path(__file__).resolve().parents[2]
 OUT_DIR = ROOT / "projects" / "wealthlens-dashboard" / "frontend" / "public" / "og"
 
+# The address people can open; the same one as frontend/src/constants/site.ts.
+SITE_ADDRESS = "chris0jeky.github.io/wealthlens-hq"
+
 CREAM = (244, 239, 230)
 INK = (17, 17, 17)
 RED = (200, 22, 29)
@@ -134,7 +137,7 @@ def generate_landing_og() -> Path:
 
     _draw_rule(draw, 530, w)
 
-    draw.text((60, 550), "wealthlens.uk", fill=MUTED, font=font_eyebrow)
+    draw.text((60, 550), SITE_ADDRESS, fill=MUTED, font=font_eyebrow)
     draw.text((60, 575), "Data from WID · ONS · HMRC", fill=MUTED, font=font_eyebrow)
 
     dot_y = 560
@@ -195,7 +198,7 @@ def generate_chart_og(
     draw.text((60, stat_y + 110), stat_label, fill=MUTED, font=font_label)
 
     draw.rectangle([(60, h - 80), (w - 60, h - 76)], fill=RULE)
-    draw.text((60, h - 65), "wealthlens.uk", fill=MUTED, font=font_eyebrow)
+    draw.text((60, h - 65), SITE_ADDRESS, fill=MUTED, font=font_eyebrow)
     draw.ellipse([(w - 100, h - 65), (w - 90, h - 55)], fill=RED)
 
     out = OUT_DIR / filename
