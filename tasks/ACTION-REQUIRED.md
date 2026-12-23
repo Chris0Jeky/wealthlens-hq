@@ -38,19 +38,19 @@ No open owner decisions in the agent-hq inbox for this repository.
 
 ## Checked against today, 23 December 2026
 
-An agent measured each open item. These are proposals: nothing below is ticked off, and only Chris closes an item.
+An agent measured each open item. These are proposals: only Chris closes an item. He has closed one, item 9.
 
 | Item | What is true today | Proposal |
 | --- | --- | --- |
 | 1. BGV Spring 2027 | **Applications are open and close on 10 January 2027, 23:59.** Interviews are in February, the programme starts in the week of 12 April. BGV now invests £80,000 ([apply page](https://bethnalgreenventures.com/apply), read 23 December 2026). | **Decide this week.** Most urgent on the list |
 | 2. LinkedIn post and profile | Not visible to an agent. The site has more to show than in July: [the story](https://chris0jeky.github.io/wealthlens-hq/story) is the best link. | Keep. Say so if it is done |
 | 3. Four outreach emails | Sent or not is recorded only in the private repository, which this check did not open. | Keep. Say so if they are sent |
-| 4. `wealthlens.uk` | Still free: the .uk registry has no such domain. The share pictures of the charts print that address, so whoever buys it gets those readers. | Keep. Agents will take the address off the pictures meanwhile |
+| 4. `wealthlens.uk` | Still free: the .uk registry has no such domain. The share pictures printed that address until 23 December 2026; they now print the address that works ([#820](https://github.com/Chris0Jeky/wealthlens-hq/pull/820)). | Keep |
 | 5. Golden questions | All 20 are still drafts. They now live in [wealthlens-analyst](https://github.com/Chris0Jeky/wealthlens-analyst), whose own `HUMAN_TODO.md` lists the same task; the path given below no longer exists. | Dead here: close it, keep it there |
 | 6. Hetzner account | Also moved to that repository's list. | Dead here: close it, keep it there |
 | 8. Wealth shares figures | Fixed on 19 June 2026 ([#416](https://github.com/Chris0Jeky/wealthlens-hq/pull/416)): the cards read 57%, 21%, 43% and 52%, all from the WID series the chart draws. The 28% and 50% are gone. | Done: close it |
-| 9. OpenAI key | The key is not in this repository, its history, its pull requests or its issues, nor in wealthlens-analyst: 0 matches in every commit of both. The known exposure is the chat of 30 June. An agent cannot see whether the key was rotated or a spend cap set. | Keep until rotated and capped |
-| 10. Licence of the wealth by generation chart | The chart is down since 23 December 2026 by your decision, so there is nothing left to license. The planned replacement uses only ONS tables under the Open Government Licence. | Dead: close it |
+| 9. OpenAI key | The key is not in this repository, its history, its pull requests or its issues, nor in wealthlens-analyst: 0 matches in every commit of both. The known exposure was the chat of 30 June. | **Closed 23 December 2026** on your words: "Yes, already replaced". Moved to Done |
+| 10. Licence of the wealth by generation chart | The chart is down since 23 December 2026 by your decision, so there is nothing left to license. Its replacement, [wealth by age](https://chris0jeky.github.io/wealthlens-hq/charts/wealth-by-age), uses only ONS tables under the Open Government Licence. | Dead: close it |
 | 11. Newsletter | Still broken: the Buttondown list answers 404, so every address typed into the form is lost. | Keep. The quickest one: create the list, or say "hide the form" |
 
 ---
@@ -120,14 +120,6 @@ An agent measured each open item. These are proposals: nothing below is ticked o
    - **Agent-doable once you decide:** I can apply (b) with WID-cited values, or wire (a) citations, in a small reviewed PR. I did NOT change your public headline numbers unilaterally.
    - **Done when:** the stat cards + lede either cite their source or match the WID series, with no within-page contradiction.
 
-9. - [ ] **Rotate the OpenAI key (it was pasted in chat) + confirm the project spend cap** — **P1, security**
-   - **Why:** On 2026-06-30 you provided `OPENAI_API_KEY` in the chat, which unblocked and **shipped H1-11** (the Analyst now embeds its corpus and does semantic search — PR #473). But pasting a key into chat puts the raw value in the conversation transcript, so treat it as exposed.
-   - **How:**
-     1. In the OpenAI dashboard, set a **low usage limit** on the project (e.g. $5) if you haven't — embedding the frozen 23-chunk slice costs sub-penny, so this is pure safety.
-     2. **Rotate** the key (create a fresh one, revoke the pasted one) once convenient, and give me the new value via the gitignored `.env` (never chat or commit). H1-11/H1-13 work on whatever key is in `.env`.
-     3. Optionally confirm `BUDGET_MONTHLY_CAP_GBP` (I set £5 locally; the in-app hard cap is the per-`/ask` path, H1-15/H1-27, not yet built).
-   - **Done when:** the chat-exposed key is revoked and a fresh, capped key is in the agent's `.env`.
-
 10. - [ ] **Decide the Generational Wealth Gap chart's output licence (RF source is CC BY-NC-ND 4.0)** — **P3, data-integrity/legal nuance**
     - **Why:** Surfaced by offline-defect sweep #4 (2026-06-27). The generational-wealth chart derives from Resolution Foundation data licensed **CC BY-NC-ND 4.0** (NonCommercial, NoDerivatives) — the licence is now correctly recorded in `registries/sources.yml`, both `data-licences.md` files, `chartArticles.ts`, and the pipeline. But WealthLens's blanket output licence re-publishes all chart images as **CC-BY 4.0** (commercial + derivatives OK). Re-publishing a chart built from a NC/ND source under CC-BY may exceed what the source licence permits.
     - **Decision needed:** EITHER (a) apply a narrower per-chart output-licence carve-out for this chart (attribution-only, non-commercial, no-derivatives), OR (b) confirm (with reasoning) that the chart is a sufficiently transformed/factual re-presentation that CC-BY is defensible, OR (c) drop/replace the RF-derived series. The conflict is flagged in `projects/wealthlens-dashboard/docs/data-licences.md` ("WealthLens output licence" section).
@@ -147,7 +139,8 @@ An agent measured each open item. These are proposals: nothing below is ticked o
 
 _(Cleared items move here with `[completed: YYYY-MM-DD]` once Chris confirms.)_
 
+- [x] **Rotate the OpenAI key that was pasted in chat (was open item 9)**: Chris, 23 December 2026: "Yes, already replaced". No agent has seen the new key or checked the old one, and his answer does not mention the spending limit. [completed: 2026-12-23]
 - [x] **Hero #1 ADR 0003 D3 — hosting decision**: chosen **Hetzner CAX21** (8GB Arm, ~£7/mo, Docker Compose, all on-box incl. self-hosted Langfuse) per the memo; ADR flipped to Accepted. Provisioning (H1-30) now waits only on the account (see open item 6). [completed: 2026-06-13]
 - [x] **Private-repo split (decision C)**: sensitive material moved to the private `Chris0Jeky/hq-private` repo, removed from the public tip, every doc/hook/skill reference repointed to `../hq-private/...`, and `.gitignore` guards added; pre-split history exposure accepted (no rewrite). Chris confirmed complete. [completed: 2026-06-13]
 - [x] **Prepare for mySociety interview (if shortlisted)** — **not shortlisted: application rejected** (Chris confirmed 2026-06-11). Recorded per the item's done-when. Interview-prep habits (daily no-AI Python practice, Exercism) remain useful for future applications — see `../hq-private/career/applications/interview-prep-general.md` (private repo). [completed: 2026-06-11]
-- [x] **Provide an `OPENAI_API_KEY` to unblock the Analyst's dense retrieval (H1-11)** — Chris provided the key 2026-06-30; **H1-11 shipped (PR #473)**: the corpus is embedded (`text-embedding-3-small`) and cosine search returns sane neighbours (live-verified on all 23 chunks). Generation set to `gpt-5.4-mini` for H1-18. Follow-up (now open item 9): rotate the chat-exposed key + set the project cap. [completed: 2026-06-30]
+- [x] **Provide an `OPENAI_API_KEY` to unblock the Analyst's dense retrieval (H1-11)** — Chris provided the key 2026-06-30; **H1-11 shipped (PR #473)**: the corpus is embedded (`text-embedding-3-small`) and cosine search returns sane neighbours (live-verified on all 23 chunks). Generation set to `gpt-5.4-mini` for H1-18. Follow-up: the key was replaced, see above. [completed: 2026-06-30]
