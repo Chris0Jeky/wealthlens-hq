@@ -40,6 +40,18 @@ describe("ONS Table 2.11 figures", () => {
     }
   })
 
+  it("matches the published table, cell by cell", () => {
+    expect(AGE_GROUPS.map(({ label, shares, surveyed }) => [label, ...shares, surveyed])).toEqual([
+      ["Under 16", 16, 18, 16, 10, 15, 17, 8, 4292],
+      ["16 to 24", 14, 18, 11, 8, 11, 21, 16, 2417],
+      ["25 to 34", 14, 23, 22, 10, 13, 11, 6, 2241],
+      ["35 to 44", 10, 17, 17, 14, 18, 18, 6, 3090],
+      ["45 to 54", 10, 14, 10, 10, 15, 25, 17, 4095],
+      ["55 to 64", 8, 9, 8, 6, 13, 27, 29, 5374],
+      ["65 and over", 5, 10, 9, 9, 17, 27, 22, 10784],
+    ])
+  })
+
   it("adds up to everyone the survey reached", () => {
     // Table 2.11, April 2020 to March 2022, all persons: 32,293.
     expect(AGE_GROUPS.reduce((sum, group) => sum + group.surveyed, 0)).toBe(32_293)

@@ -6,7 +6,9 @@
  * by household total wealth", published 24 January 2025, accessed 2026-12-23.
  * Licence: Open Government Licence v3.0.
  *
- * The wealth is the whole household's, not the person's. ONS publishes whole
+ * The wealth is the whole household's, not the person's: property, private pensions,
+ * financial wealth and belongings, less debts. ONS leaves out the state pension and
+ * business assets (Wealth and Assets Survey, quality and methodology information). ONS publishes whole
  * percentages, so a row can add up to 99 or 101. They are kept as published.
  */
 export const AGE_WEALTH_SOURCE = {

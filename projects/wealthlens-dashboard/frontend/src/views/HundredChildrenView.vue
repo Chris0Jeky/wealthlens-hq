@@ -197,21 +197,19 @@ async function copyFigure() {
 <template>
   <div class="hc">
     <header v-if="!answered">
-      <p class="hc-where">
-        Here are 100 children. They stand for every child under 16 in Great Britain.
-      </p>
+      <p class="hc-where">Here are 100 children. They stand for the under-16s of Great Britain.</p>
       <h1 ref="heading" key="question" tabindex="-1" class="hc-question">
         How many of them live in a household with £1&nbsp;million or more?
       </h1>
       <p id="hc-wealth" class="hc-note">
-        Count everything the household has: home, private pensions, savings and belongings, less
-        mortgages and other debts.
+        Wealth here is property, private pensions, savings and belongings, less mortgages and other
+        debts. The state pension and businesses are not counted.
       </p>
     </header>
     <header v-else>
       <h1 ref="heading" key="answer" tabindex="-1" class="hc-answer">
         <span class="hc-number">{{ shareWithMost(CHILDREN) }}</span>
-        of the 100 live in a household with £1&nbsp;million or more
+        of 100 children live in a household with £1&nbsp;million or more
       </h1>
       <p class="hc-score">{{ score }}</p>
       <p class="hc-caption">{{ group.hundred }}, by the wealth of their household</p>
@@ -282,8 +280,8 @@ async function copyFigure() {
       </p>
       <p class="hc-verdict">
         <strong>{{ shareWithLeast(CHILDREN) }}</strong> live in a household with less than £20,000,
-        counting everything it has. That is about two children at the bottom for each one at the
-        top.
+        home and private pensions included. That is about two children at the bottom for each one at
+        the top.
       </p>
       <fieldset class="hc-ages">
         <legend>Now sort 100 people of another age</legend>
@@ -316,9 +314,10 @@ async function copyFigure() {
         The wealth is the whole household's, not the child's. Someone who lives with their parents
         counts in their parents' household. Great Britain, April 2020 to March 2022, from a survey
         that reached {{ group.surveyed.toLocaleString("en-GB") }} people in this age group. ONS
-        gives no margin of error for this table. In December 2026 it said it had found errors in
-        some pensions for April 2018 to March 2022 and would publish corrected tables, so these
-        figures may change. The Wealth and Assets Survey {{ WAS_ACCREDITATION_LOSS }}.
+        gives no margin of error for this table. ONS interviewed by telephone during the pandemic
+        and asks for caution with this period. In December 2026 it said it had found errors in some
+        pensions for April 2018 to March 2022 and would publish corrected tables, so these figures
+        may change. The Wealth and Assets Survey {{ WAS_ACCREDITATION_LOSS }}.
       </p>
       <SourceCitation
         :source="AGE_WEALTH_SOURCE.name"
@@ -529,7 +528,7 @@ async function copyFigure() {
   border: 1px solid var(--wl-red);
   border-radius: 3px;
   background: var(--wl-red);
-  color: #fff;
+  color: var(--wl-paper);
   font-size: 17px;
   font-weight: 600;
   cursor: pointer;

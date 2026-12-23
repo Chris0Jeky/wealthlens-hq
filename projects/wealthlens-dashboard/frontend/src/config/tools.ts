@@ -29,7 +29,8 @@ export const TOOLS: readonly ToolDefinition[] = [
   {
     to: "/tools/hundred-children",
     name: "A hundred children",
-    blurb: "How many live in a household with £1 million? Guess, then watch them sort. One minute.",
+    blurb:
+      "How many live in a household with £1 million of wealth or more? Guess, then see. One minute.",
   },
   {
     to: "/tools/wealth-scale",
