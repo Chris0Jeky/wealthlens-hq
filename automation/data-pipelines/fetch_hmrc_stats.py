@@ -229,6 +229,28 @@ def process(paths: dict[str, Path]) -> pd.DataFrame:
     return df
 
 
+TOP_BAND_LOWER = 2_000_000
+
+
+def top_band_note(df: pd.DataFrame) -> str:
+    """One sentence on the £2m and over bands, read from the frame the chart draws.
+
+    Empty when HMRC has suppressed a figure it needs, so the chart never quotes a share
+    that is not in its own data.
+    """
+    row = df[df["band_lower"] == TOP_BAND_LOWER]
+    if row.empty:
+        return ""
+    people = row["cumul_taxpayers_from_top_pct"].iloc[0]
+    gains = row["cumul_gains_from_top_pct"].iloc[0]
+    if pd.isna(people) or pd.isna(gains):
+        return ""
+    return (
+        f"<br>People with gains of £2m or more were {people:.1f}% of those with "
+        f"Capital Gains Tax to pay, and made {gains:.1f}% of the gains."
+    )
+
+
 def build_chart(df: pd.DataFrame) -> None:
     """Generate capital gains concentration chart."""
     CHART_DIR.mkdir(parents=True, exist_ok=True)
@@ -304,9 +326,8 @@ def build_chart(df: pd.DataFrame) -> None:
             dict(
                 text=(
                     f"Source: HMRC Capital Gains Tax Statistics · "
-                    f"OGL v3.0{year_note} · Accessed {ACCESS_DATE}<br>"
-                    f"A small number of taxpayers with very large gains "
-                    f"account for the vast majority of total capital gains."
+                    f"OGL v3.0{year_note} · Accessed {ACCESS_DATE}"
+                    f"{top_band_note(df)}"
                 ),
                 xref="paper", yref="paper",
                 x=0, y=-0.30,
