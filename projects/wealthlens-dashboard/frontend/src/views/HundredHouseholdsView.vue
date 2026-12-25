@@ -21,7 +21,7 @@ import {
 import { usePageMeta } from "@/composables/usePageMeta"
 import { useReducedMotion } from "@/composables/useReducedMotion"
 import { SITE_URL } from "@/constants/site"
-import { WAS_ACCREDITATION_LOSS } from "@/constants/wasCaveat"
+import { WAS_ACCREDITATION_LOSS, WAS_PENSION_CORRECTION } from "@/constants/wasCaveat"
 import { matchSlots, placementOf, restack, type Placement } from "@/story/assign"
 import { BEATS, haveLess, pounds, SOURCES, type Reader } from "@/story/beats"
 import type { Rect, StoryScene } from "@/story/scene"
@@ -773,6 +773,7 @@ const yearRows = [1900, 1925, 1950, 1975, 1984, 2000, LAST_YEAR].map((y) => {
           <b>Everything at the top.</b> The ONS says the wealthiest households can be
           under-represented in its survey, and the survey {{ WAS_ACCREDITATION_LOSS }}.
         </li>
+        <li><b>The corrected household figures.</b> {{ WAS_PENSION_CORRECTION }}</li>
         <li><b>What should happen.</b> The numbers describe. What to make of them is up to you.</li>
       </ul>
 

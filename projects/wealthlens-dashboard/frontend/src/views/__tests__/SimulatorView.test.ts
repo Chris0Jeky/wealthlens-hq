@@ -114,6 +114,9 @@ describe("SimulatorView", () => {
     expect(chart.props("interval")).toEqual(DASHBOARD.total_revenue_gbp_bn)
     expect(chart.props("intervalMethod")).toBe("alpha_sweep")
     expect(wrapper.text()).toContain("synthetic households")
+    // The households are fitted to a survey round that ONS will correct.
+    expect(wrapper.text()).toContain("for April 2020 to March 2022")
+    expect(wrapper.text()).toContain("will publish corrected tables")
   })
 
   it("surfaces the consumed assumptions and their citation links", () => {

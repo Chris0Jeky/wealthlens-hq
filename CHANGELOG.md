@@ -17,6 +17,11 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The newsletter form at the foot of every page. The mailing list behind it was never created, so every address typed into it was refused and lost. The site asks for no email address until a real list is set up
 - The chart of wealth by generation, with its data: its figures could not be matched to a published table (taken down 2026-12-23)
 
+### Changed
+- Every page, link card and dataset table with household wealth figures for April 2020 to March 2022 now says that ONS found errors in some private pensions on 3 December 2026 and will publish corrected tables. Only the wealth-by-age and children pages said so before
+- The wealth-by-tenth chart says which period its figures cover
+- The wealth-by-tenth picture gives the survey's corrected response rate, 43% (ONS first published 41%)
+
 ## [0.2.0] - 2026-05-16
 
 ### Added

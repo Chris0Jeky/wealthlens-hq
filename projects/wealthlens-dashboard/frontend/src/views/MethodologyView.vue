@@ -7,6 +7,7 @@
  */
 
 import { DATASET_PROVENANCE } from "@/constants/datasetProvenance"
+import { WAS_PENSION_CORRECTION } from "@/constants/wasCaveat"
 import { usePageMeta } from "@/composables/usePageMeta"
 import { datasetTitle } from "@/utils/chartConstants"
 import { SITE_URL } from "@/constants/site"
@@ -343,6 +344,18 @@ const datasets: DatasetSource[] = DATASET_CITATIONS.map((d) => ({
               class="inline-link"
               >ONS survey guide, Tables 1 and 2</a
             >, accessed 2026-12-22).
+          </li>
+          <li>
+            <strong>Pension errors in the household survey</strong> —
+            {{ WAS_PENSION_CORRECTION }} They are the April 2020 to March 2022 figures behind the
+            wealth calculator, the wealth scale, household wealth by tenth, the policy scenario
+            explorer and the household questions, and the 2018 to 2020 figures by age (<a
+              href="https://www.ons.gov.uk/peoplepopulationandcommunity/personalandhouseholdfinances/incomeandwealth/datasets/totalwealthwealthingreatbritain"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-link"
+              >ONS notice on the wealth tables</a
+            >, accessed 2026-12-25).
           </li>
           <li>
             <strong>Time lag</strong> — official statistics are published months or years after the
