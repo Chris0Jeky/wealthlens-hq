@@ -3,25 +3,22 @@
 Verifies dataset listing, paginated data retrieval, metadata responses,
 404 handling for unknown datasets, and query parameter validation.
 
-These are integration tests that require processed CSV files in the data
-directory. They will be skipped in CI if the files are not present.
+These integration tests use temporary synthetic CSVs so the API contract can
+be qualified on a clean checkout without running any data pipeline.
 """
 
 from __future__ import annotations
 
 import pytest
 from app.main import app
-from app.routers.data import DATA_DIR, DATASETS
+from app.routers.data import DATASETS
 from fastapi.testclient import TestClient
 
 client = TestClient(app)
 
 KNOWN_DATASETS = list(DATASETS.keys())
 
-pytestmark = pytest.mark.skipif(
-    not all((DATA_DIR / f).exists() for f in DATASETS.values()),
-    reason="Processed CSV files not available — run the pipeline first",
-)
+pytestmark = pytest.mark.usefixtures("synthetic_catalog")
 
 
 class TestListDatasets:
@@ -77,7 +74,17 @@ class TestGetDataset:
         response = client.get("/api/data/wealth-shares?page=1&limit=5")
         body = response.json()
         assert body["limit"] == 5
-        assert len(body["data"]) <= 5
+        assert len(body["data"]) == 5
+        assert [row["record"] for row in body["data"]] == [1, 2, 3, 4, 5]
+        assert body["total"] == 12
+        assert body["total_pages"] == 3
+
+    def test_subsequent_pages_are_disjoint_and_complete(self) -> None:
+        first = client.get("/api/data/wealth-shares?page=1&limit=5").json()
+        second = client.get("/api/data/wealth-shares?page=2&limit=5").json()
+        last = client.get("/api/data/wealth-shares?page=3&limit=5").json()
+        assert [row["record"] for page in (first, second, last) for row in page["data"]] == list(range(1, 13))
+        assert [page["page"] for page in (first, second, last)] == [1, 2, 3]
 
     def test_404_for_unknown_dataset(self) -> None:
         response = client.get("/api/data/nonexistent")
@@ -161,8 +168,8 @@ class TestHealthData:
     def test_status_is_healthy_when_data_present(self) -> None:
         response = client.get("/api/health/data")
         body = response.json()
-        assert body["status"] in ("healthy", "degraded")
-        assert body["available_count"] > 0
+        assert body["status"] == "healthy"
+        assert body["available_count"] == len(KNOWN_DATASETS)
 
     def test_total_count_matches_list_endpoint(self) -> None:
         list_resp = client.get("/api/data/")
