@@ -10,6 +10,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - "The same age, twelve years on" (`/charts/wealth-by-age`): median household wealth by age of the household head, 2006 to 2008 against 2018 to 2020, from published ONS tables, with its dataset
 
 ### Removed
+- The newsletter form at the foot of every page. The mailing list behind it was never created, so every address typed into it was refused and lost. The site asks for no email address until a real list is set up
 - The chart of wealth by generation, with its data: its figures could not be matched to a published table (taken down 2026-12-23)
 
 ## [0.2.0] - 2026-05-16

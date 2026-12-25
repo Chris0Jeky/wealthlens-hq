@@ -1,6 +1,7 @@
-import { describe, it, expect } from "vitest"
+import { describe, it, expect, vi, afterEach } from "vitest"
 import { mount } from "@vue/test-utils"
 import { defineComponent, h } from "vue"
+import NewsletterSignup from "@/components/NewsletterSignup.vue"
 import AppFooter from "@/components/AppFooter.vue"
 import i18n from "@/i18n"
 
@@ -57,5 +58,23 @@ describe("AppFooter", () => {
     expect(wrapper.text()).toContain("Explore")
     expect(wrapper.text()).toContain("Project")
     expect(wrapper.text()).toContain("Follow")
+  })
+
+  describe("newsletter form", () => {
+    afterEach(() => vi.unstubAllEnvs())
+
+    it.each([undefined, "", "  "])("asks for no address while the list is %j", (list) => {
+      vi.stubEnv("VITE_BUTTONDOWN_NEWSLETTER_ID", list)
+      const wrapper = mountFooter()
+      expect(wrapper.find("form, input, .foot-newsletter").exists()).toBe(false)
+      expect(wrapper.text()).not.toMatch(/stay informed|subscribe|email/i)
+    })
+
+    it("shows the form once a list is configured, and hands it that list", () => {
+      vi.stubEnv("VITE_BUTTONDOWN_NEWSLETTER_ID", "a-real-list")
+      const wrapper = mountFooter()
+      expect(wrapper.find('input[type="email"]').exists()).toBe(true)
+      expect(wrapper.findComponent(NewsletterSignup).props("listId")).toBe("a-real-list")
+    })
   })
 })

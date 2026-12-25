@@ -2,6 +2,10 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
 import { mount, flushPromises } from "@vue/test-utils"
 import NewsletterSignup from "@/components/NewsletterSignup.vue"
 
+function mountForm() {
+  return mount(NewsletterSignup, { props: { listId: "a-real-list" } })
+}
+
 describe("NewsletterSignup", () => {
   beforeEach(() => {
     vi.stubGlobal("fetch", vi.fn())
@@ -13,20 +17,20 @@ describe("NewsletterSignup", () => {
   })
 
   it("renders form with email input and submit button", () => {
-    const wrapper = mount(NewsletterSignup)
+    const wrapper = mountForm()
     expect(wrapper.find('input[type="email"]').exists()).toBe(true)
     expect(wrapper.find('button[type="submit"]').exists()).toBe(true)
     expect(wrapper.find('button[type="submit"]').text()).toBe("Subscribe")
   })
 
   it("renders heading and subtitle", () => {
-    const wrapper = mount(NewsletterSignup)
+    const wrapper = mountForm()
     expect(wrapper.find("h3").text()).toBe("Stay informed")
     expect(wrapper.find(".newsletter__subtitle").text()).toContain("Monthly updates")
   })
 
   it("disables submit button for invalid email", async () => {
-    const wrapper = mount(NewsletterSignup)
+    const wrapper = mountForm()
     const input = wrapper.find('input[type="email"]')
     const button = wrapper.find('button[type="submit"]')
 
@@ -35,7 +39,7 @@ describe("NewsletterSignup", () => {
   })
 
   it("enables submit button for valid email", async () => {
-    const wrapper = mount(NewsletterSignup)
+    const wrapper = mountForm()
     const input = wrapper.find('input[type="email"]')
     const button = wrapper.find('button[type="submit"]')
 
@@ -47,7 +51,7 @@ describe("NewsletterSignup", () => {
     const mockFetch = vi.fn().mockResolvedValue({ ok: true })
     vi.stubGlobal("fetch", mockFetch)
 
-    const wrapper = mount(NewsletterSignup)
+    const wrapper = mountForm()
     await wrapper.find('input[type="email"]').setValue("test@example.com")
     await wrapper.find("form").trigger("submit")
     await flushPromises()
@@ -60,7 +64,7 @@ describe("NewsletterSignup", () => {
     const mockFetch = vi.fn().mockRejectedValue(new TypeError("Failed to fetch"))
     vi.stubGlobal("fetch", mockFetch)
 
-    const wrapper = mount(NewsletterSignup)
+    const wrapper = mountForm()
     await wrapper.find('input[type="email"]').setValue("test@example.com")
     await wrapper.find("form").trigger("submit")
     await flushPromises()
@@ -76,7 +80,7 @@ describe("NewsletterSignup", () => {
     })
     vi.stubGlobal("fetch", mockFetch)
 
-    const wrapper = mount(NewsletterSignup)
+    const wrapper = mountForm()
     await wrapper.find('input[type="email"]').setValue("test@example.com")
     await wrapper.find("form").trigger("submit")
     await flushPromises()
@@ -93,7 +97,7 @@ describe("NewsletterSignup", () => {
     })
     vi.stubGlobal("fetch", mockFetch)
 
-    const wrapper = mount(NewsletterSignup)
+    const wrapper = mountForm()
     await wrapper.find('input[type="email"]').setValue("test@example.com")
     await wrapper.find("form").trigger("submit")
     await flushPromises()
@@ -111,7 +115,7 @@ describe("NewsletterSignup", () => {
     )
     vi.stubGlobal("fetch", mockFetch)
 
-    const wrapper = mount(NewsletterSignup)
+    const wrapper = mountForm()
     await wrapper.find('input[type="email"]').setValue("test@example.com")
     await wrapper.find("form").trigger("submit")
 
@@ -135,7 +139,7 @@ describe("NewsletterSignup", () => {
     )
     vi.stubGlobal("fetch", mockFetch)
 
-    const wrapper = mount(NewsletterSignup)
+    const wrapper = mountForm()
     await wrapper.find('input[type="email"]').setValue("test@example.com")
 
     // Trigger submit twice rapidly
@@ -149,22 +153,22 @@ describe("NewsletterSignup", () => {
   })
 
   it("has aria-live region for status messages", () => {
-    const wrapper = mount(NewsletterSignup)
+    const wrapper = mountForm()
     const status = wrapper.find('[aria-live="polite"]')
     expect(status.exists()).toBe(true)
   })
 
-  it("sends email in form data to API", async () => {
+  it("sends email in form data to the list it was given", async () => {
     const mockFetch = vi.fn().mockResolvedValue({ ok: true })
     vi.stubGlobal("fetch", mockFetch)
 
-    const wrapper = mount(NewsletterSignup)
+    const wrapper = mountForm()
     await wrapper.find('input[type="email"]').setValue("user@domain.co.uk")
     await wrapper.find("form").trigger("submit")
     await flushPromises()
 
     expect(mockFetch).toHaveBeenCalledWith(
-      expect.stringContaining("buttondown.com"),
+      "https://buttondown.com/api/emails/embed-subscribe/a-real-list",
       expect.objectContaining({ method: "POST" }),
     )
     const body = mockFetch.mock.calls[0][1].body as FormData
@@ -176,7 +180,7 @@ describe("NewsletterSignup", () => {
     const mockFetch = vi.fn().mockResolvedValue({ ok: true })
     vi.stubGlobal("fetch", mockFetch)
 
-    const wrapper = mount(NewsletterSignup)
+    const wrapper = mountForm()
     await wrapper.find('input[type="email"]').setValue("test@example.com")
     await wrapper.find("form").trigger("submit")
     await flushPromises()
@@ -189,7 +193,7 @@ describe("NewsletterSignup", () => {
     vi.stubGlobal("fetch", mockFetch)
     vi.stubGlobal("AbortSignal", AbortSignal)
 
-    const wrapper = mount(NewsletterSignup)
+    const wrapper = mountForm()
     await wrapper.find('input[type="email"]').setValue("test@example.com")
     await wrapper.find("form").trigger("submit")
     await flushPromises()
