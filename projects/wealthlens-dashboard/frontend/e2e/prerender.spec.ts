@@ -110,6 +110,21 @@ test.describe("baked HTML (no JavaScript executed — what crawlers see)", () =>
     }
   })
 
+  // Off until the owner turns the newsletter on (src/config/newsletter.ts).
+  test("no baked page asks for an email address", async ({ request }) => {
+    const datasets = await (await request.get("data/datasets.json")).json()
+    const files = [
+      ...buildPrerenderRoutes(datasets.datasets).map((route) => routeToOutputFile(route.path)),
+      "404.html",
+    ]
+    expect(files.length).toBeGreaterThan(300)
+    for (const file of files) {
+      const html = readFileSync(new URL(`../dist/${file}`, import.meta.url), "utf8")
+      expect(html, file).toContain("</footer>")
+      expect(html, file).not.toMatch(/type="email"|buttondown|stay informed/i)
+    }
+  })
+
   for (const link of DEEP_LINKS) {
     test(`raw ${link.path} returns 200 with baked route meta`, async ({ request }) => {
       const res = await request.get(link.path)
