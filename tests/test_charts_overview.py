@@ -61,7 +61,7 @@ def test_wealth_shares_card(cards: dict[str, str]) -> None:
     first, last = min(r["year"] for r in rows), max(r["year"] for r in rows)
     share = {r["percentile"]: r["value"] * 100 for r in rows if r["year"] == last}
     card = cards["wid_wealth_shares_gb"]
-    assert f"({first}–{last})" in card
+    assert f"({first}\u2013{last})" in card
     assert (
         f"In {last} the top 10% held {share['p90p100']:.1f}% "
         f"and the top 1% held {share['p99p100']:.1f}%." in card
