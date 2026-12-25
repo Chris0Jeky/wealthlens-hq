@@ -31,8 +31,8 @@ def _frame(people: float = 1.5, gains: float = 54.5) -> pd.DataFrame:
 
 def test_note_quotes_both_shares_from_the_frame() -> None:
     note = fetch_hmrc_stats.top_band_note(_frame(people=1.4, gains=53.2))
-    assert "£2m or more were 1.4%" in note
-    assert "made 53.2% of the gains" in note
+    assert "About 1.4% of individuals" in note
+    assert "made 53.2% of all individuals' gains" in note
 
 
 @pytest.mark.parametrize("missing", ["people", "gains"])
@@ -49,5 +49,5 @@ def test_chart_carries_the_note(tmp_path: Path, monkeypatch: pytest.MonkeyPatch)
     monkeypatch.setattr(fetch_hmrc_stats, "CHART_DIR", tmp_path)
     fetch_hmrc_stats.build_chart(_frame())
     html = (tmp_path / "hmrc_cgt_concentration.html").read_text(encoding="utf-8")
-    assert "made 54.5% of the gains" in html
+    assert "made 54.5% of all individuals' gains" in html
     assert "vast majority" not in html

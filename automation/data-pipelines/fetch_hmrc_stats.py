@@ -246,8 +246,8 @@ def top_band_note(df: pd.DataFrame) -> str:
     if pd.isna(people) or pd.isna(gains):
         return ""
     return (
-        f"<br>People with gains of £2m or more were {people:.1f}% of those with "
-        f"Capital Gains Tax to pay, and made {gains:.1f}% of the gains."
+        f"<br>About {people:.1f}% of individuals with Capital Gains Tax to pay had gains of "
+        f"£2m or more. They made {gains:.1f}% of all individuals' gains."
     )
 
 
@@ -330,7 +330,7 @@ def build_chart(df: pd.DataFrame) -> None:
                     f"{top_band_note(df)}"
                 ),
                 xref="paper", yref="paper",
-                x=0, y=-0.30,
+                x=0, y=0, yanchor="top", yshift=-95,
                 showarrow=False,
                 font=dict(size=11, color="#666666"),
             )
