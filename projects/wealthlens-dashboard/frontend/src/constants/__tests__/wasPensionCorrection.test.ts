@@ -44,11 +44,9 @@ function sourceFiles(dir: string): string[] {
   })
 }
 
+/** Script comments only. A template comment that names the round counts as naming it. */
 const withoutComments = (source: string) =>
-  source
-    .replace(/<!--[\s\S]*?-->/g, "")
-    .replace(/\/\*[\s\S]*?\*\//g, "")
-    .replace(/^\s*\/\/.*$/gm, "")
+  source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "")
 const files = sourceFiles(SRC).map((path) => ({
   name: relative(SRC, path).replaceAll("\\", "/"),
   source: withoutComments(readFileSync(path, "utf8")),
