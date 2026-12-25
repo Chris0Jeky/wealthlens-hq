@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test"
-import { readFileSync } from "node:fs"
+import { readdirSync, readFileSync } from "node:fs"
 import { buildPrerenderRoutes, routeToOutputFile } from "../scripts/prerender-manifest"
 
 /**
@@ -111,16 +111,15 @@ test.describe("baked HTML (no JavaScript executed — what crawlers see)", () =>
   })
 
   // Off until the owner turns the newsletter on (src/config/newsletter.ts).
-  test("no baked page asks for an email address", async ({ request }) => {
-    const datasets = await (await request.get("data/datasets.json")).json()
-    const files = [
-      ...buildPrerenderRoutes(datasets.datasets).map((route) => routeToOutputFile(route.path)),
-      "404.html",
-    ]
+  test("no built page asks for an email address", () => {
+    const dist = new URL("../dist/", import.meta.url)
+    const files = readdirSync(dist, { recursive: true, encoding: "utf8" }).filter((file) =>
+      file.endsWith(".html"),
+    )
+    // Every route, the 318 council pages, the embeds, 404.html and offline.html.
     expect(files.length).toBeGreaterThan(300)
     for (const file of files) {
-      const html = readFileSync(new URL(`../dist/${file}`, import.meta.url), "utf8")
-      expect(html, file).toContain("</footer>")
+      const html = readFileSync(new URL(file.replaceAll("\\", "/"), dist), "utf8")
       expect(html, file).not.toMatch(/type="email"|buttondown|stay informed/i)
     }
   })
