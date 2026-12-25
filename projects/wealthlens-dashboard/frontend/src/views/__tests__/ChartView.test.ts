@@ -33,6 +33,8 @@ async function createWrapper(chartName: string) {
         HousingAffordabilityChart: { template: '<div data-testid="housing-chart" />' },
         CgtConcentrationChart: { template: '<div data-testid="cgt-chart" />' },
         WealthByDecileChart: { template: '<div data-testid="decile-chart" />' },
+        WageStagChart: true,
+        InheritanceTaxChart: true,
         StatStrip: true,
         ChartToolbar: true,
         ShareBar: true,

@@ -273,7 +273,10 @@ usePageMeta({
   url: chartUrl,
   image: chartOgImage,
   imageAlt: computed(() =>
-    withdrawn.value ? undefined : `${chartTitle.value} — WealthLens UK chart`,
+    // The picture carries the chart's neutral title, not the page's headline.
+    withdrawn.value
+      ? undefined
+      : `${chartDisplayTitle(chartName.value).replace(/\.$/, "")} — WealthLens UK chart`,
   ),
   ogType: "article",
   twitterCard: "summary_large_image",

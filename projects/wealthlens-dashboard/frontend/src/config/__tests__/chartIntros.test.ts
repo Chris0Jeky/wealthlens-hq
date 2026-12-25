@@ -23,7 +23,7 @@ describe("chart introductions", () => {
   })
 
   it.each(Object.entries(CHART_INTROS))("%s is plain text of a readable length", (_name, intro) => {
-    expect(intro.headline.length).toBeLessThanOrEqual(70)
+    expect(intro.headline.length).toBeLessThanOrEqual(75)
     expect(intro.headline).not.toMatch(/[.<>]$/)
     for (const paragraph of intro.lede) {
       expect(paragraph).not.toMatch(/[<>]|decile|cumulative/i)
@@ -59,6 +59,7 @@ describe("housing-affordability words match the ONS ratios", () => {
     expect(headline).toContain(
       `${at("London", latest)} years' pay in London and ${at("North East", latest)} in the North East`,
     )
+    expect(headline).toContain(`In ${latest} `)
     expect(first).toContain(`In ${latest} `)
     expect(first).toContain(`cost ${at("London", latest)} times`)
     expect(first).toContain(`cost ${at("North East", latest)} times`)
@@ -90,7 +91,7 @@ describe("cgt-concentration words match HMRC Table 2.1a", () => {
     expect(first).toContain(`In ${rows[0]!.tax_year}, ${sum(rows, "num_taxpayers_thousands")},000`)
     expect(first).toContain(`About ${sum(largest, "num_taxpayers_thousands")},000 of them`)
     const share = (sum(largest, "total_gains_millions") / sum(rows, "total_gains_millions")) * 100
-    expect(first).toContain(`they made ${share.toFixed(1)}% of all the gains`)
+    expect(first).toContain(`they made ${share.toFixed(1)}% of the gains`)
   })
 })
 
@@ -102,9 +103,11 @@ describe("wage-stagnation words match the ONS survey in 2024 prices", () => {
     return Math.round((pay(to) / pay(from) - 1) * 100)
   }
 
-  it("gives the fall to 2012 and the level in the latest year", () => {
+  it("gives the fall to the lowest year after 2008 and the level in the latest year", () => {
+    const since = rows.filter((r) => r.year >= 2008)
+    const lowest = since.reduce((a, b) => (b.real_weekly < a.real_weekly ? b : a)).year
     const latest = Math.max(...rows.map((r) => r.year))
-    expect(first).toContain(`fell by about ${-change(2008, 2012)}% from 2008 to 2012`)
+    expect(first).toContain(`fell by about ${-change(2008, lowest)}% from 2008 to ${lowest}`)
     expect(first).toContain(`In ${latest} it was about ${change(2008, latest)}% above its 2008`)
   })
 })

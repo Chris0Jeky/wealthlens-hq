@@ -194,8 +194,8 @@ describe("ChartView", () => {
 
   it.each([
     ["wealth-shares", "Who owns wealth in the UK?"],
-    ["housing-affordability", "A home costs 10.6 years' pay in London"],
-    ["cgt-concentration", "Most capital gains go to very few taxpayers"],
+    ["housing-affordability", "In 2025 a home cost 10.6 years' pay in London"],
+    ["cgt-concentration", "A few very large gains make up most"],
     ["wealth-by-decile", "Total Household Wealth by Decile"],
   ])("shows correct title for %s", (name, expectedTitle) => {
     const wrapper = mountChart(name)
