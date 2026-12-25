@@ -27,21 +27,11 @@ const router = createRouter({
       path: "/datasets/:name",
       name: "dataset-detail",
       component: () => import("@/views/DatasetDetailView.vue"),
-      // The data of a taken-down chart is gone too; its old address gets the same notice.
-      beforeEnter(to) {
-        const name = to.params.name as string
-        if (withdrawnChart(name)) return { name: "chart", params: { name }, replace: true }
-      },
     },
     {
       path: "/charts/:name",
       name: "chart",
       component: () => import("@/views/ChartView.vue"),
-      beforeEnter(to) {
-        if (!hasChartPage(to.params.name as string)) {
-          return { name: "not-found", params: { pathMatch: ["charts", to.params.name as string] } }
-        }
-      },
     },
     {
       path: "/methodology",
@@ -149,11 +139,6 @@ const router = createRouter({
       name: "embed",
       component: () => import("@/views/EmbedChartView.vue"),
       meta: { embed: true },
-      beforeEnter(to) {
-        if (!hasChartPage(to.params.name as string)) {
-          return { name: "not-found", params: { pathMatch: ["embed", to.params.name as string] } }
-        }
-      },
     },
     {
       path: "/:pathMatch(.*)*",
@@ -161,6 +146,19 @@ const router = createRouter({
       component: () => import("@/views/NotFoundView.vue"),
     },
   ],
+})
+
+// A per-record beforeEnter does not run when only :name changes. Validate on
+// every navigation so a reused route cannot bypass a withdrawal or a 404.
+router.beforeEach((to) => {
+  const name = to.params.name as string
+  if (to.name === "dataset-detail" && withdrawnChart(name)) {
+    return { name: "chart", params: { name }, replace: true }
+  }
+  if ((to.name === "chart" || to.name === "embed") && !hasChartPage(name)) {
+    const prefix = to.name === "chart" ? "charts" : "embed"
+    return { name: "not-found", params: { pathMatch: [prefix, name] } }
+  }
 })
 
 export default router

@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue"
 import { useRoute } from "vue-router"
-import { useDataStore, type DatasetRow } from "@/stores/data"
+import { useDataStore, type DatasetMetadata, type DatasetRow } from "@/stores/data"
 import { usePageMeta } from "@/composables/usePageMeta"
+import ExternalLink from "@/components/ExternalLink.vue"
 import { SITE_URL } from "@/constants/site"
 import { datasetTitle, SUPPORTED_CHART_NAMES } from "@/utils/chartConstants"
 
@@ -11,15 +12,12 @@ const store = useDataStore()
 
 const datasetName = computed(() => route.params.name as string)
 
-const metadata = ref<{
-  name: string
-  description: string
-  source: string
-  source_url: string
-  access_date: string
-  row_count: number
-  columns: string[]
-} | null>(null)
+const metadata = ref<DatasetMetadata | null>(null)
+const sources = computed(() => {
+  const meta = metadata.value
+  if (!meta) return []
+  return meta.sources?.length ? meta.sources : [{ name: meta.source, url: meta.source_url }]
+})
 const rows = ref<DatasetRow[]>([])
 const loading = ref(true)
 const error = ref<string | null>(null)
@@ -86,21 +84,17 @@ onMounted(async () => {
         <h2 id="source-heading" class="text-lg font-semibold mb-3">Data Source</h2>
         <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-sm">
           <div>
-            <dt class="text-gray-500">Source</dt>
-            <dd class="font-medium">{{ metadata.source }}</dd>
-          </div>
-          <div>
-            <dt class="text-gray-500">URL</dt>
+            <dt class="text-gray-500">{{ sources.length === 1 ? "Source" : "Sources" }}</dt>
             <dd>
-              <a
-                :href="metadata.source_url"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="text-blue-600 hover:text-blue-800 underline break-all"
-              >
-                {{ metadata.source_url }}
-                <span class="sr-only">(opens in new tab)</span>
-              </a>
+              <ul class="space-y-1">
+                <li v-for="source in sources" :key="source.url">
+                  <ExternalLink :href="source.url">{{ source.name }}</ExternalLink>
+                  <template v-if="source.publication">: {{ source.publication }}</template>
+                  <span v-if="source.access_date && source.access_date !== metadata.access_date">
+                    (accessed {{ source.access_date }})
+                  </span>
+                </li>
+              </ul>
             </dd>
           </div>
           <div>

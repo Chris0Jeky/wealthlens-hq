@@ -54,8 +54,9 @@ watch(
     <AppHeader v-if="!isEmbed" />
     <main id="main-content" tabindex="-1">
       <ErrorBoundary>
-        <!-- An embed picks its chart once, when it mounts, so a new address needs a new one. -->
-        <RouterView :key="isEmbed ? route.path : undefined" />
+        <!-- Embeds and dataset previews load on mount. A new slug needs a fresh view,
+             so a late response can never put the old series under the new title. -->
+        <RouterView :key="isEmbed || route.name === 'dataset-detail' ? route.path : undefined" />
       </ErrorBoundary>
     </main>
     <AppFooter v-if="!isEmbed" />
