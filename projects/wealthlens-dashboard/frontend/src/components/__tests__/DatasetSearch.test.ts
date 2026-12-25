@@ -100,6 +100,46 @@ describe("DatasetSearch", () => {
     expect(wrapper.text()).toContain("No datasets match your search")
   })
 
+  it("collapses the listbox for zero results and keeps the filter feedback", async () => {
+    const wrapper = factory()
+    const input = wrapper.find('input[type="search"]')
+    await input.setValue("wealth")
+    await flushPromises()
+    await input.trigger("keydown", { key: "ArrowDown" })
+    expect(input.attributes("aria-expanded")).toBe("true")
+    expect(input.attributes("aria-activedescendant")).toBe("search-result-0")
+
+    await input.setValue("xyznonexistent")
+    await flushPromises()
+    expect(input.attributes("aria-expanded")).toBe("false")
+    expect(input.attributes("aria-controls")).toBeUndefined()
+    expect(input.attributes("aria-activedescendant")).toBeUndefined()
+    expect(wrapper.find('[role="listbox"]').exists()).toBe(false)
+    expect(wrapper.text()).toContain("No datasets match your search")
+    expect(wrapper.find("#search-result-count").text()).toBe("0 datasets found")
+    expect(wrapper.emitted("filtered-change")?.at(-1)?.[0]).toEqual({ active: true, names: [] })
+    await input.trigger("keydown", { key: "ArrowDown" })
+    await input.trigger("keydown", { key: "Enter" })
+    expect(pushMock).not.toHaveBeenCalled()
+
+    await input.setValue("wealth")
+    await flushPromises()
+    expect(input.attributes("aria-expanded")).toBe("true")
+    expect(input.attributes("aria-controls")).toBe("dataset-search-results")
+    expect(input.attributes("aria-activedescendant")).toBeUndefined()
+    await input.trigger("keydown", { key: "ArrowDown" })
+    expect(input.attributes("aria-activedescendant")).toBe("search-result-0")
+  })
+
+  it("does not navigate hidden suggestions while search is inactive", async () => {
+    const wrapper = factory()
+    const input = wrapper.find('input[type="search"]')
+    await input.trigger("keydown", { key: "ArrowDown" })
+    await input.trigger("keydown", { key: "Enter" })
+    expect(pushMock).not.toHaveBeenCalled()
+    expect(input.attributes("aria-activedescendant")).toBeUndefined()
+  })
+
   it("filters by category when chip is clicked", async () => {
     const wrapper = factory()
     const taxButton = wrapper.findAll("button[aria-pressed]").find((b) => b.text() === "Tax")
