@@ -1,0 +1,36 @@
+# Scratch branch only: takes pictures of pages changed in open pull requests. Never merge.
+name: Page pictures
+on:
+  push:
+    branches: [claude/page-pictures]
+permissions:
+  contents: read
+jobs:
+  pictures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: projects/wealthlens-dashboard/frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v6
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: projects/wealthlens-dashboard/frontend/package-lock.json
+      - run: npm ci
+      - run: npx playwright install chromium --with-deps
+      - run: npm run build
+        env:
+          VITE_STATIC_DATA: "true"
+      - run: cp -r ../charts dist/charts
+      - run: |
+          npx vite preview --port 4173 &
+          sleep 4
+          node page-pictures.mjs
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: pictures
+          path: projects/wealthlens-dashboard/frontend/pictures/
+          retention-days: 3
