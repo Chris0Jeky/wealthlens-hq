@@ -78,6 +78,22 @@ describe("TaxCalculator", () => {
     expect(wrapper.find(".calc__error").exists()).toBe(true)
   })
 
+  it.each(["£50.000,00", "£50£000", "1e5", "0x100"])(
+    "does not show a salary result for ambiguous or non-currency input %s",
+    async (text) => {
+      const wrapper = mount(TaxCalculator)
+      const input = wrapper.get("#salary-input")
+      await input.setValue("50,000")
+      await wrapper.get("button.calc__btn").trigger("click")
+      expect(wrapper.find(".calc__results").exists()).toBe(true)
+      await input.setValue(text)
+      expect(input.attributes("aria-invalid")).toBe("true")
+      expect(wrapper.get("button.calc__btn").attributes("disabled")).toBeDefined()
+      expect(wrapper.find(".calc__results").exists()).toBe(false)
+      expect(wrapper.get('[role="alert"]').text()).toContain("50,000")
+    },
+  )
+
   it("hides results initially", () => {
     const wrapper = mount(TaxCalculator)
     expect(wrapper.find(".calc__results").exists()).toBe(false)

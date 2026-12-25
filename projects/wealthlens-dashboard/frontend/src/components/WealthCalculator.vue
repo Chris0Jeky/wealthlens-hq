@@ -18,6 +18,7 @@
  * Accessed: 2026-12-22
  */
 import { ref, computed, useId, watch } from "vue"
+import { parsePounds } from "@/utils/parsePounds"
 import { useClipboard } from "@/composables/useClipboard"
 import { useShowResult } from "@/composables/useShowResult"
 import { SITE_URL } from "@/constants/site"
@@ -64,18 +65,11 @@ const mode = ref<CalcMode>("single")
 /** Raw text input from the user (single mode) */
 const wealthInput = ref("")
 
-function parseWealthInput(input: string): number | null {
-  const cleaned = input.replace(/[£,\s]/g, "")
-  if (cleaned.length === 0) return null
-  const num = Number(cleaned)
-  return Number.isFinite(num) ? num : null
-}
-
 /** Whether the user has triggered a calculation (single mode) */
 const hasCalculated = ref(false)
 
-/** Parse the input, stripping £, commas, and whitespace */
-const parsedWealth = computed(() => parseWealthInput(wealthInput.value))
+/** Read a pound amount without guessing ambiguous grouping */
+const parsedWealth = computed(() => parsePounds(wealthInput.value))
 
 /** Whether the current input is valid */
 const isValid = computed(() => parsedWealth.value !== null)
@@ -163,12 +157,14 @@ const compareInputB = ref("")
 const hasCompared = ref(false)
 
 /** Parse Amount A */
-const parsedA = computed(() => parseWealthInput(compareInputA.value))
+const parsedA = computed(() => parsePounds(compareInputA.value))
 
 /** Parse Amount B */
-const parsedB = computed(() => parseWealthInput(compareInputB.value))
+const parsedB = computed(() => parsePounds(compareInputB.value))
 
 /** Whether both comparison inputs are valid */
+const invalidA = computed(() => compareInputA.value.length > 0 && parsedA.value === null)
+const invalidB = computed(() => compareInputB.value.length > 0 && parsedB.value === null)
 const isCompareValid = computed(() => parsedA.value !== null && parsedB.value !== null)
 
 /** Decile for Amount A */
@@ -396,7 +392,7 @@ function getOrdinal(n: number): string {
         </div>
 
         <p v-if="wealthInput.length > 0 && !isValid" class="calc__error" role="alert">
-          Please enter a valid number. You can include negative values for net debt.
+          Enter a pound amount, for example 50,000 or 50,000.50. Use a minus sign for net debt.
         </p>
 
         <!-- Quick presets -->
@@ -580,8 +576,15 @@ function getOrdinal(n: number): string {
           <!-- Amount A -->
           <div class="calc__compare-field">
             <label for="compare-input-a" class="calc__label calc__label--a"> Amount A </label>
-            <p id="compare-input-a-help" class="calc__help calc__help--sm">
-              First wealth value to compare
+            <p
+              id="compare-input-a-help"
+              class="calc__help calc__help--sm"
+              :role="invalidA ? 'alert' : undefined"
+            >
+              <template v-if="invalidA"
+                >Amount A: use a pound amount such as 50,000.50 or -1,234.50.</template
+              >
+              <template v-else>First wealth value to compare</template>
             </p>
             <div class="calc__input-row">
               <span class="calc__currency" aria-hidden="true">&pound;</span>
@@ -593,7 +596,7 @@ function getOrdinal(n: number): string {
                 class="calc__input"
                 placeholder="e.g. 150,000"
                 aria-describedby="compare-input-a-help"
-                :aria-invalid="compareInputA.length > 0 && parsedA === null ? 'true' : undefined"
+                :aria-invalid="invalidA ? 'true' : undefined"
                 @keydown="onCompareKeydown"
               />
             </div>
@@ -602,8 +605,15 @@ function getOrdinal(n: number): string {
           <!-- Amount B -->
           <div class="calc__compare-field">
             <label for="compare-input-b" class="calc__label calc__label--b"> Amount B </label>
-            <p id="compare-input-b-help" class="calc__help calc__help--sm">
-              Second wealth value to compare
+            <p
+              id="compare-input-b-help"
+              class="calc__help calc__help--sm"
+              :role="invalidB ? 'alert' : undefined"
+            >
+              <template v-if="invalidB"
+                >Amount B: use a pound amount such as 50,000.50 or -1,234.50.</template
+              >
+              <template v-else>Second wealth value to compare</template>
             </p>
             <div class="calc__input-row">
               <span class="calc__currency" aria-hidden="true">&pound;</span>
@@ -615,7 +625,7 @@ function getOrdinal(n: number): string {
                 class="calc__input"
                 placeholder="e.g. 500,000"
                 aria-describedby="compare-input-b-help"
-                :aria-invalid="compareInputB.length > 0 && parsedB === null ? 'true' : undefined"
+                :aria-invalid="invalidB ? 'true' : undefined"
                 @keydown="onCompareKeydown"
               />
             </div>

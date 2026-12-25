@@ -13,6 +13,7 @@
 import { ref, computed } from "vue"
 import { useShowResult } from "@/composables/useShowResult"
 import { calculateEffectiveRate, formatPercent, type EffectiveRates } from "@/utils/taxCalculator"
+import { parsePounds } from "@/utils/parsePounds"
 
 const salaryInput = ref("")
 const hasCalculated = ref(false)
@@ -20,10 +21,8 @@ const resultSection = ref<HTMLElement | null>(null)
 const show = useShowResult(resultSection)
 
 const parsedSalary = computed(() => {
-  const cleaned = salaryInput.value.replace(/[£,\s]/g, "")
-  if (cleaned === "") return null
-  const num = Number(cleaned)
-  return Number.isFinite(num) && num >= 0 ? num : null
+  const amount = parsePounds(salaryInput.value)
+  return amount !== null && amount >= 0 ? amount : null
 })
 
 const isValid = computed(() => parsedSalary.value !== null)
@@ -112,7 +111,7 @@ function formatGBP(value: number): string {
       </div>
 
       <p v-if="salaryInput.length > 0 && !isValid" class="calc__error" role="alert">
-        Please enter a valid positive number.
+        Enter a salary of £0 or more, for example 50,000 or 50,000.50.
       </p>
 
       <!-- Quick presets -->

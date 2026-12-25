@@ -25,6 +25,24 @@ function mountCalc() {
 }
 
 describe("WealthCalculator — mode toggle", () => {
+  it("rejects ambiguous pound amounts in both single and compare modes", async () => {
+    const wrapper = mountCalc()
+    const single = wrapper.get("#wealth-input")
+    await single.setValue("1,23")
+    expect(single.attributes("aria-invalid")).toBe("true")
+    await wrapper.get("#tab-compare").trigger("click")
+    const a = wrapper.get("#compare-input-a")
+    const b = wrapper.get("#compare-input-b")
+    await a.setValue("-£1,234.50")
+    await b.setValue("£50.000,00")
+    expect(a.attributes("aria-invalid")).toBeUndefined()
+    expect(b.attributes("aria-invalid")).toBe("true")
+    expect(wrapper.get('#panel-compare [role="alert"]').text()).toContain("Amount B")
+    expect(wrapper.get(".calc__btn--compare").attributes("disabled")).toBeDefined()
+    await b.setValue("£50,000.00")
+    expect(wrapper.get(".calc__btn--compare").attributes("disabled")).toBeUndefined()
+  })
+
   it("renders in single mode by default", () => {
     const wrapper = mountCalc()
     const singlePanel = wrapper.find("#panel-single")
