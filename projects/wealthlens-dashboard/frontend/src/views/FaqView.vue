@@ -49,7 +49,7 @@ const faqs = [
   {
     question: "How recent is the data?",
     answer:
-      "It varies by dataset. Our long-run wealth-share series (WID) runs to 2025. The 'Where do you fit?' calculator and the wealth scale use the ONS Wealth and Assets Survey for April 2020 to March 2022 (households in Great Britain), the latest release. ONS publishes only some percentiles, so the other decile edges are interpolated between them. This round changed how pensions are valued, so its thresholds are not comparable with earlier rounds. We refresh charts as new data is published.",
+      "It varies by dataset. Our long-run wealth-share series (WID) runs to 2025. The 'Where do you fit?' calculator and the wealth scale use the ONS Wealth and Assets Survey for April 2020 to March 2022 (households in Great Britain), the latest release. ONS publishes only some percentiles, so the other decile edges are interpolated between them. This round changed how pensions are valued, so its thresholds are not comparable with earlier rounds. ONS said on 3 December 2026 that it will correct errors in some private pensions, so these figures may change. We refresh charts as new data is published.",
   },
   {
     question: "What does 'real terms' mean on wage charts?",

@@ -112,7 +112,7 @@ describe("HundredChildrenView", () => {
     expect(picture.attributes("aria-label")).toContain("Less than £20,000: 16")
     expect(picture.attributes("aria-describedby")).toBe("hc-caveat")
     expect(wrapper.find("#hc-caveat").text()).toContain("suspended in June 2025")
-    expect(wrapper.find("#hc-caveat").text()).toContain("would publish corrected tables")
+    expect(wrapper.find("#hc-caveat").text()).toContain("will publish corrected tables")
     expect(wrapper.text()).toContain("Table 2.11")
   })
 

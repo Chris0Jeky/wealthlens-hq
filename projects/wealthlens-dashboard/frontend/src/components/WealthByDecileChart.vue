@@ -22,6 +22,7 @@ import { useResponsiveChartOption } from "@/composables/useResponsiveChartOption
 import { useChartTheme } from "@/composables/useChartTheme"
 import { useChartData } from "@/composables/useChartData"
 import type { EChartsExportable } from "@/composables/useChartExport"
+import { WAS_PENSION_CORRECTION } from "@/constants/wasCaveat"
 import { escapeHtml, toNumberOrNaN, warnIfSignificantDataLoss } from "@/utils/chart"
 import AccessibleDataTable from "@/components/AccessibleDataTable.vue"
 
@@ -259,6 +260,7 @@ const option = computed(() => {
       Note: the Wealth and Assets Survey had its accredited official statistics status suspended in
       June 2025 (declining response rates), and household surveys under-record wealth at the very
       top — so the true gap between the richest and poorest deciles is likely wider than shown.
+      {{ WAS_PENSION_CORRECTION }}
     </p>
   </div>
 </template>

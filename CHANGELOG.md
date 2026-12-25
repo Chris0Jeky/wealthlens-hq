@@ -11,6 +11,10 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Removed
 - The chart of wealth by generation, with its data: its figures could not be matched to a published table (taken down 2026-12-23)
 
+### Changed
+- Pages that use the household wealth survey for April 2020 to March 2022 now say that ONS found errors in some private pensions on 3 December 2026 and will publish corrected tables. Only the wealth-by-age and children pages said so before
+- The wealth-by-tenth picture gives the survey's corrected response rate, 43% (ONS first published 41%)
+
 ## [0.2.0] - 2026-05-16
 
 ### Added
