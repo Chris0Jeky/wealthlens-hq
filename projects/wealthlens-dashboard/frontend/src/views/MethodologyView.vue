@@ -348,8 +348,8 @@ const datasets: DatasetSource[] = DATASET_CITATIONS.map((d) => ({
           <li>
             <strong>Pension errors in the household survey</strong> —
             {{ WAS_PENSION_CORRECTION }} They are the April 2020 to March 2022 figures behind the
-            wealth calculator, the wealth scale, household wealth by tenth and the household
-            questions, and the 2018 to 2020 figures by age (<a
+            wealth calculator, the wealth scale, household wealth by tenth, the policy scenario
+            explorer and the household questions, and the 2018 to 2020 figures by age (<a
               href="https://www.ons.gov.uk/peoplepopulationandcommunity/personalandhouseholdfinances/incomeandwealth/datasets/totalwealthwealthingreatbritain"
               target="_blank"
               rel="noopener noreferrer"

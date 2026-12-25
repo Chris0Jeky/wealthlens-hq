@@ -2,6 +2,7 @@
 import Accordion from "@/components/Accordion.vue"
 import { usePageMeta } from "@/composables/usePageMeta"
 import { SITE_URL } from "@/constants/site"
+import { WAS_PENSION_CORRECTION_SHORT } from "@/constants/wasCaveat"
 
 usePageMeta({
   title: "FAQ & Glossary",
@@ -86,8 +87,7 @@ const glossary: GlossaryEntry[] = [
   },
   {
     term: "Gini coefficient",
-    definition:
-      "A measure of inequality from 0 (perfect equality) to 1 (one person owns everything). For household wealth in Great Britain it was 0.59 in April 2020 to March 2022 (ONS Wealth and Assets Survey).",
+    definition: `A measure of inequality from 0 (perfect equality) to 1 (one person owns everything). For household wealth in Great Britain it was 0.59 in April 2020 to March 2022 (ONS Wealth and Assets Survey). ${WAS_PENSION_CORRECTION_SHORT}`,
   },
   {
     term: "CPI (Consumer Price Index)",

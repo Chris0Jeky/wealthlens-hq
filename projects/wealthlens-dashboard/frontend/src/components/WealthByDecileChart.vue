@@ -234,7 +234,7 @@ const option = computed(() => {
       :rows="tableRows"
       :columns="tableColumns"
       :numeric-columns="tableNumericColumns"
-      caption="Total household wealth by decile in Great Britain (£bn), ordered from the poorest (1st) to the richest (10th) decile. Source: ONS Wealth and Assets Survey."
+      caption="Total household wealth by decile in Great Britain, April 2020 to March 2022 (£bn), ordered from the poorest (1st) to the richest (10th) decile. Source: ONS Wealth and Assets Survey."
     />
 
     <!-- Source citation -->
@@ -247,7 +247,7 @@ const option = computed(() => {
         class="underline hover:text-[var(--wl-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--wl-red)] rounded"
       >
         ONS Wealth and Assets Survey<span class="sr-only"> (opens in new tab)</span></a
-      >, accessed 2026-05-15
+      >, April 2020 to March 2022, accessed 2026-05-15
     </p>
 
     <!-- Provenance caveat mandated by research/methodology/was-caveats.md: any
