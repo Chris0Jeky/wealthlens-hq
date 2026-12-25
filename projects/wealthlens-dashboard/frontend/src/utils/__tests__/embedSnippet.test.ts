@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, it, expect } from "vitest"
 import { buildEmbedSnippet, embedUrl, EMBED_MESSAGE_SOURCE } from "../embedSnippet"
 

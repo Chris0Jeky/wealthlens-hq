@@ -35,7 +35,9 @@ jobs:
           cache: npm
           cache-dependency-path: projects/wealthlens-dashboard/frontend/package-lock.json
       - run: npm ci
-      - run: npx playwright install chromium --with-deps
+      # Both the test project and its prerender server use the default headless
+      # Chromium. Keep the full browser installation in local headed/Lighthouse use.
+      - run: npx playwright install chromium --with-deps --only-shell
       - run: npx playwright test
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: failure()
