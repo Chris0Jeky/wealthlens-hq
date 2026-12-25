@@ -86,6 +86,42 @@ describe("useSimulatorDashboard composables", () => {
     expect(urls).not.toContain("")
   })
 
+  it("cancels the list and dashboard when their view unmounts", async () => {
+    const pending = new Promise<Response>(() => {})
+    const request = vi.mocked(fetch).mockReturnValue(pending)
+    const id = ref("synthetic-scenario")
+    const { result, unmount } = withSetup(() => ({
+      list: useSimulatorScenarios(),
+      dashboard: useSimulatorDashboard(id),
+    }))
+    const signals = request.mock.calls.map(([, init]) => init?.signal)
+    expect(signals.map((signal) => signal?.aborted)).toEqual([false, false])
+
+    unmount()
+    expect(signals.map((signal) => signal?.aborted)).toEqual([true, true])
+    expect([result.list.loading.value, result.dashboard.loading.value]).toEqual([false, false])
+    id.value = "another-scenario"
+    await nextTick()
+    await result.dashboard.execute()
+    expect(request).toHaveBeenCalledTimes(2)
+  })
+
+  it("ignores a dashboard body that finishes parsing after the view unmounts", async () => {
+    let finish!: (body: unknown) => void
+    const json = vi.fn(() => new Promise((resolve) => (finish = resolve)))
+    vi.mocked(fetch).mockResolvedValue({ ok: true, json } as unknown as Response)
+    const { result, unmount } = withSetup(() => useSimulatorDashboard(ref("synthetic-scenario")))
+    await nextTick()
+    expect(json).toHaveBeenCalledOnce()
+
+    unmount()
+    finish({ schema_version: "late" })
+    await nextTick()
+    expect(result.data.value).toBeNull()
+    expect(result.error.value).toBeNull()
+    expect(result.loading.value).toBe(false)
+  })
+
   it("surfaces an HTTP error", async () => {
     mockJson(null, false, 503)
     const { result } = withSetup(() => useSimulatorDashboard(ref("x")))

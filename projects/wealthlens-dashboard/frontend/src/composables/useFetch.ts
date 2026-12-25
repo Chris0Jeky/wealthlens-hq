@@ -1,4 +1,4 @@
-import { ref, shallowRef, watch, type Ref } from "vue"
+import { onScopeDispose, ref, shallowRef, watch, type Ref } from "vue"
 
 export interface UseFetchOptions {
   immediate?: boolean
@@ -23,7 +23,19 @@ export function useFetch<T = unknown>(
 
   let abortController: AbortController | null = null
 
+  let disposed = false
+  onScopeDispose(() => {
+    disposed = true
+    const pending = abortController
+    // Abort the transport and invalidate its token: a JSON parser already
+    // holding the response body can still resolve after abort().
+    abortController = null
+    pending?.abort()
+    loading.value = false
+  }, true) // Standalone callers need not create a Vue effect scope.
+
   async function execute() {
+    if (disposed) return
     if (abortController) {
       abortController.abort()
     }
@@ -76,7 +88,10 @@ export function useFetch<T = unknown>(
       error.value = e instanceof Error ? e.message : "Unknown error"
       data.value = null
     } finally {
-      if (isCurrent()) loading.value = false
+      if (isCurrent()) {
+        abortController = null
+        loading.value = false
+      }
     }
   }
 
