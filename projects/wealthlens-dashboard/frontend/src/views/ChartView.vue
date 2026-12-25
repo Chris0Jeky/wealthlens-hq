@@ -35,6 +35,7 @@ import { withdrawnChart } from "@/constants/charts"
 import ChartSkeleton from "@/components/ChartSkeleton.vue"
 import ChartLoadError from "@/components/ChartLoadError.vue"
 import { chartConfigs, chartDisplayTitle, simpleChartTitles } from "@/config/chartArticles"
+import { CHART_INTROS } from "@/config/chartIntros"
 import { COLOR_TOP_1 } from "@/config/chartColors"
 import { useChartTheme } from "@/composables/useChartTheme"
 
@@ -138,6 +139,11 @@ const { exportPNG, exportSVG, canExport, canExportSvg } = useChartExport(chartCo
 /** Whether the current chart has a full article config. */
 const hasFullConfig = computed(() => chartName.value in chartConfigs)
 
+/** Headline and opening words for a chart without a full article. */
+const intro = computed(() =>
+  Object.hasOwn(CHART_INTROS, chartName.value) ? CHART_INTROS[chartName.value] : undefined,
+)
+
 /** The full config for the current chart, if available. */
 const config = computed(() => chartConfigs[chartName.value])
 
@@ -240,6 +246,7 @@ const withdrawn = computed(() => withdrawnChart(chartName.value))
 
 const chartTitle = computed(() => {
   if (withdrawn.value) return "This chart has been taken down"
+  if (intro.value) return intro.value.headline
   return chartDisplayTitle(chartName.value).replace(/\.$/, "")
 })
 
@@ -248,6 +255,7 @@ const chartDescription = computed(() => {
   if (config.value) {
     return toPlainText(config.value.lede)
   }
+  if (intro.value) return intro.value.lede[0]
   return `UK wealth inequality data — ${chartTitle.value}`
 })
 
@@ -499,11 +507,13 @@ usePageMeta({
         </ol>
       </nav>
 
-      <h1 class="simple-layout__title">
-        {{ simpleChartTitles[chartName] || chartName }}
-      </h1>
+      <h1 class="simple-layout__title">{{ chartTitle }}</h1>
 
       <DataFreshnessBadge :dataset="chartName" />
+
+      <div v-if="intro" class="simple-layout__lede">
+        <p v-for="paragraph in intro.lede" :key="paragraph">{{ paragraph }}</p>
+      </div>
 
       <div class="chart-wrap">
         <div class="chart-card">
@@ -556,7 +566,7 @@ usePageMeta({
           v-if="sharePanelOpen"
           id="share-panel-simple"
           :chart-name="chartName"
-          :chart-title="simpleChartTitles[chartName] || chartName"
+          :chart-title="chartTitle"
         />
       </div>
 
@@ -1023,6 +1033,20 @@ usePageMeta({
 .simple-layout :deep(.freshness-badge) {
   margin: 0 32px 24px;
 }
+.simple-layout__lede {
+  margin: 0 32px 28px;
+}
+.simple-layout__lede p {
+  max-width: 68ch;
+  margin: 0 0 12px;
+  font-size: 17px;
+  line-height: 1.55;
+  color: var(--wl-ink-body);
+}
+.simple-layout__lede p:first-child {
+  font-size: 20px;
+  line-height: 1.5;
+}
 
 /* ============================================================ */
 /* NOT FOUND                                                     */
@@ -1127,6 +1151,18 @@ usePageMeta({
   }
 
   .article-head__lede {
+    font-size: 17px;
+  }
+
+  .simple-layout__title,
+  .simple-layout__lede,
+  .simple-layout :deep(.freshness-badge) {
+    margin-left: 16px;
+    margin-right: 16px;
+  }
+
+  .simple-layout__lede p,
+  .simple-layout__lede p:first-child {
     font-size: 17px;
   }
 
