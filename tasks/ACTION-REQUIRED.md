@@ -124,11 +124,11 @@ _Nothing open._
     - **Done when:** the generational-wealth chart's output licence is decided and the docs reflect it with no internal contradiction.
 
 11. - [ ] **Newsletter: create the Buttondown list (or approve hiding the form)** — **no longer losing addresses: option 2 is in place, by the change of 25 December 2026 that added this line**
-    - **Now:** the form is off unless `VITE_BUTTONDOWN_NEWSLETTER_ID` names a list. To bring it back, do option 1; the pull request that sets the ID also changes the two tests that keep the form off (`src/config/__tests__/newsletter.test.ts` and `e2e/prerender.spec.ts`).
+    - **Now:** the form is off unless `VITE_BUTTONDOWN_NEWSLETTER_ID` names a list. To bring it back, do option 1; `src/config/__tests__/newsletter.test.ts` fails when `deploy.yml` sets the ID, so the same pull request changes that test on purpose.
     - **Why (as found in July):** The live site's "Stay informed" form (every page) posts to `buttondown.com/api/emails/embed-subscribe/wealthlens` — that list **does not exist** (the URL 404s; no `VITE_BUTTONDOWN_NEWSLETTER_ID` is configured in the deploy). Every visitor who has tried to subscribe since launch got "Subscription failed (HTTP 404). Please try again later." and was silently lost. Found by the 2026-07-11 reality check (`docs/product/REALITY_CHECK_2026-07-11.md`, F2).
     - **How (pick one):**
       1. **Create the list (recommended, ~5 min):** sign up at buttondown.com (free tier is fine), name the newsletter (username becomes the ID), then tell me the ID — I'll set `VITE_BUTTONDOWN_NEWSLETTER_ID` in `deploy.yml` (it's a public embed ID, not a secret) in a small PR.
-      2. **Or approve hiding the form** until you want a newsletter — I'll gate it off in a small PR the moment you say so.
+      2. **Or keep the form hidden** until you want a newsletter. This is how it is now.
     - **Done when:** the form either delivers subscriptions to a list you own, or is hidden.
 
 ---

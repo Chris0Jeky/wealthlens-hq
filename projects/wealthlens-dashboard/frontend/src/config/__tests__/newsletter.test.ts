@@ -6,17 +6,20 @@ import { describe, it, expect } from "vitest"
  * The site asks nobody for an email address until the owner turns the newsletter on.
  *
  * To turn it on: create the list, set VITE_BUTTONDOWN_NEWSLETTER_ID in deploy.yml, and
- * change "no published build turns the form on" below (and the matching browser test in
- * e2e/prerender.spec.ts) in the same pull request, so that it is a decision and not a slip.
+ * change "no published build turns the form on" below in the same pull request, so that it
+ * is a decision and not a slip.
  */
 
 const FRONTEND = process.cwd()
 const REPO = resolve(FRONTEND, "../../..")
 const FORM = "src/components/NewsletterSignup.vue"
 
-/** Ways a page can ask for an email address, or send one to a mailing list. */
+/**
+ * Ways a page can ask for an email address, or send one to a mailing list. The services are
+ * the common ones, not every one there is, so a second <form> anywhere fails as well.
+ */
 const ASKS_FOR_EMAIL =
-  /(?:type|inputmode|autocomplete|name|id)=["'][^"']*e-?mail|buttondown|mailchimp|list-manage|substack|convertkit|formspree|docs\.google\.com\/forms/i
+  /(?:type|inputmode|autocomplete|name|id|placeholder|aria-label)=["'][^"]*e-?mail|buttondown|mailchimp|list-manage|substack|beehiiv|convertkit|formspree|tally\.so|typeform|forms\.gle|docs\.google\.com\/forms/i
 
 function filesUnder(dir: string, pattern: RegExp): string[] {
   return readdirSync(dir, { recursive: true, withFileTypes: true })
@@ -37,6 +40,9 @@ describe("collecting email addresses", () => {
     // This config file names the setting, so it is the one other match.
     const asking = sources.filter((path) => ASKS_FOR_EMAIL.test(readFileSync(path, "utf8")))
     expect(asking.map(relative).sort()).toEqual([FORM, "src/config/newsletter.ts"])
+
+    const forms = sources.filter((path) => /<form\b/i.test(readFileSync(path, "utf8")))
+    expect(forms.map(relative)).toEqual([FORM])
 
     const using = sources.filter((path) => readFileSync(path, "utf8").includes("NewsletterSignup"))
     expect(using.map(relative).sort()).toEqual(["src/components/AppFooter.vue", FORM])
