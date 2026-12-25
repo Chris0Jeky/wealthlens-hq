@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import os
 import platform
+from pathlib import Path
 from unittest.mock import patch
 
-from app.main import app
+import pytest
+from app.main import _read_git_head, _resolve_git_dir, app
 from fastapi.testclient import TestClient
 
 client = TestClient(app)
@@ -145,3 +147,45 @@ def test_version_debug_uses_git_commit_env_var() -> None:
 
         commit = _get_git_commit()
     assert commit == "abc1234"
+
+
+@pytest.mark.parametrize("storage", ["loose", "packed"])
+@pytest.mark.parametrize("absolute", [False, True], ids=["relative-commondir", "absolute-commondir"])
+def test_linked_worktree_reports_its_own_commit(tmp_path: Path, storage: str, absolute: bool) -> None:
+    common = tmp_path / "main" / ".git"
+    private = common / "worktrees" / "experiment"
+    private.mkdir(parents=True)
+    checkout = tmp_path / "linked"
+    checkout.mkdir()
+    (checkout / ".git").write_text("gitdir: ../main/.git/worktrees/experiment\n")
+    (private / "commondir").write_text((str(common) if absolute else "../..") + "\n")
+    (private / "HEAD").write_text("ref: refs/heads/experiment\n")
+    (common / "HEAD").write_text("ref: refs/heads/main\n")
+    expected, other = "a" * 40, "b" * 40
+    if storage == "loose":
+        branches = common / "refs" / "heads"
+        branches.mkdir(parents=True)
+        (branches / "experiment").write_text(expected + "\n")
+        (branches / "main").write_text(other + "\n")
+        # A loose ref overrides its pre-update packed version.
+        (common / "packed-refs").write_text(f"{other} refs/heads/experiment\n")
+    else:
+        (common / "packed-refs").write_text(f"{other} refs/heads/main\n{expected} refs/heads/experiment\n")
+
+    git_dir = _resolve_git_dir(checkout)
+    assert git_dir == private
+    assert _read_git_head(git_dir) == expected
+
+
+def test_linked_detached_head_does_not_need_shared_refs(tmp_path: Path) -> None:
+    expected = "c" * 40
+    (tmp_path / "HEAD").write_text(expected + "\n")
+    (tmp_path / "commondir").write_text("missing\n")
+    assert _read_git_head(tmp_path) == expected
+
+
+@pytest.mark.parametrize("marker", [b"\n", b"missing\n", b"\xff"])
+def test_unreadable_shared_refs_do_not_guess_a_commit(tmp_path: Path, marker: bytes) -> None:
+    (tmp_path / "HEAD").write_text("ref: refs/heads/experiment\n")
+    (tmp_path / "commondir").write_bytes(marker)
+    assert _read_git_head(tmp_path) is None
