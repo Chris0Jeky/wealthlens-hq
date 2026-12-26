@@ -6,6 +6,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- Four chart pages that were a chart under a label now open with a plain headline and what the figures say: house prices against pay, capital gains, weekly pay and inheritance tax. The house price chart draws all ten regions, where it left out the North West and the North East
 - "The same age, twelve years on" (`/charts/wealth-by-age`): median household wealth by age of the household head, 2006 to 2008 against 2018 to 2020, from published ONS tables, with its dataset
 
 ### Removed

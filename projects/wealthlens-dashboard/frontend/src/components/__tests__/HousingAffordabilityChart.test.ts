@@ -58,8 +58,7 @@ const gb = (n: number): string => n.toLocaleString("en-GB")
 /**
  * Two regions, deliberately year-UNSORTED in source order, so the test proves
  * the table reflects the chart's year-sort (not the raw input order). Region
- * insertion order is London, then North East — the chart keeps that order when
- * there are <= MAX_REGIONS (8) regions, so the table must too.
+ * order is London, then North East: both rank by latest ratio, so the table must too.
  */
 const HOUSING_ROWS = [
   { region: "London", year: 2008, ratio: 7.2 },
@@ -111,8 +110,7 @@ describe("HousingAffordabilityChart accessible data table", () => {
     const bodyRows = wrapper.findAll("tbody tr")
     const cells = (i: number) => bodyRows[i].findAll("td").map((td) => td.text())
 
-    // Region order = insertion order (London first, then North East) because
-    // there are only 2 regions (<= MAX_REGIONS). Within each region, entries are
+    // Region order = highest latest ratio first (London, then North East). Within each region, entries are
     // YEAR-sorted ascending — proving the table follows the chart's sort, not the
     // unsorted source order. Year is NOT locale-formatted (calendar year), ratio
     // IS (en-GB, computed not hardcoded).
@@ -123,9 +121,9 @@ describe("HousingAffordabilityChart accessible data table", () => {
     expect(cells(4)).toEqual(["North East", "2008", gb(4.9)])
   })
 
-  it("drops the SAME regions the chart drops when truncating to the top 8", () => {
-    // 9 regions, one point each, with distinct latest ratios. The chart keeps the
-    // top 8 by latest ratio (descending) and drops the least-affordable one
+  it("drops the SAME regions the chart drops when truncating to the top 10", () => {
+    // 11 regions, one point each, with distinct latest ratios. The chart keeps the
+    // top 10 by latest ratio (descending) and drops the least-affordable one
     // ("R-lowest", ratio 1.0). The table must mirror that exact filter + order.
     const regions = [
       { region: "R-lowest", ratio: 1.0 },
@@ -137,6 +135,8 @@ describe("HousingAffordabilityChart accessible data table", () => {
       { region: "R-04", ratio: 4.0 },
       { region: "R-06", ratio: 6.0 },
       { region: "R-05", ratio: 5.0 },
+      { region: "R-11", ratio: 11.0 },
+      { region: "R-10", ratio: 10.0 },
     ]
     mockRows.value = regions.map((r) => ({
       region: r.region,
@@ -146,24 +146,35 @@ describe("HousingAffordabilityChart accessible data table", () => {
 
     const wrapper = mount(HousingAffordabilityChart)
     const bodyRows = wrapper.findAll("tbody tr")
-    // 9 regions > MAX_REGIONS (8) → exactly 8 rows survive (one point each).
-    expect(bodyRows).toHaveLength(8)
+    // 11 regions > MAX_REGIONS (10) → exactly 10 rows survive (one point each).
+    expect(bodyRows).toHaveLength(10)
 
     const tableRegions = bodyRows.map((r) => r.findAll("td")[0].text())
     // Order = ranked by latest ratio descending (chart's truncation order).
-    expect(tableRegions).toEqual(["R-09", "R-08", "R-07", "R-06", "R-05", "R-04", "R-03", "R-02"])
+    expect(tableRegions).toEqual([
+      "R-11",
+      "R-10",
+      "R-09",
+      "R-08",
+      "R-07",
+      "R-06",
+      "R-05",
+      "R-04",
+      "R-03",
+      "R-02",
+    ])
     // The least-affordable region was dropped from BOTH chart and table.
     expect(tableRegions).not.toContain("R-lowest")
     // Truncation note in the caption stays consistent with the chart.
     expect(wrapper.find("table caption").text()).toContain(
-      "Showing the top 8 least-affordable regions",
+      "Showing the top 10 least-affordable regions",
     )
   })
 
   it("excludes national aggregates ('England', 'England and Wales') from the region set", () => {
     // The source data mixes true regions with national/country AGGREGATE series.
     // Ranked by latest ratio those aggregates would outrank and displace genuine
-    // regions in the top-8 and be mislabelled as "regions" — they must be dropped.
+    // regions in the top 10 and be mislabelled as "regions" — they must be dropped.
     mockRows.value = [
       { region: "London", year: 2025, ratio: 10.6 },
       { region: "England", year: 2025, ratio: 7.6 }, // aggregate → excluded

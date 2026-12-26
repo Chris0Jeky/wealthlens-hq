@@ -58,10 +58,15 @@ const REGION_COLORS = [
   "#0e7490", // Cyan   — ~4.8:1
   "#be185d", // Pink   — ~5.2:1
   "#4338ca", // Indigo — ~7.0:1
+  "#4d7c0f", // Olive  — ~5.0:1
+  "#374151", // Slate  — ~10.3:1
 ]
 
-/** Maximum number of region lines to display before grouping. */
-const MAX_REGIONS = 8
+/**
+ * Most lines to draw. ONS publishes nine English regions and Wales, so all of them fit.
+ * At 8 the chart left out the two where homes cost the fewest years of pay.
+ */
+const MAX_REGIONS = 10
 
 // National/country AGGREGATE series that must NOT be ranked as "regions": the
 // source data mixes true ITL regions with "England" and "England and Wales"
@@ -113,22 +118,12 @@ const regionData = computed(() => {
     byRegion.set(region, data)
   }
 
-  // If too many regions, pick the ones with the highest latest ratio
-  let regionNames = Array.from(byRegion.keys())
-  let tooManyRegions = false
-
-  if (regionNames.length > MAX_REGIONS) {
-    tooManyRegions = true
-    // Rank by latest ratio (descending) to show most unaffordable regions
-    regionNames.sort((a, b) => {
-      const aData = byRegion.get(a)!
-      const bData = byRegion.get(b)!
-      const aLatest = aData[aData.length - 1]?.ratio ?? 0
-      const bLatest = bData[bData.length - 1]?.ratio ?? 0
-      return bLatest - aLatest
-    })
-    regionNames = regionNames.slice(0, MAX_REGIONS)
-  }
+  // Rank by latest ratio, highest first, so the legend and the table read in the same order
+  // as the ends of the lines. If there are too many regions, the lowest are left out.
+  const latestRatio = (region: string) => byRegion.get(region)!.at(-1)?.ratio ?? 0
+  const ranked = Array.from(byRegion.keys()).sort((a, b) => latestRatio(b) - latestRatio(a))
+  const tooManyRegions = ranked.length > MAX_REGIONS
+  const regionNames = ranked.slice(0, MAX_REGIONS)
 
   return { byRegion, regionNames, tooManyRegions }
 })
