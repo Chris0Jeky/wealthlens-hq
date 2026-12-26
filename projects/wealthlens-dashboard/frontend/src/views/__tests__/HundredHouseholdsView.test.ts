@@ -155,6 +155,27 @@ describe("HundredHouseholdsView", () => {
     },
   )
 
+  it.each(["9000000", "123456", "20"])(
+    "keeps %s exactly when the next edit is wrong or rubbed out",
+    async (text) => {
+      const wrapper = await mountStory()
+      const typed = wrapper.find<HTMLInputElement>('.ask-type input[type="text"]')
+      const slider = wrapper.find<HTMLInputElement>('input[type="range"]')
+      await typed.setValue(text)
+      const before = [wrapper.find(".ask-out").text(), slider.element.value]
+      expect(before[0]).toContain(`£${Number(text).toLocaleString("en-GB")}`)
+      await typed.setValue(`${text},5`)
+      expect(wrapper.find("#ask-unread").text()).toContain("not an amount")
+      expect([wrapper.find(".ask-out").text(), slider.element.value]).toEqual(before)
+      for (let end = text.length; end >= 0; end--) {
+        typed.element.value = text.slice(0, end)
+        await typed.trigger("input")
+      }
+      expect([wrapper.find(".ask-out").text(), slider.element.value]).toEqual(before)
+      wrapper.unmount()
+    },
+  )
+
   it("does not call 50,000 a mistake on the way there", async () => {
     const wrapper = await mountStory()
     const typed = wrapper.find<HTMLInputElement>('.ask-type input[type="text"]')

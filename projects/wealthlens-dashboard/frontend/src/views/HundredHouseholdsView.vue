@@ -93,6 +93,8 @@ const reader = reactive<Reader>({
 /** Slider position, 0 to 100: the percentile. */
 const place = ref(MIDDLE)
 const typed = ref("")
+/** An amount the reader typed is exact; the slider's amounts are estimates. */
+const exact = ref(false)
 
 function stand(percentile: number, wealth: number) {
   reader.household = householdForPercentile(percentile)
@@ -105,20 +107,22 @@ function onSlide() {
   const wealth = wealthAtPercentile(p)
   typed.value = ""
   unread.value = false
+  exact.value = false
   stand(p, wealth)
   remember()
 }
 
 /** Where the reader last stood on purpose: the slider, or an amount they finished typing. */
-let settled = { ...reader, place: MIDDLE }
+let settled = { ...reader, place: MIDDLE, exact: false }
 function remember() {
-  settled = { ...reader, place: place.value }
+  settled = { ...reader, place: place.value, exact: exact.value }
 }
 /** "50.000,00" passes through "50.00", and must not leave them standing at £50. */
 function restore() {
-  const { place: at, ...before } = settled
+  const { place: at, exact: wasExact, ...before } = settled
   Object.assign(reader, before)
   place.value = at
+  exact.value = wasExact
 }
 
 /**
@@ -139,11 +143,15 @@ function onType() {
   const wealth = readAmount(typed.value)
   // "50,0" is on its way to "50,000", so it only counts as a mistake once the reader is done.
   unread.value = isMisread() && !isUnfinishedPounds(typed.value)
-  if (unread.value) restore()
-  if (wealth === null) return
+  if (wealth === null) {
+    // Wrong or rubbed out; "50,0" keeps the £50 it has reached so far.
+    if (unread.value || !isMisread()) restore()
+    return
+  }
   const p = percentileOfWealth(wealth)
   // The slider moves in half steps; round down so it never shows a place not yet reached.
   place.value = Math.floor(p * 2 + 1e-6) / 2
+  exact.value = true
   stand(p, wealth)
 }
 
@@ -159,8 +167,7 @@ const readerLine = computed(() => {
   return `About ${haveLess(reader)} in every 100 households have less.`
 })
 const readerAmount = computed(() => {
-  // What the reader typed comes back as typed; the slider's amounts are estimates.
-  if (typed.value !== "" && !unread.value)
+  if (exact.value)
     return `${reader.wealth < 0 ? "-" : ""}£${Math.abs(Math.round(reader.wealth)).toLocaleString("en-GB")}`
   return reader.household >= 99 ? `${pounds(WAS_ROUND_8.p99)} or more` : pounds(reader.wealth)
 })
