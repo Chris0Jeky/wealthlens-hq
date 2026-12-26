@@ -131,6 +131,32 @@ describe("DatasetDetailView", () => {
     expect(wrapper.get("table").attributes("aria-describedby")).toBeUndefined()
   })
 
+  it("links every published input of a joined series, not just its primary source", async () => {
+    stubSuccessfulFetches()
+    mockFetchMetadata.mockResolvedValue({
+      ...mockMetadata,
+      sources: [
+        { name: "Primary series", url: mockMetadata.source_url },
+        {
+          name: "Price deflator",
+          url: "https://example.org/deflator",
+          publication: "Price index",
+          access_date: "2026-04-01",
+        },
+      ],
+    })
+    const wrapper = mountView()
+    await flushPromises()
+    const links = wrapper.get('[aria-labelledby="source-heading"]').findAll("a")
+    expect(links.map((link) => link.attributes("href"))).toEqual([
+      mockMetadata.source_url,
+      "https://example.org/deflator",
+    ])
+    expect(links[1].text()).toContain("Price deflator")
+    expect(links[1].element.parentElement?.textContent).toContain("Price index")
+    expect(links[1].element.parentElement?.textContent).toContain("2026-04-01")
+  })
+
   it("renders a data preview table with column headers", async () => {
     stubSuccessfulFetches()
 

@@ -78,6 +78,54 @@ describe("TaxCalculator", () => {
     expect(wrapper.find(".calc__error").exists()).toBe(true)
   })
 
+  it.each(["£50.000,00", "£50£000", "1e5", "0x100"])(
+    "does not show a salary result for ambiguous or non-currency input %s",
+    async (text) => {
+      const wrapper = mount(TaxCalculator)
+      const input = wrapper.get("#salary-input")
+      await input.setValue("50,000")
+      await wrapper.get("button.calc__btn").trigger("click")
+      expect(wrapper.find(".calc__results").exists()).toBe(true)
+      await input.setValue(text)
+      expect(input.attributes("aria-invalid")).toBe("true")
+      expect(wrapper.get("button.calc__btn").attributes("disabled")).toBeDefined()
+      expect(wrapper.find(".calc__results").exists()).toBe(false)
+      expect(wrapper.get('[role="alert"]').text()).toContain("50,000")
+    },
+  )
+
+  it("does not call an amount a mistake while it is being typed", async () => {
+    const wrapper = mount(TaxCalculator)
+    const input = wrapper.get("#salary-input")
+    await input.trigger("focus")
+    for (const text of ["5", "50", "50,", "50,0", "50,00", "50,000"]) {
+      await input.setValue(text)
+      expect(wrapper.find('[role="alert"]').exists(), text).toBe(false)
+      expect(input.attributes("aria-invalid"), text).toBeUndefined()
+    }
+    expect(wrapper.get("button.calc__btn").attributes("disabled")).toBeUndefined()
+
+    // More typing cannot repair this one.
+    await input.setValue("50.000,00")
+    expect(wrapper.find('[role="alert"]').exists()).toBe(true)
+  })
+
+  it.each(["blur", "Enter"])("says an unfinished amount cannot be used on %s", async (event) => {
+    const wrapper = mount(TaxCalculator)
+    const input = wrapper.get("#salary-input")
+    await input.trigger("focus")
+    await input.setValue("50,00")
+    expect(wrapper.find('[role="alert"]').exists()).toBe(false)
+    if (event === "blur") await input.trigger("blur")
+    else await input.trigger("keydown", { key: event })
+    expect(wrapper.get('[role="alert"]').text()).toContain("50,000")
+    expect(input.attributes("aria-invalid")).toBe("true")
+    expect(wrapper.find(".calc__results").exists()).toBe(false)
+    // Coming back to repair it does not hide what is wrong.
+    await input.trigger("focus")
+    expect(input.attributes("aria-invalid")).toBe("true")
+  })
+
   it("hides results initially", () => {
     const wrapper = mount(TaxCalculator)
     expect(wrapper.find(".calc__results").exists()).toBe(false)

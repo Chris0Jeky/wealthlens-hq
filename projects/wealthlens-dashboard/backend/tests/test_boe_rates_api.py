@@ -45,28 +45,24 @@ def test_boe_rates_keys_match() -> None:
 
 
 # ---------------------------------------------------------------------------
-# Data endpoint tests (require CSV to exist)
+# Data endpoint tests (temporary synthetic CSV and citation)
 # ---------------------------------------------------------------------------
 
 
-def _csv_exists() -> bool:
-    csv_path = data_module.DATA_DIR / data_module.DATASETS["boe-rates"]
-    return csv_path.exists()
-
-
-@pytest.mark.skipif(not _csv_exists(), reason="boe_rates.csv not found — run pipeline first")
+@pytest.mark.usefixtures("synthetic_catalog")
 def test_get_boe_rates_data() -> None:
     """GET /api/data/boe-rates should return paginated rate data."""
     response = client.get("/api/data/boe-rates")
     assert response.status_code == 200
     body = response.json()
     assert "data" in body
-    assert len(body["data"]) > 0
+    assert len(body["data"]) == 2
     assert "date" in body["data"][0]
     assert "bank_rate" in body["data"][0]
+    assert body["data"][1]["bank_rate"] == 2.50
 
 
-@pytest.mark.skipif(not _csv_exists(), reason="boe_rates.csv not found — run pipeline first")
+@pytest.mark.usefixtures("synthetic_catalog")
 def test_get_boe_rates_metadata() -> None:
     """GET /api/data/boe-rates/metadata should return source citation."""
     response = client.get("/api/data/boe-rates/metadata")
@@ -74,7 +70,9 @@ def test_get_boe_rates_metadata() -> None:
     meta = response.json()
     assert meta["name"] == "boe-rates"
     assert "Bank of England" in meta["source"]
-    assert meta["row_count"] > 0
+    assert "Synthetic fixture" in meta["source"]
+    assert meta["source_url"] == "https://example.invalid/fixture"
+    assert meta["row_count"] == 2
     assert "date" in meta["columns"]
     assert "bank_rate" in meta["columns"]
 
