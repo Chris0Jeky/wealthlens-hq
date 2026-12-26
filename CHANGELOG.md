@@ -8,6 +8,10 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 - "The same age, twelve years on" (`/charts/wealth-by-age`): median household wealth by age of the household head, 2006 to 2008 against 2018 to 2020, from published ONS tables, with its dataset
 
+### Fixed
+- The older overview page at `/charts/` said the poorest tenth of households have negative wealth, that the richest tenth hold nearly half, and that output has outgrown pay since the 1970s. None of the three matched the charts it links to. Its sentences now quote the site's own data, and a test keeps them in step
+- The capital gains picture at `/charts/hmrc_cgt_concentration.html` quotes HMRC's share for gains of £2m or more instead of "the vast majority"
+
 ### Removed
 - The chart of wealth by generation, with its data: its figures could not be matched to a published table (taken down 2026-12-23)
 
