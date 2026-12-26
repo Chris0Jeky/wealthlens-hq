@@ -184,11 +184,13 @@ const isBeside = () =>
   false
 
 const headHeight = () => document.querySelector<HTMLElement>(".masthead")?.offsetHeight ?? 0
+/** The header's lower edge before any scrolling: lower than its height while the Beta bar shows. */
+let storyTop = 0
 
 function freeArea(): Rect {
   const w = stage.value!.clientWidth
   const h = stage.value!.clientHeight
-  const top = headHeight()
+  const top = active.value === 0 ? Math.max(headHeight(), storyTop) : headHeight()
   if (isBeside()) {
     // The card column, then room to breathe.
     const list = cardList.value
@@ -501,9 +503,28 @@ function arrive() {
 function settle() {
   const el = story.value
   if (!el) return
-  el.style.setProperty("--story-top", `${el.getBoundingClientRect().top + window.scrollY}px`)
+  storyTop = el.getBoundingClientRect().top + window.scrollY
+  el.style.setProperty("--story-top", `${storyTop}px`)
   el.style.setProperty("--story-head", `${headHeight()}px`)
 }
+
+/** The Beta bar above the header arrives late, wraps on a phone and leaves once answered. */
+let barWatcher: ResizeObserver | null = null
+function watchBar() {
+  const bar = document.querySelector("[data-pulseboard-bar]")
+  if (!bar || typeof ResizeObserver === "undefined") return
+  barWatcher = new ResizeObserver(() => {
+    settle()
+    show(true)
+  })
+  barWatcher.observe(bar)
+}
+
+/**
+ * False while the plain page turns into the live one. The cards jump to their places then;
+ * faded, all thirteen would show on top of each other for a moment.
+ */
+const ready = ref(false)
 
 let resizer: ResizeObserver | null = null
 let watcher: IntersectionObserver | null = null
@@ -522,6 +543,7 @@ onMounted(async () => {
   size = { width: window.innerWidth, height: window.innerHeight }
   document.documentElement.classList.toggle("story-open", live.value)
   settle()
+  watchBar()
   window.addEventListener("resize", onResize)
   window.addEventListener("wheel", takeOver, { passive: true })
   window.addEventListener("touchmove", takeOver, { passive: true })
@@ -530,6 +552,7 @@ onMounted(async () => {
   window.addEventListener("scroll", onScroll, { passive: true })
   await nextTick()
   onScroll()
+  requestAnimationFrame(() => requestAnimationFrame(() => (ready.value = true)))
   try {
     const { StoryScene: Scene } = await import("@/story/scene")
     if (!canvas.value || !stage.value) return
@@ -591,6 +614,7 @@ onBeforeUnmount(() => {
   window.removeEventListener("keydown", onKey)
   window.removeEventListener("scrollend", onScrollEnd)
   cancelAnimationFrame(frame)
+  barWatcher?.disconnect()
   stopScene()
 })
 
@@ -623,7 +647,7 @@ const yearRows = [1900, 1925, 1950, 1975, 1984, 2000, LAST_YEAR].map((y) => {
 </script>
 
 <template>
-  <div ref="story" class="story" :class="{ 'is-live': live }">
+  <div ref="story" class="story" :class="{ 'is-live': live, 'is-ready': ready }">
     <section class="story-run" aria-labelledby="story-title">
       <div ref="stage" class="stage">
         <canvas v-show="!failed" ref="canvas" class="scene" aria-hidden="true"></canvas>
@@ -944,13 +968,16 @@ const yearRows = [1900, 1925, 1950, 1975, 1984, 2000, LAST_YEAR].map((y) => {
 .is-live .opening {
   position: absolute;
   z-index: 2;
-  top: calc(var(--story-head, 86px) + 14px);
+  /* Clear of the header wherever it is: under the Beta bar at first, at the top after. */
+  top: calc(max(var(--story-head, 86px), var(--story-top, 0px)) + 14px);
   left: 0;
   right: 0;
   max-width: none;
   margin: 0;
   padding: 0 20px;
   pointer-events: none;
+}
+.is-ready.is-live .opening {
   transition: opacity 0.5s;
 }
 .is-live .opening.away {
@@ -982,6 +1009,8 @@ const yearRows = [1900, 1925, 1950, 1975, 1984, 2000, LAST_YEAR].map((y) => {
   /* A long card on a short screen scrolls inside itself and leaves the scene in view. */
   max-height: calc(100svh - var(--story-head, 86px) - 66px - 84px);
   overflow-y: auto;
+}
+.is-ready.is-live .card {
   transition:
     opacity 0.3s,
     transform 0.4s;
@@ -990,6 +1019,8 @@ const yearRows = [1900, 1925, 1950, 1975, 1984, 2000, LAST_YEAR].map((y) => {
   opacity: 1;
   transform: none;
   pointer-events: auto;
+}
+.is-ready.is-live .card.on {
   transition-delay: 0.12s;
 }
 .card h2 {
@@ -1441,7 +1472,7 @@ th:first-child {
     right: auto;
     width: 27rem;
     padding: 0;
-    top: calc(var(--story-head, 100px) + 36px);
+    top: calc(max(var(--story-head, 100px), var(--story-top, 0px)) + 36px);
   }
   .is-live .opening h1 {
     font-size: min(3.4rem, 7.4svh);
@@ -1537,8 +1568,8 @@ th:first-child {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .is-live .card,
-  .is-live .opening {
+  .is-ready.is-live .card,
+  .is-ready.is-live .opening {
     transition: none;
   }
 }
