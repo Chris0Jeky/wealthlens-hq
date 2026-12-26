@@ -64,6 +64,39 @@ for (const size of SIZES) {
       expect(errors).toEqual([])
     })
 
+    test("shows its title whole under the Beta bar, and after the bar has gone", async ({
+      page,
+    }) => {
+      await withoutWebGL(page)
+      await page.goto("story")
+      await expect(page.locator(".card.on h2")).toHaveText("This is all of it.")
+      // This build has no Beta bar, so give its place the height the bar takes on a phone.
+      const setBar = (height: number) =>
+        page.evaluate((h) => {
+          const bar = document.querySelector<HTMLElement>("[data-pulseboard-bar]")!
+          bar.hidden = h === 0
+          bar.style.height = `${h}px`
+        }, height)
+      const edges = () =>
+        page.evaluate(() => {
+          const at = (selector: string) => document.querySelector(selector)!.getBoundingClientRect()
+          return {
+            clear: at(".opening").top - at(".masthead").bottom,
+            below: window.innerHeight - at(".step--next").bottom,
+          }
+        })
+      for (const height of [62, 0]) {
+        await setBar(height)
+        // The page measures again a frame after the bar changes, so wait for all three together.
+        await expect(async () => {
+          const { clear, below } = await edges()
+          expect(clear).toBeGreaterThan(0)
+          expect(clear).toBeLessThan(60)
+          expect(below).toBeGreaterThanOrEqual(0)
+        }).toPass({ timeout: 10_000 })
+      }
+    })
+
     test("keeps the reader's place from the slider to the end", async ({ page }) => {
       await withoutWebGL(page)
       await page.goto("story")

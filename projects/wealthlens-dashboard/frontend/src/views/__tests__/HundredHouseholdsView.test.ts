@@ -319,6 +319,50 @@ describe("HundredHouseholdsView", () => {
     vi.unstubAllGlobals()
   })
 
+  it("measures the header again when the Beta bar above it grows or goes", async () => {
+    const watched: { el: Element; tell: () => void }[] = []
+    const stopped = vi.fn()
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor(private tell: () => void) {}
+        observe(el: Element) {
+          watched.push({ el, tell: this.tell })
+        }
+        disconnect = stopped
+      },
+    )
+    const bar = document.createElement("div")
+    bar.setAttribute("data-pulseboard-bar", "")
+    document.body.append(bar)
+    const wrapper = await mountStory()
+    const story = wrapper.find(".story").element as HTMLElement
+    const measured = () => story.style.getPropertyValue("--story-top")
+    expect(measured()).toBe("0px")
+    for (const top of [168, 106]) {
+      story.getBoundingClientRect = () => ({ top }) as DOMRect
+      watched.find((w) => w.el === bar)!.tell()
+      expect(measured()).toBe(`${top}px`)
+    }
+    wrapper.unmount()
+    expect(stopped).toHaveBeenCalled()
+    vi.unstubAllGlobals()
+  })
+
+  it("fades cards only once the live page is in place, so they never show in a heap", async () => {
+    const frames: FrameRequestCallback[] = []
+    vi.stubGlobal("requestAnimationFrame", (f: FrameRequestCallback) => frames.push(f))
+    const wrapper = await mountStory()
+    const story = wrapper.find(".story")
+    expect(story.classes()).toContain("is-live")
+    expect(story.classes()).not.toContain("is-ready")
+    while (frames.length) frames.shift()!(0)
+    await wrapper.vm.$nextTick()
+    expect(story.classes()).toContain("is-ready")
+    wrapper.unmount()
+    vi.unstubAllGlobals()
+  })
+
   it("puts every coin in the table", async () => {
     const wrapper = await mountStory()
     const rows = wrapper.findAll("table")[0].findAll("tbody td:last-child")

@@ -90,6 +90,14 @@ describe("SimulatorView", () => {
     dashError.value = null
   })
 
+  it("leaves the main landmark to the app shell, which already has one", () => {
+    expect(
+      mount(SimulatorView, { global: { stubs: { RouterLink: true } } })
+        .find("main")
+        .exists(),
+    ).toBe(false)
+  })
+
   it("shows a loading state while scenarios load", () => {
     scenariosLoading.value = true
     const wrapper = mount(SimulatorView)

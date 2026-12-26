@@ -5,7 +5,7 @@ import { SITE_URL } from "@/constants/site"
 import { TOOLS } from "@/config/tools"
 
 usePageMeta({
-  title: "Interactive tools | WealthLens UK",
+  title: "Interactive tools",
   description:
     "Explore WealthLens UK calculators, simulations, and visual tools for understanding wealth and tax.",
   url: `${SITE_URL}/tools`,

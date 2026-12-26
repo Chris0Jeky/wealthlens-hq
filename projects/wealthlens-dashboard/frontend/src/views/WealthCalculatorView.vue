@@ -45,7 +45,7 @@ usePageMeta({
           <span class="crumb__sep" aria-hidden="true">/</span>
         </li>
         <li class="crumb__item">
-          <span class="crumb__current">Tools</span>
+          <router-link to="/tools" class="crumb__link">Tools</router-link>
           <span class="crumb__sep" aria-hidden="true">/</span>
         </li>
         <li class="crumb__item">

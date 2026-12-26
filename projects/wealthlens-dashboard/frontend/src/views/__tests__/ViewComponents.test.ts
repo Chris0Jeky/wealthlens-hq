@@ -214,6 +214,20 @@ describe("ChartView", () => {
     expect(link.text()).toContain("Home")
   })
 
+  it("marks only the last breadcrumb as this page, and links none to nowhere", () => {
+    const nav = mountChart("wealth-shares").find('nav[aria-label="Breadcrumb"]')
+    expect(nav.findAll("li").map((li) => li.text().replace(/\s*\/$/, ""))).toEqual([
+      "Home",
+      "The data",
+      "Wealth",
+      "Who owns wealth in the UK?",
+    ])
+    expect(nav.findAll('[aria-current="page"]').map((el) => el.text())).toEqual([
+      "Who owns wealth in the UK?",
+    ])
+    expect(nav.findAll("a").filter((a) => a.attributes("href")?.endsWith("#"))).toEqual([])
+  })
+
   it('shows "Return to dashboard" link for unsupported chart', () => {
     const wrapper = mountChart("nonexistent")
     const links = wrapper.findAll('a[href="/"]')

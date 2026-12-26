@@ -47,6 +47,12 @@ describe("ToolsView", () => {
     expect(list.findAll("li")).toHaveLength(13)
   })
 
+  it("names the site once in the browser tab", () => {
+    const wrapper = mountToolsView()
+    expect(document.title).toBe("Interactive tools — WealthLens UK")
+    wrapper.unmount()
+  })
+
   it("declares the /tools canonical URL for prerendered metadata", () => {
     const wrapper = mountToolsView()
     expect(document.head.querySelector('link[rel="canonical"]')?.getAttribute("href")).toBe(

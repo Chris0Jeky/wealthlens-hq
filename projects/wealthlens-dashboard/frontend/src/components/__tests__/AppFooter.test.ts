@@ -52,6 +52,15 @@ describe("AppFooter", () => {
     expect(footer.exists()).toBe(true)
   })
 
+  it("sends each topic to a chart on that topic", () => {
+    const links = mountFooter().findAll(".foot-col a")
+    const to = (text: string) => links.find((l) => l.text() === text)?.attributes("href")
+    expect(to("Wealth")).toBe("/charts/wealth-shares")
+    expect(to("Housing")).toBe("/charts/housing-affordability")
+    expect(to("Tax")).toBe("/charts/cgt-concentration")
+    expect(to("Income & opportunity")).toBe("/charts/gdhi-by-region")
+  })
+
   it("renders navigation sections (Explore, Project, Follow)", () => {
     const wrapper = mountFooter()
     expect(wrapper.text()).toContain("Explore")
