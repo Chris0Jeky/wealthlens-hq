@@ -25,19 +25,9 @@
       href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500;1,6..72,600&display=swap"
       rel="stylesheet"
     />
-    <script>
-      ;(function () {
-        // try/catch: inside a sandboxed iframe (the /embed snippet has no
-        // allow-same-origin) localStorage access throws SecurityError.
-        try {
-          var s = localStorage.getItem("theme")
-          if (s === "dark" || (!s && window.matchMedia("(prefers-color-scheme:dark)").matches))
-            document.documentElement.classList.add("dark")
-        } catch (e) {
-          /* no storage — embed sandbox; default theme applies */
-        }
-      })()
-    </script>
+    <!-- No script here turns on the "dark" class. That class switches Tailwind's dark: text
+         colours, but the page background follows data-theme, which nothing on the site sets, so a
+         visitor whose system is dark got pale text on the cream page. The site has one theme. -->
   </head>
   <body>
     <div id="app"></div>
