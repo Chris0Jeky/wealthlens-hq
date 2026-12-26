@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch, nextTick } from "vue"
+import { computed, ref, watch, nextTick } from "vue"
 import { useRouter } from "vue-router"
 import { useDatasetSearch, DATASET_CATEGORIES } from "@/composables/useDatasetSearch"
 import { isValidChart } from "@/utils/chartConstants"
@@ -11,13 +11,14 @@ const emit = defineEmits<{
 }>()
 const { query, selectedCategories, filteredDatasets, isSearchActive, resultCount, clearSearch } =
   useDatasetSearch(200)
+const hasResults = computed(() => isSearchActive.value && filteredDatasets.value.length > 0)
 
 // Keyboard navigation state
 const activeIndex = ref(-1)
 const resultsRef = ref<HTMLElement | null>(null)
 
 // Reset active index when results change
-watch(filteredDatasets, () => {
+watch([filteredDatasets, isSearchActive], () => {
   activeIndex.value = -1
 })
 
@@ -39,8 +40,8 @@ function onKeydown(event: KeyboardEvent) {
     return
   }
 
+  if (!hasResults.value) return
   const count = filteredDatasets.value.length
-  if (count === 0) return
 
   switch (event.key) {
     case "ArrowDown":
@@ -104,10 +105,10 @@ function toggleCategory(id: string) {
         aria-describedby="search-result-count"
         class="w-full rounded-md border border-[var(--wl-rule)] bg-[var(--wl-paper)] px-4 py-3 pl-11 text-sm text-[var(--wl-ink)] placeholder-[var(--wl-ink-muted)] focus:border-[var(--wl-teal)] focus:outline-none focus:ring-2 focus:ring-[var(--wl-teal)] font-[var(--wl-serif)]"
         role="combobox"
-        :aria-expanded="isSearchActive ? 'true' : 'false'"
-        :aria-controls="isSearchActive ? 'dataset-search-results' : undefined"
+        :aria-expanded="hasResults ? 'true' : 'false'"
+        :aria-controls="hasResults ? 'dataset-search-results' : undefined"
         :aria-activedescendant="
-          activeIndex >= 0 && isSearchActive ? `search-result-${activeIndex}` : undefined
+          activeIndex >= 0 && hasResults ? `search-result-${activeIndex}` : undefined
         "
         maxlength="200"
         @keydown="onKeydown"
@@ -178,23 +179,23 @@ function toggleCategory(id: string) {
       {{ isSearchActive ? `${resultCount} dataset${resultCount === 1 ? "" : "s"} found` : "" }}
     </div>
 
+    <!-- Empty feedback is not a selectable result. -->
+    <p
+      v-if="isSearchActive && !hasResults"
+      class="text-center text-[var(--wl-ink-muted)] py-8 text-sm italic"
+    >
+      No datasets match your search
+    </p>
+
     <!-- Search results -->
     <div
-      v-if="isSearchActive"
+      v-if="hasResults"
       id="dataset-search-results"
       ref="resultsRef"
       role="listbox"
       aria-label="Search results"
       class="space-y-3"
     >
-      <!-- Empty state -->
-      <p
-        v-if="filteredDatasets.length === 0"
-        class="text-center text-[var(--wl-ink-muted)] py-8 text-sm italic"
-      >
-        No datasets match your search
-      </p>
-
       <!-- Result cards -->
       <div
         v-for="(entry, index) in filteredDatasets"

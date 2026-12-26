@@ -25,6 +25,43 @@ function mountCalc() {
 }
 
 describe("WealthCalculator — mode toggle", () => {
+  it("rejects ambiguous pound amounts in both single and compare modes", async () => {
+    const wrapper = mountCalc()
+    const single = wrapper.get("#wealth-input")
+    await single.setValue("1,23")
+    expect(single.attributes("aria-invalid")).toBe("true")
+    await wrapper.get("#tab-compare").trigger("click")
+    const a = wrapper.get("#compare-input-a")
+    const b = wrapper.get("#compare-input-b")
+    await a.setValue("-£1,234.50")
+    await b.setValue("£50.000,00")
+    expect(a.attributes("aria-invalid")).toBeUndefined()
+    expect(b.attributes("aria-invalid")).toBe("true")
+    expect(wrapper.get('#panel-compare [role="alert"]').text()).toContain("Amount B")
+    expect(wrapper.get(".calc__btn--compare").attributes("disabled")).toBeDefined()
+    await b.setValue("£50,000.00")
+    expect(wrapper.get(".calc__btn--compare").attributes("disabled")).toBeUndefined()
+  })
+
+  it("waits for the end of an amount typed with a comma in all three fields", async () => {
+    const wrapper = mountCalc()
+    for (const id of ["#wealth-input", "#compare-input-a", "#compare-input-b"]) {
+      if (id === "#compare-input-a") await wrapper.get("#tab-compare").trigger("click")
+      const field = wrapper.get(id)
+      await field.trigger("focus")
+      for (const text of ["-1,", "-1,2", "-1,23"]) {
+        await field.setValue(text)
+        expect(wrapper.find('[role="alert"]').exists(), `${id} ${text}`).toBe(false)
+        expect(field.attributes("aria-invalid"), `${id} ${text}`).toBeUndefined()
+      }
+      await field.trigger("blur")
+      expect(wrapper.find('[role="alert"]').exists(), id).toBe(true)
+      expect(field.attributes("aria-invalid"), id).toBe("true")
+      await field.setValue("-1,234")
+      expect(wrapper.find('[role="alert"]').exists(), id).toBe(false)
+    }
+  })
+
   it("renders in single mode by default", () => {
     const wrapper = mountCalc()
     const singlePanel = wrapper.find("#panel-single")

@@ -11,6 +11,7 @@
  * Accessed: 2026-05-17
  */
 import { ref, computed } from "vue"
+import { usePoundField } from "@/composables/usePoundField"
 import { useShowResult } from "@/composables/useShowResult"
 import { calculateEffectiveRate, formatPercent, type EffectiveRates } from "@/utils/taxCalculator"
 
@@ -19,12 +20,8 @@ const hasCalculated = ref(false)
 const resultSection = ref<HTMLElement | null>(null)
 const show = useShowResult(resultSection)
 
-const parsedSalary = computed(() => {
-  const cleaned = salaryInput.value.replace(/[£,\s]/g, "")
-  if (cleaned === "") return null
-  const num = Number(cleaned)
-  return Number.isFinite(num) && num >= 0 ? num : null
-})
+const salaryField = usePoundField(salaryInput, (amount) => amount >= 0)
+const { amount: parsedSalary, invalid: salaryInvalid } = salaryField
 
 const isValid = computed(() => parsedSalary.value !== null)
 
@@ -47,6 +44,7 @@ function calculate() {
 
 function onKeydown(e: KeyboardEvent) {
   if (e.key === "Enter") {
+    salaryField.stopEditing()
     calculate()
   }
 }
@@ -103,7 +101,9 @@ function formatGBP(value: number): string {
           class="calc__input"
           placeholder="e.g. 50,000"
           aria-describedby="salary-input-help"
-          :aria-invalid="salaryInput.length > 0 && !isValid ? 'true' : undefined"
+          :aria-invalid="salaryInvalid ? 'true' : undefined"
+          @focus="salaryField.startEditing"
+          @blur="salaryField.stopEditing"
           @keydown="onKeydown"
         />
         <button class="wl-btn wl-btn--red calc__btn" :disabled="!isValid" @click="calculate">
@@ -111,8 +111,8 @@ function formatGBP(value: number): string {
         </button>
       </div>
 
-      <p v-if="salaryInput.length > 0 && !isValid" class="calc__error" role="alert">
-        Please enter a valid positive number.
+      <p v-if="salaryInvalid" class="calc__error" role="alert">
+        Enter a salary of £0 or more, for example 50,000 or 50,000.50.
       </p>
 
       <!-- Quick presets -->
