@@ -109,6 +109,95 @@ describe("HundredHouseholdsView", () => {
     wrapper.unmount()
   })
 
+  it.each([
+    ["£50,000.50", "£50,001"],
+    ["£-2,000", "-£2,000"],
+    ["1 250 000", "£1,250,000"],
+    ["1.125m", "£1,125,000"],
+    ["1,250 K", "£1,250,000"],
+  ])("reads %s as %s", async (text, shown) => {
+    const wrapper = await mountStory()
+    await wrapper.find('.ask-type input[type="text"]').setValue(text)
+    expect(wrapper.find(".ask-out strong").text()).toBe(shown)
+    expect(wrapper.find("#ask-unread").text()).toBe("")
+    wrapper.unmount()
+  })
+
+  it.each(["£50.000,00", "50.000", "1,5m", "1.5.5m", "£50£000", "1e5"])(
+    "does not turn %s into another amount",
+    async (text) => {
+      const wrapper = await mountStory()
+      const typed = wrapper.find('.ask-type input[type="text"]')
+      await typed.setValue("300k")
+      await typed.setValue(text)
+      expect(wrapper.find(".ask-out strong").text()).toBe("£300,000")
+      expect(wrapper.find("#ask-unread").text()).toContain("not an amount")
+      wrapper.unmount()
+    },
+  )
+
+  it.each(["£50.000,00", "1,5m", "1.5bn"])(
+    "leaves the reader where they stood when %s is typed key by key",
+    async (text) => {
+      const wrapper = await mountStory()
+      const typed = wrapper.find<HTMLInputElement>('.ask-type input[type="text"]')
+      const slider = wrapper.find<HTMLInputElement>('input[type="range"]')
+      await slider.setValue("90")
+      const before = wrapper.find(".ask-out").text()
+      for (let end = 1; end <= text.length; end++) {
+        typed.element.value = text.slice(0, end)
+        await typed.trigger("input")
+      }
+      expect(wrapper.find("#ask-unread").text()).toContain("not an amount")
+      expect(wrapper.find(".ask-out").text()).toBe(before)
+      expect(slider.element.value).toBe("90")
+      wrapper.unmount()
+    },
+  )
+
+  it.each(["9000000", "123456", "20"])(
+    "keeps %s exactly when the next edit is wrong or rubbed out",
+    async (text) => {
+      const wrapper = await mountStory()
+      const typed = wrapper.find<HTMLInputElement>('.ask-type input[type="text"]')
+      const slider = wrapper.find<HTMLInputElement>('input[type="range"]')
+      await typed.setValue(text)
+      const before = [wrapper.find(".ask-out").text(), slider.element.value]
+      expect(before[0]).toContain(`£${Number(text).toLocaleString("en-GB")}`)
+      await typed.setValue(`${text},5`)
+      expect(wrapper.find("#ask-unread").text()).toContain("not an amount")
+      expect([wrapper.find(".ask-out").text(), slider.element.value]).toEqual(before)
+      for (let end = text.length; end >= 0; end--) {
+        typed.element.value = text.slice(0, end)
+        await typed.trigger("input")
+      }
+      expect([wrapper.find(".ask-out").text(), slider.element.value]).toEqual(before)
+      wrapper.unmount()
+    },
+  )
+
+  it("does not call 50,000 a mistake on the way there", async () => {
+    const wrapper = await mountStory()
+    const typed = wrapper.find<HTMLInputElement>('.ask-type input[type="text"]')
+    // setValue() also sends "change", which a browser sends only when the reader leaves the box.
+    const type = (text: string) => {
+      typed.element.value = text
+      return typed.trigger("input")
+    }
+    for (const text of ["5", "50", "50,", "50,0", "50,00", "50,000"]) {
+      await type(text)
+      expect(wrapper.find("#ask-unread").text(), text).toBe("")
+    }
+    expect(wrapper.find(".ask-out strong").text()).toBe("£50,000")
+
+    // Leaving it half typed is one.
+    await type("50,00")
+    expect(wrapper.find("#ask-unread").text()).toBe("")
+    await typed.trigger("blur")
+    expect(wrapper.find("#ask-unread").text()).toContain("not an amount")
+    wrapper.unmount()
+  })
+
   it("never says a place the pegs do not show, just below and at the top 1%", async () => {
     const wrapper = await mountStory()
     const typed = wrapper.find('.ask-type input[type="text"]')

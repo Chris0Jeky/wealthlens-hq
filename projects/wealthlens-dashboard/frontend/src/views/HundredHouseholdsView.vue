@@ -40,6 +40,7 @@ import {
   YEAR_SHARES,
 } from "@/story/storyData"
 import { isPrerendering } from "@/utils/observatory"
+import { isUnfinishedPounds, parsePounds } from "@/utils/parsePounds"
 import { percentileOfWealth, WAS_ROUND_8, wealthAtPercentile } from "@/utils/wealthDistribution"
 
 usePageMeta({
@@ -92,6 +93,8 @@ const reader = reactive<Reader>({
 /** Slider position, 0 to 100: the percentile. */
 const place = ref(MIDDLE)
 const typed = ref("")
+/** An amount the reader typed is exact; the slider's amounts are estimates. */
+const exact = ref(false)
 
 function stand(percentile: number, wealth: number) {
   reader.household = householdForPercentile(percentile)
@@ -104,27 +107,58 @@ function onSlide() {
   const wealth = wealthAtPercentile(p)
   typed.value = ""
   unread.value = false
+  exact.value = false
   stand(p, wealth)
+  remember()
 }
 
-/** £294,000, 294k and 1.5m all read; anything else gives null. */
+/** Where the reader last stood on purpose: the slider, or an amount they finished typing. */
+let settled = { ...reader, place: MIDDLE, exact: false }
+function remember() {
+  settled = { ...reader, place: place.value, exact: exact.value }
+}
+/** "50.000,00" passes through "50.00", and must not leave them standing at £50. */
+function restore() {
+  const { place: at, exact: wasExact, ...before } = settled
+  Object.assign(reader, before)
+  place.value = at
+  exact.value = wasExact
+}
+
+/**
+ * £294,000, 294k and 1.5m all read. Anything else gives null, "50.000,00" and "1,5m" included:
+ * dropping their commas would turn them into £50 and £15m.
+ */
 function readAmount(text: string): number | null {
-  const match = /^(-?)£?(-?\d*\.?\d+)(k|m)?$/i.exec(text.replace(/[,\s]/g, ""))
-  if (!match) return null
-  const scale = { k: 1e3, m: 1e6 }[match[3]?.toLowerCase() ?? ""] ?? 1
-  return (match[1] ? -1 : 1) * Math.round(Number(match[2]) * scale)
+  const [, number = text, unit] = /^(.*\d)\s*([km])$/i.exec(text.trim()) ?? []
+  const zeros = { k: 3, m: 6 }[unit?.toLowerCase() ?? ""] ?? 0
+  const amount = parsePounds(number, zeros || 2)
+  return amount === null ? null : Math.round(amount * 10 ** zeros)
 }
 const unread = ref(false)
+/** An empty box is not a mistake, and neither is a sign on its own. */
+const isMisread = () => readAmount(typed.value) === null && !/^[-+£\s]*$/.test(typed.value)
 
 function onType() {
   const wealth = readAmount(typed.value)
-  // An empty box is not a mistake, and neither is a sign on its own.
-  unread.value = wealth === null && !/^[-£\s]*$/.test(typed.value)
-  if (wealth === null) return
+  // "50,0" is on its way to "50,000", so it only counts as a mistake once the reader is done.
+  unread.value = isMisread() && !isUnfinishedPounds(typed.value)
+  if (wealth === null) {
+    // Wrong or rubbed out; "50,0" keeps the £50 it has reached so far.
+    if (unread.value || !isMisread()) restore()
+    return
+  }
   const p = percentileOfWealth(wealth)
   // The slider moves in half steps; round down so it never shows a place not yet reached.
   place.value = Math.floor(p * 2 + 1e-6) / 2
+  exact.value = true
   stand(p, wealth)
+}
+
+function onLeave() {
+  unread.value = isMisread()
+  if (unread.value) restore()
+  else if (readAmount(typed.value) !== null) remember()
 }
 
 const readerLine = computed(() => {
@@ -133,8 +167,7 @@ const readerLine = computed(() => {
   return `About ${haveLess(reader)} in every 100 households have less.`
 })
 const readerAmount = computed(() => {
-  // What the reader typed comes back as typed; the slider's amounts are estimates.
-  if (typed.value !== "")
+  if (exact.value)
     return `${reader.wealth < 0 ? "-" : ""}£${Math.abs(Math.round(reader.wealth)).toLocaleString("en-GB")}`
   return reader.household >= 99 ? `${pounds(WAS_ROUND_8.p99)} or more` : pounds(reader.wealth)
 })
@@ -712,6 +745,8 @@ const yearRows = [1900, 1925, 1950, 1975, 1984, 2000, LAST_YEAR].map((y) => {
                     :aria-invalid="unread"
                     aria-describedby="ask-unread"
                     @input="onType"
+                    @change="onLeave"
+                    @blur="onLeave"
                 /></span>
               </label>
               <p id="ask-unread" class="ask-unread" role="status">
