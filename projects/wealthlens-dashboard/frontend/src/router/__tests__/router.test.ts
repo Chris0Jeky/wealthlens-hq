@@ -105,7 +105,13 @@ describe("Withdrawn charts", () => {
     expect(router.currentRoute.value.path).toBe("/charts/generational-wealth")
     await router.push("/datasets/wealth-shares")
     expect(router.currentRoute.value.name).toBe("dataset-detail")
+    // Changing only :name reuses the same route record.
+    await router.push("/datasets/generational-wealth")
+    expect(router.currentRoute.value.path).toBe("/charts/generational-wealth")
     await router.push("/charts/never-existed")
+    expect(router.currentRoute.value.name).toBe("not-found")
+    await router.push("/embed/boe-rates")
+    await router.push("/embed/never-existed")
     expect(router.currentRoute.value.name).toBe("not-found")
     // Each step loads a real page, which is slow when the whole suite runs.
   }, 30_000)
