@@ -18,8 +18,8 @@
  * Accessed: 2026-12-22
  */
 import { ref, computed, useId, watch } from "vue"
-import { parsePounds } from "@/utils/parsePounds"
 import { useClipboard } from "@/composables/useClipboard"
+import { usePoundField } from "@/composables/usePoundField"
 import { useShowResult } from "@/composables/useShowResult"
 import { SITE_URL } from "@/constants/site"
 import { WAS_ACCREDITATION_LOSS } from "@/constants/wasCaveat"
@@ -69,7 +69,8 @@ const wealthInput = ref("")
 const hasCalculated = ref(false)
 
 /** Read a pound amount without guessing ambiguous grouping */
-const parsedWealth = computed(() => parsePounds(wealthInput.value))
+const wealthField = usePoundField(wealthInput)
+const { amount: parsedWealth, invalid: wealthInvalid } = wealthField
 
 /** Whether the current input is valid */
 const isValid = computed(() => parsedWealth.value !== null)
@@ -121,6 +122,7 @@ function calculate() {
 /** Handle Enter key on the input (single mode) */
 function onKeydown(e: KeyboardEvent) {
   if (e.key === "Enter") {
+    wealthField.stopEditing()
     calculate()
   }
 }
@@ -157,14 +159,14 @@ const compareInputB = ref("")
 const hasCompared = ref(false)
 
 /** Parse Amount A */
-const parsedA = computed(() => parsePounds(compareInputA.value))
+const fieldA = usePoundField(compareInputA)
+const { amount: parsedA, invalid: invalidA } = fieldA
 
 /** Parse Amount B */
-const parsedB = computed(() => parsePounds(compareInputB.value))
+const fieldB = usePoundField(compareInputB)
+const { amount: parsedB, invalid: invalidB } = fieldB
 
 /** Whether both comparison inputs are valid */
-const invalidA = computed(() => compareInputA.value.length > 0 && parsedA.value === null)
-const invalidB = computed(() => compareInputB.value.length > 0 && parsedB.value === null)
 const isCompareValid = computed(() => parsedA.value !== null && parsedB.value !== null)
 
 /** Decile for Amount A */
@@ -244,6 +246,8 @@ function compareCalculate() {
 /** Handle Enter key on comparison inputs */
 function onCompareKeydown(e: KeyboardEvent) {
   if (e.key === "Enter") {
+    fieldA.stopEditing()
+    fieldB.stopEditing()
     compareCalculate()
   }
 }
@@ -383,7 +387,9 @@ function getOrdinal(n: number): string {
             class="calc__input"
             placeholder="e.g. 150,000"
             aria-describedby="wealth-input-help"
-            :aria-invalid="wealthInput.length > 0 && !isValid ? 'true' : undefined"
+            :aria-invalid="wealthInvalid ? 'true' : undefined"
+            @focus="wealthField.startEditing"
+            @blur="wealthField.stopEditing"
             @keydown="onKeydown"
           />
           <button class="wl-btn wl-btn--red calc__btn" :disabled="!isValid" @click="calculate">
@@ -391,7 +397,7 @@ function getOrdinal(n: number): string {
           </button>
         </div>
 
-        <p v-if="wealthInput.length > 0 && !isValid" class="calc__error" role="alert">
+        <p v-if="wealthInvalid" class="calc__error" role="alert">
           Enter a pound amount, for example 50,000 or 50,000.50. Use a minus sign for net debt.
         </p>
 
@@ -597,6 +603,8 @@ function getOrdinal(n: number): string {
                 placeholder="e.g. 150,000"
                 aria-describedby="compare-input-a-help"
                 :aria-invalid="invalidA ? 'true' : undefined"
+                @focus="fieldA.startEditing"
+                @blur="fieldA.stopEditing"
                 @keydown="onCompareKeydown"
               />
             </div>
@@ -626,6 +634,8 @@ function getOrdinal(n: number): string {
                 placeholder="e.g. 500,000"
                 aria-describedby="compare-input-b-help"
                 :aria-invalid="invalidB ? 'true' : undefined"
+                @focus="fieldB.startEditing"
+                @blur="fieldB.stopEditing"
                 @keydown="onCompareKeydown"
               />
             </div>

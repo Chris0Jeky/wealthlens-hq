@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { parsePounds } from "../parsePounds"
+import { isUnfinishedPounds, parsePounds } from "../parsePounds"
 
 describe("parsePounds", () => {
   it.each([
@@ -36,5 +36,19 @@ describe("parsePounds", () => {
     "9".repeat(310),
   ])("does not guess at malformed or non-finite input: %s", (text) =>
     expect(parsePounds(text)).toBeNull(),
+  )
+})
+
+describe("isUnfinishedPounds", () => {
+  it.each(["50,", "50,0", "50,00", "-£1,234,5", "£1 2", "1\u202f234 56"])(
+    "sees that %s only lacks its last digits",
+    (text) => {
+      expect(parsePounds(text)).toBeNull()
+      expect(isUnfinishedPounds(text)).toBe(true)
+    },
+  )
+  it.each(["", "-", "50", "50,000", "50,0000", "5000,0", "50.000,00", "50,00.5", "1e5", "abc"])(
+    "does not take %s for one",
+    (text) => expect(isUnfinishedPounds(text)).toBe(false),
   )
 })
