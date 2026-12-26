@@ -22,6 +22,7 @@ import { useResponsiveChartOption } from "@/composables/useResponsiveChartOption
 import { useChartTheme } from "@/composables/useChartTheme"
 import { useChartData } from "@/composables/useChartData"
 import type { EChartsExportable } from "@/composables/useChartExport"
+import { WAS_PENSION_CORRECTION } from "@/constants/wasCaveat"
 import { escapeHtml, toNumberOrNaN, warnIfSignificantDataLoss } from "@/utils/chart"
 import AccessibleDataTable from "@/components/AccessibleDataTable.vue"
 
@@ -233,7 +234,7 @@ const option = computed(() => {
       :rows="tableRows"
       :columns="tableColumns"
       :numeric-columns="tableNumericColumns"
-      caption="Total household wealth by decile in Great Britain (£bn), ordered from the poorest (1st) to the richest (10th) decile. Source: ONS Wealth and Assets Survey."
+      caption="Total household wealth by decile in Great Britain, April 2020 to March 2022 (£bn), ordered from the poorest (1st) to the richest (10th) decile. Source: ONS Wealth and Assets Survey."
     />
 
     <!-- Source citation -->
@@ -246,7 +247,7 @@ const option = computed(() => {
         class="underline hover:text-[var(--wl-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--wl-red)] rounded"
       >
         ONS Wealth and Assets Survey<span class="sr-only"> (opens in new tab)</span></a
-      >, accessed 2026-05-15
+      >, April 2020 to March 2022, accessed 2026-05-15
     </p>
 
     <!-- Provenance caveat mandated by research/methodology/was-caveats.md: any
@@ -259,6 +260,7 @@ const option = computed(() => {
       Note: the Wealth and Assets Survey had its accredited official statistics status suspended in
       June 2025 (declining response rates), and household surveys under-record wealth at the very
       top — so the true gap between the richest and poorest deciles is likely wider than shown.
+      {{ WAS_PENSION_CORRECTION }}
     </p>
   </div>
 </template>

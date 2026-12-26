@@ -15,7 +15,7 @@ import SourceCitation from "@/components/SourceCitation.vue"
 import { usePageMeta } from "@/composables/usePageMeta"
 import { SITE_URL } from "@/constants/site"
 import { questionShare } from "@/config/questions"
-import { WAS_ACCREDITATION_LOSS } from "@/constants/wasCaveat"
+import { WAS_ACCREDITATION_LOSS, WAS_PENSION_CORRECTION } from "@/constants/wasCaveat"
 import {
   AGE_GROUPS,
   AGE_WEALTH_SOURCE,
@@ -316,9 +316,8 @@ async function copyFigure() {
         counts in their parents' household. Great Britain, April 2020 to March 2022, from a survey
         that reached {{ group.surveyed.toLocaleString("en-GB") }} people in this age group. ONS
         gives no margin of error for this table. ONS interviewed by telephone during the pandemic
-        and asks for caution with this period. In December 2026 it said it had found errors in some
-        pensions for April 2018 to March 2022 and would publish corrected tables, so these figures
-        may change. The Wealth and Assets Survey {{ WAS_ACCREDITATION_LOSS }}.
+        and asks for caution with this period. {{ WAS_PENSION_CORRECTION }} The Wealth and Assets
+        Survey {{ WAS_ACCREDITATION_LOSS }}.
       </p>
       <SourceCitation
         :source="AGE_WEALTH_SOURCE.name"

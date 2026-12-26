@@ -11,6 +11,7 @@ import type { StatItem } from "@/components/StatStrip.vue"
 import type { SeriesLegendItem } from "@/components/ChartToolbar.vue"
 import type { RelatedChartItem } from "@/components/RelatedCharts.vue"
 import { COLOR_TOP_10, COLOR_TOP_1 } from "@/config/chartColors"
+import { WAS_PENSION_CORRECTION_SHORT } from "@/constants/wasCaveat"
 
 /**
  * Full article configuration for a chart page. Charts without a full
@@ -217,8 +218,7 @@ export const chartConfigs: Record<string, ChartConfig> = {
       {
         domain: "Wealth · Great Britain",
         title: "Total household wealth by decile",
-        finding:
-          "In April 2020 to March 2022 the wealthiest tenth of households held <b>£5.5tn</b> and the least wealthy tenth £13.9bn.",
+        finding: `In April 2020 to March 2022 the wealthiest tenth of households held <b>£5.5tn</b> and the least wealthy tenth £13.9bn. ${WAS_PENSION_CORRECTION_SHORT}`,
         to: "/charts/wealth-by-decile",
         sparkType: "bar",
       },
@@ -904,8 +904,7 @@ export const chartConfigs: Record<string, ChartConfig> = {
       {
         domain: "Wealth · Great Britain",
         title: "Total household wealth by decile",
-        finding:
-          "In April 2020 to March 2022 the least wealthy tenth held <b>£13.9bn</b>, 0.1% of the total.",
+        finding: `In April 2020 to March 2022 the least wealthy tenth held <b>£13.9bn</b>, 0.1% of the total. ${WAS_PENSION_CORRECTION_SHORT}`,
         to: "/charts/wealth-by-decile",
         sparkType: "bar",
       },
@@ -1064,8 +1063,7 @@ export const chartConfigs: Record<string, ChartConfig> = {
       {
         domain: "Wealth · Great Britain",
         title: "Total household wealth by decile",
-        finding:
-          "In April 2020 to March 2022 the wealthiest tenth of households held <b>£5.5tn</b> and the least wealthy tenth £13.9bn.",
+        finding: `In April 2020 to March 2022 the wealthiest tenth of households held <b>£5.5tn</b> and the least wealthy tenth £13.9bn. ${WAS_PENSION_CORRECTION_SHORT}`,
         to: "/charts/wealth-by-decile",
         sparkType: "bar",
       },

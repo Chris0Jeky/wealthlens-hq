@@ -135,6 +135,14 @@ describe("WealthByDecileChart accessible data table", () => {
     expect(caption).toContain("ONS Wealth and Assets Survey")
   })
 
+  it("says which period its figures cover, so the ONS notice can be read against it", () => {
+    const wrapper = mount(WealthByDecileChart)
+    expect(wrapper.find("table caption").text()).toContain("April 2020 to March 2022")
+    const source = wrapper.findAll("p").find((p) => p.text().startsWith("Source:"))
+    expect(source?.text()).toContain("April 2020 to March 2022")
+    expect(wrapper.text()).toContain("affect its figures for April 2018 to March 2022")
+  })
+
   it("drops rows with a non-numeric value and never shows the literal 'NaN'", () => {
     // A malformed wealth value must be filtered out by parsedData (mirroring the
     // chart), so it never reaches the table; the valid rows still render.

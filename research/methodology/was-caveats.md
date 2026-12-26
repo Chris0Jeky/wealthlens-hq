@@ -1,6 +1,6 @@
 # WAS Caveats and Methodology Notes
 
-Last updated: 2026-12-22
+Last updated: 2026-12-25
 
 This file documents known issues with the ONS Wealth and Assets Survey that must be addressed in any WealthLens chart sourced from WAS data.
 
@@ -21,6 +21,15 @@ In December 2024, ONS changed how it values defined-benefit pensions in the WAS,
 - Time-series charts spanning the methodology change must note the break.
 - Do not compare pre-change and post-change figures without adjustment.
 - Clearly state which methodology is used in chart metadata.
+
+## Private Pension Errors, April 2018 to March 2022 (December 2026)
+
+On 3 December 2026 ONS put a notice on the total wealth tables this project cites. Some hybrid and other retained pensions were put in the wrong category, so their wealth was counted twice or left out of totals, and some active defined benefit pensions were not capped at a retirement age of 70. Only April 2018 to March 2022 (Rounds 7 and 8) is affected. ONS will publish corrected tables with its next full back series, and has not said how large the changes are (https://www.ons.gov.uk/peoplepopulationandcommunity/personalandhouseholdfinances/incomeandwealth/datasets/totalwealthwealthingreatbritain, accessed 2026-12-25).
+
+**What this means for WealthLens:**
+- Every page that shows an April 2018 to March 2022 figure from the survey says so, through `WAS_PENSION_CORRECTION` in `frontend/src/constants/wasCaveat.ts`.
+- Do not guess the size or direction of the change.
+- When the corrected tables are out, refresh the figures and remove the sentence in the same change.
 
 ## Top-Tail Undercoverage (~£800bn)
 

@@ -22,7 +22,7 @@ import { useClipboard } from "@/composables/useClipboard"
 import { usePoundField } from "@/composables/usePoundField"
 import { useShowResult } from "@/composables/useShowResult"
 import { SITE_URL } from "@/constants/site"
-import { WAS_ACCREDITATION_LOSS } from "@/constants/wasCaveat"
+import { WAS_ACCREDITATION_LOSS, WAS_PENSION_CORRECTION } from "@/constants/wasCaveat"
 import {
   getDecile,
   getPercentile,
@@ -312,6 +312,7 @@ function getOrdinal(n: number): string {
       <p :id="caveatId" class="calc__caveat">
         Note: the Wealth and Assets Survey {{ WAS_ACCREDITATION_LOSS }}, and household surveys
         under-record wealth at the very top, so treat these rankings as approximate.
+        {{ WAS_PENSION_CORRECTION }}
       </p>
       <!-- WAS figures are on screen before a calculation, so the citation is here too. -->
       <div class="calc__source">
