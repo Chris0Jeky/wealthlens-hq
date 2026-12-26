@@ -11,8 +11,9 @@
 // responses so deep links can't be served from a stale SPA-fallback shell.
 // (HTML stays network-first, so online visitors always get the baked pages.)
 // wl-v3: a chart was taken down, so drop cached copies of its data.
+// wl-v4: the newsletter form was taken down, so drop cached pages that still show it.
 
-const CACHE_NAME = "wl-v3"
+const CACHE_NAME = "wl-v4"
 const OFFLINE_URL = "/wealthlens-hq/offline.html"
 const API_OFFLINE_BODY = JSON.stringify({
   error: "service_unavailable",

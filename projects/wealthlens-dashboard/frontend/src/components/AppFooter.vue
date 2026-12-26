@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { RouterLink } from "vue-router"
 import NewsletterSignup from "@/components/NewsletterSignup.vue"
+import { newsletterListId } from "@/config/newsletter"
 import HealthStatus from "./HealthStatus.vue"
 
 const year = new Date().getFullYear()
+const newsletterList = newsletterListId()
 </script>
 
 <template>
@@ -126,9 +128,9 @@ const year = new Date().getFullYear()
       </div>
     </div>
 
-    <!-- Newsletter -->
-    <div class="foot-newsletter">
-      <NewsletterSignup />
+    <!-- Newsletter: hidden unless a real list is configured (config/newsletter.ts) -->
+    <div v-if="newsletterList" class="foot-newsletter">
+      <NewsletterSignup :list-id="newsletterList" />
     </div>
 
     <!-- Bottom bar -->
