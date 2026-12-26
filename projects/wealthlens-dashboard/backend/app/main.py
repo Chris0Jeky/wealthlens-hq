@@ -81,11 +81,24 @@ def _read_git_head(git_dir: Path) -> str | None:
             return head
 
         ref = head.removeprefix("ref:").strip()
-        ref_path = git_dir / ref
+        # A linked worktree owns its HEAD, but its branch refs (loose or
+        # packed) live in the common directory. Never substitute the main
+        # worktree's HEAD: it can be on a completely different revision.
+        ref_dir = git_dir
+        common_marker = git_dir / "commondir"
+        if ref.startswith("refs/heads/") and common_marker.is_file():
+            common = common_marker.read_text(encoding="utf-8").strip()
+            if not common:
+                return None
+            # An absolute operand replaces git_dir; a relative one is
+            # interpreted relative to the directory containing the marker.
+            ref_dir = git_dir / common
+
+        ref_path = ref_dir / ref
         if ref_path.is_file():
             return ref_path.read_text(encoding="utf-8").strip()
 
-        packed_refs = git_dir / "packed-refs"
+        packed_refs = ref_dir / "packed-refs"
         if packed_refs.is_file():
             for line in packed_refs.read_text(encoding="utf-8").splitlines():
                 if line.startswith("#") or line.startswith("^"):
@@ -93,7 +106,7 @@ def _read_git_head(git_dir: Path) -> str | None:
                 parts = line.split(" ", 1)
                 if len(parts) == 2 and parts[1] == ref:
                     return parts[0]
-    except OSError:
+    except (OSError, UnicodeError):
         return None
     return None
 
