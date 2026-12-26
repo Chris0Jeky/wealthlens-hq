@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest"
 import { matchSlots, placementOf, restack, type Placement } from "../assign"
 import {
