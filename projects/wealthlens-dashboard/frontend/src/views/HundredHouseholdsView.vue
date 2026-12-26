@@ -106,6 +106,19 @@ function onSlide() {
   typed.value = ""
   unread.value = false
   stand(p, wealth)
+  remember()
+}
+
+/** Where the reader last stood on purpose: the slider, or an amount they finished typing. */
+let settled = { ...reader, place: MIDDLE }
+function remember() {
+  settled = { ...reader, place: place.value }
+}
+/** "50.000,00" passes through "50.00", and must not leave them standing at £50. */
+function restore() {
+  const { place: at, ...before } = settled
+  Object.assign(reader, before)
+  place.value = at
 }
 
 /**
@@ -120,17 +133,24 @@ function readAmount(text: string): number | null {
 }
 const unread = ref(false)
 /** An empty box is not a mistake, and neither is a sign on its own. */
-const isMisread = () => readAmount(typed.value) === null && !/^[-£\s]*$/.test(typed.value)
+const isMisread = () => readAmount(typed.value) === null && !/^[-+£\s]*$/.test(typed.value)
 
 function onType() {
   const wealth = readAmount(typed.value)
   // "50,0" is on its way to "50,000", so it only counts as a mistake once the reader is done.
   unread.value = isMisread() && !isUnfinishedPounds(typed.value)
+  if (unread.value) restore()
   if (wealth === null) return
   const p = percentileOfWealth(wealth)
   // The slider moves in half steps; round down so it never shows a place not yet reached.
   place.value = Math.floor(p * 2 + 1e-6) / 2
   stand(p, wealth)
+}
+
+function onLeave() {
+  unread.value = isMisread()
+  if (unread.value) restore()
+  else if (readAmount(typed.value) !== null) remember()
 }
 
 const readerLine = computed(() => {
@@ -140,7 +160,7 @@ const readerLine = computed(() => {
 })
 const readerAmount = computed(() => {
   // What the reader typed comes back as typed; the slider's amounts are estimates.
-  if (typed.value !== "")
+  if (typed.value !== "" && !unread.value)
     return `${reader.wealth < 0 ? "-" : ""}£${Math.abs(Math.round(reader.wealth)).toLocaleString("en-GB")}`
   return reader.household >= 99 ? `${pounds(WAS_ROUND_8.p99)} or more` : pounds(reader.wealth)
 })
@@ -718,7 +738,8 @@ const yearRows = [1900, 1925, 1950, 1975, 1984, 2000, LAST_YEAR].map((y) => {
                     :aria-invalid="unread"
                     aria-describedby="ask-unread"
                     @input="onType"
-                    @change="unread = isMisread()"
+                    @change="onLeave"
+                    @blur="onLeave"
                 /></span>
               </label>
               <p id="ask-unread" class="ask-unread" role="status">

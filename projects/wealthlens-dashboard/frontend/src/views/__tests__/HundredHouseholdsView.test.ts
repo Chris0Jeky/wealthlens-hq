@@ -136,6 +136,25 @@ describe("HundredHouseholdsView", () => {
     },
   )
 
+  it.each(["£50.000,00", "1,5m", "1.5bn"])(
+    "leaves the reader where they stood when %s is typed key by key",
+    async (text) => {
+      const wrapper = await mountStory()
+      const typed = wrapper.find<HTMLInputElement>('.ask-type input[type="text"]')
+      const slider = wrapper.find<HTMLInputElement>('input[type="range"]')
+      await slider.setValue("90")
+      const before = wrapper.find(".ask-out").text()
+      for (let end = 1; end <= text.length; end++) {
+        typed.element.value = text.slice(0, end)
+        await typed.trigger("input")
+      }
+      expect(wrapper.find("#ask-unread").text()).toContain("not an amount")
+      expect(wrapper.find(".ask-out").text()).toBe(before)
+      expect(slider.element.value).toBe("90")
+      wrapper.unmount()
+    },
+  )
+
   it("does not call 50,000 a mistake on the way there", async () => {
     const wrapper = await mountStory()
     const typed = wrapper.find<HTMLInputElement>('.ask-type input[type="text"]')
@@ -153,7 +172,7 @@ describe("HundredHouseholdsView", () => {
     // Leaving it half typed is one.
     await type("50,00")
     expect(wrapper.find("#ask-unread").text()).toBe("")
-    await typed.trigger("change")
+    await typed.trigger("blur")
     expect(wrapper.find("#ask-unread").text()).toContain("not an amount")
     wrapper.unmount()
   })
