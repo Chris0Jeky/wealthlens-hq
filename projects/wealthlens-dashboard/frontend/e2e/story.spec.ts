@@ -87,9 +87,13 @@ for (const size of SIZES) {
         })
       for (const height of [62, 0]) {
         await setBar(height)
-        await expect.poll(async () => (await edges()).clear).toBeGreaterThan(0)
-        expect((await edges()).clear).toBeLessThan(60)
-        expect((await edges()).below).toBeGreaterThanOrEqual(0)
+        // The page measures again a frame after the bar changes, so wait for all three together.
+        await expect(async () => {
+          const { clear, below } = await edges()
+          expect(clear).toBeGreaterThan(0)
+          expect(clear).toBeLessThan(60)
+          expect(below).toBeGreaterThanOrEqual(0)
+        }).toPass({ timeout: 10_000 })
       }
     })
 
