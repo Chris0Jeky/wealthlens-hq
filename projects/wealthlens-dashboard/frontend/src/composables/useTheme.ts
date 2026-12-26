@@ -17,31 +17,16 @@ function migrateOldKey(): void {
   }
 }
 
+/**
+ * Every visit opens in the site's own cream design. The dark one is not finished (the About page
+ * and some dataset titles are not readable in it), and only pages with a chart call this, so
+ * following the system's dark preference, or a choice stored by an older version's switch, turned
+ * the front page and the chart pages dark and left the other pages cream. No page shows the switch
+ * now; when the dark design is finished, read the stored choice here again.
+ */
 function getInitialTheme(): Theme {
-  if (typeof window === "undefined") return "light"
-
-  migrateOldKey()
-
-  try {
-    const stored = localStorage.getItem(STORAGE_KEY)
-    if (stored === "light" || stored === "dark") return stored
-  } catch {
-    // localStorage unavailable
-  }
-
-  if (typeof window.matchMedia === "function") {
-    return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"
-  }
-
+  if (typeof window !== "undefined") migrateOldKey()
   return "light"
-}
-
-function hasExplicitPreference(): boolean {
-  try {
-    return localStorage.getItem(STORAGE_KEY) !== null
-  } catch {
-    return false
-  }
 }
 
 const theme = ref<Theme>(getInitialTheme())
@@ -59,16 +44,6 @@ function ensureWatcher() {
   if (watcherCreated) return
   watcherCreated = true
   watchEffect(applyTheme)
-}
-
-// Listen for system theme changes when no explicit preference is set
-if (typeof window !== "undefined" && typeof window.matchMedia === "function") {
-  const mql = window.matchMedia("(prefers-color-scheme: dark)")
-  mql.addEventListener("change", (e) => {
-    if (!hasExplicitPreference()) {
-      theme.value = e.matches ? "dark" : "light"
-    }
-  })
 }
 
 applyTheme()
