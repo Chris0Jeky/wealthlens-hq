@@ -50,12 +50,23 @@ describe("StatStrip", () => {
     expect(cells[1].classes()).not.toContain("stat-strip__cell--headline")
   })
 
-  it("handles empty stats array gracefully", () => {
+  it("leaves no empty box or landmark when there are no stats", () => {
     const wrapper = mount(StatStrip, {
       props: { stats: [] },
     })
-    expect(wrapper.findAll(".stat-strip__cell")).toHaveLength(0)
-    expect(wrapper.find(".stat-strip").exists()).toBe(true)
+    expect(wrapper.find("section").exists()).toBe(false)
+  })
+
+  it.each([
+    ["84,292", "£", "£84,292", undefined],
+    ["326.9", "£bn", "£326.9bn", "bn"],
+    ["5.0", "×", "5.0×", "×"],
+  ])("writes %s with the unit %s as %s", (value, unit, text, sup) => {
+    const wrapper = mount(StatStrip, {
+      props: { stats: [{ label: "", value, unit, description: "" }] },
+    })
+    expect(wrapper.find(".stat-strip__value").text()).toBe(text)
+    expect(wrapper.find("sup").exists() ? wrapper.find("sup").text() : undefined).toBe(sup)
   })
 
   it("has an accessible section with aria-label", () => {

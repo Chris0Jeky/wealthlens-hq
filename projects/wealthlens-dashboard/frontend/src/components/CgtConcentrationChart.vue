@@ -38,6 +38,7 @@ import TabGroup, { type Tab } from "@/components/TabGroup.vue"
 import AccessibleDataTable from "@/components/AccessibleDataTable.vue"
 import type { DatasetRow } from "@/stores/data"
 import { useChartData } from "@/composables/useChartData"
+import { LOAD_ERROR_HINT } from "@/constants/loadErrorHint"
 import type { EChartsExportable } from "@/composables/useChartExport"
 import { escapeHtml, toNumberOrNaN, warnIfSignificantDataLoss } from "@/utils/chart"
 
@@ -461,7 +462,7 @@ const curveAriaLabel = computed(() => {
   <div v-else-if="error" class="py-10 text-center" role="alert">
     <p class="text-[var(--wl-red)] font-medium">{{ error }}</p>
     <p class="text-[var(--wl-ink-muted)] text-sm mt-2">
-      Make sure the backend API is running on port 8000.
+      {{ LOAD_ERROR_HINT }}
     </p>
   </div>
 
