@@ -31,6 +31,18 @@ describe("chart introductions", () => {
     }
   })
 
+  it.each([
+    ["cgt-concentration", "CgtConcentrationChart"],
+    ["inheritance-tax", "InheritanceTaxChart"],
+  ])("%s says which of the chart's views its reading help is for", (name, component) => {
+    const source = readFileSync(resolve(`src/components/${component}.vue`), "utf-8")
+    const views = [...source.matchAll(/\{ id: "\w+", label: "([^"]+)" \}/g)].map((m) => m[1])
+    expect(views).toHaveLength(2)
+    const help = CHART_INTROS[name]!.lede.filter((text) => /\b(bars?|line|ring)\b/.test(text))
+    expect(help).toHaveLength(1)
+    expect(help[0]).toContain(`In the first view, ${views[0]},`)
+  })
+
   it("leaves the front page's titles neutral, so its questions are not answered there", () => {
     expect(MINUTE_QUESTIONS.length).toBeGreaterThan(0)
     for (const title of Object.values(simpleChartTitles)) {

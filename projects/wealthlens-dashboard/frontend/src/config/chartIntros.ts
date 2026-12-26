@@ -30,8 +30,8 @@ export const CHART_INTROS: Readonly<Record<string, ChartIntro>> = {
     headline: "A few very large gains make up most of the capital gains taxed",
     lede: [
       "In 2024-25, 551,000 people had UK capital gains tax to pay. About 8,000 of them had gains of £2 million or more, and they made 54.5% of the gains of the whole group. HMRC's figures for that year are provisional.",
-      "A capital gain is the profit from selling something that has gone up in value, such as shares or a second home. Each bar covers gains from the amount under it up to the next amount.",
-      "Read the line from right to left. It adds the bars together, starting from the largest gains, and reaches the 54.5% at £2 million. Gains made by trusts are not included.",
+      "A capital gain is the profit from selling something that has gone up in value, such as shares or a second home. Gains made by trusts are not included.",
+      "In the first view, By gain band, each bar covers gains from the amount under it up to the next amount. Read its line from right to left: it adds the bars together, starting from the largest gains, and reaches the 54.5% at £2 million.",
     ],
   },
   "wage-stagnation": {
@@ -45,7 +45,7 @@ export const CHART_INTROS: Readonly<Record<string, ChartIntro>> = {
     headline: "Fewer than 1 in 20 deaths lead to an inheritance tax charge",
     lede: [
       "Of the people in the UK who died in the 2023-24 tax year, 4.72% left an estate that was charged inheritance tax. Since 2001-02 the share has been as low as 2.65%, in 2009-10, and as high as 5.96%, in 2006-07.",
-      "The ring counts every death in the latest year. Not reporting means that no return was sent to HMRC. Most estates that owe no tax do not need to send one. The bars show the taxed share for each year.",
+      "In the first view, Trend, the ring counts every death in the latest year and the bars show the taxed share for each year. Not reporting means that no return was sent to HMRC. Most estates that owe no tax do not need to send one.",
     ],
   },
 }
