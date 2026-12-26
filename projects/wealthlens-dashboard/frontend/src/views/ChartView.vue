@@ -287,6 +287,7 @@ usePageMeta({
           >
             {{ seg.label }}
           </router-link>
+          <span v-else-if="i < config.breadcrumb.length - 1">{{ seg.label }}</span>
           <span v-else class="crumb__current" aria-current="page">
             {{ seg.label }}
           </span>

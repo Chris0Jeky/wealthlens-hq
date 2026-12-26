@@ -30,6 +30,7 @@ import { useResponsiveChartOption } from "@/composables/useResponsiveChartOption
 import { useChartTheme } from "@/composables/useChartTheme"
 import AccessibleDataTable from "@/components/AccessibleDataTable.vue"
 import { useChartData } from "@/composables/useChartData"
+import { LOAD_ERROR_HINT } from "@/constants/loadErrorHint"
 import type { DatasetRow } from "@/stores/data"
 import type { EChartsExportable } from "@/composables/useChartExport"
 import {
@@ -266,7 +267,7 @@ const option = computed(() => {
   <div v-else-if="error" class="py-10 text-center" role="alert">
     <p class="text-[var(--wl-red)] font-medium">{{ error }}</p>
     <p class="text-[var(--wl-ink-muted)] text-sm mt-2">
-      Make sure the backend API is running on port 8000.
+      {{ LOAD_ERROR_HINT }}
     </p>
   </div>
 

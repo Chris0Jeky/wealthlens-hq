@@ -55,7 +55,7 @@ const year = new Date().getFullYear()
             <RouterLink to="/charts/cgt-concentration">{{ $t("footer.tax") }}</RouterLink>
           </li>
           <li>
-            <RouterLink to="/charts/wealth-by-decile">{{
+            <RouterLink to="/charts/gdhi-by-region">{{
               $t("footer.incomeOpportunity")
             }}</RouterLink>
           </li>
@@ -142,7 +142,7 @@ const year = new Date().getFullYear()
 
 <style scoped>
 /* ============================================================
-   FOOTER — 4-column broadsheet footer
+   FOOTER — brand and four link columns, broadsheet-style
    ============================================================ */
 .foot {
   padding: 56px 0 32px;
@@ -154,7 +154,7 @@ const year = new Date().getFullYear()
   margin: 0 auto;
   padding: 0 32px;
   display: grid;
-  grid-template-columns: 2fr 1fr 1fr 1fr;
+  grid-template-columns: 2fr repeat(4, 1fr);
   gap: 48px;
 }
 
@@ -265,15 +265,21 @@ const year = new Date().getFullYear()
 }
 
 /* --- Responsive ---------------------------------------------- */
-@media (max-width: 768px) {
+@media (max-width: 1023px) {
   .foot-inner {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(4, 1fr);
     gap: 32px;
-    padding: 0 16px;
   }
 
   .foot-brand {
     grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 768px) {
+  .foot-inner {
+    grid-template-columns: 1fr 1fr;
+    padding: 0 16px;
   }
 
   .foot-newsletter {

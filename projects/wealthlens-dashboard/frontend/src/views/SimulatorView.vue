@@ -79,7 +79,7 @@ const liveSummary = computed(() => {
 </script>
 
 <template>
-  <main class="mx-auto max-w-3xl px-4 py-8">
+  <div class="mx-auto max-w-3xl px-4 py-8">
     <h1 class="text-2xl font-bold text-wl-ink">Policy scenario explorer</h1>
     <p class="mt-2 text-sm text-wl-ink-muted">
       Headline revenue estimates for wealth-tax policy scenarios, from the open WealthLens
@@ -179,5 +179,5 @@ const liveSummary = computed(() => {
     <div v-else-if="scenarioList" role="status" class="mt-6 text-sm text-wl-ink-muted">
       No scenarios are available yet.
     </div>
-  </main>
+  </div>
 </template>

@@ -99,7 +99,7 @@ export const chartConfigs: Record<string, ChartConfig> = {
       { label: "Home", to: "/" },
       { label: "The data", to: "/" },
       /* Future pillar routes: link to pillar index when it exists */
-      { label: "Wealth", to: "#" },
+      { label: "Wealth" },
       { label: "Who owns wealth in the UK?" },
     ],
     pills: [
@@ -247,7 +247,7 @@ export const chartConfigs: Record<string, ChartConfig> = {
     breadcrumb: [
       { label: "Home", to: "/" },
       { label: "The data", to: "/" },
-      { label: "Work & Pay", to: "#" },
+      { label: "Work & Pay" },
       { label: "Output per hour and real pay since 2000" },
     ],
     pills: [
@@ -390,7 +390,7 @@ export const chartConfigs: Record<string, ChartConfig> = {
     breadcrumb: [
       { label: "Home", to: "/" },
       { label: "The data", to: "/" },
-      { label: "Income", to: "#" },
+      { label: "Income" },
       { label: "Income per head across the UK" },
     ],
     pills: [
@@ -529,7 +529,7 @@ export const chartConfigs: Record<string, ChartConfig> = {
     breadcrumb: [
       { label: "Home", to: "/" },
       { label: "The data", to: "/" },
-      { label: "Tax", to: "#" },
+      { label: "Tax" },
       { label: "Cash receipts from five taxes" },
     ],
     pills: [
@@ -672,7 +672,7 @@ export const chartConfigs: Record<string, ChartConfig> = {
     breadcrumb: [
       { label: "Home", to: "/" },
       { label: "The data", to: "/" },
-      { label: "Economy", to: "#" },
+      { label: "Economy" },
       { label: "The cost of borrowing: interest rate history" },
     ],
     pills: [
@@ -817,7 +817,7 @@ export const chartConfigs: Record<string, ChartConfig> = {
     breadcrumb: [
       { label: "Home", to: "/" },
       { label: "The data", to: "/" },
-      { label: "Poverty", to: "#" },
+      { label: "Poverty" },
       { label: "Child poverty by UK region" },
     ],
     pills: [
@@ -927,7 +927,7 @@ export const chartConfigs: Record<string, ChartConfig> = {
     breadcrumb: [
       { label: "Home", to: "/" },
       { label: "The data", to: "/" },
-      { label: "Wealth", to: "#" },
+      { label: "Wealth" },
       { label: "The same age, twelve years on" },
     ],
     pills: [
