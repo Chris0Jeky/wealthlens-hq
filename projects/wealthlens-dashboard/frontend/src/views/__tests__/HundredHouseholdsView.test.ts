@@ -109,6 +109,55 @@ describe("HundredHouseholdsView", () => {
     wrapper.unmount()
   })
 
+  it.each([
+    ["£50,000.50", "£50,001"],
+    ["£-2,000", "-£2,000"],
+    ["1 250 000", "£1,250,000"],
+    ["1.125m", "£1,125,000"],
+    ["1,250 K", "£1,250,000"],
+  ])("reads %s as %s", async (text, shown) => {
+    const wrapper = await mountStory()
+    await wrapper.find('.ask-type input[type="text"]').setValue(text)
+    expect(wrapper.find(".ask-out strong").text()).toBe(shown)
+    expect(wrapper.find("#ask-unread").text()).toBe("")
+    wrapper.unmount()
+  })
+
+  it.each(["£50.000,00", "50.000", "1,5m", "1.5.5m", "£50£000", "1e5"])(
+    "does not turn %s into another amount",
+    async (text) => {
+      const wrapper = await mountStory()
+      const typed = wrapper.find('.ask-type input[type="text"]')
+      await typed.setValue("300k")
+      await typed.setValue(text)
+      expect(wrapper.find(".ask-out strong").text()).toBe("£300,000")
+      expect(wrapper.find("#ask-unread").text()).toContain("not an amount")
+      wrapper.unmount()
+    },
+  )
+
+  it("does not call 50,000 a mistake on the way there", async () => {
+    const wrapper = await mountStory()
+    const typed = wrapper.find<HTMLInputElement>('.ask-type input[type="text"]')
+    // setValue() also sends "change", which a browser sends only when the reader leaves the box.
+    const type = (text: string) => {
+      typed.element.value = text
+      return typed.trigger("input")
+    }
+    for (const text of ["5", "50", "50,", "50,0", "50,00", "50,000"]) {
+      await type(text)
+      expect(wrapper.find("#ask-unread").text(), text).toBe("")
+    }
+    expect(wrapper.find(".ask-out strong").text()).toBe("£50,000")
+
+    // Leaving it half typed is one.
+    await type("50,00")
+    expect(wrapper.find("#ask-unread").text()).toBe("")
+    await typed.trigger("change")
+    expect(wrapper.find("#ask-unread").text()).toContain("not an amount")
+    wrapper.unmount()
+  })
+
   it("never says a place the pegs do not show, just below and at the top 1%", async () => {
     const wrapper = await mountStory()
     const typed = wrapper.find('.ask-type input[type="text"]')

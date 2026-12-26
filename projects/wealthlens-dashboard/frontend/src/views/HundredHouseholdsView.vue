@@ -40,6 +40,7 @@ import {
   YEAR_SHARES,
 } from "@/story/storyData"
 import { isPrerendering } from "@/utils/observatory"
+import { isUnfinishedPounds, parsePounds } from "@/utils/parsePounds"
 import { percentileOfWealth, WAS_ROUND_8, wealthAtPercentile } from "@/utils/wealthDistribution"
 
 usePageMeta({
@@ -107,19 +108,24 @@ function onSlide() {
   stand(p, wealth)
 }
 
-/** £294,000, 294k and 1.5m all read; anything else gives null. */
+/**
+ * £294,000, 294k and 1.5m all read. Anything else gives null, "50.000,00" and "1,5m" included:
+ * dropping their commas would turn them into £50 and £15m.
+ */
 function readAmount(text: string): number | null {
-  const match = /^(-?)£?(-?\d*\.?\d+)(k|m)?$/i.exec(text.replace(/[,\s]/g, ""))
-  if (!match) return null
-  const scale = { k: 1e3, m: 1e6 }[match[3]?.toLowerCase() ?? ""] ?? 1
-  return (match[1] ? -1 : 1) * Math.round(Number(match[2]) * scale)
+  const [, number = text, unit] = /^(.*\d)\s*([km])$/i.exec(text.trim()) ?? []
+  const zeros = { k: 3, m: 6 }[unit?.toLowerCase() ?? ""] ?? 0
+  const amount = parsePounds(number, zeros || 2)
+  return amount === null ? null : Math.round(amount * 10 ** zeros)
 }
 const unread = ref(false)
+/** An empty box is not a mistake, and neither is a sign on its own. */
+const isMisread = () => readAmount(typed.value) === null && !/^[-£\s]*$/.test(typed.value)
 
 function onType() {
   const wealth = readAmount(typed.value)
-  // An empty box is not a mistake, and neither is a sign on its own.
-  unread.value = wealth === null && !/^[-£\s]*$/.test(typed.value)
+  // "50,0" is on its way to "50,000", so it only counts as a mistake once the reader is done.
+  unread.value = isMisread() && !isUnfinishedPounds(typed.value)
   if (wealth === null) return
   const p = percentileOfWealth(wealth)
   // The slider moves in half steps; round down so it never shows a place not yet reached.
@@ -712,6 +718,7 @@ const yearRows = [1900, 1925, 1950, 1975, 1984, 2000, LAST_YEAR].map((y) => {
                     :aria-invalid="unread"
                     aria-describedby="ask-unread"
                     @input="onType"
+                    @change="unread = isMisread()"
                 /></span>
               </label>
               <p id="ask-unread" class="ask-unread" role="status">
