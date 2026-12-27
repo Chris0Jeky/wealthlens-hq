@@ -9,11 +9,14 @@ function withoutSign(input: string): { text: string; amount: string } {
  * Only ungrouped digits or groups of three (commas or spaces) can precede the decimal point.
  * Accept the usual -£ and £- spellings for net debt. Whether negatives are allowed is the
  * caller's decision; salary and household net wealth have different rules.
+ *
+ * `decimals` is how many digits may follow the point: two for pounds, more for "1.125" million.
  */
-export function parsePounds(input: string): number | null {
+export function parsePounds(input: string, decimals = 2): number | null {
   const { text, amount } = withoutSign(input)
   const [whole, pence, ...extra] = amount.split(".")
-  if (extra.length || (pence !== undefined && !/^\d{0,2}$/.test(pence))) return null
+  if (extra.length || (pence !== undefined && (pence.length > decimals || /\D/.test(pence))))
+    return null
   // A leading decimal (".50") is valid, but a bare sign, currency symbol or "." is not.
   if (whole === "" && !pence) return null
   const validWhole = /^(?:\d+|\d{1,3}(?:,\d{3})+|\d{1,3}(?:[ \u00a0\u202f]\d{3})+)$/
