@@ -40,7 +40,7 @@ Shipped in this repo, not planned:
 
 | Slug | Page | Source |
 | --- | --- | --- |
-| `wealth-shares` | Top 1% / top 10% net personal wealth, 1820–2024 | WID.world |
+| `wealth-shares` | Top 1% / top 10% net personal wealth, 1820–2025 | WID.world |
 | `housing-affordability` | House price to earnings by region | ONS |
 | `cgt-concentration` | Capital gains by size of gain | HMRC |
 | `wealth-by-decile` | Total household wealth by decile | ONS WAS |
