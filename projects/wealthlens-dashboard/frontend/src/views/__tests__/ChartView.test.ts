@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest"
 import { flushPromises, mount } from "@vue/test-utils"
 import { createTestingPinia } from "@pinia/testing"
 import { createRouter, createMemoryHistory } from "vue-router"
+import { CHART_INTROS } from "@/config/chartIntros"
 import ChartView from "../ChartView.vue"
 
 vi.mock("@/composables/useAnalytics", () => ({
@@ -32,6 +33,8 @@ async function createWrapper(chartName: string) {
         HousingAffordabilityChart: { template: '<div data-testid="housing-chart" />' },
         CgtConcentrationChart: { template: '<div data-testid="cgt-chart" />' },
         WealthByDecileChart: { template: '<div data-testid="decile-chart" />' },
+        WageStagChart: true,
+        InheritanceTaxChart: true,
         StatStrip: true,
         ChartToolbar: true,
         ShareBar: true,
@@ -70,8 +73,25 @@ describe("ChartView", () => {
 
   it("renders housing affordability title", async () => {
     const wrapper = await createWrapper("housing-affordability")
-    expect(wrapper.find("h1").text()).toContain("Housing Affordability")
+    expect(wrapper.find("h1").text()).toBe(CHART_INTROS["housing-affordability"]!.headline)
   })
+
+  it.each(Object.entries(CHART_INTROS))(
+    "opens %s with its words before the chart, and describes it by them",
+    async (name, intro) => {
+      const wrapper = await createWrapper(name)
+      expect(wrapper.find("h1").text()).toBe(intro.headline)
+      const lede = wrapper.find(".simple-layout__lede")
+      expect(lede.findAll("p").map((p) => p.text())).toEqual(intro.lede)
+      expect(lede.element.compareDocumentPosition(wrapper.find(".chart-stage").element)).toBe(
+        Node.DOCUMENT_POSITION_FOLLOWING,
+      )
+      expect(document.title).toContain(intro.headline)
+      expect(document.head.querySelector('meta[name="description"]')?.getAttribute("content")).toBe(
+        intro.lede[0],
+      )
+    },
+  )
 
   it("shows not-found message for unknown chart name", async () => {
     const wrapper = await createWrapper("nonexistent")
