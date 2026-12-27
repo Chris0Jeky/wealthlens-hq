@@ -16,7 +16,7 @@ import SourceCitation from "@/components/SourceCitation.vue"
 import { usePageMeta } from "@/composables/usePageMeta"
 import { SITE_URL } from "@/constants/site"
 import { questionShare } from "@/config/questions"
-import { WAS_ACCREDITATION_LOSS } from "@/constants/wasCaveat"
+import { WAS_ACCREDITATION_LOSS, WAS_PENSION_CORRECTION } from "@/constants/wasCaveat"
 import {
   comparedWithBritain,
   GREAT_BRITAIN,
@@ -311,6 +311,7 @@ const unitedKingdom = income("United Kingdom")
       <p id="mh-caveat" class="mh-note">
         Figures are for whole households, April 2020 to March 2022. ONS publishes none for areas
         smaller than a region. The Wealth and Assets Survey {{ WAS_ACCREDITATION_LOSS }}.
+        {{ WAS_PENSION_CORRECTION }}
       </p>
       <SourceCitation
         source="ONS, Total wealth in Great Britain, Table 2.8"

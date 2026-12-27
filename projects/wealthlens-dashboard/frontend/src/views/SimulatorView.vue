@@ -14,6 +14,7 @@ import ProvenancePanel from "@/components/ProvenancePanel.vue"
 import { useSimulatorDashboard, useSimulatorScenarios } from "@/composables/useSimulatorDashboard"
 import { usePageMeta } from "@/composables/usePageMeta"
 import { SITE_URL } from "@/constants/site"
+import { WAS_ACCREDITATION_LOSS, WAS_PENSION_CORRECTION } from "@/constants/wasCaveat"
 import { DASHBOARD_SCHEMA_VERSION } from "@/types/simulator"
 
 usePageMeta({
@@ -152,6 +153,10 @@ const liveSummary = computed(() => {
             <router-link to="/methodology#nations-heading" class="underline"
               >See why, with the numbers</router-link
             >.
+          </p>
+          <p class="mt-2 text-xs text-wl-ink-muted">
+            Their wealth is fitted to the ONS Wealth and Assets Survey for April 2020 to March 2022,
+            which {{ WAS_ACCREDITATION_LOSS }}. {{ WAS_PENSION_CORRECTION }}
           </p>
           <p class="mt-2 text-sm text-wl-ink-muted">
             Compare the

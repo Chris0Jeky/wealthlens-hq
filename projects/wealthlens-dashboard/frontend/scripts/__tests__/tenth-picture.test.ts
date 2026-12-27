@@ -37,5 +37,6 @@ describe("the pictures of a wealth calculator result", () => {
       expect(said).toContain(part)
     expect(said).not.toContain("£")
     expect(said).toContain("accreditation suspended in 2025")
+    expect(said).toContain("ONS will correct these figures.")
   })
 })

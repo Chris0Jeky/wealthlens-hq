@@ -12,7 +12,7 @@
  */
 import { ref, computed, onMounted, onBeforeUnmount, useId } from "vue"
 import { useReducedMotion } from "@/composables/useReducedMotion"
-import { WAS_ACCREDITATION_LOSS } from "@/constants/wasCaveat"
+import { WAS_ACCREDITATION_LOSS, WAS_PENSION_CORRECTION } from "@/constants/wasCaveat"
 import { COMPARISON_STATS, PENSION_VALUATION_NOTE } from "@/utils/wealthPosition"
 
 // --- Data constants (ONS WAS Round 8, April 2020 to March 2022) ---
@@ -392,6 +392,7 @@ onBeforeUnmount(() => {
       The survey covers households in Great Britain, April 2020 to March 2022. ONS publishes no
       figure above the 99th percentile; the £38 billion family fortune is an estimate from the
       Sunday Times Rich List, May 2026. {{ PENSION_VALUATION_NOTE }}
+      {{ WAS_PENSION_CORRECTION }}
     </p>
 
     <!-- Screen reader summary -->

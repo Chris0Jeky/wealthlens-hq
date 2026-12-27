@@ -5,6 +5,7 @@ import { useDataStore, type DatasetMetadata, type DatasetRow } from "@/stores/da
 import { usePageMeta } from "@/composables/usePageMeta"
 import ExternalLink from "@/components/ExternalLink.vue"
 import { SITE_URL } from "@/constants/site"
+import { WAS_DATASET_NOTES } from "@/constants/wasCaveat"
 import { datasetTitle, SUPPORTED_CHART_NAMES } from "@/utils/chartConstants"
 
 const route = useRoute()
@@ -23,6 +24,8 @@ const loading = ref(true)
 const error = ref<string | null>(null)
 
 const hasChart = computed(() => SUPPORTED_CHART_NAMES.has(datasetName.value))
+
+const surveyNote = computed(() => WAS_DATASET_NOTES[datasetName.value])
 
 const pageTitle = computed(() => datasetTitle(datasetName.value))
 
@@ -121,8 +124,18 @@ onMounted(async () => {
             (first {{ rows.length }} of {{ metadata.row_count.toLocaleString() }} rows)
           </span>
         </h2>
+        <p
+          v-if="surveyNote"
+          id="survey-note"
+          class="mb-3 max-w-2xl text-sm text-gray-600 dark:text-gray-300"
+        >
+          {{ surveyNote }}
+        </p>
         <div class="overflow-x-auto border rounded-lg">
-          <table class="min-w-full text-sm">
+          <table
+            class="min-w-full text-sm"
+            :aria-describedby="surveyNote ? 'survey-note' : undefined"
+          >
             <thead class="bg-gray-50 dark:bg-gray-800">
               <tr>
                 <th

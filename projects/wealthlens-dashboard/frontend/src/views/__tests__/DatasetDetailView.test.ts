@@ -107,6 +107,30 @@ describe("DatasetDetailView", () => {
     expect(wrapper.text()).toContain("2026-05-14")
   })
 
+  it("warns above the table that ONS will correct the wealth-by-tenth figures", async () => {
+    mockRoute.params.name = "wealth-by-decile"
+    try {
+      stubSuccessfulFetches()
+      const wrapper = mountView()
+      await flushPromises()
+      const note = wrapper.get("#survey-note").text()
+      expect(note).toContain("April 2020 to March 2022")
+      expect(note).toContain("suspended in June 2025")
+      expect(note).toContain("will publish corrected tables")
+      expect(wrapper.get("table").attributes("aria-describedby")).toBe("survey-note")
+    } finally {
+      mockRoute.params.name = "wealth-shares"
+    }
+  })
+
+  it("shows no survey note for a dataset the ONS notice does not cover", async () => {
+    stubSuccessfulFetches()
+    const wrapper = mountView()
+    await flushPromises()
+    expect(wrapper.find("#survey-note").exists()).toBe(false)
+    expect(wrapper.get("table").attributes("aria-describedby")).toBeUndefined()
+  })
+
   it("links every published input of a joined series, not just its primary source", async () => {
     stubSuccessfulFetches()
     mockFetchMetadata.mockResolvedValue({

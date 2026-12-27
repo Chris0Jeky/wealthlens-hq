@@ -58,17 +58,17 @@ assumptions:
     domain: top-tail
     value_or_distribution:
       type: point
-      value: 0.41
-    source: ONS Wealth and Assets Survey guide (QMI), June 2025 (Round 8 response 41%; accreditation suspended per OSR Assessment Report 396)
+      value: 0.43
+    source: ONS Wealth and Assets Survey guide (QMI), corrected 13 October 2026 (Round 8 response 43%, first published as 41%; accreditation suspended per OSR Assessment Report 396)
     source_urls:
       - https://www.ons.gov.uk/peoplepopulationandcommunity/personalandhouseholdfinances/debt/methodologies/wealthandassetssurveyqmi
     transferability_score: high
     valid_range: "rate in [0.30, 0.60]"
     applies_to: all families; data quality layer
-    last_reviewed: "2026-05-23"
+    last_reviewed: "2026-12-25"
     notes: >
-      WAS Round 8 (2020-2022) overall response rate 41% (down from 66% in
-      Wave 4). Accredited official statistics status suspended from Round 8
+      WAS Round 8 (2020-2022) overall response rate 43% (down from 66% in
+      Wave 4; ONS first published 41% and corrected it on 13 October 2026). Accredited official statistics status suspended from Round 8
       per OSR Assessment Report 396 (June 2025). Declining response rates
       disproportionately affect top-wealth capture.
 

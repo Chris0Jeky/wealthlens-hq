@@ -6,8 +6,11 @@ Edition: July 2006 to June 2016 / April 2014 to March 2022.
 Published: 24 January 2025.
 
 Note: WAS lost accredited official statistics status in June 2025.
-Response rate declined from 66% to 41%, and a December 2024 DB pension
+Response rate declined from 66% to 43% (ONS first published 41% and corrected
+it on 13 October 2026), and a December 2024 DB pension
 methodology change reduced measured wealth by approximately £2.3tn.
+ONS said on 3 December 2026 that errors in some private pensions affect April 2018
+to March 2022, and that it will publish corrected tables.
 These caveats are noted on the chart output.
 """
 
@@ -367,7 +370,7 @@ def build_chart(df: pd.DataFrame) -> None:
         plot_bgcolor="white",
         paper_bgcolor="white",
         font=dict(family="system-ui, -apple-system, sans-serif", color="#1a1a1a"),
-        margin=dict(b=160),
+        margin=dict(b=170),
         showlegend=False,
         annotations=[
             dict(
@@ -376,10 +379,12 @@ def build_chart(df: pd.DataFrame) -> None:
                     f"OGL v3.0 · Accessed {ACCESS_DATE}<br>"
                     f"The richest 10% hold £{df['total_wealth_bn'].iloc[-1]:,.0f}bn "
                     f"({top_decile_share:.0f}% of total). "
-                    f"WAS lost accredited status June 2025; response rate fell to 41%."
+                    f"WAS lost accredited status June 2025; response rate fell to 43%.<br>"
+                    f"ONS said on 3 December 2026 that pension errors affect these figures "
+                    f"and that it will publish corrected tables."
                 ),
                 xref="paper", yref="paper",
-                x=0, y=-0.35,
+                x=0, y=0, yanchor="top", yshift=-95,
                 showarrow=False,
                 font=dict(size=11, color="#666666"),
             )

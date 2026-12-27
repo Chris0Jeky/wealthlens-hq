@@ -132,8 +132,11 @@ sources:
       share 10%, and component shares property 40%, pensions 35%,
       financial 14%, physical 10%. January 2025 edition.
       CAVEAT: WAS lost accredited official statistics status June 2025;
-      response rate declined to 41%; December 2024 DB pension methodology
-      change reduced measured wealth by ~£2.3tn.
+      response rate declined to 43% (corrected by ONS from 41% on
+      2026-10-13); December 2024 DB pension methodology change reduced
+      measured wealth by ~£2.3tn. ONS notice of 2026-12-03: errors in some
+      private pensions affect April 2018 to March 2022; corrected tables to
+      follow, so these anchors may change.
 
   - id: ons-families-households-2022
     name: ONS Families and households in Great Britain, 2022

@@ -9,6 +9,7 @@
  */
 
 import { VALID_CHART_NAMES } from "./charts"
+import { WAS_PENSION_CORRECTION_SHORT } from "./wasCaveat"
 
 export interface OgMetadataEntry {
   /** Headline displayed on the OG image (serif, large) */
@@ -38,14 +39,15 @@ export const OG_METADATA: Record<string, OgMetadataEntry> = {
   "wealth-by-decile": {
     title: "Wealth by Decile",
     subtitle:
-      "The poorest five deciles of households hold 9.8% of total household wealth in Great Britain; the richest decile holds 40.7%",
+      "The poorest five deciles of households held 9.8% of total household wealth in Great Britain in April 2020 to March 2022; the richest decile held 40.7%. " +
+      WAS_PENSION_CORRECTION_SHORT,
     source: "ONS Wealth and Assets Survey",
     sourceAccessDate: "2026-05-14",
   },
   "wealth-by-age": {
     title: "The Same Age, Twelve Years On",
     subtitle:
-      "Households headed by someone aged 25 to 34 had a median £76,800 in 2018 to 2020 and £78,300 in 2006 to 2008, in the same prices",
+      "Households headed by someone aged 25 to 34 had a median £76,800 in 2018 to 2020 and £78,300 in 2006 to 2008, in the same prices. ONS has found errors in some pensions for 2018 to 2020, so that figure may change.",
     source: "ONS Wealth and Assets Survey, ad hoc 006054 and 14240",
     sourceAccessDate: "2026-12-23",
   },
