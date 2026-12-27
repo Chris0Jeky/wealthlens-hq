@@ -1,14 +1,18 @@
 <script setup lang="ts">
 import { ref, computed, onUnmounted } from "vue"
 
+/** The Buttondown list to post to. Required: a form without a list loses the address. */
+const props = defineProps<{ listId: string }>()
+
 type FormState = "idle" | "submitting" | "success" | "error"
 
 const email = ref("")
 const state = ref<FormState>("idle")
 const errorMessage = ref("")
 
-const newsletterId = import.meta.env.VITE_BUTTONDOWN_NEWSLETTER_ID || "wealthlens"
-const apiUrl = `https://buttondown.com/api/emails/embed-subscribe/${newsletterId}`
+const apiUrl = computed(
+  () => `https://buttondown.com/api/emails/embed-subscribe/${encodeURIComponent(props.listId)}`,
+)
 
 const isValidEmail = computed(() => {
   const pattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -45,7 +49,7 @@ async function handleSubmit() {
     body.append("email", email.value)
     body.append("embed", "1")
 
-    const response = await fetch(apiUrl, {
+    const response = await fetch(apiUrl.value, {
       method: "POST",
       body,
       signal: abortController.signal,

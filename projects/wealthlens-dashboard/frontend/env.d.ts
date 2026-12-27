@@ -21,6 +21,8 @@ interface ImportMetaEnv {
   readonly VITE_API_BASE_URL?: string
   /** Plausible Analytics domain — set to enable tracking (optional). */
   readonly VITE_PLAUSIBLE_DOMAIN?: string
+  /** Buttondown list for the footer's sign-up form. Unset (default): no form, no address asked for. */
+  readonly VITE_BUTTONDOWN_NEWSLETTER_ID?: string
   /** "on" loads the Pulseboard SDK in production builds; anything else keeps it off (default). */
   readonly VITE_PULSEBOARD?: string
   /** "on" shows working time-range controls on year-axis charts (#716); anything else hides them (default). */
