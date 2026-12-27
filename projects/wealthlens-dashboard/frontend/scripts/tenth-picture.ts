@@ -1,7 +1,7 @@
 /**
  * The share picture of one result of the wealth calculator: which tenth of households, what that
  * means, and the wealth of all ten tenths with that one in red. No amount is on it. It carries the
- * caveat that research/methodology/was-caveats.md asks of every chart from this survey.
+ * caveats that research/methodology/was-caveats.md asks of every chart from this survey.
  *
  * Messengers show the 1200 pixels at about 300, so nothing a reader needs is set below 34 pixels.
  * The ten pictures are drawn when the site is built (prerender.ts) and are not committed.
@@ -91,7 +91,8 @@ export function layout(tenth: number): SatoriNode {
         box({ fontSize: 38, lineHeight: 1.3 }, tenthMeans(tenth)),
         box({ fontSize: 46, fontWeight: 700, marginTop: 26 }, "And yours?"),
         box({ fontSize: 34, color: SOFT, marginTop: 26 }, "Source: ONS survey, 2020 to 2022;"),
-        box({ fontSize: 34, color: SOFT }, "accreditation suspended in 2025"),
+        box({ fontSize: 34, color: SOFT }, "accreditation suspended in 2025."),
+        box({ fontSize: 34, color: SOFT }, "ONS will correct these figures."),
       ]),
       box({ flexDirection: "column", alignItems: "flex-end" }, [
         box(
