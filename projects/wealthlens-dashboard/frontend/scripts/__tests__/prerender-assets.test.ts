@@ -18,6 +18,9 @@ describe("fitPrerenderedCharts", () => {
         </div>
         <div id="tip" style="width: 90px"></div>
       </div>
+      <div _echarts_instance_="ec_2">
+        <div id="not-drawn-yet" style="position: relative; width: 1264px"></div>
+      </div>
       <canvas id="other" style="width: 300px"></canvas>
     `
     fitPrerenderedCharts()
@@ -25,6 +28,7 @@ describe("fitPrerenderedCharts", () => {
     expect(style("#box").width).toBe("100%")
     expect(style("#box").height).toBe("480px")
     expect(style("#box canvas").width).toBe("100%")
+    expect(style("#not-drawn-yet").width).toBe("100%")
     expect(style("#tip").width).toBe("90px")
     expect(style("#other").width).toBe("300px")
   })
