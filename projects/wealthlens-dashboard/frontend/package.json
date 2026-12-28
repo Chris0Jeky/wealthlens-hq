@@ -41,7 +41,7 @@
     "@tailwindcss/vite": "^4.3.3",
     "@types/node": "^26.6.12",
     "@types/three": "^0.188.0",
-    "@vitejs/plugin-vue": "^6.0.10",
+    "@vitejs/plugin-vue": "^6.1.2",
     "@vitest/coverage-v8": "^5.0.5",
     "@vue/eslint-config-prettier": "^10.2.0",
     "@vue/test-utils": "^2.5.1",
