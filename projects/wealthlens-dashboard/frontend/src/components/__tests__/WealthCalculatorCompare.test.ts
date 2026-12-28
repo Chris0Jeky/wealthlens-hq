@@ -461,6 +461,18 @@ describe("WealthCalculator: presets and wording", () => {
     }
   })
 
+  it("does not call a floor approximate", async () => {
+    for (const [value, words] of [
+      ["5000000", "Wealthier than at least 99% of households"],
+      ["293700", "Wealthier than approximately 50% of households"],
+    ]) {
+      const wrapper = mountCalc()
+      await wrapper.find("#wealth-input").setValue(value)
+      await calculate(wrapper)
+      expect(wrapper.find(".calc__position-sub").text().replace(/\s+/g, " ")).toContain(words)
+    }
+  })
+
   it("says 98, not at least 99, for £3,000,000", async () => {
     const wrapper = mountCalc()
     await wrapper.find("#wealth-input").setValue("3000000")

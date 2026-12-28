@@ -109,6 +109,34 @@ describe("WealthTaxSimulator", () => {
     expect(wrapper.findAll(".sim__band").length).toBe(1)
   })
 
+  it("gives a new band a start of its own when the highest one is taken", async () => {
+    const wrapper = mount(WealthTaxSimulator, { global: { stubs: globalStubs } })
+    await wrapper.find("#threshold-0").setValue(8) // £10m
+    await wrapper.find(".sim__add-band").trigger("click")
+    await wrapper.find(".sim__add-band").trigger("click")
+    const starts = [0, 1, 2].map((i) =>
+      wrapper.find(`#threshold-${i}`).attributes("aria-valuetext"),
+    )
+    expect(starts).toEqual(["£10m", "£7.5m", "£5m"])
+    const rates = [0, 1, 2].map((i) => wrapper.find(`#rate-${i}`).attributes("aria-valuetext"))
+    expect(rates).toEqual(["1%", "0.50%", "0.25%"])
+    expect(wrapper.find(".sim__summary-list").text()).not.toContain("not counted")
+  })
+
+  it("says which band is not counted when two start at the same wealth", async () => {
+    const wrapper = mount(WealthTaxSimulator, { global: { stubs: globalStubs } })
+    await wrapper.find(".sim__add-band").trigger("click")
+    await wrapper.find("#threshold-1").setValue(4) // £2m, like band 1
+    await wrapper.find("#rate-1").setValue(5) // 2%
+    const items = wrapper.findAll(".sim__summary-item").map((li) => li.text().replace(/\s+/g, " "))
+    expect(items).toEqual([
+      "1% on wealth above £2m (not counted, because band 2 starts at the same wealth)",
+      "2% on wealth above £2m",
+    ])
+    // £10bn / 0.57% is the wealth above £2m; only the 2% is charged on it.
+    expect(wrapper.find(".sim__revenue").text()).toBe("£35.1 billion")
+  })
+
   it("cannot add more than 3 bands", async () => {
     const wrapper = mount(WealthTaxSimulator, {
       global: { stubs: globalStubs },

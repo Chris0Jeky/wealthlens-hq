@@ -183,7 +183,7 @@ function formatGBP(value: number): string {
               <tr>
                 <th scope="col">Band</th>
                 <th scope="col">Rate</th>
-                <th scope="col">Taxable amount</th>
+                <th scope="col">Pay in band</th>
                 <th scope="col">Tax paid</th>
               </tr>
             </thead>
