@@ -1335,13 +1335,14 @@ function getOrdinal(n: number): string {
   flex: 1;
   min-width: 0;
   font-family: var(--wl-mono);
-  /* The longest amount, £1,200,500+, has to fit a tenth of the row. */
+  /* The longest amount, £1,200,500+, has to fit a tenth of the row, also where the browser
+     rounds each letter up to 7px. */
   font-size: 11px;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.05em;
   color: var(--wl-ink-faint);
   text-align: center;
   line-height: 1.3;
-  padding: 4px 1px;
+  padding: 4px 0;
 }
 .calc__bar-range--active,
 .calc__bar-range--active-a {
