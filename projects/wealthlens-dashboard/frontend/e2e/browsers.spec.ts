@@ -102,6 +102,15 @@ for (const { name, width, height } of SIZES) {
         await expect(answer.locator(".calc__rate-value--primary")).toHaveText(combined)
         await expect(answer.locator(".calc__rate-value").last()).toHaveText(left)
       }
+      // Beside the box the button is as tall as the box; on a phone it goes underneath.
+      const sizes = await page.locator(".calc__input-row").evaluate((row) => {
+        const [input, button] = ["input", "button"].map((tag) =>
+          row.querySelector(tag)!.getBoundingClientRect(),
+        )
+        return { input: input!.height, button: button!.height, beside: button!.top === input!.top }
+      })
+      if (sizes.beside) expect(sizes.button).toBe(sizes.input)
+      else expect(sizes.button).toBe(48)
       await box.fill("50.000,00")
       await expect(page.getByRole("alert")).toContainText("Enter a salary")
     })
@@ -120,6 +129,13 @@ for (const { name, width, height } of SIZES) {
         await expect(place).toContainText(`You are in the ${tenth} decile`)
         await expect(place).toContainText(share)
       }
+      // Every amount under the ten blocks is there in full; a phone leaves the row out.
+      const cut = await page
+        .locator("#panel-single .calc__bar-range")
+        .evaluateAll((cells) =>
+          cells.filter((cell) => cell.scrollWidth > cell.clientWidth).map((c) => c.textContent),
+        )
+      expect(cut).toEqual([])
     })
 
     test("the wealth tax sliders move the estimate", async ({ page }) => {

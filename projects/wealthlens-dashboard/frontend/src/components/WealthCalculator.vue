@@ -1032,6 +1032,9 @@ function getOrdinal(n: number): string {
 }
 
 .calc__btn {
+  /* As tall as the box it is joined to, not the 44px of a button on its own. */
+  height: auto;
+  min-height: 44px;
   border-radius: 0 var(--wl-radius) var(--wl-radius) 0;
   white-space: nowrap;
 }
@@ -1330,14 +1333,15 @@ function getOrdinal(n: number): string {
 
 .calc__bar-range {
   flex: 1;
+  min-width: 0;
   font-family: var(--wl-mono);
-  font-size: 12px;
+  /* The longest amount, £1,200,500+, has to fit a tenth of the row. */
+  font-size: 11px;
+  letter-spacing: -0.03em;
   color: var(--wl-ink-faint);
   text-align: center;
   line-height: 1.3;
   padding: 4px 1px;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 .calc__bar-range--active,
 .calc__bar-range--active-a {
@@ -1486,6 +1490,13 @@ function getOrdinal(n: number): string {
 /* ============================================================ */
 /* RESPONSIVE                                                    */
 /* ============================================================ */
+/* Below its full width the row is too narrow for the amounts; each block still names its own. */
+@media (max-width: 860px) {
+  .calc__bar-ranges {
+    display: none;
+  }
+}
+
 @media (max-width: 768px) {
   .calc {
     padding: 32px 16px 64px;
@@ -1514,10 +1525,6 @@ function getOrdinal(n: number): string {
     justify-content: center;
     border-radius: 0 0 var(--wl-radius) var(--wl-radius);
     height: 48px;
-  }
-
-  .calc__bar-ranges {
-    display: none;
   }
 
   .calc__stat-grid {
