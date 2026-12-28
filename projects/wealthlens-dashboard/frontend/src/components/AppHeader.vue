@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { ref, nextTick, onMounted, onBeforeUnmount } from "vue"
-import { RouterLink } from "vue-router"
+import { computed, inject, ref, nextTick, onMounted, onBeforeUnmount } from "vue"
+import { RouterLink, routeLocationKey } from "vue-router"
 
 const mobileMenuOpen = ref(false)
 const hamburgerBtn = ref<HTMLButtonElement | null>(null)
@@ -24,6 +24,14 @@ function closeMenu(returnFocus = false) {
     nextTick(() => hamburgerBtn.value?.focus())
   }
 }
+
+/**
+ * RouterLink marks a link only on its own page, so a chart or a tool would mark nothing.
+ * Every chart belongs to "The data" and every tool to "Tools".
+ */
+const route = inject(routeLocationKey, null)
+const inData = computed(() => !!route?.path?.startsWith("/charts/"))
+const inTools = computed(() => !!route?.path?.startsWith("/tools/"))
 
 /** Must match the CSS breakpoint where the menu replaces the desktop links. */
 const MENU_BREAKPOINT_QUERY = "(max-width: 1140px)"
@@ -134,6 +142,7 @@ const dataVintage = typeof __WL_DATA_VINTAGE__ !== "undefined" ? __WL_DATA_VINTA
         <RouterLink
           to="/charts/wealth-shares"
           class="nav-link"
+          :class="{ active: inData }"
           active-class="active"
           @click="closeMenu()"
         >
@@ -142,7 +151,13 @@ const dataVintage = typeof __WL_DATA_VINTAGE__ !== "undefined" ? __WL_DATA_VINTA
         <RouterLink to="/simulator" class="nav-link" active-class="active" @click="closeMenu()">
           {{ $t("nav.simulator") }}
         </RouterLink>
-        <RouterLink to="/tools" class="nav-link" active-class="active" @click="closeMenu()">
+        <RouterLink
+          to="/tools"
+          class="nav-link"
+          :class="{ active: inTools }"
+          active-class="active"
+          @click="closeMenu()"
+        >
           {{ $t("footer.tools") }}
         </RouterLink>
         <RouterLink to="/data-sources" class="nav-link" active-class="active" @click="closeMenu()">
@@ -204,6 +219,7 @@ const dataVintage = typeof __WL_DATA_VINTAGE__ !== "undefined" ? __WL_DATA_VINTA
       <RouterLink
         to="/charts/wealth-shares"
         class="mobile-link"
+        :class="{ active: inData }"
         active-class="active"
         @click="closeMenu()"
       >
@@ -212,7 +228,13 @@ const dataVintage = typeof __WL_DATA_VINTAGE__ !== "undefined" ? __WL_DATA_VINTA
       <RouterLink to="/simulator" class="mobile-link" active-class="active" @click="closeMenu()">
         {{ $t("nav.simulator") }}
       </RouterLink>
-      <RouterLink to="/tools" class="mobile-link" active-class="active" @click="closeMenu()">
+      <RouterLink
+        to="/tools"
+        class="mobile-link"
+        :class="{ active: inTools }"
+        active-class="active"
+        @click="closeMenu()"
+      >
         {{ $t("footer.tools") }}
       </RouterLink>
       <RouterLink to="/data-sources" class="mobile-link" active-class="active" @click="closeMenu()">

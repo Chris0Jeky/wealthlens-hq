@@ -85,6 +85,16 @@ const taxBands = computed<WealthTaxBand[]>(() =>
   })),
 )
 
+/**
+ * Two bands can start at the same wealth. Only one rate can apply above it, and the simulation
+ * takes the lower one on the page. Gives the number of the band that replaces band `index`, or 0.
+ */
+function replacedBy(index: number): number {
+  const at = bands.value[index].thresholdIndex
+  const last = bands.value.map((b) => b.thresholdIndex).lastIndexOf(at)
+  return last > index ? last + 1 : 0
+}
+
 /** Simulation results */
 const results = computed(() => simulateWealthTax(taxBands.value))
 
@@ -103,11 +113,16 @@ const canAddBand = computed(() => bands.value.length < MAX_BANDS)
 
 function addBand() {
   if (!canAddBand.value) return
-  // Default new band: next threshold step above the last band, same rate
+  // Two steps above the last band at the next higher rate. When that start is taken, the highest
+  // free one, and below the last band the next lower rate.
   const lastBand = bands.value[bands.value.length - 1]
-  const nextThreshold = Math.min(lastBand.thresholdIndex + 2, THRESHOLD_STEPS.length - 1)
-  const nextRate = Math.min(lastBand.rateIndex + 1, RATE_STEPS.length - 1)
-  bands.value.push({ thresholdIndex: nextThreshold, rateIndex: nextRate })
+  const taken = new Set(bands.value.map((b) => b.thresholdIndex))
+  let next = Math.min(lastBand.thresholdIndex + 2, THRESHOLD_STEPS.length - 1)
+  if (taken.has(next)) next = THRESHOLD_STEPS.length - 1
+  while (taken.has(next)) next--
+  const rateStep = next > lastBand.thresholdIndex ? 1 : -1
+  const nextRate = Math.min(Math.max(lastBand.rateIndex + rateStep, 0), RATE_STEPS.length - 1)
+  bands.value.push({ thresholdIndex: next, rateIndex: nextRate })
   activePreset.value = null
 }
 
@@ -306,6 +321,9 @@ function onSliderChange() {
           <li v-for="(band, i) in taxBands" :key="i" class="sim__summary-item">
             <strong>{{ formatRate(band.rate) }}</strong> on wealth above
             <strong>{{ formatThreshold(band.threshold) }}</strong>
+            <template v-if="replacedBy(i)">
+              (not counted, because band {{ replacedBy(i) }} starts at the same wealth)</template
+            >
           </li>
         </ul>
       </div>

@@ -1,6 +1,12 @@
-/** Normalize £-50 to -£50, then take off at most one sign and one symbol. */
+/**
+ * Normalize £-50 to -£50, then take off at most one sign and one symbol. A true minus sign (U+2212)
+ * or an en dash in front counts as a hyphen: web pages, spreadsheets and phones write them for "-".
+ */
 function withoutSign(input: string): { text: string; amount: string } {
-  const text = input.trim().replace(/^£\s*([+-])/, "$1£")
+  const text = input
+    .trim()
+    .replace(/^(£?\s*)[\u2212\u2013]/, "$1-")
+    .replace(/^£\s*([+-])/, "$1£")
   return { text, amount: text.replace(/^[+-]\s*/, "").replace(/^£\s*/, "") }
 }
 

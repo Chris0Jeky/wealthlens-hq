@@ -468,7 +468,7 @@ function getOrdinal(n: number): string {
             households have less
           </p>
           <p v-else class="calc__position-sub">
-            Wealthier than approximately
+            Wealthier than <template v-if="percentile < 99">approximately </template>
             <span class="wl-num">{{ formatPercentile(parsedWealth, percentile) }}%</span>
             of households in Great Britain
           </p>
