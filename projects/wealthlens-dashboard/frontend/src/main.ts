@@ -3,6 +3,7 @@ import { createPinia } from "pinia"
 import App from "./App.vue"
 import router from "@/router"
 import i18n from "@/i18n"
+import { keepTyped } from "@/utils/keepTyped"
 import { stripPrerenderedMeta } from "@/utils/prerenderedMeta"
 import { START_LOCATION } from "vue-router"
 import { notePulseboardNavigation, startObservatory } from "@/utils/observatory"
@@ -19,7 +20,9 @@ app.use(router)
 // pulls the footer up before the page arrives.
 function mountApp(): void {
   stripPrerenderedMeta()
+  const restoreTyped = keepTyped()
   app.mount("#app")
+  restoreTyped()
 
   // Run after mount: releasing the reservation on a baked node would be lost
   // when createApp replaces it. The SDK must see the live bar container too.

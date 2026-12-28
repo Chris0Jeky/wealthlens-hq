@@ -28,7 +28,11 @@ import {
   type PrerenderRoute,
 } from "./prerender-manifest"
 import { buildSitemapXml } from "./sitemap-xml"
-import { containsPreviewOrigin, normalizePrerenderedAssetUrls } from "./prerender-assets"
+import {
+  containsPreviewOrigin,
+  fitPrerenderedCharts,
+  normalizePrerenderedAssetUrls,
+} from "./prerender-assets"
 import { NIGHT_MAP_PATH, writeCouncilPages } from "./council-pages"
 import { tenthPicture } from "./tenth-picture"
 import { SITE_URL } from "../src/constants/site"
@@ -126,6 +130,7 @@ async function openRoute(
   // Vite's lazy-route runtime inserts absolute modulepreload + stylesheet
   // links. Serialize portable paths, not this build machine's preview origin.
   await page.evaluate(normalizePrerenderedAssetUrls, origin)
+  await page.evaluate(fitPrerenderedCharts)
   return checks.title
 }
 

@@ -205,6 +205,44 @@ test.describe("no-JS rendering", () => {
   })
 })
 
+test.describe("a phone, before the app has loaded", () => {
+  // The baked pages are made at desktop width; on a phone they stand until the app takes over.
+  test.use({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" })
+
+  test("no baked page is wider than the screen", async ({ page, request }) => {
+    test.setTimeout(120_000)
+    await page.route(/\/assets\/[^/]+\.js$/, (route) => route.abort())
+    const { datasets } = await (await request.get("data/datasets.json")).json()
+    const wide: string[] = []
+    for (const { path } of buildPrerenderRoutes(datasets)) {
+      await page.goto(`.${path}`, { waitUntil: "load" })
+      const width = await page.evaluate(() => document.documentElement.scrollWidth)
+      if (width > 390) wide.push(`${path}: ${width}px`)
+    }
+    expect(wide).toEqual([])
+  })
+
+  test("an amount typed while the app loads is still there afterwards", async ({ page }) => {
+    let release!: () => void
+    const gate = new Promise<void>((resolve) => (release = resolve))
+    await page.route(/\/assets\/WealthCalculatorView-[^/]+\.js$/, async (route) => {
+      await gate
+      await route.continue()
+    })
+    await page.goto("tools/wealth-calculator", { waitUntil: "commit" })
+    const box = page.locator("#wealth-input")
+    await box.click()
+    await box.pressSequentially("70,500")
+    const baked = await box.elementHandle()
+    release()
+    await expect.poll(() => baked!.evaluate((el) => el.isConnected)).toBe(false)
+    await expect(box).toHaveValue("70,500")
+    await expect(box).toBeFocused()
+    await box.press("Enter")
+    await expect(page.locator("#panel-single .calc__position")).toContainText("3rd decile")
+  })
+})
+
 test.describe("hydration over baked HTML", () => {
   test("the app takes over: SPA navigation works without a full reload", async ({ page }) => {
     await page.goto("charts/wealth-shares")
