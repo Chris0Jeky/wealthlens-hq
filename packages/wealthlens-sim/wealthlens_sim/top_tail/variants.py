@@ -113,7 +113,9 @@ def _apply_macro_scale(
     Returns a float array: scaling is intentionally NOT cast back to the input
     dtype, since an integer input would silently truncate fractional pounds.
     """
-    return wealth * scale_factor
+    # Named for mypy: numpy 2.6's stubs type this product as Any.
+    scaled: NDArray[np.floating] = wealth * scale_factor
+    return scaled
 
 
 def _compute_total_wealth_interval(
