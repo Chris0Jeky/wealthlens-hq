@@ -7,7 +7,7 @@ import { ref, shallowRef } from "vue"
  * CgtConcentrationChart tests — focused on the ADDITIVE concentration-curve
  * (Lorenz) view added in WL-011. The shared loading/error/no-data behaviour is
  * covered uniformly in ChartComponents.test.ts; here we test that:
- *   - the existing "By gain band" view is the default (backward-compatible),
+ *   - the "By gain band" view is the default (backward-compatible),
  *   - activating the "Concentration curve" tab renders the curve + a data table,
  *   - the data table holds the VERBATIM cumulative values from the data file
  *     (including a >100 rounding artifact that is kept raw in the table even
@@ -147,14 +147,28 @@ describe("CgtConcentrationChart concentration-curve view (WL-011)", () => {
     expect(bandTab?.attributes("aria-selected")).toBe("true")
     expect(curveTab?.attributes("aria-selected")).toBe("false")
 
-    // Default view renders the dual-axis chart and does NOT show the curve
-    // view's accessible data table — behaviour is unchanged from before WL-011.
+    // Default view renders the dual-axis chart and does NOT show the curve's table.
     expect(wrapper.find(".vchart-stub").exists()).toBe(true)
-    expect(wrapper.text()).not.toContain("View data as table")
+    expect(wrapper.text()).not.toContain("Cumulative taxpayers from top")
 
     // The default view keeps the original headline aria-label.
     const label = wrapper.find("[role='img']").attributes("aria-label") ?? ""
     expect(label).toContain("Dual-axis chart showing capital gains concentration")
+  })
+
+  it("has a data table of the gain bands under the default view", () => {
+    const wrapper = mount(CgtConcentrationChart)
+    expect(wrapper.text()).toContain("View data as table")
+    expect(wrapper.findAll("thead th").map((th) => th.text())).toEqual([
+      "Gain band",
+      "Share of gains (%)",
+      "Cumulative gains from top (%)",
+    ])
+    const rows = wrapper.findAll("tbody tr").map((tr) => tr.findAll("td").map((td) => td.text()))
+    expect(rows).toHaveLength(5)
+    // The smallest band first, as the bars run; the top band's two figures are the same.
+    expect(rows[0][0]).toBe("£0+")
+    expect(rows[4]).toEqual(["£1m+", "45", "45"])
   })
 
   it("renders the concentration curve and its data table when the tab is activated", async () => {

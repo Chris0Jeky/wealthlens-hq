@@ -10,7 +10,8 @@
  *   - "Concentration curve" (opt-in): a Lorenz-style concentration curve that
  *     plots the cumulative share of gains against the cumulative share of
  *     taxpayers (both measured FROM THE TOP), with a static y=x equality
- *     reference line, plus an AccessibleDataTable fallback of the same rows.
+ *     reference line.
+ *   Each view has an AccessibleDataTable of its own figures.
  *
  * Data source: HMRC Capital Gains Tax Statistics
  * Columns: gain_band, band_lower, num_taxpayers_thousands,
@@ -18,8 +19,8 @@
  *          cumul_gains_from_top_pct, cumul_taxpayers_from_top_pct
  *
  * Accessibility: WCAG AA high-contrast colors, aria-label, escapeHtml tooltips,
- * an accessible tab group, and an AccessibleDataTable fallback for the
- * concentration curve (WCAG 1.1.1 non-text content).
+ * an accessible tab group, and an AccessibleDataTable for each view
+ * (WCAG 1.1.1 non-text content).
  */
 import { computed, ref } from "vue"
 import { use } from "echarts/core"
@@ -411,6 +412,16 @@ const curveTableColumns = [
   "Cumulative gains from top (%)",
 ]
 
+/** The gain-band view's figures as a table, in the order of its bars (WCAG 1.1.1). */
+const BAND_COLUMNS = ["Gain band", "Share of gains (%)", "Cumulative gains from top (%)"]
+const bandTableRows = computed<DatasetRow[]>(() =>
+  sortedData.value.map((d) => ({
+    "Gain band": d.gainBand,
+    "Share of gains (%)": d.shareOfGainsPct,
+    "Cumulative gains from top (%)": d.cumulGainsFromTopPct,
+  })),
+)
+
 /**
  * One row per gain band for the AccessibleDataTable fallback (WCAG 1.1.1).
  * Mirrors EXACTLY the verbatim cumulative values from the data file — including
@@ -493,6 +504,12 @@ const curveAriaLabel = computed(() => {
             autoresize
           />
         </div>
+        <AccessibleDataTable
+          :rows="bandTableRows"
+          :columns="BAND_COLUMNS"
+          :numeric-columns="BAND_COLUMNS.slice(1)"
+          caption="UK capital gains by size of gain: each band's share of all gains, and the running total from the largest gains down. Source: HMRC Capital Gains Tax Statistics."
+        />
       </template>
 
       <template #curve>

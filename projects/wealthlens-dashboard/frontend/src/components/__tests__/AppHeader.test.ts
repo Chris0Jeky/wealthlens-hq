@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
 import { mount } from "@vue/test-utils"
 import { defineComponent, h, nextTick } from "vue"
 import AppHeader from "@/components/AppHeader.vue"
+import { createMemoryHistory, createRouter } from "vue-router"
 import i18n from "@/i18n"
 
 const RouterLinkStub = defineComponent({
@@ -55,6 +56,38 @@ describe("AppHeader", () => {
 
     await wrapper.find('button[aria-label="Toggle navigation menu"]').trigger("click")
     expect(wrapper.find('.mobile-link[href="/tools"]').exists()).toBe(true)
+  })
+
+  it.each([
+    ["/tools", "Tools"],
+    ["/tools/tax-calculator", "Tools"],
+    ["/charts/housing-affordability", "The data"],
+    ["/charts/wealth-shares", "The data"],
+    ["/about", "About"],
+    ["/story", undefined],
+  ])("marks the section of %s in both menus", async (path, name) => {
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [
+        "/",
+        "/tools",
+        "/tools/tax-calculator",
+        "/charts/:name",
+        "/simulator",
+        "/data-sources",
+        "/methodology",
+        "/about",
+        "/contribute",
+        "/story",
+      ].map((p) => ({ path: p, component: { render: () => null } })),
+    })
+    await router.push(path)
+    const wrapper = mount(AppHeader, { global: { plugins: [i18n, router] } })
+    await wrapper.find('button[aria-label="Toggle navigation menu"]').trigger("click")
+    for (const link of [".nav-link", ".mobile-link"]) {
+      const marked = wrapper.findAll(`${link}.active`).map((a) => a.text())
+      expect(marked).toEqual(name ? [name] : [])
+    }
   })
 
   it("has a hamburger button with correct aria attributes", () => {
