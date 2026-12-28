@@ -16,6 +16,22 @@ export function normalizePrerenderedAssetUrls(previewOrigin: string): void {
   }
 }
 
+/**
+ * Runs in the snapshot browser via page.evaluate, so it must stay self-contained. ECharts gives a
+ * chart's inner box the snapshot browser's width in pixels. On a phone that made the whole page as
+ * wide as a desktop until the app took over.
+ */
+export function fitPrerenderedCharts(): void {
+  for (const box of document.querySelectorAll<HTMLElement>("[_echarts_instance_] > div")) {
+    const canvases = box.querySelectorAll("canvas")
+    // The other child is the tooltip, which sizes itself.
+    if (!canvases.length) continue
+    box.style.width = "100%"
+    box.style.overflow = "hidden"
+    for (const canvas of canvases) canvas.style.width = "100%"
+  }
+}
+
 /** Reject leftover preview references without confusing another port for it. */
 export function containsPreviewOrigin(html: string, previewOrigin: string): boolean {
   const escapedOrigin = previewOrigin.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")

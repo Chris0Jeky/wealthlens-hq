@@ -1,5 +1,34 @@
 import { afterEach, describe, expect, it } from "vitest"
-import { containsPreviewOrigin, normalizePrerenderedAssetUrls } from "../prerender-assets"
+import {
+  containsPreviewOrigin,
+  fitPrerenderedCharts,
+  normalizePrerenderedAssetUrls,
+} from "../prerender-assets"
+
+describe("fitPrerenderedCharts", () => {
+  afterEach(() => {
+    document.body.innerHTML = ""
+  })
+
+  it("lets a baked chart follow its column, and leaves the tooltip and other canvases alone", () => {
+    document.body.innerHTML = `
+      <div _echarts_instance_="ec_1">
+        <div id="box" style="position: relative; width: 1128px; height: 480px">
+          <canvas width="1128" height="480" style="width: 1128px; height: 480px"></canvas>
+        </div>
+        <div id="tip" style="width: 90px"></div>
+      </div>
+      <canvas id="other" style="width: 300px"></canvas>
+    `
+    fitPrerenderedCharts()
+    const style = (selector: string) => document.querySelector<HTMLElement>(selector)!.style
+    expect(style("#box").width).toBe("100%")
+    expect(style("#box").height).toBe("480px")
+    expect(style("#box canvas").width).toBe("100%")
+    expect(style("#tip").width).toBe("90px")
+    expect(style("#other").width).toBe("300px")
+  })
+})
 
 describe("normalizePrerenderedAssetUrls", () => {
   afterEach(() => {

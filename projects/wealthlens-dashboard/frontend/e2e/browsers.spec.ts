@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test"
+import { test, expect, type Page } from "@playwright/test"
 import { VALID_CHART_NAMES } from "../src/constants/charts"
 
 /**
@@ -12,6 +12,15 @@ const SIZES = [
   { name: "phone", width: 390, height: 844 },
   { name: "desktop", width: 1280, height: 800 },
 ]
+
+/** Open a page and wait until the app has taken over from the baked one and is quiet. */
+async function open(page: Page, path: string) {
+  await page.goto(`./${path}`, { waitUntil: "networkidle" })
+  await page.waitForFunction(() => {
+    const app = document.getElementById("app") as { __vue_app__?: unknown } | null
+    return Boolean(app?.__vue_app__)
+  })
+}
 
 const PAGES = [
   "",
@@ -49,7 +58,7 @@ for (const { name, width, height } of SIZES) {
       page.on("pageerror", (error) => faults.push(`${at}: ${error.message}`))
       const visit = async (path: string) => {
         at = `/${path}`
-        await page.goto(`./${path}`)
+        await open(page, path)
         await expect(page.locator("main h1").first(), at).toBeVisible()
         const wide = await page.evaluate(() => document.documentElement.scrollWidth)
         if (wide > width) faults.push(`${at}: ${wide}px wide on a ${width}px screen`)
@@ -78,7 +87,7 @@ for (const { name, width, height } of SIZES) {
     })
 
     test("the tax calculator takes typed amounts and gives the HMRC answer", async ({ page }) => {
-      await page.goto("./tools/tax-calculator")
+      await open(page, "tools/tax-calculator")
       const box = page.locator("#salary-input")
       const answer = page.getByLabel("Tax calculation results")
       for (const [typed, combined, left] of [
@@ -98,7 +107,7 @@ for (const { name, width, height } of SIZES) {
     })
 
     test("the wealth calculator places typed amounts", async ({ page }) => {
-      await page.goto("./tools/wealth-calculator")
+      await open(page, "tools/wealth-calculator")
       const box = page.locator("#wealth-input")
       const place = page.locator("#panel-single .calc__position")
       for (const [typed, tenth, share] of [
@@ -114,7 +123,7 @@ for (const { name, width, height } of SIZES) {
     })
 
     test("the wealth tax sliders move the estimate", async ({ page }) => {
-      await page.goto("./tools/wealth-tax-simulator")
+      await open(page, "tools/wealth-tax-simulator")
       const revenue = page.locator(".sim__revenue")
       // £10 billion / 0.57% is the wealth above £2 million in the source's Table 1; 1% of it.
       await expect(revenue).toHaveText("£17.5 billion")
@@ -135,7 +144,7 @@ for (const { name, width, height } of SIZES) {
         "pay-since-2008",
         "capital-gains-guess",
       ]) {
-        await page.goto(`./tools/${tool}`)
+        await open(page, `tools/${tool}`)
         if (tool === "middle-household")
           await page.getByRole("button", { name: "Wales", exact: true }).click()
         await page.locator("main input[type=range]").first().press("ArrowRight")
@@ -148,7 +157,7 @@ for (const { name, width, height } of SIZES) {
       test.setTimeout(120_000)
       const errors: string[] = []
       page.on("pageerror", (error) => errors.push(error.message))
-      await page.goto("./story")
+      await open(page, "story")
       const next = page.locator(".step--next")
       for (let i = 0; i < 3; i++) await next.click()
       await expect(page.locator(".card.on h2")).toHaveText("Which one is yours?")
