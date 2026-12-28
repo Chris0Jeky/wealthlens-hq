@@ -413,6 +413,9 @@ function formatGBP(value: number): string {
 }
 
 .calc__btn {
+  /* As tall as the box it is joined to, not the 44px of a button on its own. */
+  height: auto;
+  min-height: 44px;
   border-radius: 0 var(--wl-radius) var(--wl-radius) 0;
   white-space: nowrap;
 }

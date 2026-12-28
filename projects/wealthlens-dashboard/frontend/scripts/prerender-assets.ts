@@ -22,13 +22,12 @@ export function normalizePrerenderedAssetUrls(previewOrigin: string): void {
  * wide as a desktop until the app took over.
  */
 export function fitPrerenderedCharts(): void {
-  for (const box of document.querySelectorAll<HTMLElement>("[_echarts_instance_] > div")) {
-    const canvases = box.querySelectorAll("canvas")
-    // The other child is the tooltip, which sizes itself.
-    if (!canvases.length) continue
+  // The drawing's box comes first, and stands before anything is drawn in it. A tooltip may follow.
+  const boxes = document.querySelectorAll<HTMLElement>("[_echarts_instance_] > div:first-child")
+  for (const box of boxes) {
     box.style.width = "100%"
     box.style.overflow = "hidden"
-    for (const canvas of canvases) canvas.style.width = "100%"
+    for (const canvas of box.querySelectorAll("canvas")) canvas.style.width = "100%"
   }
 }
 
