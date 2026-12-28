@@ -18,6 +18,17 @@ export default defineConfig({
       name: "chromium",
       use: { ...devices["Desktop Chrome"] },
     },
+    // One visit in the other two engines; everything else is checked in Chromium alone.
+    {
+      name: "firefox",
+      testMatch: "browsers.spec.ts",
+      use: { ...devices["Desktop Firefox"] },
+    },
+    {
+      name: "webkit",
+      testMatch: "browsers.spec.ts",
+      use: { ...devices["Desktop Safari"] },
+    },
   ],
   webServer: {
     // Build in static-data mode and prerender (ADR 0001) so e2e exercises the
